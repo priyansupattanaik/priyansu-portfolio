@@ -1,0 +1,102 @@
+import { motion } from "framer-motion";
+import { Calendar, MapPin, Server, ExternalLink } from "lucide-react";
+import { usePortfolio } from "../hooks/usePortfolio";
+import { techContainer, techItem } from "../utils/tech-animations";
+
+const Experience = () => {
+  const { data } = usePortfolio();
+  if (!data) return null;
+
+  return (
+    <section
+      id="experience"
+      className="py-24 px-4 max-w-5xl mx-auto relative overflow-hidden"
+    >
+      <motion.div
+        variants={techContainer}
+        initial="hidden"
+        whileInView="show"
+        viewport={{ once: true, margin: "-100px" }}
+      >
+        <motion.div
+          variants={techItem}
+          className="flex items-center gap-4 mb-16"
+        >
+          <div className="h-px bg-blue-500/30 flex-1" />
+          <h2 className="text-3xl md:text-5xl font-bold font-mono tracking-tighter text-blue-500/80">
+            {">"} EXPERIENCE_LOGS
+          </h2>
+          <div className="h-px bg-blue-500/30 flex-1" />
+        </motion.div>
+
+        <div className="relative border-l border-white/10 ml-4 space-y-12">
+          {data.experience.map((exp) => (
+            <motion.div
+              key={exp.id}
+              variants={techItem}
+              className="relative pl-8 md:pl-12 group"
+            >
+              {/* Node Marker */}
+              <div className="absolute -left-[5px] top-6 w-[9px] h-[9px] bg-black border border-blue-500/50 rounded-full group-hover:bg-blue-500 transition-colors z-10 shadow-[0_0_10px_rgba(59,130,246,0.2)]" />
+
+              <div className="relative border border-white/10 bg-black/20 p-6 md:p-8 rounded-sm hover:border-blue-500/30 transition-all duration-300">
+                <div className="absolute top-0 right-0 p-2 opacity-5">
+                  <Server size={64} />
+                </div>
+
+                <div className="relative z-10">
+                  <div className="flex flex-col md:flex-row md:items-start md:justify-between gap-4 mb-6">
+                    <div>
+                      <h3 className="text-xl font-mono font-bold text-white mb-1 group-hover:text-blue-400 transition-colors">
+                        {exp.title}
+                      </h3>
+                      <div className="flex items-center gap-2 text-sm text-muted-foreground font-mono">
+                        <span className="text-blue-500">@</span>
+                        <span>{exp.company}</span>
+                      </div>
+                    </div>
+                    <div className="flex flex-col items-end gap-1 text-[10px] font-mono text-muted-foreground uppercase tracking-wider">
+                      <div className="flex items-center gap-1.5 bg-white/5 px-2 py-1 rounded-sm border border-white/5">
+                        <Calendar size={10} /> {exp.duration}
+                      </div>
+                      <div className="flex items-center gap-1.5">
+                        <MapPin size={10} /> {exp.location}
+                      </div>
+                    </div>
+                  </div>
+
+                  <ul className="space-y-3 mb-6">
+                    {exp.description.map((item, i) => (
+                      <li
+                        key={i}
+                        className="flex items-start gap-3 text-sm text-muted-foreground/80 leading-relaxed font-light"
+                      >
+                        <span className="mt-1.5 text-blue-500 text-[10px]">
+                          {">"}
+                        </span>
+                        <span>{item}</span>
+                      </li>
+                    ))}
+                  </ul>
+
+                  {exp.website && (
+                    <a
+                      href={exp.website}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-2 text-xs font-mono text-blue-500 hover:text-blue-400 border-b border-transparent hover:border-blue-500/50 pb-0.5 transition-all"
+                    >
+                      CHECK_SOURCE <ExternalLink size={10} />
+                    </a>
+                  )}
+                </div>
+              </div>
+            </motion.div>
+          ))}
+        </div>
+      </motion.div>
+    </section>
+  );
+};
+
+export default Experience;
