@@ -115,8 +115,8 @@ const ProjectsManager = () => {
 
   return (
     <div className="max-w-4xl mx-auto space-y-8">
-      <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-mono font-bold text-blue-500">
+      <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <h2 className="text-xl md:text-2xl font-mono font-bold text-blue-500">
           {">"} MANAGE_DEPLOYMENTS
         </h2>
         {editingId && (
@@ -125,7 +125,7 @@ const ProjectsManager = () => {
               setEditingId(null);
               setFormData(initialForm);
             }}
-            className="text-xs font-mono text-red-400 flex items-center gap-1 hover:text-red-300"
+            className="text-xs font-mono text-red-400 flex items-center gap-1 hover:text-red-300 self-start md:self-auto"
           >
             <X size={14} /> CANCEL_EDIT
           </button>
@@ -133,9 +133,10 @@ const ProjectsManager = () => {
       </div>
 
       {/* Editor Form */}
-      <div className="bg-black/20 border border-white/10 p-6 rounded-sm">
+      <div className="bg-black/20 border border-white/10 p-4 md:p-6 rounded-sm">
         <form onSubmit={handleSave} className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {/* Inputs remain same, they stack automatically on mobile due to grid-cols-1 */}
             <div>
               <label className="text-xs font-mono text-muted-foreground uppercase">
                 Project Name
@@ -149,6 +150,7 @@ const ProjectsManager = () => {
                 className="w-full bg-black/40 border border-white/10 p-2 rounded-sm text-white font-mono text-sm focus:border-blue-500/50 outline-none"
               />
             </div>
+            {/* ... other inputs ... */}
             <div>
               <label className="text-xs font-mono text-muted-foreground uppercase">
                 Category
@@ -180,10 +182,11 @@ const ProjectsManager = () => {
             />
           </div>
 
+          {/* ... Tech stack and Display Order ... */}
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
               <label className="text-xs font-mono text-muted-foreground uppercase">
-                Tech Stack (Comma Separated)
+                Tech Stack
               </label>
               <input
                 value={formData.technologies}
@@ -191,7 +194,6 @@ const ProjectsManager = () => {
                   setFormData({ ...formData, technologies: e.target.value })
                 }
                 className="w-full bg-black/40 border border-white/10 p-2 rounded-sm text-white font-mono text-sm focus:border-blue-500/50 outline-none"
-                placeholder="React, TypeScript, Supabase"
               />
             </div>
             <div>
@@ -227,7 +229,7 @@ const ProjectsManager = () => {
             </div>
             <div>
               <label className="text-xs font-mono text-muted-foreground uppercase">
-                Source Code URL
+                Code URL
               </label>
               <input
                 value={formData.code_url}
@@ -243,16 +245,16 @@ const ProjectsManager = () => {
             <label className="text-xs font-mono text-muted-foreground uppercase block mb-2">
               Project Cover Image
             </label>
-            <div className="flex items-center gap-4">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-4">
               {formData.image_url && (
                 <img
                   src={formData.image_url}
                   alt="Preview"
-                  className="h-12 w-20 object-cover rounded-sm border border-white/20"
+                  className="h-20 w-full sm:w-32 object-cover rounded-sm border border-white/20"
                 />
               )}
-              <label className="cursor-pointer bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 px-4 py-2 rounded-sm font-mono text-xs flex items-center gap-2 transition-colors border border-blue-500/20">
-                <Upload size={14} />{" "}
+              <label className="cursor-pointer bg-blue-500/10 hover:bg-blue-500/20 text-blue-400 px-4 py-2 rounded-sm font-mono text-xs flex items-center justify-center gap-2 transition-colors border border-blue-500/20 w-full sm:w-auto">
+                <Upload size={14} />
                 {uploading ? "UPLOADING..." : "UPLOAD_COVER"}
                 <input
                   type="file"
@@ -280,14 +282,14 @@ const ProjectsManager = () => {
         </form>
       </div>
 
-      {/* Projects List */}
+      {/* Projects List - Stacks on mobile */}
       <div className="space-y-4">
         {projects.map((project) => (
           <div
             key={project.id}
-            className="bg-black/20 border border-white/5 p-4 rounded-sm flex items-center gap-4 hover:border-white/20 transition-colors group"
+            className="bg-black/20 border border-white/5 p-4 rounded-sm flex flex-col sm:flex-row items-start sm:items-center gap-4 hover:border-white/20 transition-colors group"
           >
-            <div className="w-16 h-12 bg-black/50 rounded-sm overflow-hidden border border-white/10 shrink-0">
+            <div className="w-full sm:w-16 h-32 sm:h-12 bg-black/50 rounded-sm overflow-hidden border border-white/10 shrink-0">
               {project.image_url && (
                 <img
                   src={project.image_url}
@@ -296,7 +298,7 @@ const ProjectsManager = () => {
                 />
               )}
             </div>
-            <div className="flex-1 min-w-0">
+            <div className="flex-1 min-w-0 w-full">
               <h3 className="text-white font-mono font-bold truncate">
                 {project.title}
               </h3>
@@ -304,7 +306,8 @@ const ProjectsManager = () => {
                 {project.category}
               </p>
             </div>
-            <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
+            {/* Always visible on mobile, opacity hover only on desktop */}
+            <div className="flex items-center gap-2 w-full sm:w-auto justify-end sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
               <button
                 onClick={() => handleEdit(project)}
                 className="p-2 hover:bg-blue-500/10 text-blue-400 rounded-sm transition-colors"
