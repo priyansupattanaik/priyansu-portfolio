@@ -3,6 +3,7 @@ import { motion, AnimatePresence } from "framer-motion";
 import { Code, ExternalLink } from "lucide-react";
 import { usePortfolio } from "../hooks/usePortfolio";
 import { techContainer, techItem } from "../utils/tech-animations";
+import ProgressiveImage from "./ui/ProgressiveImage";
 
 const Projects = () => {
   const { data } = usePortfolio();
@@ -65,14 +66,18 @@ const Projects = () => {
                 exit="hidden"
                 className="group border border-white/10 bg-black/40 rounded-sm overflow-hidden hover:border-blue-500/40 transition-colors duration-300 flex flex-col"
               >
-                <div className="aspect-video relative overflow-hidden bg-black/50 border-b border-white/5">
+                {/* OPTIMIZATION: Replaced <img> with ProgressiveImage */}
+                <div className="aspect-video relative overflow-hidden border-b border-white/5">
                   <div className="absolute inset-0 bg-blue-500/5 mix-blend-overlay z-10 pointer-events-none" />
-                  <img
+
+                  <ProgressiveImage
                     src={project.image}
                     alt={project.name}
+                    containerClassName="w-full h-full"
                     className="w-full h-full object-cover opacity-80 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500"
                     loading="lazy"
                   />
+
                   <div className="absolute top-2 right-2 z-20">
                     <span className="bg-black/70 backdrop-blur-md border border-white/10 text-[10px] font-mono px-2 py-1 text-white/70 uppercase">
                       v1.0.0
