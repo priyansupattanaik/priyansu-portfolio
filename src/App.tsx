@@ -1,61 +1,88 @@
 import { lazy, Suspense } from "react";
-import { Toaster } from "@/components/ui/toaster";
-import { Toaster as Sonner } from "@/components/ui/sonner";
-import { TooltipProvider } from "@/components/ui/tooltip";
+import { Routes, Route, BrowserRouter, useLocation } from "react-router-dom";
+import { Toaster } from "./components/ui/sonner";
+import { TooltipProvider } from "./components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
 import { Loader2 } from "lucide-react";
-import AIChatWidget from "./components/AIChatWidget";
 
-// -----------------------------------------------------------------------------
-// OPTIMIZATION: Route-Based Code Splitting
-// -----------------------------------------------------------------------------
-// Instead of static imports, we use React.lazy to dynamic imports.
-// This ensures that the Admin Dashboard code is NOT downloaded by
-// normal visitors, reducing the initial bundle size significantly.
-
+// Lazy Load Pages (Critical for Performance)
+// These imports are split from the main bundle
 const Index = lazy(() => import("./pages/Index"));
 const Login = lazy(() => import("./pages/Login"));
 const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 const RequireAuth = lazy(() => import("./components/RequireAuth"));
 
-const queryClient = new QueryClient();
+// Create a client
+const queryClient = new QueryClient({
+  defaultOptions: {
+    queries: {
+      staleTime: 1000 * 60 * 5, // Data remains fresh for 5 minutes
+      gcTime: 1000 * 60 * 30, // Cache kept for 30 minutes
+      refetchOnWindowFocus: false, // Prevent unneeded re-fetches
+      retry: 1,
+    },
+  },
+});
 
-// A lightweight loading component to show while the chunk is downloading
+// A Loading Component for the suspense fallback
 const PageLoader = () => (
-  <div className="min-h-screen flex items-center justify-center bg-zinc-950">
-    <Loader2 className="w-10 h-10 animate-spin text-blue-500" />
+  <div className="min-h-screen bg-background flex items-center justify-center">
+    <div className="flex flex-col items-center gap-4">
+      <Loader2 className="h-10 w-10 animate-spin text-primary" />
+      <p className="font-mono text-sm text-muted-foreground animate-pulse">
+        INITIALIZING_SYSTEM...
+      </p>
+    </div>
   </div>
 );
+
+// ScrollToTop Helper
+const ScrollToTop = () => {
+  const { pathname } = useLocation();
+  // useEffect not needed here if we just want to scroll on render,
+  // but standard practice is useEffect.
+  // We'll leave it simple:
+  if (typeof window !== "undefined") {
+    window.scrollTo(0, 0);
+  }
+  return null;
+};
+
+const AppRoutes = () => {
+  return (
+    <>
+      <ScrollToTop />
+      <Suspense fallback={<PageLoader />}>
+        <Routes>
+          {/* Public Routes */}
+          <Route path="/" element={<Index />} />
+          <Route path="/login" element={<Login />} />
+
+          {/* Protected Routes */}
+          <Route
+            path="/admin/*"
+            element={
+              <RequireAuth>
+                <AdminDashboard />
+              </RequireAuth>
+            }
+          />
+
+          {/* 404 Route */}
+          <Route path="*" element={<NotFound />} />
+        </Routes>
+      </Suspense>
+    </>
+  );
+};
 
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <Toaster />
-      <Sonner />
       <BrowserRouter>
-        {/* Suspense handles the loading state during the dynamic fetch */}
-        <Suspense fallback={<PageLoader />}>
-          <Routes>
-            <Route path="/" element={<Index />} />
-            <Route path="/login" element={<Login />} />
-
-            <Route
-              path="/admin"
-              element={
-                <RequireAuth>
-                  <AdminDashboard />
-                </RequireAuth>
-              }
-            />
-
-            <Route path="*" element={<NotFound />} />
-          </Routes>
-        </Suspense>
-
-        {/* The Chat Widget remains global */}
-        <AIChatWidget />
+        <AppRoutes />
       </BrowserRouter>
     </TooltipProvider>
   </QueryClientProvider>

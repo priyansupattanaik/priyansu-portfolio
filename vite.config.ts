@@ -1,60 +1,44 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
-import viteCompression from "vite-plugin-compression";
+import { componentTagger } from "lovable-tagger";
 
-// https://vitejs.dev/config/
-export default defineConfig({
+export default defineConfig(({ mode }) => ({
   server: {
     host: "::",
     port: 8080,
   },
-  plugins: [
-    react(),
-    // Gzip compression
-    viteCompression({
-      algorithm: "gzip",
-      ext: ".gz",
-    }),
-  ],
+  plugins: [react(), mode === "development" && componentTagger()].filter(
+    Boolean,
+  ),
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
     },
   },
   build: {
-    minify: "esbuild",
-    // Increase warning limit slightly for the large Three.js chunk
-    chunkSizeWarningLimit: 1000,
+    // Optimization Settings
+    minify: "esbuild", // Faster and efficient minification
+    cssMinify: true,
+    sourcemap: false, // Disable sourcemaps in production for security and smaller uploads
+    chunkSizeWarningLimit: 1000, // Increase warning limit for the 3D engine chunks
     rollupOptions: {
       output: {
-        manualChunks: (id) => {
-          if (id.includes("node_modules")) {
-            // 1. ISOLATE THREE.JS (The heaviest part of your app)
-            if (
-              id.includes("three") ||
-              id.includes("@react-three") ||
-              id.includes("maath")
-            ) {
-              return "vendor-3d";
-            }
-
-            // 2. ISOLATE ANIMATIONS (Framer Motion is large and independent)
-            if (id.includes("framer-motion")) {
-              return "vendor-animation";
-            }
-
-            // 3. ISOLATE SUPABASE (Independent logic)
-            if (id.includes("@supabase") || id.includes("supabase-js")) {
-              return "vendor-supabase";
-            }
-
-            // NOTE: We do NOT force React into a specific chunk here.
-            // Leaving React and small utils (lucide, clsx) to Vite's default
-            // strategy automatically solves the circular dependency.
-          }
+        // INTELLIGENT CHUNKING: Separation of concerns
+        manualChunks: {
+          "vendor-react": ["react", "react-dom", "react-router-dom"],
+          "vendor-ui": [
+            "@radix-ui/react-slot",
+            "@radix-ui/react-dialog",
+            "class-variance-authority",
+            "clsx",
+            "tailwind-merge",
+          ],
+          "vendor-animation": ["framer-motion"],
+          "vendor-3d": ["three", "@react-three/fiber", "@react-three/drei"],
+          "vendor-supabase": ["@supabase/supabase-js", "@tanstack/react-query"],
         },
       },
     },
   },
-});
+}));
