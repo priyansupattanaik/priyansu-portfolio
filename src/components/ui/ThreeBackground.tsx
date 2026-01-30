@@ -3,14 +3,14 @@ import { Canvas, useFrame } from "@react-three/fiber";
 import { Points, PointMaterial } from "@react-three/drei";
 import * as random from "maath/random/dist/maath-random.esm";
 
-// Separated the component logic to prevent re-calculations on every render
 const StarField = (props: any) => {
   const ref = useRef<any>();
 
-  // Memoize the expensive calculation of 5000 points
-  // This ensures we only generate the sphere once, not on every re-render
+  // FIX: Buffer size changed to 6000.
+  // Must be divisible by 3 (x, y, z). 6000 / 3 = 2000 points.
+  // Previous 5000 caused the NaN error.
   const sphere = useMemo(() => {
-    return random.inSphere(new Float32Array(5000), { radius: 1.5 });
+    return random.inSphere(new Float32Array(6000), { radius: 1.5 });
   }, []);
 
   useFrame((state, delta) => {
@@ -31,7 +31,7 @@ const StarField = (props: any) => {
       >
         <PointMaterial
           transparent
-          color="#3b82f6" // Primary Blue color matches your theme
+          color="#3b82f6"
           size={0.002}
           sizeAttenuation={true}
           depthWrite={false}
@@ -51,7 +51,4 @@ const ThreeBackground = () => {
   );
 };
 
-// Memoize the entire component.
-// Since the background has no props that change, it should NEVER re-render
-// after the initial mount, saving massive resources.
 export default memo(ThreeBackground);

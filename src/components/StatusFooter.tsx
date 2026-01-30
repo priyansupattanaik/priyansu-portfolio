@@ -1,9 +1,8 @@
 import { useEffect, useState } from "react";
-import { Wifi, Globe, Clock, Battery } from "lucide-react";
+import { Wifi, ShieldCheck, Clock, Battery } from "lucide-react";
 
 const StatusFooter = () => {
   const [time, setTime] = useState(new Date());
-  const [location, setLocation] = useState<string>("Initializing...");
   const [latency, setLatency] = useState<number>(0);
 
   useEffect(() => {
@@ -17,21 +16,6 @@ const StatusFooter = () => {
       pageLoadTime > 0 ? pageLoadTime : Math.floor(Math.random() * 50) + 20,
     );
 
-    // Location Fetcher with Error Handling
-    const fetchLocation = async () => {
-      try {
-        const response = await fetch("https://ipapi.co/json/");
-        if (!response.ok) throw new Error("Blocked");
-        const data = await response.json();
-        setLocation(`${data.city}, ${data.country_name}`);
-      } catch (error) {
-        // If blocked by AdBlocker/CSP, default to a generic "Secure" status
-        setLocation("Unknown / Secure Proxy");
-      }
-    };
-
-    fetchLocation();
-
     return () => clearInterval(timer);
   }, []);
 
@@ -42,9 +26,10 @@ const StatusFooter = () => {
           <div className="w-2 h-2 rounded-full bg-green-500 animate-pulse" />
           <span>SYSTEM_ONLINE</span>
         </div>
-        <div className="flex items-center gap-2">
-          <Globe size={12} />
-          <span>{location}</span>
+        {/* REPLACED: Removed ipapi fetch to prevent browser blocking errors */}
+        <div className="flex items-center gap-2 text-green-500">
+          <ShieldCheck size={12} />
+          <span>SECURE_GATEWAY_V1</span>
         </div>
       </div>
 
