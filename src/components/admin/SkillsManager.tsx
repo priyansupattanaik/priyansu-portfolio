@@ -1,19 +1,29 @@
 import { useState, useEffect } from "react";
 import { supabase } from "../../lib/supabase";
-import { uploadFile } from "../../lib/storage";
+import { uploadFile, deleteFileFromUrl } from "../../lib/storage";
 import { toast } from "sonner";
-import { Loader2, Plus, Save, Trash2, Upload, Cpu, X } from "lucide-react";
+import {
+  Loader2,
+  Plus,
+  Trash2,
+  Upload,
+  Cpu,
+  X,
+  GripVertical,
+  Link as LinkIcon,
+} from "lucide-react";
+import { Reorder } from "framer-motion";
 
 const SkillsManager = () => {
   const [categories, setCategories] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [uploading, setUploading] = useState(false);
 
-  // State for creating a NEW Category
+  // Category State
   const [newCategory, setNewCategory] = useState("");
-  const [newCatIcon, setNewCatIcon] = useState("Code"); // Default icon
+  const [newCatIcon, setNewCatIcon] = useState("Code");
 
-  // State for adding a NEW Skill to a specific Category
+  // Skill State
   const [activeCatId, setActiveCatId] = useState<string | null>(null);
   const [newSkillName, setNewSkillName] = useState("");
   const [newSkillImage, setNewSkillImage] = useState("");
@@ -23,11 +33,10 @@ const SkillsManager = () => {
   }, []);
 
   const fetchSkills = async () => {
-    // Fetch categories with their nested skills
     const { data, error } = await supabase
       .from("skill_categories")
       .select("*, skills(*)")
-      .order("display_order");
+      .order("display_order", { ascending: true });
 
     if (error) toast.error("Failed to load skills");
     else setCategories(data || []);
@@ -55,7 +64,7 @@ const SkillsManager = () => {
   };
 
   const handleDeleteCategory = async (id: string) => {
-    if (!confirm("Delete this entire category and all its skills?")) return;
+    if (!confirm("Delete this entire category?")) return;
     const { error } = await supabase
       .from("skill_categories")
       .delete()
@@ -66,31 +75,76 @@ const SkillsManager = () => {
     }
   };
 
+  const handleReorderCategories = (newOrder: any[]) => {
+    setCategories(newOrder);
+  };
+
+  const handleDragEnd = async () => {
+    const updates = categories.map((cat, index) => ({
+      id: cat.id,
+      display_order: index,
+    }));
+    try {
+      for (const update of updates) {
+        await supabase
+          .from("skill_categories")
+          .update({ display_order: update.display_order })
+          .eq("id", update.id);
+      }
+      toast.success("Order updated");
+    } catch {
+      toast.error("Failed to save order");
+    }
+  };
+
   // --- Skill Actions ---
   const handleAddSkill = async (categoryId: string) => {
-    if (!newSkillName) return;
+    if (!newSkillName) {
+      toast.error("Skill name required");
+      return;
+    }
+
+    // AUTO-FIX: If user forgets https://, add it
+    let finalImage = newSkillImage || "/placeholder.svg";
+    if (
+      finalImage !== "/placeholder.svg" &&
+      !finalImage.startsWith("http") &&
+      !finalImage.startsWith("/")
+    ) {
+      finalImage = "https://" + finalImage;
+    }
 
     const { error } = await supabase.from("skills").insert({
       category_id: categoryId,
       name: newSkillName,
-      image_url: newSkillImage,
+      image_url: finalImage,
     });
 
-    if (error) toast.error("Failed to add skill");
-    else {
+    if (error) {
+      console.error(error);
+      toast.error("Failed to add skill");
+    } else {
       toast.success("Skill added");
       setNewSkillName("");
       setNewSkillImage("");
-      setActiveCatId(null); // Close the form
+      setActiveCatId(null);
       fetchSkills();
     }
   };
 
-  const handleDeleteSkill = async (id: string) => {
-    const { error } = await supabase.from("skills").delete().eq("id", id);
-    if (!error) {
-      toast.success("Skill deleted");
-      fetchSkills();
+  const handleDeleteSkill = async (id: string, imageUrl: string) => {
+    try {
+      // Only delete if it's a supabase file
+      if (imageUrl && imageUrl.includes("supabase")) {
+        await deleteFileFromUrl("portfolio", imageUrl);
+      }
+      const { error } = await supabase.from("skills").delete().eq("id", id);
+      if (!error) {
+        toast.success("Skill deleted");
+        fetchSkills();
+      }
+    } catch (e) {
+      toast.error("Delete failed");
     }
   };
 
@@ -98,6 +152,9 @@ const SkillsManager = () => {
     if (!e.target.files || e.target.files.length === 0) return;
     setUploading(true);
     try {
+      if (newSkillImage && newSkillImage.includes("supabase")) {
+        await deleteFileFromUrl("portfolio", newSkillImage);
+      }
       const url = await uploadFile(e.target.files[0], "portfolio", "skills");
       setNewSkillImage(url);
       toast.success("Icon uploaded");
@@ -110,13 +167,13 @@ const SkillsManager = () => {
 
   return (
     <div className="max-w-4xl mx-auto space-y-8">
-      <h2 className="text-2xl font-mono font-bold text-blue-500">
+      <h2 className="text-2xl font-mono font-bold text-primary">
         {">"} SYS_MODULES (SKILLS)
       </h2>
 
-      {/* 1. Add Category Form */}
-      <div className="bg-black/20 border border-white/10 p-6 rounded-sm">
-        <h3 className="text-white font-mono font-bold mb-4 flex items-center gap-2">
+      {/* 1. Add Category */}
+      <div className="bg-card border border-border p-6 rounded-sm">
+        <h3 className="text-foreground font-mono font-bold mb-4 flex items-center gap-2">
           <Cpu size={16} /> INITIALIZE_NEW_CATEGORY
         </h3>
         <form onSubmit={handleAddCategory} className="flex gap-4 items-end">
@@ -127,7 +184,7 @@ const SkillsManager = () => {
             <input
               value={newCategory}
               onChange={(e) => setNewCategory(e.target.value)}
-              className="w-full bg-black/40 border border-white/10 p-2 rounded-sm text-white font-mono text-sm focus:border-blue-500/50 outline-none"
+              className="w-full bg-background border border-border p-2 rounded-sm text-foreground font-mono text-sm focus:border-primary/50 outline-none"
               placeholder="e.g. Backend Engineering"
             />
           </div>
@@ -138,68 +195,86 @@ const SkillsManager = () => {
             <input
               value={newCatIcon}
               onChange={(e) => setNewCatIcon(e.target.value)}
-              className="w-full bg-black/40 border border-white/10 p-2 rounded-sm text-white font-mono text-sm focus:border-blue-500/50 outline-none"
+              className="w-full bg-background border border-border p-2 rounded-sm text-foreground font-mono text-sm focus:border-primary/50 outline-none"
               placeholder="e.g. Server"
             />
           </div>
           <button
             type="submit"
             disabled={loading}
-            className="bg-blue-600 hover:bg-blue-700 text-white font-mono py-2 px-4 rounded-sm flex items-center gap-2"
+            className="bg-primary hover:bg-primary/90 text-primary-foreground font-mono py-2 px-4 rounded-sm flex items-center gap-2"
           >
             {loading ? (
               <Loader2 className="animate-spin" size={16} />
             ) : (
               <Plus size={16} />
-            )}{" "}
+            )}
             ADD
           </button>
         </form>
       </div>
 
-      {/* 2. Categories List */}
-      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+      {/* 2. List */}
+      <Reorder.Group
+        axis="y"
+        values={categories}
+        onReorder={handleReorderCategories}
+        className="space-y-6"
+      >
         {categories.map((cat) => (
-          <div
+          <Reorder.Item
             key={cat.id}
-            className="bg-black/20 border border-white/10 rounded-sm p-4 flex flex-col h-full"
+            value={cat}
+            onDragEnd={handleDragEnd}
+            className="bg-card border border-border rounded-sm p-4 flex flex-col gap-4 group"
           >
-            <div className="flex justify-between items-start mb-4 pb-4 border-b border-white/5">
-              <div>
-                <h3 className="text-white font-mono font-bold">{cat.name}</h3>
-                <span className="text-xs text-muted-foreground font-mono">
-                  Icon: {cat.icon_name}
-                </span>
+            <div className="flex justify-between items-center pb-2 border-b border-border">
+              <div className="flex items-center gap-3">
+                <div className="cursor-grab active:cursor-grabbing text-muted-foreground hover:text-foreground">
+                  <GripVertical size={20} />
+                </div>
+                <div>
+                  <h3 className="text-foreground font-mono font-bold">
+                    {cat.name}
+                  </h3>
+                  <span className="text-xs text-muted-foreground font-mono">
+                    Icon: {cat.icon_name}
+                  </span>
+                </div>
               </div>
               <button
                 onClick={() => handleDeleteCategory(cat.id)}
-                className="text-red-400 hover:bg-red-500/10 p-2 rounded-sm transition-colors"
+                className="text-destructive hover:bg-destructive/10 p-2 rounded-sm transition-colors"
               >
                 <Trash2 size={16} />
               </button>
             </div>
 
-            {/* Skills Grid */}
-            <div className="flex-1 space-y-2 mb-4">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
               {cat.skills &&
                 cat.skills.map((skill: any) => (
                   <div
                     key={skill.id}
-                    className="flex items-center justify-between bg-white/5 p-2 rounded-sm border border-white/5 group"
+                    className="flex items-center justify-between bg-muted p-2 rounded-sm border border-border group/skill relative"
                   >
-                    <div className="flex items-center gap-2">
+                    <div className="flex items-center gap-2 overflow-hidden">
                       <img
                         src={skill.image_url || "/placeholder.svg"}
-                        className="w-5 h-5 object-contain"
+                        className="w-5 h-5 object-contain flex-shrink-0"
                         alt=""
+                        onError={(e) =>
+                          (e.currentTarget.src = "/placeholder.svg")
+                        }
                       />
-                      <span className="text-sm text-gray-300 font-mono">
+                      <span className="text-sm text-foreground font-mono truncate">
                         {skill.name}
                       </span>
                     </div>
                     <button
-                      onClick={() => handleDeleteSkill(skill.id)}
-                      className="opacity-0 group-hover:opacity-100 text-red-400 hover:text-red-300 transition-opacity"
+                      onClick={() =>
+                        handleDeleteSkill(skill.id, skill.image_url)
+                      }
+                      className="opacity-0 group-hover/skill:opacity-100 text-destructive hover:text-destructive/80 transition-opacity"
                     >
                       <X size={14} />
                     </button>
@@ -207,46 +282,52 @@ const SkillsManager = () => {
                 ))}
             </div>
 
-            {/* Add Skill Area */}
             {activeCatId === cat.id ? (
-              <div className="bg-blue-500/5 p-3 rounded-sm border border-blue-500/20 animate-in fade-in zoom-in-95 duration-200">
-                <input
-                  autoFocus
-                  className="w-full bg-black/50 border border-white/10 p-2 rounded-sm text-white font-mono text-xs mb-2 outline-none"
-                  placeholder="Skill Name (e.g. Redis)"
-                  value={newSkillName}
-                  onChange={(e) => setNewSkillName(e.target.value)}
-                />
-                <div className="flex items-center gap-2 mb-2">
-                  {newSkillImage && (
-                    <img
-                      src={newSkillImage}
-                      className="w-6 h-6 object-contain"
-                    />
-                  )}
-                  <label className="cursor-pointer text-[10px] bg-white/10 hover:bg-white/20 px-2 py-1 rounded-sm text-white font-mono flex items-center gap-1">
-                    <Upload size={10} /> {uploading ? "..." : "ICON"}
-                    <input
-                      type="file"
-                      className="hidden"
-                      accept="image/*"
-                      onChange={handleImageUpload}
-                    />
-                  </label>
-                </div>
-                <div className="flex gap-2">
-                  <button
-                    onClick={() => handleAddSkill(cat.id)}
-                    className="flex-1 bg-blue-600 text-white text-xs font-mono py-1 rounded-sm hover:bg-blue-700"
-                  >
-                    SAVE
-                  </button>
-                  <button
-                    onClick={() => setActiveCatId(null)}
-                    className="flex-1 bg-transparent border border-white/10 text-white text-xs font-mono py-1 rounded-sm hover:bg-white/5"
-                  >
-                    CANCEL
-                  </button>
+              <div className="bg-primary/5 p-4 rounded-sm border border-primary/20 animate-in fade-in zoom-in-95 duration-200">
+                <div className="space-y-3">
+                  <input
+                    autoFocus
+                    className="w-full bg-background border border-border p-2 rounded-sm text-foreground font-mono text-xs outline-none focus:border-primary/50"
+                    placeholder="Skill Name (e.g. Redis)"
+                    value={newSkillName}
+                    onChange={(e) => setNewSkillName(e.target.value)}
+                  />
+
+                  <div className="flex flex-col gap-2">
+                    <div className="flex gap-2">
+                      <input
+                        className="flex-1 bg-background border border-border p-2 rounded-sm text-foreground font-mono text-xs outline-none focus:border-primary/50"
+                        placeholder="Image URL or Paste Link here..."
+                        value={newSkillImage}
+                        onChange={(e) => setNewSkillImage(e.target.value)}
+                      />
+                      <label className="cursor-pointer bg-secondary hover:bg-secondary/80 px-3 py-2 rounded-sm text-foreground font-mono text-xs flex items-center gap-2 transition-colors border border-border">
+                        <Upload size={14} />
+                        {uploading ? "..." : "UPLOAD"}
+                        <input
+                          type="file"
+                          className="hidden"
+                          accept="image/*"
+                          onChange={handleImageUpload}
+                        />
+                      </label>
+                    </div>
+                  </div>
+
+                  <div className="flex gap-2 pt-2">
+                    <button
+                      onClick={() => handleAddSkill(cat.id)}
+                      className="flex-1 bg-primary text-primary-foreground text-xs font-mono py-2 rounded-sm hover:bg-primary/90"
+                    >
+                      SAVE_MODULE
+                    </button>
+                    <button
+                      onClick={() => setActiveCatId(null)}
+                      className="flex-1 bg-transparent border border-border text-foreground text-xs font-mono py-2 rounded-sm hover:bg-muted"
+                    >
+                      CANCEL
+                    </button>
+                  </div>
                 </div>
               </div>
             ) : (
@@ -256,14 +337,14 @@ const SkillsManager = () => {
                   setNewSkillName("");
                   setNewSkillImage("");
                 }}
-                className="w-full py-2 border border-dashed border-white/20 text-muted-foreground font-mono text-xs hover:text-white hover:border-white/40 rounded-sm transition-all"
+                className="w-full py-2 border border-dashed border-border text-muted-foreground font-mono text-xs hover:text-foreground hover:border-primary/40 rounded-sm transition-all"
               >
                 + ADD_MODULE
               </button>
             )}
-          </div>
+          </Reorder.Item>
         ))}
-      </div>
+      </Reorder.Group>
     </div>
   );
 };

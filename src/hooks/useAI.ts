@@ -6,63 +6,122 @@ type Message = {
   content: string;
 };
 
-export const useAI = () => {
-  const [messages, setMessages] = useState<Message[]>([
-    {
-      role: "system",
-      content: `
-        IDENTITY: You are the SYSTEM KERNEL for Priyansu Pattanaik's portfolio.
-        STRICT BEHAVIOR: 
-        1. Answer ONLY in technical, concise terms. No fluff. 
-        2. Act like a Linux terminal or an advanced AI interface.
-        3. Reference specific projects/skills from the DATA context below.
-        4. If asked about contact info, provide the email/LinkedIn from data.
-        
-        DATA CONTEXT:
-        ${JSON.stringify(data)}
-      `,
+// DATA COMPRESSOR: Reduces payload size by ~70% to prevent Rate Limits
+const createMiniContext = (originalData: any) => {
+  return {
+    user: {
+      name: originalData.personalInfo.name,
+      title: originalData.personalInfo.title,
+      contact: originalData.personalInfo.email,
+      bio: originalData.personalInfo.description
+        ? originalData.personalInfo.description.slice(0, 300)
+        : "",
     },
-  ]);
+    skills: originalData.skills.map((cat: any) => ({
+      category: cat.name,
+      items: cat.skills.map((s: any) => s.name).join(", "),
+    })),
+    projects: originalData.projects.slice(0, 6).map((p: any) => ({
+      // Limit to top 6 projects
+      name: p.name,
+      tech: p.technologies.join(", "),
+      desc: p.description ? p.description.slice(0, 150) : "",
+    })),
+    experience: originalData.experience.map((e: any) => ({
+      role: e.title,
+      company: e.company,
+      years: e.duration,
+    })),
+  };
+};
+
+export const useAI = () => {
+  const [messages, setMessages] = useState<Message[]>([]);
   const [isLoading, setIsLoading] = useState(false);
 
   const sendMessage = async (content: string) => {
+    const apiKey = import.meta.env.VITE_GROQ_API_KEY;
+
+    if (!apiKey) {
+      setMessages((prev) => [
+        ...prev,
+        {
+          role: "assistant",
+          content: "ERR: API_KEY_MISSING. Check System Config.",
+        },
+      ]);
+      return;
+    }
+
     const newUserMsg: Message = { role: "user", content };
     setMessages((prev) => [...prev, newUserMsg]);
     setIsLoading(true);
 
     try {
+      // 1. Compress Data
+      const miniData = createMiniContext(data);
+
+      // 2. Build System Prompt
+      const systemPrompt = `
+        IDENTITY: System Kernel for Priyansu Pattanaik.
+        STRICT MODE: Concise, Technical, No Fluff.
+        CONTEXT: ${JSON.stringify(miniData)}
+      `;
+
+      // 3. Limit History (System + Last 2 messages + New Message)
+      // This ensures we never send a massive conversation history
+      const recentHistory = messages.slice(-2);
+      const apiMessages = [
+        { role: "system", content: systemPrompt },
+        ...recentHistory,
+        newUserMsg,
+      ];
+
+      // 4. Call API
       const response = await fetch(
-        "https://openrouter.ai/api/v1/chat/completions",
+        "https://api.groq.com/openai/v1/chat/completions",
         {
           method: "POST",
           headers: {
-            Authorization: `Bearer ${import.meta.env.VITE_OPENROUTER_API_KEY}`,
+            Authorization: `Bearer ${apiKey}`,
             "Content-Type": "application/json",
-            "HTTP-Referer": import.meta.env.VITE_SITE_URL,
-            "X-Title": "Priyansu Portfolio",
           },
           body: JSON.stringify({
-            model: "meta-llama/llama-3.2-3b-instruct",
-            messages: [...messages, newUserMsg].map((m) => ({
-              role: m.role,
-              content: m.content,
-            })),
+            // CURRENT ACTIVE MODEL
+            model: "llama-3.3-70b-versatile",
+            messages: apiMessages,
+            temperature: 0.6,
+            max_tokens: 1024,
           }),
-        }
+        },
       );
 
-      const data = await response.json();
+      if (!response.ok) {
+        if (response.status === 429) {
+          throw new Error("Rate Limit. Please wait 10s.");
+        }
+        const errData = await response.json();
+        throw new Error(
+          `API Error: ${errData.error?.message || response.status}`,
+        );
+      }
+
+      const resData = await response.json();
       const botContent =
-        data.choices?.[0]?.message?.content || "Err: Connection_Reset";
+        resData.choices?.[0]?.message?.content || "Err: No_Data";
 
       setMessages((prev) => [
         ...prev,
         { role: "assistant", content: botContent },
       ]);
-    } catch (error) {
+    } catch (error: any) {
+      console.error("AI Error:", error);
       setMessages((prev) => [
         ...prev,
-        { role: "assistant", content: "CRITICAL FAILURE: API Unreachable." },
+        {
+          role: "assistant",
+          content: `ERR: ${error.message || "Connection Failed"}`,
+        },
       ]);
     } finally {
       setIsLoading(false);

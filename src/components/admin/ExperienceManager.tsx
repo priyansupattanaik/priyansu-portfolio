@@ -1,7 +1,8 @@
 import { useState, useEffect } from "react";
 import { supabase } from "../../lib/supabase";
 import { toast } from "sonner";
-import { Loader2, Save, Trash2, X } from "lucide-react";
+import { Loader2, Save, Trash2, X, GripVertical } from "lucide-react";
+import { Reorder } from "framer-motion";
 
 const ExperienceManager = () => {
   const [experiences, setExperiences] = useState<any[]>([]);
@@ -12,7 +13,7 @@ const ExperienceManager = () => {
     company: "",
     location: "",
     duration: "",
-    description: "", // We handle as string with newlines
+    description: "",
     website_url: "",
     display_order: 0,
   };
@@ -39,7 +40,6 @@ const ExperienceManager = () => {
     setLoading(true);
 
     try {
-      // Split by newline to create array
       const descArray = formData.description
         .split("\n")
         .map((line) => line.trim())
@@ -88,10 +88,32 @@ const ExperienceManager = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  const handleReorder = (newOrder: any[]) => {
+    setExperiences(newOrder);
+  };
+
+  const handleDragEnd = async () => {
+    const updates = experiences.map((exp, index) => ({
+      id: exp.id,
+      display_order: index,
+    }));
+    try {
+      for (const update of updates) {
+        await supabase
+          .from("experience")
+          .update({ display_order: update.display_order })
+          .eq("id", update.id);
+      }
+      toast.success("Order updated");
+    } catch {
+      toast.error("Failed to save order");
+    }
+  };
+
   return (
     <div className="max-w-4xl mx-auto space-y-8">
       <div className="flex items-center justify-between">
-        <h2 className="text-2xl font-mono font-bold text-blue-500">
+        <h2 className="text-2xl font-mono font-bold text-primary">
           {">"} EXPERIENCE_LOGS
         </h2>
         {editingId && (
@@ -100,7 +122,7 @@ const ExperienceManager = () => {
               setEditingId(null);
               setFormData(initialForm);
             }}
-            className="text-xs font-mono text-red-400 flex items-center gap-1 hover:text-red-300"
+            className="text-xs font-mono text-destructive flex items-center gap-1 hover:text-destructive/80"
           >
             <X size={14} /> CANCEL_EDIT
           </button>
@@ -108,7 +130,7 @@ const ExperienceManager = () => {
       </div>
 
       {/* Editor Form */}
-      <div className="bg-black/20 border border-white/10 p-6 rounded-sm">
+      <div className="bg-card border border-border p-6 rounded-sm">
         <form onSubmit={handleSave} className="space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             <div>
@@ -121,7 +143,7 @@ const ExperienceManager = () => {
                 onChange={(e) =>
                   setFormData({ ...formData, title: e.target.value })
                 }
-                className="w-full bg-black/40 border border-white/10 p-2 rounded-sm text-white font-mono text-sm focus:border-blue-500/50 outline-none"
+                className="w-full bg-background border border-border p-2 rounded-sm text-foreground font-mono text-sm focus:border-primary/50 outline-none"
               />
             </div>
             <div>
@@ -134,7 +156,7 @@ const ExperienceManager = () => {
                 onChange={(e) =>
                   setFormData({ ...formData, company: e.target.value })
                 }
-                className="w-full bg-black/40 border border-white/10 p-2 rounded-sm text-white font-mono text-sm focus:border-blue-500/50 outline-none"
+                className="w-full bg-background border border-border p-2 rounded-sm text-foreground font-mono text-sm focus:border-primary/50 outline-none"
               />
             </div>
           </div>
@@ -150,7 +172,7 @@ const ExperienceManager = () => {
                 onChange={(e) =>
                   setFormData({ ...formData, duration: e.target.value })
                 }
-                className="w-full bg-black/40 border border-white/10 p-2 rounded-sm text-white font-mono text-sm focus:border-blue-500/50 outline-none"
+                className="w-full bg-background border border-border p-2 rounded-sm text-foreground font-mono text-sm focus:border-primary/50 outline-none"
                 placeholder="Jan 2024 - Present"
               />
             </div>
@@ -163,23 +185,18 @@ const ExperienceManager = () => {
                 onChange={(e) =>
                   setFormData({ ...formData, location: e.target.value })
                 }
-                className="w-full bg-black/40 border border-white/10 p-2 rounded-sm text-white font-mono text-sm focus:border-blue-500/50 outline-none"
+                className="w-full bg-background border border-border p-2 rounded-sm text-foreground font-mono text-sm focus:border-primary/50 outline-none"
               />
             </div>
             <div>
               <label className="text-xs font-mono text-muted-foreground uppercase">
-                Order (Sort)
+                Order
               </label>
               <input
                 type="number"
+                disabled
                 value={formData.display_order}
-                onChange={(e) =>
-                  setFormData({
-                    ...formData,
-                    display_order: parseInt(e.target.value) || 0,
-                  })
-                }
-                className="w-full bg-black/40 border border-white/10 p-2 rounded-sm text-white font-mono text-sm focus:border-blue-500/50 outline-none"
+                className="w-full bg-muted border border-border p-2 rounded-sm text-muted-foreground font-mono text-sm cursor-not-allowed"
               />
             </div>
           </div>
@@ -195,8 +212,8 @@ const ExperienceManager = () => {
               onChange={(e) =>
                 setFormData({ ...formData, description: e.target.value })
               }
-              className="w-full bg-black/40 border border-white/10 p-2 rounded-sm text-white font-mono text-sm focus:border-blue-500/50 outline-none"
-              placeholder="- Developed frontend UI&#10;- Optimized API calls&#10;- Mentored junior devs"
+              className="w-full bg-background border border-border p-2 rounded-sm text-foreground font-mono text-sm focus:border-primary/50 outline-none"
+              placeholder="- Developed frontend UI&#10;- Optimized API calls"
             />
           </div>
 
@@ -209,14 +226,14 @@ const ExperienceManager = () => {
               onChange={(e) =>
                 setFormData({ ...formData, website_url: e.target.value })
               }
-              className="w-full bg-black/40 border border-white/10 p-2 rounded-sm text-white font-mono text-sm focus:border-blue-500/50 outline-none"
+              className="w-full bg-background border border-border p-2 rounded-sm text-foreground font-mono text-sm focus:border-primary/50 outline-none"
             />
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full bg-blue-600 hover:bg-blue-700 text-white font-mono py-2 rounded-sm flex items-center justify-center gap-2 transition-all disabled:opacity-50"
+            className="w-full bg-primary hover:bg-primary/90 text-primary-foreground font-mono py-2 rounded-sm flex items-center justify-center gap-2 transition-all disabled:opacity-50"
           >
             {loading ? (
               <Loader2 className="animate-spin" size={16} />
@@ -229,14 +246,27 @@ const ExperienceManager = () => {
       </div>
 
       {/* List */}
-      <div className="space-y-4">
+      <Reorder.Group
+        axis="y"
+        values={experiences}
+        onReorder={handleReorder}
+        className="space-y-4"
+      >
         {experiences.map((exp) => (
-          <div
+          <Reorder.Item
             key={exp.id}
-            className="bg-black/20 border border-white/5 p-4 rounded-sm flex items-center justify-between hover:border-white/20 transition-colors group"
+            value={exp}
+            onDragEnd={handleDragEnd}
+            className="bg-card border border-border p-4 rounded-sm flex items-center gap-4 hover:border-primary/30 transition-colors group"
           >
-            <div>
-              <h3 className="text-white font-mono font-bold">{exp.title}</h3>
+            <div className="cursor-grab active:cursor-grabbing text-muted-foreground hover:text-foreground">
+              <GripVertical size={20} />
+            </div>
+
+            <div className="flex-1">
+              <h3 className="text-foreground font-mono font-bold">
+                {exp.title}
+              </h3>
               <p className="text-xs text-muted-foreground font-mono">
                 {exp.company} | {exp.duration}
               </p>
@@ -244,20 +274,20 @@ const ExperienceManager = () => {
             <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
               <button
                 onClick={() => handleEdit(exp)}
-                className="p-2 hover:bg-blue-500/10 text-blue-400 rounded-sm transition-colors"
+                className="p-2 hover:bg-primary/10 text-primary rounded-sm transition-colors"
               >
                 <Save size={16} />
               </button>
               <button
                 onClick={() => handleDelete(exp.id)}
-                className="p-2 hover:bg-red-500/10 text-red-400 rounded-sm transition-colors"
+                className="p-2 hover:bg-destructive/10 text-destructive rounded-sm transition-colors"
               >
                 <Trash2 size={16} />
               </button>
             </div>
-          </div>
+          </Reorder.Item>
         ))}
-      </div>
+      </Reorder.Group>
     </div>
   );
 };

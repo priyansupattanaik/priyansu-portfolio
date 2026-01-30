@@ -29,11 +29,11 @@ const Projects = () => {
           variants={techItem}
           className="flex items-center gap-4 mb-12"
         >
-          <div className="h-px bg-blue-500/30 flex-1" />
-          <h2 className="text-3xl md:text-5xl font-bold font-mono tracking-tighter text-blue-500/80">
-            {">"} ACTIVE_DEPLOYMENTS
+          <div className="h-px bg-primary/30 flex-1" />
+          <h2 className="text-3xl md:text-5xl font-bold font-mono tracking-tighter text-primary/80">
+            {">"} {data.personalInfo.sectionTitles.projects}
           </h2>
-          <div className="h-px bg-blue-500/30 flex-1" />
+          <div className="h-px bg-primary/30 flex-1" />
         </motion.div>
 
         <motion.div
@@ -44,7 +44,11 @@ const Projects = () => {
             <button
               key={cat}
               onClick={() => setActiveCategory(cat)}
-              className={`px-4 py-1.5 rounded-sm font-mono text-xs uppercase tracking-wider border transition-all ${activeCategory === cat ? "bg-blue-500/10 border-blue-500 text-blue-400" : "bg-transparent border-white/10 text-muted-foreground hover:border-white/30"}`}
+              className={`px-4 py-1.5 rounded-sm font-mono text-xs uppercase tracking-wider border transition-all ${
+                activeCategory === cat
+                  ? "bg-primary/10 border-primary text-primary"
+                  : "bg-transparent border-border text-muted-foreground hover:border-primary/30"
+              }`}
             >
               {cat}
             </button>
@@ -64,11 +68,10 @@ const Projects = () => {
                 initial="hidden"
                 animate="show"
                 exit="hidden"
-                className="group border border-white/10 bg-black/40 rounded-sm overflow-hidden hover:border-blue-500/40 transition-colors duration-300 flex flex-col"
+                className="group border border-border bg-card/80 rounded-sm overflow-hidden hover:border-primary/40 transition-colors duration-300 flex flex-col"
               >
-                {/* OPTIMIZATION: Replaced <img> with ProgressiveImage */}
-                <div className="aspect-video relative overflow-hidden border-b border-white/5">
-                  <div className="absolute inset-0 bg-blue-500/5 mix-blend-overlay z-10 pointer-events-none" />
+                <div className="aspect-video relative overflow-hidden border-b border-border">
+                  <div className="absolute inset-0 bg-primary/5 mix-blend-overlay z-10 pointer-events-none" />
 
                   <ProgressiveImage
                     src={project.image}
@@ -79,7 +82,7 @@ const Projects = () => {
                   />
 
                   <div className="absolute top-2 right-2 z-20">
-                    <span className="bg-black/70 backdrop-blur-md border border-white/10 text-[10px] font-mono px-2 py-1 text-white/70 uppercase">
+                    <span className="bg-background/80 backdrop-blur-md border border-border text-[10px] font-mono px-2 py-1 text-muted-foreground uppercase">
                       v1.0.0
                     </span>
                   </div>
@@ -87,7 +90,7 @@ const Projects = () => {
 
                 <div className="p-6 flex flex-col flex-grow">
                   <div className="mb-4">
-                    <h3 className="text-lg font-mono font-bold text-white mb-2 group-hover:text-blue-400 transition-colors">
+                    <h3 className="text-lg font-mono font-bold text-foreground mb-2 group-hover:text-primary transition-colors">
                       {project.name}
                     </h3>
                     <p className="text-sm text-muted-foreground line-clamp-3 font-light leading-relaxed">
@@ -99,19 +102,19 @@ const Projects = () => {
                       {project.technologies.slice(0, 3).map((tech) => (
                         <span
                           key={tech}
-                          className="text-[10px] font-mono px-2 py-1 rounded-sm bg-white/5 border border-white/5 text-white/60"
+                          className="text-[10px] font-mono px-2 py-1 rounded-sm bg-secondary/50 border border-border text-muted-foreground"
                         >
                           {tech}
                         </span>
                       ))}
                     </div>
-                    <div className="flex gap-2 pt-4 border-t border-white/5">
+                    <div className="flex gap-2 pt-4 border-t border-border">
                       {project.liveUrl && (
                         <a
                           href={project.liveUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="flex-1 flex items-center justify-center gap-2 py-2 text-xs font-mono bg-blue-500/10 border border-blue-500/20 text-blue-400 hover:bg-blue-500/20 transition-colors rounded-sm uppercase"
+                          className="flex-1 flex items-center justify-center gap-2 py-2 text-xs font-mono bg-primary/10 border border-primary/20 text-primary hover:bg-primary/20 transition-colors rounded-sm uppercase"
                         >
                           <ExternalLink size={12} /> Live_View
                         </a>
@@ -121,7 +124,7 @@ const Projects = () => {
                           href={project.codeUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="flex-1 flex items-center justify-center gap-2 py-2 text-xs font-mono bg-white/5 border border-white/10 text-white/60 hover:bg-white/10 transition-colors rounded-sm uppercase"
+                          className="flex-1 flex items-center justify-center gap-2 py-2 text-xs font-mono bg-secondary border border-border text-muted-foreground hover:bg-secondary/80 transition-colors rounded-sm uppercase"
                         >
                           <Code size={12} /> Source
                         </a>
