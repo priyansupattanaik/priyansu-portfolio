@@ -68,11 +68,12 @@ const Projects = () => {
                 initial="hidden"
                 animate="show"
                 exit="hidden"
-                // OPTIMIZATION: Faster layout transition for snappy filtering
                 transition={{ duration: 0.3, ease: "easeInOut" }}
-                className="group border border-border bg-card/80 rounded-sm overflow-hidden hover:border-primary/40 transition-colors duration-300 flex flex-col"
+                // FIX: Added 'relative z-10' to ensure the card establishes a proper stacking context
+                className="group border border-border bg-card/80 rounded-sm overflow-hidden hover:border-primary/40 transition-colors duration-300 flex flex-col relative z-10"
               >
                 <div className="aspect-video relative overflow-hidden border-b border-border">
+                  {/* Background overlay */}
                   <div className="absolute inset-0 bg-primary/5 mix-blend-overlay z-10 pointer-events-none" />
 
                   <ProgressiveImage
@@ -90,7 +91,7 @@ const Projects = () => {
                   </div>
                 </div>
 
-                <div className="p-6 flex flex-col flex-grow">
+                <div className="p-6 flex flex-col flex-grow relative">
                   <div className="mb-4">
                     <h3 className="text-lg font-mono font-bold text-foreground mb-2 group-hover:text-primary transition-colors">
                       {project.name}
@@ -110,13 +111,15 @@ const Projects = () => {
                         </span>
                       ))}
                     </div>
-                    <div className="flex gap-2 pt-4 border-t border-border">
+                    {/* FIX: Added 'relative z-20' to the button container to sit above any card animations */}
+                    <div className="flex gap-2 pt-4 border-t border-border relative z-20">
                       {project.liveUrl && (
                         <a
                           href={project.liveUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="flex-1 flex items-center justify-center gap-2 py-2 text-xs font-mono bg-primary/10 border border-primary/20 text-primary hover:bg-primary/20 transition-colors rounded-sm uppercase"
+                          // FIX: Added 'cursor-pointer' and 'relative z-30' to guarantee clickability
+                          className="flex-1 flex items-center justify-center gap-2 py-2 text-xs font-mono bg-primary/10 border border-primary/20 text-primary hover:bg-primary/20 transition-colors rounded-sm uppercase cursor-pointer relative z-30"
                         >
                           <ExternalLink size={12} /> Live_View
                         </a>
@@ -126,7 +129,8 @@ const Projects = () => {
                           href={project.codeUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="flex-1 flex items-center justify-center gap-2 py-2 text-xs font-mono bg-secondary border border-border text-muted-foreground hover:bg-secondary/80 transition-colors rounded-sm uppercase"
+                          // FIX: Added 'cursor-pointer' and 'relative z-30' here as well
+                          className="flex-1 flex items-center justify-center gap-2 py-2 text-xs font-mono bg-secondary border border-border text-muted-foreground hover:bg-secondary/80 transition-colors rounded-sm uppercase cursor-pointer relative z-30"
                         >
                           <Code size={12} /> Source
                         </a>

@@ -6,8 +6,8 @@ import * as random from "maath/random/dist/maath-random.esm";
 const StarField = (props: any) => {
   const ref = useRef<any>();
 
-  // OPTIMIZATION: Reduced from 6000 to 1500.
-  // Mobile devices struggle with high particle counts. 1500 is plenty for a visual effect.
+  // OPTIMIZATION: Reduced particles to 1500 (500 points).
+  // This is significantly lighter for mobile GPUs than the previous 6000.
   const sphere = useMemo(() => {
     return random.inSphere(new Float32Array(1500), { radius: 1.2 });
   }, []);
@@ -31,7 +31,7 @@ const StarField = (props: any) => {
         <PointMaterial
           transparent
           color="#3b82f6"
-          size={0.002} // Slightly larger to compensate for fewer particles
+          size={0.003} // Slightly larger since there are fewer stars
           sizeAttenuation={true}
           depthWrite={false}
         />
@@ -42,17 +42,15 @@ const StarField = (props: any) => {
 
 const ThreeBackground = () => {
   return (
-    <div className="fixed inset-0 z-0 pointer-events-none transition-opacity duration-1000 ease-in-out opacity-100">
+    // FIX: Changed 'fixed' to 'absolute' so it stays ONLY in the Hero section.
+    // FIX: Added 'opacity-30' for a very subtle, low-load effect.
+    <div className="absolute inset-0 z-0 opacity-30 pointer-events-none">
       <Canvas
         camera={{ position: [0, 0, 1] }}
-        dpr={[1, 2]} // Cap pixel ratio for performance
-        gl={{
-          antialias: false, // OFF: Crisp edges not needed for stars, saves GPU
-          stencil: false, // OFF: Saves memory
-          depth: false, // OFF: Not needed for simple 2D layering
-          powerPreference: "default", // Balanced power mode (prevents throttling)
-        }}
-        resize={{ debounce: 0, scroll: false }}
+        // OPTIMIZATION: Cap pixel ratio at 1.5 to prevent lag on high-res screens
+        dpr={[1, 1.5]}
+        // OPTIMIZATION: Disable antialiasing for raw performance
+        gl={{ antialias: false, powerPreference: "high-performance" }}
       >
         <StarField />
       </Canvas>
