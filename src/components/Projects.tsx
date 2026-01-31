@@ -68,6 +68,8 @@ const Projects = () => {
                 initial="hidden"
                 animate="show"
                 exit="hidden"
+                // OPTIMIZATION: Faster layout transition for snappy filtering
+                transition={{ duration: 0.3, ease: "easeInOut" }}
                 className="group border border-border bg-card/80 rounded-sm overflow-hidden hover:border-primary/40 transition-colors duration-300 flex flex-col"
               >
                 <div className="aspect-video relative overflow-hidden border-b border-border">

@@ -6,9 +6,10 @@ import * as random from "maath/random/dist/maath-random.esm";
 const StarField = (props: any) => {
   const ref = useRef<any>();
 
-  // Buffer optimized to 6000 particles (divisible by 3)
+  // OPTIMIZATION: Reduced from 6000 to 1500.
+  // Mobile devices struggle with high particle counts. 1500 is plenty for a visual effect.
   const sphere = useMemo(() => {
-    return random.inSphere(new Float32Array(6000), { radius: 1 });
+    return random.inSphere(new Float32Array(1500), { radius: 1.2 });
   }, []);
 
   useFrame((state, delta) => {
@@ -30,7 +31,7 @@ const StarField = (props: any) => {
         <PointMaterial
           transparent
           color="#3b82f6"
-          size={0.001}
+          size={0.002} // Slightly larger to compensate for fewer particles
           sizeAttenuation={true}
           depthWrite={false}
         />
@@ -41,18 +42,16 @@ const StarField = (props: any) => {
 
 const ThreeBackground = () => {
   return (
-    <div className="fixed inset-0 z-0 pointer-events-none">
+    <div className="fixed inset-0 z-0 pointer-events-none transition-opacity duration-1000 ease-in-out opacity-100">
       <Canvas
         camera={{ position: [0, 0, 1] }}
-        // Optimization: Cap Pixel Ratio at 2 (prevents overheating on 3x/4x screens)
-        dpr={[1, 2]}
-        // Optimization: Low power mode preference for battery saving
+        dpr={[1, 2]} // Cap pixel ratio for performance
         gl={{
-          powerPreference: "high-performance",
-          alpha: true,
-          antialias: false,
+          antialias: false, // OFF: Crisp edges not needed for stars, saves GPU
+          stencil: false, // OFF: Saves memory
+          depth: false, // OFF: Not needed for simple 2D layering
+          powerPreference: "default", // Balanced power mode (prevents throttling)
         }}
-        // Optimization: Disable resize observer for static background
         resize={{ debounce: 0, scroll: false }}
       >
         <StarField />

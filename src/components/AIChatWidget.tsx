@@ -28,9 +28,11 @@ const AIChatWidget = () => {
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            initial={{ opacity: 0, y: 20, scale: 0.95 }}
-            animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={{ opacity: 0, y: 20, scale: 0.95 }}
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 20 }}
+            // OPTIMIZATION: Matches the global "snappy" feel of the site
+            transition={{ duration: 0.3, ease: [0.25, 0.1, 0.25, 1] }}
             className="mb-4 w-[90vw] md:w-[400px] h-[500px] bg-card/95 backdrop-blur-xl border border-border rounded-lg shadow-2xl flex flex-col overflow-hidden"
           >
             {/* Header */}

@@ -8,14 +8,35 @@ const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
 
-  // Detect scroll to add glass effect
+  // Optimized Scroll Listener
   useEffect(() => {
     const handleScroll = () => {
-      setScrolled(window.scrollY > 20);
+      if (window.scrollY > 20 && !scrolled) setScrolled(true);
+      if (window.scrollY <= 20 && scrolled) setScrolled(false);
     };
-    window.addEventListener("scroll", handleScroll);
+    window.addEventListener("scroll", handleScroll, { passive: true });
     return () => window.removeEventListener("scroll", handleScroll);
-  }, []);
+  }, [scrolled]);
+
+  // FIX: Custom Scroll Handler to account for Fixed Navbar
+  const handleNavClick = (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    id: string,
+  ) => {
+    e.preventDefault(); // Prevent default anchor jump
+    const element = document.getElementById(id);
+    if (element) {
+      const headerOffset = 80; // Height of your Navbar
+      const elementPosition = element.getBoundingClientRect().top;
+      const offsetPosition = elementPosition + window.scrollY - headerOffset;
+
+      window.scrollTo({
+        top: offsetPosition,
+        behavior: "smooth",
+      });
+      setIsOpen(false); // Close mobile menu after clicking
+    }
+  };
 
   return (
     <nav
@@ -31,6 +52,7 @@ const Navbar = () => {
           <div className="flex-shrink-0 z-50">
             <a
               href="#"
+              onClick={(e) => handleNavClick(e, "home")}
               className="text-2xl font-bold tracking-tighter bg-clip-text text-transparent bg-gradient-to-r from-foreground to-foreground/70"
             >
               {data.personalInfo.name.split(" ")[0]}
@@ -45,7 +67,8 @@ const Navbar = () => {
                 <a
                   key={section.id}
                   href={`#${section.id}`}
-                  className="px-4 py-2 rounded-full text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-secondary/50 transition-all duration-200"
+                  onClick={(e) => handleNavClick(e, section.id)}
+                  className="px-4 py-2 rounded-full text-sm font-medium text-muted-foreground hover:text-foreground hover:bg-secondary/50 transition-all duration-200 cursor-pointer"
                 >
                   {section.title}
                 </a>
@@ -74,21 +97,22 @@ const Navbar = () => {
       <AnimatePresence>
         {isOpen && (
           <motion.div
-            initial={{ opacity: 0, height: 0 }}
-            animate={{ opacity: 1, height: "100vh" }}
-            exit={{ opacity: 0, height: 0 }}
-            className="fixed inset-0 top-0 bg-background z-40 md:hidden pt-24 px-4"
+            initial={{ opacity: 0, y: -20 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -20 }}
+            transition={{ duration: 0.2 }}
+            className="fixed inset-0 top-0 bg-background/95 backdrop-blur-xl z-40 md:hidden pt-24 px-4 h-screen"
           >
             <div className="flex flex-col space-y-4">
               {data.sections.map((section, idx) => (
                 <motion.a
                   initial={{ opacity: 0, x: -20 }}
                   animate={{ opacity: 1, x: 0 }}
-                  transition={{ delay: idx * 0.1 }}
+                  transition={{ delay: idx * 0.05 }}
                   key={section.id}
                   href={`#${section.id}`}
-                  onClick={() => setIsOpen(false)}
-                  className="text-2xl font-bold text-foreground/80 hover:text-blue-500 py-4 border-b border-white/5"
+                  onClick={(e) => handleNavClick(e as any, section.id)}
+                  className="text-2xl font-bold text-foreground/80 hover:text-blue-500 py-4 border-b border-white/5 cursor-pointer"
                 >
                   {section.title}
                 </motion.a>
