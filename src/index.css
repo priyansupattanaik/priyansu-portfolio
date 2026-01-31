@@ -4,7 +4,7 @@
 
 @layer base {
   :root {
-    --background: 240 10% 3.9%; /* Start in Dark Mode by default for this theme */
+    --background: 240 10% 3.9%; /* Start in Dark Mode by default */
     --foreground: 0 0% 98%;
 
     --card: 240 10% 3.9%;
@@ -22,7 +22,7 @@
     --muted: 240 3.7% 15.9%;
     --muted-foreground: 240 5% 64.9%;
 
-    --accent: 211 100% 50%; /* Default Blue */
+    --accent: 211 100% 50%;
     --accent-foreground: 0 0% 98%;
 
     --destructive: 0 62.8% 30.6%;
@@ -56,13 +56,16 @@
     --input: 240 5.9% 90%;
     --ring: 240 10% 3.9%;
   }
-}
 
-@layer base {
-  * {
-    @apply border-border;
+  html {
+    scroll-behavior: smooth;
   }
+
   body {
+    /* Optimization: Improves font clarity and rendering performance */
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
     @apply bg-background text-foreground;
   }
 }
@@ -74,5 +77,11 @@
   .no-scrollbar {
     -ms-overflow-style: none;
     scrollbar-width: none;
+  }
+
+  /* Optimization: Prevents layout shifts for lazy loaded sections */
+  .content-visibility-auto {
+    content-visibility: auto;
+    contain-intrinsic-size: 1px 500px; /* Estimate section height */
   }
 }

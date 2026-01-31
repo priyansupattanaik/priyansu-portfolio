@@ -1,17 +1,12 @@
 import React from "react";
 import {
-  BookOpen,
-  Code,
   Database,
-  GitGraphIcon,
   Link,
   Linkedin,
   Mail,
   Monitor,
   Paintbrush,
-  SunMedium,
   Video,
-  Award, // Added for Certifications
 } from "lucide-react";
 
 export type SectionType = {
@@ -28,18 +23,18 @@ export type SkillCategory = {
 
 export type Skill = {
   name: string;
-  image: string; // URL to the skill's image
+  image: string;
 };
 
 export type Project = {
   id: string;
   name: string;
   description: string;
-  image: string; // URL to project image
-  liveUrl?: string; // Optional URL to live project
-  codeUrl?: string; // Optional URL to code repository
+  image: string;
+  liveUrl?: string;
+  codeUrl?: string;
   technologies: string[];
-  category: string; // Added for filtering
+  category: string;
 };
 
 export type Experience = {
@@ -53,7 +48,6 @@ export type Experience = {
   website?: string;
 };
 
-// Updated to match the Component
 export type Certification = {
   id: string;
   title: string;
@@ -70,7 +64,6 @@ export type SocialLink = {
   icon: React.ReactNode;
 };
 
-// Replace with your actual data
 const data = {
   personalInfo: {
     name: "Priyansu Pattanaik",
@@ -87,7 +80,7 @@ const data = {
     { id: "skills", title: "Skills" },
     { id: "experience", title: "Experience" },
     { id: "projects", title: "Projects" },
-    { id: "certifications", title: "Certifications" }, // Added to Navbar
+    { id: "certifications", title: "Certifications" },
   ],
 
   certifications: [

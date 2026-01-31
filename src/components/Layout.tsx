@@ -1,6 +1,5 @@
 import React, { ReactNode } from "react";
 import Navbar from "./Navbar";
-import StatusFooter from "./StatusFooter"; // Changed from Footer
 
 interface LayoutProps {
   children: ReactNode;
@@ -24,8 +23,6 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
       <main className="relative flex-grow w-full overflow-x-hidden pt-20">
         {children}
       </main>
-
-      <StatusFooter />
     </div>
   );
 };

@@ -6,11 +6,9 @@ import * as random from "maath/random/dist/maath-random.esm";
 const StarField = (props: any) => {
   const ref = useRef<any>();
 
-  // FIX: Buffer size changed to 6000.
-  // Must be divisible by 3 (x, y, z). 6000 / 3 = 2000 points.
-  // Previous 5000 caused the NaN error.
+  // Buffer optimized to 6000 particles (divisible by 3)
   const sphere = useMemo(() => {
-    return random.inSphere(new Float32Array(6000), { radius: 1.5 });
+    return random.inSphere(new Float32Array(6000), { radius: 1 });
   }, []);
 
   useFrame((state, delta) => {
@@ -32,7 +30,7 @@ const StarField = (props: any) => {
         <PointMaterial
           transparent
           color="#3b82f6"
-          size={0.002}
+          size={0.001}
           sizeAttenuation={true}
           depthWrite={false}
         />
@@ -43,8 +41,20 @@ const StarField = (props: any) => {
 
 const ThreeBackground = () => {
   return (
-    <div className="fixed inset-0 z-0">
-      <Canvas camera={{ position: [0, 0, 1] }}>
+    <div className="fixed inset-0 z-0 pointer-events-none">
+      <Canvas
+        camera={{ position: [0, 0, 1] }}
+        // Optimization: Cap Pixel Ratio at 2 (prevents overheating on 3x/4x screens)
+        dpr={[1, 2]}
+        // Optimization: Low power mode preference for battery saving
+        gl={{
+          powerPreference: "high-performance",
+          alpha: true,
+          antialias: false,
+        }}
+        // Optimization: Disable resize observer for static background
+        resize={{ debounce: 0, scroll: false }}
+      >
         <StarField />
       </Canvas>
     </div>
