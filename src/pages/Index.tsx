@@ -10,9 +10,7 @@ const Experience = lazy(() => import("../components/Experience"));
 const Certifications = lazy(() => import("../components/Certifications"));
 const Footer = lazy(() => import("../components/Footer"));
 const ScrollToTop = lazy(() => import("../components/ScrollToTop"));
-const Playground = lazy(() => import("../components/Playground"));
-// FIX: Restoring the AI Chatbot Widget (Terminal Feature)
-const AIChatWidget = lazy(() => import("../components/AIChatWidget"));
+
 
 const SectionLoader = () => (
   <div className="w-full h-24 flex items-center justify-center">
@@ -36,15 +34,11 @@ const Index = () => {
         <Experience />
         <Projects />
         <Certifications />
-        <Playground />
         <Footer />
         <ScrollToTop />
       </Suspense>
 
-      {/* Terminal/Chatbot Widget - Loaded independently to ensure visibility */}
-      <Suspense fallback={null}>
-        <AIChatWidget />
-      </Suspense>
+
     </Layout>
   );
 };

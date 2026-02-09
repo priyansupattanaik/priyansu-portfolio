@@ -1,7 +1,7 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
-import { componentTagger } from "lovable-tagger";
+
 import viteCompression from "vite-plugin-compression";
 import { VitePWA } from "vite-plugin-pwa";
 
@@ -12,7 +12,7 @@ export default defineConfig(({ mode }) => ({
   },
   plugins: [
     react(),
-    mode === "development" && componentTagger(),
+
     viteCompression({
       verbose: true,
       disable: false,
@@ -107,7 +107,6 @@ export default defineConfig(({ mode }) => ({
             "tailwind-merge",
           ],
           "vendor-animation": ["framer-motion"],
-          "vendor-3d": ["three", "@react-three/fiber", "@react-three/drei"],
           "vendor-supabase": ["@supabase/supabase-js", "@tanstack/react-query"],
         },
       },

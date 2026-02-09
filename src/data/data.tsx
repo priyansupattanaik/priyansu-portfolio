@@ -72,6 +72,7 @@ const data = {
       "I’m Priyansu Pattanaik, a passionate tech enthusiast and creative problem-solver, building innovative solutions.",
     resumeUrl: "/resume/Priyansu.pdf",
     profileImage: "/profile-image/me.JPG",
+    email: "priyansupattanaikwork@gmail.com",
   },
 
   sections: [

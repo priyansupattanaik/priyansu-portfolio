@@ -3,7 +3,7 @@ import { Routes, Route, BrowserRouter, useLocation } from "react-router-dom";
 import { Toaster } from "./components/ui/sonner";
 import { TooltipProvider } from "./components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { Loader2 } from "lucide-react";
+import Loader from "./components/ui/Loader";
 
 // Lazy Load Pages
 const Index = lazy(() => import("./pages/Index"));
@@ -24,13 +24,8 @@ const queryClient = new QueryClient({
 });
 
 const PageLoader = () => (
-  <div className="min-h-screen bg-background flex items-center justify-center">
-    <div className="flex flex-col items-center gap-4">
-      <Loader2 className="h-10 w-10 animate-spin text-primary" />
-      <p className="font-mono text-sm text-muted-foreground animate-pulse">
-        INITIALIZING_SYSTEM...
-      </p>
-    </div>
+  <div className="min-h-screen flex items-center justify-center bg-background">
+    <Loader />
   </div>
 );
 

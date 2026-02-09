@@ -1,12 +1,12 @@
-import { Suspense, lazy } from "react";
+import { useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
-import { ArrowDown, Terminal } from "lucide-react";
+import { ArrowDown } from "lucide-react";
 import { usePortfolio } from "../hooks/usePortfolio";
 import defaultData from "../data/data"; // Direct import for instant render
 import { techContainer, techItem } from "../utils/tech-animations";
 
 // LAZY LOAD 3D: Removes 'three.js' from the initial bundle (~500KB saved)
-const ThreeBackground = lazy(() => import("./ui/ThreeBackground"));
+import { Component as EtheralShadow } from "./ui/etheral-shadow";
 
 const Home = () => {
   const { data } = usePortfolio(); // We ignore isLoading to prevent blocking
@@ -26,10 +26,14 @@ const Home = () => {
       // Added a dark gradient fallback so the screen is never white while 3D loads
       className="relative min-h-screen flex items-center justify-center overflow-hidden bg-background bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-slate-900/20 via-[#0a0a0a] to-[#0a0a0a] px-4"
     >
-      {/* Layer 0: 3D Engine (Lazy Loaded) */}
-      <Suspense fallback={null}>
-        <ThreeBackground />
-      </Suspense>
+      {/* Layer 0: Etheral Background */}
+        <EtheralShadow
+          color="rgba(255, 255, 255, 0.5)" 
+          animation={{ scale: 100, speed: 50 }}
+          noise={{ opacity: 0.2, scale: 1.2 }}
+          sizing="fill"
+          className="absolute inset-0 z-0"
+        />
 
       {/* Layer 1: Data Presentation (Renders Instantly) */}
       <motion.div
@@ -39,12 +43,7 @@ const Home = () => {
         style={{ y }}
         className="relative z-10 max-w-4xl mx-auto text-center flex flex-col items-center"
       >
-        <motion.div variants={techItem} className="mb-6">
-          <div className="inline-flex items-center gap-2 py-1 px-4 rounded-sm bg-blue-500/10 border border-blue-500/20 text-xs font-mono text-blue-500 tracking-widest uppercase">
-            <Terminal size={12} />
-            <span>System Online</span>
-          </div>
-        </motion.div>
+
 
         <motion.h1
           variants={techItem}
@@ -70,7 +69,7 @@ const Home = () => {
             href="#projects"
             className="px-8 py-3 bg-foreground text-background rounded-sm font-mono text-sm hover:opacity-90 transition-opacity flex items-center justify-center gap-2"
           >
-            ./view_projects.sh
+            View Projects
           </a>
           <a
             href={displayData.personalInfo.resumeUrl}
@@ -78,7 +77,7 @@ const Home = () => {
             rel="noopener noreferrer"
             className="px-8 py-3 bg-transparent border border-foreground/20 text-foreground rounded-sm font-mono text-sm hover:bg-foreground/5 transition-colors flex items-center justify-center gap-2"
           >
-            ./download_cv.pdf
+            Download CV
           </a>
         </motion.div>
       </motion.div>
