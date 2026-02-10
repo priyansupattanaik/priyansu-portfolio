@@ -49,6 +49,18 @@ const StyledWrapper = styled.div`
     -moz-transform: translate3d(0, 0, 0);
   }
 
+  @media (max-width: 768px) {
+    .content-circle {
+      transform: scale(0.5) translate3d(0, 0, 0);
+    }
+  }
+
+  @media (max-width: 480px) {
+    .content-circle {
+      transform: scale(0.4) translate3d(0, 0, 0);
+    }
+  }
+
   .content-circle:before {
     content: "";
     position: absolute;

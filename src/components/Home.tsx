@@ -1,9 +1,9 @@
-import { useRef } from "react";
 import { motion, useScroll, useTransform } from "framer-motion";
 import { ArrowDown } from "lucide-react";
 import { usePortfolio } from "../hooks/usePortfolio";
 import defaultData from "../data/data"; // Direct import for instant render
 import { techContainer, techItem } from "../utils/tech-animations";
+import { useScrollTo } from "../hooks/useScrollTo";
 
 // LAZY LOAD 3D: Removes 'three.js' from the initial bundle (~500KB saved)
 import { Component as EtheralShadow } from "./ui/etheral-shadow";
@@ -11,6 +11,8 @@ import { Component as EtheralShadow } from "./ui/etheral-shadow";
 const Home = () => {
   const { data } = usePortfolio(); // We ignore isLoading to prevent blocking
   const { scrollY } = useScroll();
+  const scrollTo = useScrollTo();
+  
   const y = useTransform(scrollY, [0, 500], [0, 200]);
   const opacity = useTransform(scrollY, [0, 300], [1, 0]);
 
@@ -19,6 +21,16 @@ const Home = () => {
   const displayData = data || defaultData;
   const nameParts = displayData.personalInfo.name.split(" ");
   const firstName = nameParts[0];
+
+  const handleScrollToProjects = (e: React.MouseEvent) => {
+    e.preventDefault();
+    scrollTo("projects");
+  };
+
+  const handleScrollToAbout = (e: React.MouseEvent) => {
+    e.preventDefault();
+    scrollTo("about");
+  };
 
   return (
     <section
@@ -47,37 +59,38 @@ const Home = () => {
 
         <motion.h1
           variants={techItem}
-          className="text-5xl sm:text-7xl md:text-9xl font-bold tracking-tighter mb-6 text-foreground"
+          className="text-[clamp(3.5rem,12vw,9rem)] font-display font-bold italic tracking-tighter mb-4 text-foreground leading-[0.9]"
         >
           {firstName}
-          <span className="text-blue-500">.</span>
+          <span className="text-primary">.</span>
         </motion.h1>
 
         <motion.h2
           variants={techItem}
-          className="text-xl sm:text-2xl md:text-3xl text-muted-foreground font-light mb-8 tracking-wide uppercase"
+          className="text-lg sm:text-xl md:text-2xl text-muted-foreground font-sans font-light mb-10 tracking-[0.2em] uppercase"
         >
           {displayData.personalInfo.title}{" "}
-          <span className="text-blue-500/50">//</span> Developer
+          <span className="text-secondary-foreground/50 mx-2">—</span> Developer
         </motion.h2>
 
         <motion.div
           variants={techItem}
-          className="flex flex-col sm:flex-row gap-4 w-full sm:w-auto px-6 sm:px-0"
+          className="flex flex-col sm:flex-row gap-5 w-full sm:w-auto px-6 sm:px-0"
         >
           <a
             href="#projects"
-            className="px-8 py-3 bg-foreground text-background rounded-sm font-mono text-sm hover:opacity-90 transition-opacity flex items-center justify-center gap-2"
+            onClick={handleScrollToProjects}
+            className="px-10 py-3.5 bg-foreground text-background rounded-full font-sans font-medium text-sm hover:opacity-90 transition-all shadow-lg shadow-foreground/10 hover:shadow-foreground/20 flex items-center justify-center gap-2"
           >
-            View Projects
+            View Work
           </a>
           <a
             href={displayData.personalInfo.resumeUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="px-8 py-3 bg-transparent border border-foreground/20 text-foreground rounded-sm font-mono text-sm hover:bg-foreground/5 transition-colors flex items-center justify-center gap-2"
+            className="px-10 py-3.5 bg-transparent border border-foreground/20 text-foreground rounded-full font-sans font-medium text-sm hover:bg-foreground/5 transition-all flex items-center justify-center gap-2 backdrop-blur-sm"
           >
-            Download CV
+            Resume
           </a>
         </motion.div>
       </motion.div>
@@ -85,10 +98,11 @@ const Home = () => {
       {/* Scroll Indicator */}
       <motion.a
         href="#about"
+        onClick={handleScrollToAbout}
         style={{ opacity }}
         animate={{ y: [0, 5, 0] }}
         transition={{ duration: 1.5, repeat: Infinity, ease: "linear" }}
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 p-2 text-foreground/20"
+        className="absolute bottom-8 left-1/2 -translate-x-1/2 p-2 text-foreground/20 cursor-pointer"
       >
         <ArrowDown className="w-5 h-5" />
       </motion.a>

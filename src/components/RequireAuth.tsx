@@ -22,6 +22,19 @@ const RequireAuth = ({ children }: { children: JSX.Element }) => {
     };
 
     checkAuth();
+
+    // Set up real-time listener for auth changes
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
+      if (!session) {
+        setAuthenticated(false);
+        navigate("/login");
+      } else {
+        setAuthenticated(true);
+      }
+      setLoading(false);
+    });
+
+    return () => subscription.unsubscribe();
   }, [navigate]);
 
   if (loading) {

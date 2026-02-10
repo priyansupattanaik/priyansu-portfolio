@@ -19,12 +19,12 @@ interface SidebarProps {
 }
 
 const menuItems = [
-  { id: "profile", label: "PROFILE_CONFIG", icon: User },
-  { id: "projects", label: "PROJECT_Repo", icon: Code },
-  { id: "experience", label: "EXP_LOGS", icon: Briefcase },
-  { id: "skills", label: "SYS_MODULES", icon: Cpu },
-  { id: "certifications", label: "CERT_KEYS", icon: Award },
-  { id: "socials", label: "NET_LINKS", icon: Share2 },
+  { id: "profile", label: "Profile", icon: User },
+  { id: "projects", label: "Projects", icon: Code },
+  { id: "experience", label: "Experience", icon: Briefcase },
+  { id: "skills", label: "Skills", icon: Cpu },
+  { id: "certifications", label: "Certifications", icon: Award },
+  { id: "socials", label: "Socials", icon: Share2 },
 ];
 
 const Sidebar = ({
@@ -39,7 +39,7 @@ const Sidebar = ({
       {/* Mobile Overlay */}
       {isOpen && (
         <div
-          className="fixed inset-0 bg-black/80 z-40 md:hidden backdrop-blur-sm"
+          className="fixed inset-0 bg-black/60 z-40 md:hidden backdrop-blur-sm transition-opacity"
           onClick={onClose}
         />
       )}
@@ -47,26 +47,33 @@ const Sidebar = ({
       {/* Sidebar Container */}
       <aside
         className={`
-          fixed top-0 left-0 z-50 h-[100dvh] w-64 bg-black/90 border-r border-white/10 flex flex-col backdrop-blur-md transition-transform duration-300 ease-in-out
+          fixed top-0 left-0 z-50 h-[100dvh] w-64 max-w-[85vw] 
+          bg-background/95 backdrop-blur-xl border-r border-border/40 
+          flex flex-col transition-transform duration-300 ease-out shadow-2xl
           ${isOpen ? "translate-x-0" : "-translate-x-full"} 
           md:translate-x-0
         `}
       >
-        <div className="p-6 border-b border-white/10 flex items-center justify-between text-blue-500">
+        <div className="p-6 border-b border-border/40 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <Terminal size={24} />
-            <h1 className="font-mono font-bold tracking-wider">ADMIN_ROOT</h1>
+            <div className="p-2 bg-primary/10 rounded-lg">
+              <Terminal size={20} className="text-primary" />
+            </div>
+            <h1 className="font-bold text-lg tracking-tight">Admin<span className="text-primary">Panel</span></h1>
           </div>
           {/* Close Button (Mobile Only) */}
           <button
             onClick={onClose}
-            className="md:hidden text-white/50 hover:text-white"
+            className="md:hidden text-muted-foreground hover:text-foreground transition-colors"
           >
             <X size={20} />
           </button>
         </div>
 
-        <nav className="flex-1 p-4 space-y-2 overflow-y-auto">
+        <nav className="flex-1 p-4 space-y-1 overflow-y-auto">
+          <div className="text-xs font-semibold text-muted-foreground mb-4 px-2 uppercase tracking-wider">
+            Menu
+          </div>
           {menuItems.map((item) => (
             <button
               key={item.id}
@@ -74,24 +81,30 @@ const Sidebar = ({
                 setActiveTab(item.id);
                 onClose(); // Close sidebar on selection (mobile)
               }}
-              className={`w-full flex items-center gap-3 px-4 py-3 rounded-sm font-mono text-sm transition-all ${
+              className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-lg text-sm font-medium transition-all duration-200 group ${
                 activeTab === item.id
-                  ? "bg-blue-500/10 text-blue-400 border border-blue-500/20"
-                  : "text-muted-foreground hover:bg-white/5 hover:text-white"
+                  ? "bg-primary text-primary-foreground shadow-md shadow-primary/20"
+                  : "text-muted-foreground hover:bg-secondary hover:text-foreground"
               }`}
             >
-              <item.icon size={16} />
+              <item.icon 
+                size={18} 
+                className={`transition-colors ${
+                  activeTab === item.id ? "text-primary-foreground" : "text-muted-foreground group-hover:text-foreground"
+                }`}
+              />
               {item.label}
             </button>
           ))}
         </nav>
 
-        <div className="p-4 border-t border-white/10">
+        <div className="p-4 border-t border-border/40">
           <button
             onClick={onLogout}
-            className="w-full flex items-center gap-2 px-4 py-3 text-red-400 hover:bg-red-500/10 rounded-sm font-mono text-sm transition-colors border border-transparent hover:border-red-500/20"
+            className="w-full flex items-center gap-3 px-3 py-2.5 text-destructive hover:bg-destructive/10 hover:text-destructive rounded-lg text-sm font-medium transition-colors"
           >
-            <LogOut size={16} /> TERMINATE
+            <LogOut size={18} /> 
+            Sign Out
           </button>
         </div>
       </aside>

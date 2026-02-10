@@ -11,7 +11,7 @@ export const techContainer = {
   },
 };
 
-export const techItem = {
+export const techItem: any = {
   hidden: {
     y: 15, // Reduced distance (less pixel travel = smoother)
     opacity: 0,

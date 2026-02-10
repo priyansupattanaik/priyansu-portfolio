@@ -82,9 +82,8 @@ const Footer = () => {
           viewport={{ once: true }}
           className="flex items-center gap-3 mb-12 text-muted-foreground"
         >
-          <Terminal size={14} className="text-primary" />
-          <span className="text-xs font-mono tracking-[0.2em] uppercase">
-            End_ of_ Line
+          <span className="text-2xl font-display italic font-bold text-foreground">
+            {data.personalInfo.name}
           </span>
         </motion.div>
 
@@ -106,52 +105,42 @@ const Footer = () => {
                 variants={itemVariants}
                 whileHover={{ scale: 1.05, y: -2 }}
                 whileTap={{ scale: 0.95 }}
-                className="group relative flex items-center justify-center p-3 rounded-lg border border-border bg-card/50 hover:bg-card hover:border-primary/50 text-muted-foreground hover:text-primary transition-all duration-300 w-12 h-12"
+                className="group relative flex items-center justify-center p-3 rounded-full border border-border bg-card/50 hover:bg-card hover:border-primary/50 text-muted-foreground hover:text-primary transition-all duration-300 w-12 h-12"
                 aria-label={link.platform}
               >
                 <span className="relative z-10">{getIcon(link.platform)}</span>
 
                 {/* Tooltip */}
-                <span className="absolute -top-10 left-1/2 -translate-x-1/2 px-2 py-1 bg-primary text-primary-foreground text-[10px] font-mono rounded opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap">
+                <span className="absolute -top-10 left-1/2 -translate-x-1/2 px-3 py-1 bg-primary text-primary-foreground text-xs font-sans font-medium rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap shadow-lg">
                   {link.name}
                 </span>
 
                 {/* Glow */}
-                <span className="absolute inset-0 rounded-lg bg-primary/5 opacity-0 group-hover:opacity-100 transition-opacity blur-md" />
+                <span className="absolute inset-0 rounded-full bg-primary/5 opacity-0 group-hover:opacity-100 transition-opacity blur-md" />
               </motion.a>
             ))
           ) : (
-            <div className="text-muted-foreground font-mono text-xs">
-              // NO_CONNECTION_ESTABLISHED
+            <div className="text-muted-foreground font-sans text-sm">
+              No connections available
             </div>
           )}
         </motion.div>
 
         {/* Footer Bottom Bar */}
-        <div className="w-full max-w-2xl flex flex-col md:flex-row items-center justify-between gap-6 pt-8 border-t border-border/40 text-[10px] md:text-xs font-mono text-muted-foreground/60">
+        <div className="w-full max-w-2xl flex flex-col md:flex-row items-center justify-between gap-6 pt-8 border-t border-border/40 text-[10px] md:text-xs font-sans font-medium text-muted-foreground/60">
           <div className="flex items-center gap-4">
-            <div className="flex items-center gap-2">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-green-500 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-green-500"></span>
-              </span>
-              <span className="font-semibold text-muted-foreground">
-                SYSTEM ONLINE
-              </span>
-            </div>
-            <span>|</span>
             <p>
-              © {new Date().getFullYear()} {data.personalInfo.name}
+              © {new Date().getFullYear()} {data.personalInfo.name}. All rights reserved.
             </p>
           </div>
 
           <button
             onClick={scrollToTop}
-            className="group flex items-center gap-2 px-3 py-1.5 rounded-full bg-secondary/50 hover:bg-primary/10 hover:text-primary transition-all duration-300"
+            className="group flex items-center gap-2 px-4 py-2 rounded-full bg-secondary/50 hover:bg-primary/10 hover:text-primary transition-all duration-300"
           >
-            <span>SCROLL_UP</span>
+            <span className="tracking-wide">Scroll to Top</span>
             <ChevronUp
-              size={12}
+              size={14}
               className="group-hover:-translate-y-0.5 transition-transform duration-300"
             />
           </button>

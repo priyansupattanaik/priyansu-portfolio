@@ -73,6 +73,13 @@ const data = {
     resumeUrl: "/resume/Priyansu.pdf",
     profileImage: "/profile-image/me.JPG",
     email: "priyansupattanaikwork@gmail.com",
+    sectionTitles: {
+      projects: "PROJECT_Repo",
+      experience: "EXP_LOGS",
+      skills: "SYS_MODULES",
+      certifications: "CERT_KEYS",
+      contact: "NET_LINKS",
+    },
   },
 
   sections: [
