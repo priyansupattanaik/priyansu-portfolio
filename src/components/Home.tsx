@@ -5,8 +5,8 @@ import defaultData from "../data/data"; // Direct import for instant render
 import { techContainer, techItem } from "../utils/tech-animations";
 import { useScrollTo } from "../hooks/useScrollTo";
 
-// LAZY LOAD 3D: Removes 'three.js' from the initial bundle (~500KB saved)
-import { Component as EtheralShadow } from "./ui/etheral-shadow";
+// LAZY LOAD: Interactive Raycast animated background via UnicornStudio
+import { Component as RaycastBackground } from "./ui/raycast-animated-background";
 
 const Home = () => {
   const { data } = usePortfolio(); // We ignore isLoading to prevent blocking
@@ -35,17 +35,12 @@ const Home = () => {
   return (
     <section
       id="home"
-      // Added a dark gradient fallback so the screen is never white while 3D loads
-      className="relative min-h-screen flex items-center justify-center overflow-hidden bg-background bg-[radial-gradient(ellipse_at_center,_var(--tw-gradient-stops))] from-slate-900/20 via-[#0a0a0a] to-[#0a0a0a] px-4"
+      className="relative min-h-screen flex items-center justify-center overflow-hidden bg-transparent px-4"
     >
-      {/* Layer 0: Etheral Background */}
-        <EtheralShadow
-          color="rgba(255, 255, 255, 0.5)" 
-          animation={{ scale: 100, speed: 50 }}
-          noise={{ opacity: 0.2, scale: 1.2 }}
-          sizing="fill"
-          className="absolute inset-0 z-0"
-        />
+      {/* Layer 0: Raycast Animated Background (Inverted in light mode to turn black background white while preserving red lines) */}
+      <div className="absolute inset-0 z-0 pointer-events-auto [filter:invert(1)_hue-rotate(180deg)] dark:filter-none transition-all duration-500">
+        <RaycastBackground />
+      </div>
 
       {/* Layer 1: Data Presentation (Renders Instantly) */}
       <motion.div
@@ -59,7 +54,7 @@ const Home = () => {
 
         <motion.h1
           variants={techItem}
-          className="text-[clamp(3.5rem,12vw,9rem)] font-display font-bold italic tracking-tighter mb-4 text-foreground leading-[0.9]"
+          className="text-[clamp(3.5rem,12vw,9rem)] font-brand font-bold italic tracking-tighter mb-4 text-foreground leading-[0.9]"
         >
           {firstName}
           <span className="text-primary">.</span>

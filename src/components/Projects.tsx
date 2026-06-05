@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { motion, AnimatePresence } from "framer-motion";
-import { Code, ExternalLink } from "lucide-react";
+import { Braces, ArrowUpRight } from "lucide-react";
 import { usePortfolio } from "../hooks/usePortfolio";
 import { techContainer, techItem } from "../utils/tech-animations";
 import ProgressiveImage from "./ui/ProgressiveImage";
@@ -30,7 +30,7 @@ const Projects = () => {
           className="flex items-center gap-4 mb-12"
         >
           <div className="h-px bg-primary/30 flex-1" />
-          <h2 className="text-3xl md:text-5xl font-bold font-mono tracking-tighter text-primary/80">
+          <h2 className="text-2xl md:text-4xl font-display font-medium tracking-[0.2em] uppercase text-foreground">
             {">"} {data.personalInfo.sectionTitles.projects}
           </h2>
           <div className="h-px bg-primary/30 flex-1" />
@@ -70,7 +70,7 @@ const Projects = () => {
                 exit="hidden"
                 transition={{ duration: 0.3, ease: "easeInOut" }}
                 // FIX: Added 'relative z-10' to ensure the card establishes a proper stacking context
-                className="group border border-border bg-card/80 rounded-sm overflow-hidden hover:border-primary/40 transition-colors duration-300 flex flex-col relative z-10"
+                className="group rounded-xl border border-white/10 dark:border-white/5 bg-card/30 backdrop-blur-md overflow-hidden hover:-translate-y-1 hover:border-primary/30 hover:shadow-[0_15px_40px_rgba(59,130,246,0.1)] transition-all duration-500 ease-out flex flex-col relative z-10"
               >
                 <div className="aspect-video relative overflow-hidden border-b border-border">
                   {/* Background overlay */}
@@ -121,7 +121,7 @@ const Projects = () => {
                           // FIX: Added 'cursor-pointer' and 'relative z-30' to guarantee clickability
                           className="flex-1 flex items-center justify-center gap-2 py-2 text-xs font-mono bg-primary/10 border border-primary/20 text-primary hover:bg-primary/20 transition-colors rounded-sm uppercase cursor-pointer relative z-30"
                         >
-                          <ExternalLink size={12} /> Live_View
+                          <ArrowUpRight size={14} strokeWidth={1.5} /> Live Preview
                         </a>
                       )}
                       {project.codeUrl && (
@@ -132,7 +132,7 @@ const Projects = () => {
                           // FIX: Added 'cursor-pointer' and 'relative z-30' here as well
                           className="flex-1 flex items-center justify-center gap-2 py-2 text-xs font-mono bg-secondary border border-border text-muted-foreground hover:bg-secondary/80 transition-colors rounded-sm uppercase cursor-pointer relative z-30"
                         >
-                          <Code size={12} /> Source
+                          <Braces size={14} strokeWidth={1.5} /> Source
                         </a>
                       )}
                     </div>

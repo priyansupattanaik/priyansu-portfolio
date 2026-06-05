@@ -1,12 +1,12 @@
 import React from "react";
 import {
-  Database,
+  Blocks,
+  Clapperboard,
+  Layers,
   Link,
   Linkedin,
   Mail,
-  Monitor,
-  Paintbrush,
-  Video,
+  Palette,
 } from "lucide-react";
 
 export type SectionType = {
@@ -86,8 +86,8 @@ const data = {
     { id: "home", title: "Home" },
     { id: "about", title: "About Me" },
     { id: "skills", title: "Skills" },
-    { id: "experience", title: "Experience" },
     { id: "projects", title: "Projects" },
+    { id: "experience", title: "Experience" },
     { id: "certifications", title: "Certifications" },
   ],
 
@@ -236,7 +236,7 @@ const data = {
   skills: [
     {
       name: "Web Development",
-      icon: <Monitor className="w-6 h-6" />,
+      icon: <Layers className="w-6 h-6" strokeWidth={1.5} />,
       skills: [
         {
           name: "C",
@@ -300,7 +300,7 @@ const data = {
     },
     {
       name: "Database",
-      icon: <Database className="w-6 h-6" />,
+      icon: <Blocks className="w-6 h-6" strokeWidth={1.5} />,
       skills: [
         {
           name: "MySQL",
@@ -326,7 +326,7 @@ const data = {
     },
     {
       name: "Video Editing",
-      icon: <Video className="w-6 h-6" />,
+      icon: <Clapperboard className="w-6 h-6" strokeWidth={1.5} />,
       skills: [
         {
           name: "Adobe Premiere Pro",
@@ -342,7 +342,7 @@ const data = {
     },
     {
       name: "Graphics Design",
-      icon: <Paintbrush className="w-6 h-6" />,
+      icon: <Palette className="w-6 h-6" strokeWidth={1.5} />,
       skills: [
         {
           name: "Photoshop",
@@ -512,19 +512,19 @@ const data = {
       id: "linkedin",
       name: "LinkedIn",
       url: "https://linkedin.com/in/priyansupattanaik",
-      icon: <Linkedin className="w-5 h-5" />,
+      icon: <Linkedin className="w-5 h-5" strokeWidth={1.5} />,
     },
     {
       id: "email",
       name: "Email",
       url: "mailto:priyansupattanaikwork@gmail.com",
-      icon: <Mail className="w-5 h-5" />,
+      icon: <Mail className="w-5 h-5" strokeWidth={1.5} />,
     },
     {
       id: "medium",
       name: "Medium",
       url: "https://medium.com/@priyansupattanaik",
-      icon: <Link className="w-5 h-5" />,
+      icon: <Link className="w-5 h-5" strokeWidth={1.5} />,
     },
   ],
 };

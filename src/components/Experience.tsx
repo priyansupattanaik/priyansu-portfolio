@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { Calendar, MapPin, Server, ExternalLink } from "lucide-react";
+import { Clock, Navigation, Cpu, ArrowUpRight } from "lucide-react";
 import { usePortfolio } from "../hooks/usePortfolio";
 import { techContainer, techItem } from "../utils/tech-animations";
 
@@ -23,7 +23,7 @@ const Experience = () => {
           className="flex items-center gap-4 mb-16"
         >
           <div className="h-px bg-primary/30 flex-1" />
-          <h2 className="text-3xl md:text-5xl font-bold font-mono tracking-tighter text-primary/80">
+          <h2 className="text-2xl md:text-4xl font-display font-medium tracking-[0.2em] uppercase text-foreground">
             {">"} {data.personalInfo.sectionTitles.experience}
           </h2>
           <div className="h-px bg-primary/30 flex-1" />
@@ -38,9 +38,9 @@ const Experience = () => {
             >
               <div className="absolute -left-[5px] top-6 w-[9px] h-[9px] bg-background border border-primary/50 rounded-full group-hover:bg-primary transition-colors z-10 shadow-[0_0_10px_rgba(59,130,246,0.2)]" />
 
-              <div className="relative border border-border bg-card/50 p-6 md:p-8 rounded-sm hover:border-primary/30 transition-all duration-300">
+              <div className="relative rounded-xl border border-white/10 dark:border-white/5 bg-card/30 backdrop-blur-md p-8 hover:-translate-y-1 hover:border-primary/30 hover:shadow-[0_15px_30px_rgba(59,130,246,0.06)] transition-all duration-500 ease-out">
                 <div className="absolute top-0 right-0 p-2 opacity-5">
-                  <Server size={64} className="text-foreground" />
+                  <Cpu size={64} strokeWidth={1.2} className="text-foreground" />
                 </div>
 
                 <div className="relative z-10">
@@ -56,10 +56,10 @@ const Experience = () => {
                     </div>
                     <div className="flex flex-col items-end gap-1 text-[10px] font-mono text-muted-foreground uppercase tracking-wider">
                       <div className="flex items-center gap-1.5 bg-muted/50 px-2 py-1 rounded-sm border border-border">
-                        <Calendar size={10} /> {exp.duration}
+                        <Clock size={10} strokeWidth={1.5} /> {exp.duration}
                       </div>
                       <div className="flex items-center gap-1.5">
-                        <MapPin size={10} /> {exp.location}
+                        <Navigation size={10} strokeWidth={1.5} /> {exp.location}
                       </div>
                     </div>
                   </div>
@@ -70,8 +70,8 @@ const Experience = () => {
                         key={i}
                         className="flex items-start gap-3 text-sm text-muted-foreground/90 leading-relaxed font-light"
                       >
-                        <span className="mt-1.5 text-primary text-[10px]">
-                          {">"}
+                        <span className="mt-1 text-primary text-[14px]">
+                          •
                         </span>
                         <span>{item}</span>
                       </li>
@@ -85,7 +85,7 @@ const Experience = () => {
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-2 text-xs font-mono text-primary hover:text-primary/80 border-b border-transparent hover:border-primary/50 pb-0.5 transition-all"
                     >
-                      CHECK_SOURCE <ExternalLink size={10} />
+                      Visit Website <ArrowUpRight size={10} strokeWidth={1.5} />
                     </a>
                   )}
                 </div>

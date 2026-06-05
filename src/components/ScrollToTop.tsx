@@ -33,7 +33,7 @@ const ScrollToTop = () => {
       }`}
       aria-label="Scroll to top"
     >
-      <ArrowUp className="w-5 h-5 text-foreground" />
+      <ArrowUp className="w-5 h-5 text-foreground" strokeWidth={1.5} />
     </button>
   );
 };

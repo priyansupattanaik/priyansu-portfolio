@@ -1,7 +1,7 @@
 import { motion } from "framer-motion";
 import {
   Github,
-  ExternalLink,
+  ArrowUpRight,
   HardDrive,
   Share2,
   Code,
@@ -16,6 +16,7 @@ import {
 import { useQuery } from "@tanstack/react-query";
 import { usePortfolio } from "../hooks/usePortfolio";
 import { techContainer, techItem } from "../utils/tech-animations";
+import IconContainer from "./ui/IconContainer";
 
 const fetchGithubStats = async (username: string) => {
   const response = await fetch(`https://api.github.com/users/${username}`);
@@ -23,18 +24,18 @@ const fetchGithubStats = async (username: string) => {
   return response.json();
 };
 
-const getIconComponent = (iconName: any) => {
+const getIconComponent = (iconName: React.ReactNode) => {
   if (typeof iconName !== "string") return iconName;
   const name = iconName.toLowerCase();
-  if (name.includes("code")) return <Code size={24} />;
-  if (name.includes("server")) return <Server size={24} />;
-  if (name.includes("data")) return <Database size={24} />;
-  if (name.includes("cloud")) return <Cloud size={24} />;
-  if (name.includes("terminal")) return <Terminal size={24} />;
-  if (name.includes("cpu")) return <Cpu size={24} />;
-  if (name.includes("web")) return <Globe size={24} />;
-  if (name.includes("layout")) return <Layout size={24} />;
-  return <Code size={24} />;
+  if (name.includes("code")) return <Code size={24} strokeWidth={1.5} />;
+  if (name.includes("server")) return <Server size={24} strokeWidth={1.5} />;
+  if (name.includes("data")) return <Database size={24} strokeWidth={1.5} />;
+  if (name.includes("cloud")) return <Cloud size={24} strokeWidth={1.5} />;
+  if (name.includes("terminal")) return <Terminal size={24} strokeWidth={1.5} />;
+  if (name.includes("cpu")) return <Cpu size={24} strokeWidth={1.5} />;
+  if (name.includes("web")) return <Globe size={24} strokeWidth={1.5} />;
+  if (name.includes("layout")) return <Layout size={24} strokeWidth={1.5} />;
+  return <Code size={24} strokeWidth={1.5} />;
 };
 
 const Skills = () => {
@@ -60,8 +61,7 @@ const Skills = () => {
           variants={techItem}
           className="flex items-center gap-4 mb-16"
         >
-          <div className="h-px bg-primary/30 flex-1" />
-          <h2 className="text-3xl md:text-5xl font-bold font-mono tracking-tighter text-primary/80">
+          <h2 className="text-2xl md:text-4xl font-display font-medium tracking-[0.2em] uppercase text-foreground">
             {">"} {portfolioData.personalInfo.sectionTitles.skills}
           </h2>
           <div className="h-px bg-primary/30 flex-1" />
@@ -72,12 +72,12 @@ const Skills = () => {
             <motion.div
               key={category.name}
               variants={techItem}
-              className="rounded-md border border-border bg-card/80 backdrop-blur-sm p-6 hover:border-primary/30 transition-all duration-300 group"
+              className="rounded-xl border border-white/10 dark:border-white/5 bg-card/30 backdrop-blur-md p-8 hover:-translate-y-1 hover:border-primary/30 hover:shadow-[0_15px_30px_rgba(59,130,246,0.06)] transition-all duration-500 ease-out group"
             >
-              <div className="flex items-center gap-3 mb-6 pb-4 border-b border-border">
-                <div className="text-primary group-hover:text-primary/80 transition-colors">
+              <div className="flex items-center gap-4 mb-6 pb-4 border-b border-border">
+                <IconContainer className="p-2.5">
                   {getIconComponent(category.icon)}
-                </div>
+                </IconContainer>
                 <h3 className="font-mono text-lg font-bold uppercase tracking-wider text-foreground/80">
                   {category.name}
                 </h3>
@@ -109,16 +109,16 @@ const Skills = () => {
           {/* Github Card (Unchanged) */}
           <motion.div
             variants={techItem}
-            className="md:col-span-2 lg:col-span-1 rounded-md border border-primary/20 bg-card/80 backdrop-blur-sm p-6 flex flex-col justify-between min-h-[250px] relative overflow-hidden"
+            className="md:col-span-2 lg:col-span-1 rounded-xl border border-primary/30 bg-card/30 backdrop-blur-md p-8 flex flex-col justify-between min-h-[250px] relative overflow-hidden hover:-translate-y-1 hover:border-primary/40 hover:shadow-[0_15px_30px_rgba(59,130,246,0.1)] transition-all duration-500 ease-out"
           >
             <div className="absolute top-0 right-0 p-4 opacity-10">
               <Github size={100} className="text-foreground" />
             </div>
             <div className="flex items-center justify-between mb-6 relative z-10">
               <div className="flex items-center gap-3">
-                <Github className="w-5 h-5 text-primary" />
-                <span className="font-mono text-sm text-primary">
-                  git_status
+                <Github className="w-5 h-5 text-primary" strokeWidth={1.5} />
+                <span className="text-sm font-medium tracking-wide text-primary">
+                  GitHub Profile
                 </span>
               </div>
               <a
@@ -126,29 +126,29 @@ const Skills = () => {
                 target="_blank"
                 rel="noopener noreferrer"
               >
-                <ExternalLink className="w-4 h-4 text-muted-foreground hover:text-foreground transition-colors" />
+                <ArrowUpRight className="w-4 h-4 text-muted-foreground hover:text-foreground transition-colors" strokeWidth={1.5} />
               </a>
             </div>
             <div className="grid grid-cols-2 gap-4 relative z-10">
               <div className="p-4 rounded-sm bg-secondary/50 border border-border">
                 <div className="flex items-center gap-2 mb-2 text-muted-foreground">
-                  <HardDrive size={14} />
-                  <span className="text-[10px] font-mono uppercase">
-                    Repositories
+                  <HardDrive size={14} strokeWidth={1.5} />
+                  <span className="text-[10px] font-medium uppercase tracking-widest">
+                    Projects
                   </span>
                 </div>
-                <span className="text-3xl font-mono font-bold text-foreground">
+                <span className="text-3xl font-display font-bold text-foreground">
                   {isLoading ? "..." : stats?.public_repos || "-"}
                 </span>
               </div>
               <div className="p-4 rounded-sm bg-secondary/50 border border-border">
                 <div className="flex items-center gap-2 mb-2 text-muted-foreground">
-                  <Share2 size={14} />
-                  <span className="text-[10px] font-mono uppercase">
-                    Network
+                  <Share2 size={14} strokeWidth={1.5} />
+                  <span className="text-[10px] font-medium uppercase tracking-widest">
+                    Followers
                   </span>
                 </div>
-                <span className="text-3xl font-mono font-bold text-foreground">
+                <span className="text-3xl font-display font-bold text-foreground">
                   {isLoading ? "..." : stats?.followers || "-"}
                 </span>
               </div>

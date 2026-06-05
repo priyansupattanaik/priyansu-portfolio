@@ -22,7 +22,7 @@ export default defineConfig(({ mode }) => ({
     }),
     VitePWA({
       registerType: "autoUpdate",
-      includeAssets: ["favicon.ico", "robots.txt", "placeholder.svg"],
+      includeAssets: ["favicon.ico", "robots.txt"],
       manifest: {
         name: "Priyansu Pattanaik",
         short_name: "Priyansu",
@@ -98,16 +98,20 @@ export default defineConfig(({ mode }) => ({
     rollupOptions: {
       output: {
         manualChunks: {
-          "vendor-react": ["react", "react-dom", "react-router-dom"],
+          "vendor-react": [
+            "react",
+            "react-dom",
+            "react-router-dom",
+            "@tanstack/react-query",
+          ],
           "vendor-ui": [
             "@radix-ui/react-slot",
-            "@radix-ui/react-dialog",
+            "@radix-ui/react-switch",
+            "@radix-ui/react-tooltip",
             "class-variance-authority",
             "clsx",
             "tailwind-merge",
           ],
-          "vendor-animation": ["framer-motion"],
-          "vendor-supabase": ["@supabase/supabase-js", "@tanstack/react-query"],
         },
       },
     },

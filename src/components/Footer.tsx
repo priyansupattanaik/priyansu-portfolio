@@ -27,20 +27,20 @@ const Footer = () => {
   // Helper to dynamically match icons based on the name
   const getIcon = (linkName: string) => {
     const name = linkName?.toLowerCase() || "";
-    if (name.includes("github")) return <Github size={18} />;
-    if (name.includes("linkedin")) return <Linkedin size={18} />;
+    if (name.includes("github")) return <Github size={18} strokeWidth={1.5} />;
+    if (name.includes("linkedin")) return <Linkedin size={18} strokeWidth={1.5} />;
     if (name.includes("twitter") || name.includes("x"))
-      return <Twitter size={18} />;
+      return <Twitter size={18} strokeWidth={1.5} />;
     if (name.includes("mail") || name.includes("email"))
-      return <Mail size={18} />;
-    if (name.includes("instagram")) return <Instagram size={18} />;
-    if (name.includes("youtube")) return <Youtube size={18} />;
-    if (name.includes("facebook")) return <Facebook size={18} />;
-    if (name.includes("gitlab")) return <Gitlab size={18} />;
-    if (name.includes("medium")) return <LinkIcon size={18} />;
+      return <Mail size={18} strokeWidth={1.5} />;
+    if (name.includes("instagram")) return <Instagram size={18} strokeWidth={1.5} />;
+    if (name.includes("youtube")) return <Youtube size={18} strokeWidth={1.5} />;
+    if (name.includes("facebook")) return <Facebook size={18} strokeWidth={1.5} />;
+    if (name.includes("gitlab")) return <Gitlab size={18} strokeWidth={1.5} />;
+    if (name.includes("medium")) return <LinkIcon size={18} strokeWidth={1.5} />;
     if (name.includes("web") || name.includes("site"))
-      return <Globe size={18} />;
-    return <ExternalLink size={18} />;
+      return <Globe size={18} strokeWidth={1.5} />;
+    return <ExternalLink size={18} strokeWidth={1.5} />;
   };
 
   // Animation variants for staggered entrance
@@ -71,7 +71,7 @@ const Footer = () => {
   return (
     <footer className="relative bg-background/50 border-t border-border/40 pt-24 pb-12 overflow-hidden backdrop-blur-sm">
       {/* Background Decor */}
-      <div className="absolute inset-0 bg-grid-white/[0.02] bg-[size:30px_30px] pointer-events-none" />
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom,rgba(59,130,246,0.05),transparent_60%)] pointer-events-none" />
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-3xl h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent opacity-50" />
 
       <div className="max-w-7xl mx-auto px-6 relative z-10 flex flex-col items-center">
@@ -82,7 +82,7 @@ const Footer = () => {
           viewport={{ once: true }}
           className="flex items-center gap-3 mb-12 text-muted-foreground"
         >
-          <span className="text-2xl font-display italic font-bold text-foreground">
+          <span className="text-2xl font-brand italic font-bold text-foreground">
             {data.personalInfo.name}
           </span>
         </motion.div>
@@ -106,9 +106,9 @@ const Footer = () => {
                 whileHover={{ scale: 1.05, y: -2 }}
                 whileTap={{ scale: 0.95 }}
                 className="group relative flex items-center justify-center p-3 rounded-full border border-border bg-card/50 hover:bg-card hover:border-primary/50 text-muted-foreground hover:text-primary transition-all duration-300 w-12 h-12"
-                aria-label={link.platform}
+                aria-label={link.name}
               >
-                <span className="relative z-10">{getIcon(link.platform)}</span>
+                <span className="relative z-10">{link.icon || getIcon(link.id || link.name)}</span>
 
                 {/* Tooltip */}
                 <span className="absolute -top-10 left-1/2 -translate-x-1/2 px-3 py-1 bg-primary text-primary-foreground text-xs font-sans font-medium rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap shadow-lg">
@@ -141,6 +141,7 @@ const Footer = () => {
             <span className="tracking-wide">Scroll to Top</span>
             <ChevronUp
               size={14}
+              strokeWidth={1.5}
               className="group-hover:-translate-y-0.5 transition-transform duration-300"
             />
           </button>

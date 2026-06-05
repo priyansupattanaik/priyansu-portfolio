@@ -7,10 +7,7 @@ import Loader from "./components/ui/Loader";
 
 // Lazy Load Pages
 const Index = lazy(() => import("./pages/Index"));
-const Login = lazy(() => import("./pages/Login"));
-const AdminDashboard = lazy(() => import("./pages/AdminDashboard"));
 const NotFound = lazy(() => import("./pages/NotFound"));
-const RequireAuth = lazy(() => import("./components/RequireAuth"));
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -44,15 +41,6 @@ const AppRoutes = () => {
       <Suspense fallback={<PageLoader />}>
         <Routes>
           <Route path="/" element={<Index />} />
-          <Route path="/login" element={<Login />} />
-          <Route
-            path="/admin/*"
-            element={
-              <RequireAuth>
-                <AdminDashboard />
-              </RequireAuth>
-            }
-          />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </Suspense>
@@ -85,18 +73,22 @@ const AppContent = () => {
   );
 };
 
+import { AIProvider } from "./context/AIContext";
+
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
-      <Toaster />
-      {/* FIX: Future flags explicitly set to true. 
-        This silences the React Router v7 depreciation warnings.
-      */}
-      <BrowserRouter
-        future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
-      >
-        <AppContent />
-      </BrowserRouter>
+      <AIProvider>
+        <Toaster />
+        {/* FIX: Future flags explicitly set to true. 
+          This silences the React Router v7 depreciation warnings.
+        */}
+        <BrowserRouter
+          future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
+        >
+          <AppContent />
+        </BrowserRouter>
+      </AIProvider>
     </TooltipProvider>
   </QueryClientProvider>
 );

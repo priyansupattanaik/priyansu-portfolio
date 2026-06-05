@@ -1,5 +1,5 @@
 import { motion } from "framer-motion";
-import { MapPin, Globe, Cpu, Zap, Terminal } from "lucide-react";
+import { Compass, Network, Cpu, Activity } from "lucide-react";
 import { usePortfolio } from "../hooks/usePortfolio";
 import { techContainer, techItem } from "../utils/tech-animations";
 
@@ -22,7 +22,7 @@ const About = () => {
           className="flex items-center gap-4 mb-12"
         >
           <div className="h-px bg-primary/30 flex-1" />
-          <h2 className="text-3xl md:text-5xl font-bold font-mono tracking-tighter text-primary">
+          <h2 className="text-2xl md:text-4xl font-display font-medium tracking-[0.2em] uppercase text-foreground">
             {">"} KERNEL_INFO
           </h2>
           <div className="h-px bg-primary/30 flex-1" />
@@ -32,9 +32,9 @@ const About = () => {
           {/* Profile Node */}
           <motion.div
             variants={techItem}
-            className="md:row-span-2 rounded-md border border-border bg-card/50 backdrop-blur-sm p-6 flex flex-col justify-between overflow-hidden relative group"
+            className="md:row-span-2 rounded-xl border border-white/10 dark:border-white/5 bg-card/30 backdrop-blur-md p-8 flex flex-col justify-between overflow-hidden relative group hover:-translate-y-1 hover:border-primary/30 hover:shadow-[0_15px_30px_rgba(59,130,246,0.06)] transition-all duration-500 ease-out"
           >
-            <div className="absolute inset-0 bg-grid-white/[0.02] bg-[size:20px_20px]" />
+            <div className="absolute inset-0 bg-gradient-to-tr from-primary/5 via-transparent to-purple-500/5 opacity-40 pointer-events-none" />
             <div className="relative z-10">
               <div className="w-24 h-24 rounded-sm overflow-hidden mb-6 border border-primary/30">
                 <img
@@ -43,14 +43,14 @@ const About = () => {
                   className="w-full h-full object-cover filter grayscale group-hover:grayscale-0 transition-all duration-500"
                 />
               </div>
-              <div className="space-y-2 font-mono text-sm">
-                <div className="flex items-center gap-2 text-muted-foreground">
-                  <MapPin size={14} className="text-primary" />
-                  <span>LOCATION: India</span>
+              <div className="space-y-3 text-sm font-light tracking-wide text-muted-foreground">
+                <div className="flex items-center gap-2">
+                  <Compass size={14} strokeWidth={1.5} className="text-primary" />
+                  <span>Based in India</span>
                 </div>
-                <div className="flex items-center gap-2 text-muted-foreground">
-                  <Globe size={14} className="text-green-500" />
-                  <span>STATUS: Online / Open</span>
+                <div className="flex items-center gap-2">
+                  <Network size={14} strokeWidth={1.5} className="text-emerald-500" />
+                  <span>Open to Collaborations</span>
                 </div>
               </div>
             </div>
@@ -59,11 +59,10 @@ const About = () => {
           {/* Bio Node */}
           <motion.div
             variants={techItem}
-            className="md:col-span-2 rounded-md border border-border bg-card/50 p-8 flex flex-col justify-center backdrop-blur-sm"
+            className="md:col-span-2 rounded-xl border border-white/10 dark:border-white/5 bg-card/30 backdrop-blur-md p-8 flex flex-col justify-center hover:-translate-y-1 hover:border-primary/30 hover:shadow-[0_15px_30px_rgba(59,130,246,0.06)] transition-all duration-500 ease-out"
           >
-            <div className="flex items-center gap-2 mb-4 text-xs font-mono text-muted-foreground uppercase tracking-widest">
-              <Terminal size={12} />
-              <span>Bio_Description.txt</span>
+            <div className="flex items-center gap-2 mb-4 text-xs text-primary uppercase tracking-widest font-medium">
+              <span>My Story</span>
             </div>
             <p className="text-lg text-muted-foreground leading-relaxed font-light">
               {data.personalInfo.description}
@@ -73,33 +72,33 @@ const About = () => {
           {/* Uptime Stat */}
           <motion.div
             variants={techItem}
-            className="rounded-md border border-border bg-card/50 p-6 flex items-center justify-between group hover:border-primary/30 transition-colors"
+            className="rounded-xl border border-white/10 dark:border-white/5 bg-card/30 backdrop-blur-md p-6 flex items-center justify-between group hover:-translate-y-1 hover:border-primary/30 hover:shadow-[0_15px_30px_rgba(59,130,246,0.06)] transition-all duration-500 ease-out"
           >
             <div>
-              <span className="block text-4xl font-mono font-bold text-foreground">
+              <span className="block text-4xl font-display font-bold text-foreground">
                 2+
               </span>
-              <span className="text-xs font-mono text-primary uppercase tracking-widest">
-                Years_Uptime
+              <span className="text-xs uppercase tracking-widest text-muted-foreground font-medium">
+                Years of Journey
               </span>
             </div>
-            <Zap className="text-primary/50 w-8 h-8 group-hover:text-primary transition-colors" />
+            <Activity size={32} strokeWidth={1.5} className="text-primary/50 group-hover:text-primary transition-colors" />
           </motion.div>
 
           {/* Capacity Stat */}
           <motion.div
             variants={techItem}
-            className="rounded-md border border-border bg-card/50 p-6 flex items-center justify-between group hover:border-purple-500/30 transition-colors"
+            className="rounded-xl border border-white/10 dark:border-white/5 bg-card/30 backdrop-blur-md p-6 flex items-center justify-between group hover:-translate-y-1 hover:border-purple-500/30 hover:shadow-[0_15px_30px_rgba(168,85,247,0.06)] transition-all duration-500 ease-out"
           >
             <div>
-              <span className="block text-4xl font-mono font-bold text-foreground">
-                ∞
+              <span className="block text-4xl font-display font-bold text-foreground">
+                15+
               </span>
-              <span className="text-xs font-mono text-purple-500 uppercase tracking-widest">
-                Lines_Compiled
+              <span className="text-xs uppercase tracking-widest text-muted-foreground font-medium">
+                Projects Completed
               </span>
             </div>
-            <Cpu className="text-purple-500/50 w-8 h-8 group-hover:text-purple-400 transition-colors" />
+            <Cpu size={32} strokeWidth={1.5} className="text-purple-500/50 group-hover:text-purple-400 transition-colors" />
           </motion.div>
         </div>
       </motion.div>

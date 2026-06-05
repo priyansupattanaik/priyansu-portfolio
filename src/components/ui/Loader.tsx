@@ -1,42 +1,44 @@
 
 import React from 'react';
-import styled from 'styled-components';
 
 const Loader = () => {
   return (
-    <StyledWrapper>
-      <div className="spooky-house">
-        <div className="content-circle">
-          <div className="house">
-            <div className="porch" />
-            <div className="first-floor" />
-            <div className="second-floor" />
-            <div className="roof" />
-            <div className="door" />
-            <div className="small-windows" />
-            <div className="big-window" />
-            <div className="frames" />
-          </div>
-          <div className="moon" />
-          <div className="rain">
-            <div className="dropOne" />
-            <div className="dropTwo" />
-            <div className="dropThree" />
-            <div className="dropFour" />
-            <div className="dropFive" />
+    <>
+      <style>{loaderCSS}</style>
+      <div className="spooky-loader-wrap">
+        <div className="spooky-house">
+          <div className="content-circle">
+            <div className="house">
+              <div className="porch" />
+              <div className="first-floor" />
+              <div className="second-floor" />
+              <div className="roof" />
+              <div className="door" />
+              <div className="small-windows" />
+              <div className="big-window" />
+              <div className="frames" />
+            </div>
+            <div className="moon" />
+            <div className="rain">
+              <div className="dropOne" />
+              <div className="dropTwo" />
+              <div className="dropThree" />
+              <div className="dropFour" />
+              <div className="dropFive" />
+            </div>
           </div>
         </div>
       </div>
-    </StyledWrapper>
+    </>
   );
 }
 
-const StyledWrapper = styled.div`
-  .spooky-house {
+const loaderCSS = `
+  .spooky-loader-wrap .spooky-house {
     position: relative;
   }
 
-  .content-circle {
+  .spooky-loader-wrap .content-circle {
     position: relative;
     width: 450px;
     height: 450px;
@@ -50,18 +52,18 @@ const StyledWrapper = styled.div`
   }
 
   @media (max-width: 768px) {
-    .content-circle {
+    .spooky-loader-wrap .content-circle {
       transform: scale(0.5) translate3d(0, 0, 0);
     }
   }
 
   @media (max-width: 480px) {
-    .content-circle {
+    .spooky-loader-wrap .content-circle {
       transform: scale(0.4) translate3d(0, 0, 0);
     }
   }
 
-  .content-circle:before {
+  .spooky-loader-wrap .content-circle:before {
     content: "";
     position: absolute;
     width: 450px;
@@ -71,7 +73,7 @@ const StyledWrapper = styled.div`
     background-color: #000;
   }
 
-  .house {
+  .spooky-loader-wrap .house {
     position: absolute;
     width: 120px;
     height: 150px;
@@ -82,7 +84,7 @@ const StyledWrapper = styled.div`
     z-index: 2;
   }
 
-  .house:before {
+  .spooky-loader-wrap .house:before {
     content: "";
     position: absolute;
     width: 0;
@@ -94,7 +96,7 @@ const StyledWrapper = styled.div`
     transform: rotate(5deg);
   }
 
-  .house:after {
+  .spooky-loader-wrap .house:after {
     content: "";
     position: absolute;
     width: 5px;
@@ -104,7 +106,7 @@ const StyledWrapper = styled.div`
     top: 95px;
   }
 
-  .porch {
+  .spooky-loader-wrap .porch {
     position: absolute;
     width: 30px;
     height: 100px;
@@ -113,7 +115,7 @@ const StyledWrapper = styled.div`
     top: 55px;
     transform: rotate(-10deg);
   }
-  .porch:before {
+  .spooky-loader-wrap .porch:before {
     content: "";
     position: absolute;
     width: 0;
@@ -124,9 +126,8 @@ const StyledWrapper = styled.div`
     top: 45px;
   }
 
-  .porch:after {
+  .spooky-loader-wrap .porch:after {
     content: "";
-    position: absolute;
     position: absolute;
     width: 0;
     height: 0;
@@ -137,7 +138,7 @@ const StyledWrapper = styled.div`
     top: -25px;
   }
 
-  .first-floor {
+  .spooky-loader-wrap .first-floor {
     position: absolute;
     transform: rotate(-10deg);
     background-color: black;
@@ -147,7 +148,7 @@ const StyledWrapper = styled.div`
     top: 125px;
   }
 
-  .first-floor:before {
+  .spooky-loader-wrap .first-floor:before {
     content: "";
     position: absolute;
     background-color: #000;
@@ -157,7 +158,7 @@ const StyledWrapper = styled.div`
     left: 50px;
   }
 
-  .first-floor:after {
+  .spooky-loader-wrap .first-floor:after {
     content: "";
     position: absolute;
     border-left: 52px solid transparent;
@@ -167,7 +168,7 @@ const StyledWrapper = styled.div`
     left: 40px;
   }
 
-  .second-floor {
+  .spooky-loader-wrap .second-floor {
     position: absolute;
     background-color: black;
     width: 35px;
@@ -177,7 +178,7 @@ const StyledWrapper = styled.div`
     left: 70px;
   }
 
-  .second-floor:before {
+  .spooky-loader-wrap .second-floor:before {
     content: "";
     position: absolute;
     background-color: black;
@@ -188,7 +189,7 @@ const StyledWrapper = styled.div`
     transform: rotate(-3deg);
   }
 
-  .second-floor:after {
+  .spooky-loader-wrap .second-floor:after {
     content: "";
     position: absolute;
     width: 0;
@@ -200,7 +201,7 @@ const StyledWrapper = styled.div`
     left: 15px;
   }
 
-  .roof {
+  .spooky-loader-wrap .roof {
     position: absolute;
     width: 0;
     height: 0;
@@ -211,7 +212,7 @@ const StyledWrapper = styled.div`
     top: -95px;
   }
 
-  .roof:before {
+  .spooky-loader-wrap .roof:before {
     content: "";
     position: absolute;
     width: 6px;
@@ -222,7 +223,7 @@ const StyledWrapper = styled.div`
     box-shadow: 20px 35px black;
   }
 
-  .roof:after {
+  .spooky-loader-wrap .roof:after {
     content: "";
     position: absolute;
     width: 6px;
@@ -234,7 +235,7 @@ const StyledWrapper = styled.div`
     box-shadow: -27px 97px black;
   }
 
-  .door {
+  .spooky-loader-wrap .door {
     position: absolute;
     background-color: #ffd166;
     width: 30px;
@@ -246,7 +247,7 @@ const StyledWrapper = styled.div`
     left: 40px;
   }
 
-  .door:before {
+  .spooky-loader-wrap .door:before {
     content: "";
     position: absolute;
     background-color: #ffd166;
@@ -258,7 +259,7 @@ const StyledWrapper = styled.div`
     transform: rotate(-3deg);
   }
 
-  .door:after {
+  .spooky-loader-wrap .door:after {
     content: "";
     position: absolute;
     background-color: #ffd166;
@@ -270,7 +271,7 @@ const StyledWrapper = styled.div`
     transform: rotate(3deg);
   }
 
-  .small-windows {
+  .spooky-loader-wrap .small-windows {
     position: absolute;
     background-color: #ffd166;
     border-radius: 30px 30px 0 0;
@@ -281,7 +282,7 @@ const StyledWrapper = styled.div`
     box-shadow: -19px -40px #ffd166, inset -4px 2px rgba(0, 0, 0, 0.5);
   }
 
-  .small-windows:before {
+  .spooky-loader-wrap .small-windows:before {
     content: "";
     position: absolute;
     background-color: #ffd166;
@@ -294,7 +295,7 @@ const StyledWrapper = styled.div`
     box-shadow: -60px 20px #ffd166;
   }
 
-  .big-window {
+  .spooky-loader-wrap .big-window {
     position: absolute;
     background-color: #ffd166;
     border-radius: 30px 30px 0 0;
@@ -305,28 +306,28 @@ const StyledWrapper = styled.div`
     left: 10px;
   }
 
-  .big-window:before,
-  .big-window:after {
+  .spooky-loader-wrap .big-window:before,
+  .spooky-loader-wrap .big-window:after {
     content: "";
     position: absolute;
     background-color: black;
   }
 
-  .big-window:before {
+  .spooky-loader-wrap .big-window:before {
     height: 40px;
     width: 2px;
     left: 15px;
     box-shadow: 13px 55px black, -47px 80px black, -32px 120px black;
   }
 
-  .big-window:after {
+  .spooky-loader-wrap .big-window:after {
     height: 2px;
     width: 40px;
     top: 22px;
     box-shadow: 10px 58px black, -45px 78px black, -30px 120px black;
   }
 
-  .frames {
+  .spooky-loader-wrap .frames {
     position: absolute;
     width: 2px;
     height: 40px;
@@ -336,7 +337,7 @@ const StyledWrapper = styled.div`
     box-shadow: 19px 40px black, 7px 150px black;
   }
 
-  .frames:before {
+  .spooky-loader-wrap .frames:before {
     content: "";
     position: absolute;
     height: 2px;
@@ -347,7 +348,7 @@ const StyledWrapper = styled.div`
     box-shadow: 10px 40px black, 5px 150px black;
   }
 
-  .moon {
+  .spooky-loader-wrap .moon {
     position: absolute;
     width: 200px;
     height: 200px;
@@ -359,48 +360,48 @@ const StyledWrapper = styled.div`
     box-shadow: inset 7px -7px 0 rgba(0, 0, 0, 0.09);
   }
 
-  .moon:before,
-  .moon:after {
+  .spooky-loader-wrap .moon:before,
+  .spooky-loader-wrap .moon:after {
     content: "";
     position: absolute;
     border-radius: 50%;
     background-color: rgba(0, 0, 0, 0.09);
     box-shadow: inset -5px 5px 0 rgba(0, 0, 0, 0.09);
   }
-  .moon:before {
+  .spooky-loader-wrap .moon:before {
     width: 30px;
     height: 30px;
     top: 50px;
     left: 45px;
   }
 
-  .moon:after {
+  .spooky-loader-wrap .moon:after {
     width: 40px;
     height: 40px;
     top: 100px;
     left: 30px;
   }
 
-  .rain {
+  .spooky-loader-wrap .rain {
     position: absolute;
     z-index: 5;
   }
 
-  .rain:before {
+  .spooky-loader-wrap .rain:before {
     content: "";
     position: absolute;
     width: 450px;
     height: 450px;
     background: #fff;
     opacity: 0;
-    animation: lighting 3s linear infinite;
+    animation: spooky-lighting 3s linear infinite;
   }
 
-  .dropOne,
-  .dropTwo,
-  .dropThree,
-  .dropFour,
-  .dropFive {
+  .spooky-loader-wrap .dropOne,
+  .spooky-loader-wrap .dropTwo,
+  .spooky-loader-wrap .dropThree,
+  .spooky-loader-wrap .dropFour,
+  .spooky-loader-wrap .dropFive {
     position: absolute;
     background-color: rgba(211, 211, 211, 0.3);
     height: 10px;
@@ -417,32 +418,32 @@ const StyledWrapper = styled.div`
       300px -140px rgba(211, 211, 211, 0.3), 300px -300px rgba(211, 211, 211, 0.3);
   }
 
-  .dropOne {
-    animation: rain 1.5s linear infinite;
+  .spooky-loader-wrap .dropOne {
+    animation: spooky-rain 1.5s linear infinite;
     left: 100px;
   }
 
-  .dropTwo {
+  .spooky-loader-wrap .dropTwo {
     left: -50px;
-    animation: rain 1.2s linear infinite;
+    animation: spooky-rain 1.2s linear infinite;
   }
 
-  .dropThree {
+  .spooky-loader-wrap .dropThree {
     left: 50px;
-    animation: rain 1.7s linear infinite;
+    animation: spooky-rain 1.7s linear infinite;
   }
 
-  .dropFour {
+  .spooky-loader-wrap .dropFour {
     left: 150px;
-    animation: rain 1.4s linear infinite;
+    animation: spooky-rain 1.4s linear infinite;
   }
 
-  .dropFive {
+  .spooky-loader-wrap .dropFive {
     left: 80px;
-    animation: rain 1.3s linear infinite;
+    animation: spooky-rain 1.3s linear infinite;
   }
 
-  @keyframes rain {
+  @keyframes spooky-rain {
     0% {
       transform: translateY(0);
     }
@@ -451,31 +452,16 @@ const StyledWrapper = styled.div`
     }
   }
 
-  @keyframes lighting {
-    0% {
-      opacity: 0;
-    }
-    10% {
-      opacity: 0;
-    }
-    11% {
-      opacity: 1;
-    }
-    14% {
-      opacity: 0;
-    }
-    20% {
-      opacity: 0;
-    }
-    21% {
-      opacity: 1;
-    }
-    24% {
-      opacity: 0;
-    }
-    104% {
-      opacity: 0;
-    }
-  }`;
+  @keyframes spooky-lighting {
+    0% { opacity: 0; }
+    10% { opacity: 0; }
+    11% { opacity: 1; }
+    14% { opacity: 0; }
+    20% { opacity: 0; }
+    21% { opacity: 1; }
+    24% { opacity: 0; }
+    104% { opacity: 0; }
+  }
+`;
 
 export default Loader;
