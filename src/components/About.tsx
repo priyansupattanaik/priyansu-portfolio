@@ -23,7 +23,7 @@ const About = () => {
         >
           <div className="h-px bg-primary/30 flex-1" />
           <h2 className="text-2xl md:text-4xl font-display font-medium tracking-[0.2em] uppercase text-foreground">
-            {">"} KERNEL_INFO
+            {">"} ABOUT ME
           </h2>
           <div className="h-px bg-primary/30 flex-1" />
         </motion.div>

@@ -74,11 +74,11 @@ const data = {
     profileImage: "/profile-image/me.JPG",
     email: "priyansupattanaikwork@gmail.com",
     sectionTitles: {
-      projects: "PROJECT_Repo",
-      experience: "EXP_LOGS",
-      skills: "SYS_MODULES",
-      certifications: "CERT_KEYS",
-      contact: "NET_LINKS",
+      projects: "PROJECTS",
+      experience: "EXPERIENCE",
+      skills: "SKILLS",
+      certifications: "CERTIFICATIONS",
+      contact: "CONTACT",
     },
   },
 

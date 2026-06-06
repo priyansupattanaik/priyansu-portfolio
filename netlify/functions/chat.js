@@ -6,7 +6,7 @@ export default async (req, context) => {
 
   try {
     const { messages, model } = await req.json();
-    const apiKey = Netlify.env.get("GROQ_API_KEY");
+    const apiKey = Netlify.env.get("NVIDIA_API_KEY");
 
     if (!apiKey) {
       return new Response(JSON.stringify({ error: "Missing Server API Key" }), {
@@ -16,7 +16,7 @@ export default async (req, context) => {
     }
 
     const response = await fetch(
-      "https://api.groq.com/openai/v1/chat/completions",
+      "https://integrate.api.nvidia.com/v1/chat/completions",
       {
         method: "POST",
         headers: {
@@ -24,9 +24,10 @@ export default async (req, context) => {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          model: model || "llama-3.3-70b-versatile",
+          model: "minimaxai/minimax-m2.7",
           messages: messages,
-          temperature: 0.6,
+          temperature: 1,
+          top_p: 0.95,
           max_tokens: 1024,
         }),
       },

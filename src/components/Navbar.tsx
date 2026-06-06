@@ -5,6 +5,7 @@ import data from "../data/data";
 import ThemeToggle from "./ThemeToggle";
 import { useAIContext } from "../context/AIContext";
 import { useScrollTo } from "../hooks/useScrollTo";
+import MorphPanel from "./ui/ai-input";
 
 const Navbar = () => {
   const [isOpen, setIsOpen] = useState(false);
@@ -84,13 +85,7 @@ const Navbar = () => {
               <span>OS Mode</span>
             </button>
             
-            <button
-              onClick={openAI}
-              className="ml-2 flex items-center gap-2 px-5 py-2 rounded-full bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 transition-all duration-300 text-xs font-sans font-bold tracking-wider backdrop-blur-md group"
-            >
-              <span>Ask Lea</span>
-              <Sparkles size={14} strokeWidth={1.5} className="group-hover:animate-pulse" />
-            </button>
+            <MorphPanel className="ml-2" />
           </div>
 
           {/* Mobile Menu Button */}
@@ -101,14 +96,14 @@ const Navbar = () => {
                 localStorage.setItem("layout_mode", "os");
                 window.dispatchEvent(new Event("layoutModeChanged"));
               }}
-              className="flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-muted text-foreground border border-border transition-colors text-xs font-sans font-bold tracking-wide"
+              className="flex items-center justify-center gap-1.5 h-11 px-4 rounded-full bg-muted text-foreground border border-border transition-colors text-xs font-sans font-bold tracking-wide cursor-pointer"
             >
               <Monitor size={12} />
               <span>OS</span>
             </button>
             <button
               onClick={openAI}
-              className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-primary/10 text-primary hover:bg-primary/20 transition-colors text-xs font-sans font-bold tracking-wide border border-primary/20"
+              className="flex items-center justify-center gap-2 h-11 px-4 rounded-full bg-primary/10 text-primary hover:bg-primary/20 transition-colors text-xs font-sans font-bold tracking-wide border border-primary/20 cursor-pointer"
             >
               <Sparkles size={12} strokeWidth={1.5} />
               <span>Lea</span>
@@ -116,7 +111,7 @@ const Navbar = () => {
 
             <button
               onClick={() => setIsOpen(!isOpen)}
-              className="inline-flex items-center justify-center p-2 rounded-full text-foreground hover:bg-secondary focus:outline-none transition-colors"
+              className="inline-flex items-center justify-center w-11 h-11 rounded-full text-foreground hover:bg-secondary focus:outline-none transition-colors cursor-pointer"
               aria-label="Toggle menu"
             >
               {isOpen ? <X size={20} strokeWidth={1.5} /> : <Menu size={20} strokeWidth={1.5} />}

@@ -1,7 +1,7 @@
 import React, { ReactNode } from "react";
 import Navbar from "./Navbar";
 import AIChatWidget from "./AIChatWidget";
-import { DottedSurface } from "./ui/dotted-surface";
+import { FallingPattern } from "./ui/falling-pattern";
 
 interface LayoutProps {
   children: ReactNode;
@@ -14,8 +14,8 @@ const Layout: React.FC<LayoutProps> = ({ children, hideNavbar = false }) => {
       {/* Base dark background overlay beneath WebGL */}
       <div className="fixed inset-0 z-[-20] bg-background pointer-events-none" />
 
-      {/* Dotted Surface background */}
-      <DottedSurface className="size-full" />
+      {/* Falling Pattern background */}
+      <FallingPattern className="pointer-events-none fixed inset-0 -z-10 [mask-image:radial-gradient(ellipse_at_center,black_80%,transparent_100%)]" />
 
       {!hideNavbar && <Navbar />}
       <AIChatWidget />

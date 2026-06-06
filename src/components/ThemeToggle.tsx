@@ -9,9 +9,15 @@ const ThemeToggle = () => {
   };
 
   return (
-    <div className="flex items-center">
-       <Switch checked={theme === "dark"} onChange={toggleTheme} />
-    </div>
+    <button
+      onClick={toggleTheme}
+      className="flex items-center justify-center w-11 h-11 rounded-full hover:bg-muted/50 transition-colors cursor-pointer focus:outline-none"
+      aria-label="Toggle theme"
+    >
+      <div className="pointer-events-none">
+        <Switch checked={theme === "dark"} onChange={() => {}} />
+      </div>
+    </button>
   );
 };
 

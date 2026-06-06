@@ -44,7 +44,7 @@ const Projects = () => {
             <button
               key={cat}
               onClick={() => setActiveCategory(cat)}
-              className={`px-4 py-1.5 rounded-sm font-mono text-xs uppercase tracking-wider border transition-all ${
+              className={`flex items-center justify-center h-11 px-5 rounded-sm font-mono text-xs uppercase tracking-wider border transition-all cursor-pointer ${
                 activeCategory === cat
                   ? "bg-primary/10 border-primary text-primary"
                   : "bg-transparent border-border text-muted-foreground hover:border-primary/30"
@@ -119,7 +119,7 @@ const Projects = () => {
                           target="_blank"
                           rel="noopener noreferrer"
                           // FIX: Added 'cursor-pointer' and 'relative z-30' to guarantee clickability
-                          className="flex-1 flex items-center justify-center gap-2 py-2 text-xs font-mono bg-primary/10 border border-primary/20 text-primary hover:bg-primary/20 transition-colors rounded-sm uppercase cursor-pointer relative z-30"
+                          className="flex-1 flex items-center justify-center gap-2 h-11 text-xs font-mono bg-primary/10 border border-primary/20 text-primary hover:bg-primary/20 transition-colors rounded-sm uppercase cursor-pointer relative z-30"
                         >
                           <ArrowUpRight size={14} strokeWidth={1.5} /> Live Preview
                         </a>
@@ -130,7 +130,7 @@ const Projects = () => {
                           target="_blank"
                           rel="noopener noreferrer"
                           // FIX: Added 'cursor-pointer' and 'relative z-30' here as well
-                          className="flex-1 flex items-center justify-center gap-2 py-2 text-xs font-mono bg-secondary border border-border text-muted-foreground hover:bg-secondary/80 transition-colors rounded-sm uppercase cursor-pointer relative z-30"
+                          className="flex-1 flex items-center justify-center gap-2 h-11 text-xs font-mono bg-secondary border border-border text-muted-foreground hover:bg-secondary/80 transition-colors rounded-sm uppercase cursor-pointer relative z-30"
                         >
                           <Braces size={14} strokeWidth={1.5} /> Source
                         </a>

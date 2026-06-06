@@ -49,7 +49,7 @@ interface AppDef {
 const apps: AppDef[] = [
   {
     id: "about",
-    title: "Kernel Info (About Me)",
+    title: "About Me",
     shortcutLabel: "about_me.txt",
     icon: User,
     defaultLeft: 140,
@@ -57,7 +57,7 @@ const apps: AppDef[] = [
   },
   {
     id: "skills",
-    title: "Stack Config (Technical Skills)",
+    title: "Skills",
     shortcutLabel: "skills.sh",
     icon: Terminal,
     defaultLeft: 180,
@@ -65,7 +65,7 @@ const apps: AppDef[] = [
   },
   {
     id: "projects",
-    title: "Source Code (Projects)",
+    title: "Projects",
     shortcutLabel: "projects.app",
     icon: Folder,
     defaultLeft: 220,
@@ -73,7 +73,7 @@ const apps: AppDef[] = [
   },
   {
     id: "experience",
-    title: "Timeline Log (Experience)",
+    title: "Experience",
     shortcutLabel: "career.log",
     icon: Briefcase,
     defaultLeft: 260,
@@ -81,7 +81,7 @@ const apps: AppDef[] = [
   },
   {
     id: "certifications",
-    title: "Credentials (Certifications)",
+    title: "Certifications",
     shortcutLabel: "certs.zip",
     icon: Award,
     defaultLeft: 300,
@@ -164,7 +164,7 @@ const WindowFrame = ({
               e.stopPropagation();
               onClose();
             }}
-            className="w-3 h-3 rounded-full bg-red-500/80 hover:bg-red-500 transition-colors flex items-center justify-center text-[7px] text-red-950 font-bold"
+            className="w-3 h-3 rounded-full bg-red-500/80 hover:bg-red-500 transition-colors flex items-center justify-center text-[7px] text-red-950 font-bold relative cursor-pointer after:absolute after:-inset-3 after:content-['']"
             title="Close"
           >
             ✕
@@ -174,7 +174,7 @@ const WindowFrame = ({
               e.stopPropagation();
               onMinimize();
             }}
-            className="w-3 h-3 rounded-full bg-yellow-500/80 hover:bg-yellow-500 transition-colors flex items-center justify-center text-[7px] text-yellow-950 font-bold font-mono"
+            className="w-3 h-3 rounded-full bg-yellow-500/80 hover:bg-yellow-500 transition-colors flex items-center justify-center text-[7px] text-yellow-950 font-bold font-mono relative cursor-pointer after:absolute after:-inset-3 after:content-['']"
             title="Minimize"
           >
             ―
@@ -184,7 +184,7 @@ const WindowFrame = ({
               e.stopPropagation();
               onMaximize();
             }}
-            className="w-3 h-3 rounded-full bg-green-500/80 hover:bg-green-500 transition-colors flex items-center justify-center text-[7px] text-green-950 font-bold font-mono"
+            className="w-3 h-3 rounded-full bg-green-500/80 hover:bg-green-500 transition-colors flex items-center justify-center text-[7px] text-green-950 font-bold font-mono relative cursor-pointer after:absolute after:-inset-3 after:content-['']"
             title="Maximize"
           >
             ⤢
@@ -458,7 +458,7 @@ const Index = () => {
                   <div key={app.id} className="relative flex flex-col items-center">
                     <button
                       onClick={() => toggleAppFromDock(app.id)}
-                      className={`p-2.5 rounded-xl border transition-all duration-300 transform hover:-translate-y-1 ${
+                      className={`flex items-center justify-center w-11 h-11 rounded-xl border transition-all duration-300 transform hover:-translate-y-1 cursor-pointer ${
                         isFocused
                           ? "bg-primary/10 border-primary/20 text-primary"
                           : "bg-muted/30 border-transparent hover:border-white/10 text-muted-foreground hover:text-foreground"
@@ -484,7 +484,7 @@ const Index = () => {
               <div className="relative flex flex-col items-center">
                 <button
                   onClick={openAI}
-                  className="p-2.5 rounded-xl bg-primary/10 border border-primary/20 hover:bg-primary/20 text-primary transition-all duration-300 transform hover:-translate-y-1"
+                  className="flex items-center justify-center w-11 h-11 rounded-xl bg-primary/10 border border-primary/20 hover:bg-primary/20 text-primary transition-all duration-300 transform hover:-translate-y-1 cursor-pointer"
                   title="Ask Lea (AI Assistant)"
                 >
                   <Sparkles size={18} strokeWidth={1.5} />

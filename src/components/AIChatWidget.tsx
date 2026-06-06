@@ -206,12 +206,12 @@ const AIChatWidget = () => {
                   value={input}
                   onChange={(e) => setInput(e.target.value)}
                   placeholder="Type a message..."
-                  className="w-full bg-muted/50 border border-border rounded-full py-3 pl-4 pr-12 text-sm focus:ring-1 focus:ring-primary focus:outline-none focus:border-primary transition-all"
+                  className="w-full bg-muted/50 border border-border rounded-full py-3 pl-4 pr-12 text-base focus:ring-1 focus:ring-primary focus:outline-none focus:border-primary transition-all"
                 />
                 <button
                   type="submit"
                   disabled={isLoading || !input.trim()}
-                  className="absolute right-1.5 p-2 rounded-full bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 disabled:hover:bg-primary transition-colors"
+                  className="absolute right-1.5 w-10 h-10 flex items-center justify-center rounded-full bg-primary text-primary-foreground hover:bg-primary/90 disabled:opacity-50 disabled:hover:bg-primary transition-colors cursor-pointer"
                 >
                   <Send size={16} strokeWidth={1.5} />
                 </button>
