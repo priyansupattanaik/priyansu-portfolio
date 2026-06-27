@@ -1,4 +1,5 @@
-import { defineConfig, loadEnv } from "vite";
+import { defineConfig, loadEnv, type ViteDevServer } from "vite";
+import type { IncomingMessage, ServerResponse } from "http";
 import react from "@vitejs/plugin-react-swc";
 import path from "path";
 
@@ -17,8 +18,8 @@ export default defineConfig(({ mode }) => {
       react(),
       {
         name: "netlify-functions-mock",
-        configureServer(server) {
-          server.middlewares.use(async (req, res, next) => {
+        configureServer(server: ViteDevServer) {
+          server.middlewares.use(async (req: IncomingMessage, res: ServerResponse, next: () => void) => {
             if (req.url && req.url.startsWith("/.netlify/functions/chat")) {
               if (req.method !== "POST") {
                 res.statusCode = 405;
@@ -27,7 +28,7 @@ export default defineConfig(({ mode }) => {
               }
 
               let body = "";
-              req.on("data", (chunk) => {
+              req.on("data", (chunk: Buffer) => {
                 body += chunk;
               });
 
@@ -176,12 +177,11 @@ export default defineConfig(({ mode }) => {
             "@tanstack/react-query",
           ],
           "vendor-ui": [
-            "@radix-ui/react-slot",
-            "@radix-ui/react-switch",
             "@radix-ui/react-tooltip",
-            "class-variance-authority",
             "clsx",
             "tailwind-merge",
+            "framer-motion",
+            "lucide-react",
           ],
         },
       },

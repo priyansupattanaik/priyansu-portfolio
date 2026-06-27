@@ -3,6 +3,7 @@ import { FileCheck, ShieldCheck, ArrowUpRight } from "lucide-react";
 import IconContainer from "./ui/IconContainer";
 import { usePortfolio } from "../hooks/usePortfolio";
 import { techContainer, techItem } from "../utils/tech-animations";
+import SectionHeader from "./ui/SectionHeader";
 
 const Certifications = () => {
   const { data } = usePortfolio();
@@ -13,25 +14,16 @@ const Certifications = () => {
   };
 
   return (
-    <section id="certifications" className="py-24 px-4 max-w-7xl mx-auto">
+    <section id="certifications" className="section-pad">
       <motion.div
         variants={techContainer}
         initial="hidden"
         whileInView="show"
         viewport={{ once: true, margin: "-100px" }}
       >
-        <motion.div
-          variants={techItem}
-          className="flex items-center gap-4 mb-16"
-        >
-          <div className="h-px bg-primary/30 flex-1" />
-          <h2 className="text-2xl md:text-4xl font-display font-medium tracking-[0.2em] uppercase text-foreground">
-            {">"} {data.personalInfo.sectionTitles.certifications}
-          </h2>
-          <div className="h-px bg-primary/30 flex-1" />
-        </motion.div>
+        <SectionHeader title={data.personalInfo.sectionTitles.certifications} />
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
           {data.certifications.map((cert) => (
             <motion.div
               key={cert.id}
@@ -40,7 +32,7 @@ const Certifications = () => {
               className="group relative cursor-pointer"
             >
               <div className="absolute -inset-0.5 bg-gradient-to-r from-primary/20 to-purple-500/20 rounded-lg blur opacity-0 group-hover:opacity-100 transition duration-500" />
-              <div className="relative h-full rounded-xl border border-white/10 dark:border-white/5 bg-card/30 backdrop-blur-md p-8 hover:-translate-y-1 hover:border-primary/30 hover:shadow-[0_15px_30px_rgba(59,130,246,0.06)] transition-all duration-500 ease-out flex flex-col justify-between">
+              <div className="relative h-full glass-card-interactive p-5 sm:p-8 flex flex-col justify-between">
                 <div className="flex justify-between items-start mb-6">
                   <IconContainer className="p-2.5">
                     <FileCheck size={20} strokeWidth={1.5} />

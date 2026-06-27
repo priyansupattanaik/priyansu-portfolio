@@ -1,26 +1,15 @@
-import { motion, useScroll, useTransform } from "framer-motion";
+import { motion } from "framer-motion";
 import { ArrowDown } from "lucide-react";
 import { usePortfolio } from "../hooks/usePortfolio";
-import defaultData from "../data/data"; // Direct import for instant render
+import defaultData from "../data/data";
 import { techContainer, techItem } from "../utils/tech-animations";
 import { useScrollTo } from "../hooks/useScrollTo";
 
-// LAZY LOAD: Interactive Raycast animated background via UnicornStudio
-import { Component as RaycastBackground } from "./ui/raycast-animated-background";
-
 const Home = () => {
-  const { data } = usePortfolio(); // We ignore isLoading to prevent blocking
-  const { scrollY } = useScroll();
+  const { data } = usePortfolio();
   const scrollTo = useScrollTo();
-  
-  const y = useTransform(scrollY, [0, 500], [0, 200]);
-  const opacity = useTransform(scrollY, [0, 300], [1, 0]);
-
-  // STRATEGY: Use fetched data if available, otherwise fallback to local data INSTANTLY.
-  // This eliminates the white screen/spinner delay completely.
   const displayData = data || defaultData;
-  const nameParts = displayData.personalInfo.name.split(" ");
-  const firstName = nameParts[0];
+  const firstName = displayData.personalInfo.name.split(" ")[0];
 
   const handleScrollToProjects = (e: React.MouseEvent) => {
     e.preventDefault();
@@ -35,47 +24,37 @@ const Home = () => {
   return (
     <section
       id="home"
-      className="relative min-h-screen flex items-center justify-center overflow-hidden bg-transparent px-4"
+      className="relative flex min-h-[100dvh] flex-col items-center justify-center px-5 sm:px-6 pt-24 pb-16 sm:pt-28 sm:pb-20"
     >
-      {/* Layer 0: Raycast Animated Background (Inverted in light mode to turn black background white while preserving red lines) */}
-      <div className="absolute inset-0 z-0 pointer-events-auto [filter:invert(1)_hue-rotate(180deg)] dark:filter-none transition-all duration-500">
-        <RaycastBackground />
-      </div>
-
-      {/* Layer 1: Data Presentation (Renders Instantly) */}
       <motion.div
         variants={techContainer}
         initial="hidden"
         animate="show"
-        style={{ y }}
-        className="relative z-10 max-w-4xl mx-auto text-center flex flex-col items-center"
+        className="relative z-10 w-full max-w-3xl text-center"
       >
-
+        <motion.p
+          variants={techItem}
+          className="mb-4 text-[11px] font-mono uppercase tracking-[0.3em] text-primary sm:mb-6"
+        >
+          Portfolio
+        </motion.p>
 
         <motion.h1
           variants={techItem}
-          className="text-[clamp(3.5rem,12vw,9rem)] font-brand font-bold italic tracking-tighter mb-4 text-foreground leading-[0.9]"
+          className="font-brand text-[clamp(3rem,15vw,7rem)] sm:text-[clamp(3.5rem,12vw,9rem)] font-bold italic leading-[0.92] tracking-tighter text-foreground"
         >
           {firstName}
           <span className="text-primary">.</span>
         </motion.h1>
 
-        <motion.h2
-          variants={techItem}
-          className="text-lg sm:text-xl md:text-2xl text-muted-foreground font-sans font-light mb-10 tracking-[0.2em] uppercase"
-        >
-          {displayData.personalInfo.title}{" "}
-          <span className="text-secondary-foreground/50 mx-2">—</span> Developer
-        </motion.h2>
-
         <motion.div
           variants={techItem}
-          className="flex flex-col sm:flex-row gap-5 w-full sm:w-auto px-6 sm:px-0"
+          className="mx-auto mt-10 flex w-full max-w-xs flex-col gap-3 sm:mt-12 sm:max-w-none sm:flex-row sm:justify-center sm:gap-4"
         >
           <a
             href="#projects"
             onClick={handleScrollToProjects}
-            className="px-10 py-3.5 bg-foreground text-background rounded-full font-sans font-medium text-sm hover:opacity-90 transition-all shadow-lg shadow-foreground/10 hover:shadow-foreground/20 flex items-center justify-center gap-2"
+            className="glass-btn-primary min-h-12 w-full px-8 py-3.5 sm:w-auto"
           >
             View Work
           </a>
@@ -83,24 +62,30 @@ const Home = () => {
             href={displayData.personalInfo.resumeUrl}
             target="_blank"
             rel="noopener noreferrer"
-            className="px-10 py-3.5 bg-transparent border border-foreground/20 text-foreground rounded-full font-sans font-medium text-sm hover:bg-foreground/5 transition-all flex items-center justify-center gap-2 backdrop-blur-sm"
+            className="glass-btn-secondary min-h-12 w-full px-8 py-3.5 sm:w-auto"
           >
             Resume
           </a>
         </motion.div>
       </motion.div>
 
-      {/* Scroll Indicator */}
-      <motion.a
-        href="#about"
+      <motion.button
+        type="button"
+        variants={techItem}
+        initial="hidden"
+        animate="show"
         onClick={handleScrollToAbout}
-        style={{ opacity }}
-        animate={{ y: [0, 5, 0] }}
-        transition={{ duration: 1.5, repeat: Infinity, ease: "linear" }}
-        className="absolute bottom-8 left-1/2 -translate-x-1/2 p-2 text-foreground/20 cursor-pointer"
+        className="absolute bottom-6 left-1/2 -translate-x-1/2 touch-target rounded-full p-2 text-glass-secondary sm:bottom-8"
+        aria-label="Scroll to about"
       >
-        <ArrowDown className="w-5 h-5" />
-      </motion.a>
+        <motion.span
+          animate={{ y: [0, 4, 0] }}
+          transition={{ duration: 1.6, repeat: Infinity, ease: "easeInOut" }}
+          className="inline-flex"
+        >
+          <ArrowDown className="h-5 w-5" />
+        </motion.span>
+      </motion.button>
     </section>
   );
 };

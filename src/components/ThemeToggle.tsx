@@ -11,7 +11,7 @@ const ThemeToggle = () => {
   return (
     <button
       onClick={toggleTheme}
-      className="flex items-center justify-center w-11 h-11 rounded-full hover:bg-muted/50 transition-colors cursor-pointer focus:outline-none"
+      className="touch-target flex items-center justify-center rounded-full hover:bg-muted/50 transition-colors cursor-pointer focus:outline-none"
       aria-label="Toggle theme"
     >
       <div className="pointer-events-none">

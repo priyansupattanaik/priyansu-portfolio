@@ -2,13 +2,14 @@ import { motion } from "framer-motion";
 import { Compass, Network, Cpu, Activity } from "lucide-react";
 import { usePortfolio } from "../hooks/usePortfolio";
 import { techContainer, techItem } from "../utils/tech-animations";
+import SectionHeader from "./ui/SectionHeader";
 
 const About = () => {
   const { data } = usePortfolio();
   if (!data) return null;
 
   return (
-    <section id="about" className="py-24 px-4 max-w-7xl mx-auto">
+    <section id="about" className="section-pad">
       <motion.div
         variants={techContainer}
         initial="hidden"
@@ -16,23 +17,13 @@ const About = () => {
         viewport={{ once: true, margin: "-100px" }}
         className="space-y-12"
       >
-        {/* Header */}
-        <motion.div
-          variants={techItem}
-          className="flex items-center gap-4 mb-12"
-        >
-          <div className="h-px bg-primary/30 flex-1" />
-          <h2 className="text-2xl md:text-4xl font-display font-medium tracking-[0.2em] uppercase text-foreground">
-            {">"} ABOUT ME
-          </h2>
-          <div className="h-px bg-primary/30 flex-1" />
-        </motion.div>
+        <SectionHeader title="About Me" />
 
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 auto-rows-[minmax(180px,auto)]">
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 sm:gap-6 auto-rows-[minmax(180px,auto)]">
           {/* Profile Node */}
           <motion.div
             variants={techItem}
-            className="md:row-span-2 rounded-xl border border-white/10 dark:border-white/5 bg-card/30 backdrop-blur-md p-8 flex flex-col justify-between overflow-hidden relative group hover:-translate-y-1 hover:border-primary/30 hover:shadow-[0_15px_30px_rgba(59,130,246,0.06)] transition-all duration-500 ease-out"
+            className="md:row-span-2 glass-card-interactive p-5 sm:p-8 flex flex-col justify-between overflow-hidden relative group glass-facet"
           >
             <div className="absolute inset-0 bg-gradient-to-tr from-primary/5 via-transparent to-purple-500/5 opacity-40 pointer-events-none" />
             <div className="relative z-10">
@@ -59,12 +50,12 @@ const About = () => {
           {/* Bio Node */}
           <motion.div
             variants={techItem}
-            className="md:col-span-2 rounded-xl border border-white/10 dark:border-white/5 bg-card/30 backdrop-blur-md p-8 flex flex-col justify-center hover:-translate-y-1 hover:border-primary/30 hover:shadow-[0_15px_30px_rgba(59,130,246,0.06)] transition-all duration-500 ease-out"
+            className="md:col-span-2 glass-card-interactive p-5 sm:p-8 flex flex-col justify-center"
           >
             <div className="flex items-center gap-2 mb-4 text-xs text-primary uppercase tracking-widest font-medium">
               <span>My Story</span>
             </div>
-            <p className="text-lg text-muted-foreground leading-relaxed font-light">
+            <p className="text-base sm:text-lg text-muted-foreground leading-relaxed font-light">
               {data.personalInfo.description}
             </p>
           </motion.div>
@@ -72,7 +63,7 @@ const About = () => {
           {/* Uptime Stat */}
           <motion.div
             variants={techItem}
-            className="rounded-xl border border-white/10 dark:border-white/5 bg-card/30 backdrop-blur-md p-6 flex items-center justify-between group hover:-translate-y-1 hover:border-primary/30 hover:shadow-[0_15px_30px_rgba(59,130,246,0.06)] transition-all duration-500 ease-out"
+            className="glass-card-interactive p-6 flex items-center justify-between group"
           >
             <div>
               <span className="block text-4xl font-display font-bold text-foreground">
@@ -88,7 +79,7 @@ const About = () => {
           {/* Capacity Stat */}
           <motion.div
             variants={techItem}
-            className="rounded-xl border border-white/10 dark:border-white/5 bg-card/30 backdrop-blur-md p-6 flex items-center justify-between group hover:-translate-y-1 hover:border-purple-500/30 hover:shadow-[0_15px_30px_rgba(168,85,247,0.06)] transition-all duration-500 ease-out"
+            className="glass-card-interactive p-6 flex items-center justify-between group"
           >
             <div>
               <span className="block text-4xl font-display font-bold text-foreground">

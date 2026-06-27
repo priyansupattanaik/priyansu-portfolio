@@ -177,7 +177,7 @@ export function MorphPanel({ className }: { className?: string }) {
     <div className={cn("flex items-center justify-center relative", className)}>
       <button
         onClick={openAI}
-        className="bg-background/85 backdrop-blur-md flex items-center justify-center border border-border h-[38px] rounded-full px-3 py-1 gap-2 cursor-pointer hover:bg-background/95 hover:border-primary/30 transition-all duration-300 shadow-sm hover:shadow-md group"
+        className="glass-btn-ghost h-[38px] px-3 py-1 gap-2 cursor-pointer group"
       >
         <ColorOrb dimension="16px" tones={{ base: "oklch(22.64% 0 0)" }} />
         <span className="text-[11px] font-bold text-primary tracking-wider uppercase select-none pr-1">

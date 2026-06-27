@@ -1,4 +1,4 @@
-import { motion } from "framer-motion";
+import { motion, type Variants } from "framer-motion";
 import {
   Github,
   Linkedin,
@@ -11,7 +11,6 @@ import {
   Globe,
   Gitlab,
   ExternalLink,
-  Terminal,
   Link as LinkIcon,
 } from "lucide-react";
 import { usePortfolio } from "../hooks/usePortfolio";
@@ -55,7 +54,7 @@ const Footer = () => {
     },
   };
 
-  const itemVariants = {
+  const itemVariants: Variants = {
     hidden: { y: 20, opacity: 0 },
     visible: {
       y: 0,
@@ -69,12 +68,11 @@ const Footer = () => {
   };
 
   return (
-    <footer className="relative bg-background/50 border-t border-border/40 pt-24 pb-12 overflow-hidden backdrop-blur-sm">
-      {/* Background Decor */}
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom,rgba(59,130,246,0.05),transparent_60%)] pointer-events-none" />
-      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-3xl h-px bg-gradient-to-r from-transparent via-primary/50 to-transparent opacity-50" />
+    <footer className="relative glass border-t border-white/10 pt-16 sm:pt-24 pb-[calc(3rem+env(safe-area-inset-bottom,0px))] overflow-hidden">
+      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom,hsl(var(--primary)/0.08),transparent_60%)] pointer-events-none" />
+      <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-3xl glass-divider opacity-50" />
 
-      <div className="max-w-7xl mx-auto px-6 relative z-10 flex flex-col items-center">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 safe-x relative z-10 flex flex-col items-center">
         {/* Section Title */}
         <motion.div
           initial={{ opacity: 0, y: 10 }}
@@ -105,7 +103,7 @@ const Footer = () => {
                 variants={itemVariants}
                 whileHover={{ scale: 1.05, y: -2 }}
                 whileTap={{ scale: 0.95 }}
-                className="group relative flex items-center justify-center p-3 rounded-full border border-border bg-card/50 hover:bg-card hover:border-primary/50 text-muted-foreground hover:text-primary transition-all duration-300 w-12 h-12"
+                className="group relative flex items-center justify-center p-3 rounded-full glass-badge hover:border-primary/40 text-glass-secondary hover:text-primary transition-all duration-glass ease-glass w-12 h-12 active:scale-[0.98]"
                 aria-label={link.name}
               >
                 <span className="relative z-10">{link.icon || getIcon(link.id || link.name)}</span>
@@ -136,7 +134,7 @@ const Footer = () => {
 
           <button
             onClick={scrollToTop}
-            className="group flex items-center gap-2 px-4 py-2 rounded-full bg-secondary/50 hover:bg-primary/10 hover:text-primary transition-all duration-300"
+            className="group glass-btn-secondary px-4 py-2 text-glass-secondary hover:text-primary"
           >
             <span className="tracking-wide">Scroll to Top</span>
             <ChevronUp

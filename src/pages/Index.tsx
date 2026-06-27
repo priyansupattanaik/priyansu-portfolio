@@ -1,5 +1,5 @@
 import { useEffect, useState, useRef, lazy, Suspense } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import { motion, AnimatePresence, useDragControls } from "framer-motion";
 import {
   User,
   Terminal,
@@ -8,9 +8,6 @@ import {
   Award,
   Sparkles,
   Layers,
-  Monitor,
-  Heart,
-  ExternalLink,
   LucideIcon,
 } from "lucide-react";
 import Layout from "../components/Layout";
@@ -120,6 +117,7 @@ const WindowFrame = ({
   children: React.ReactNode;
 }) => {
   const [isMobile, setIsMobile] = useState(false);
+  const dragControls = useDragControls();
 
   useEffect(() => {
     const handleResize = () => {
@@ -137,7 +135,8 @@ const WindowFrame = ({
   return (
     <motion.div
       drag={!maximized}
-      dragHandleClassName="window-drag-handle"
+      dragControls={dragControls}
+      dragListener={false}
       dragMomentum={false}
       dragElastic={0}
       onMouseDown={onFocus}
@@ -148,15 +147,18 @@ const WindowFrame = ({
       }}
       className={`fixed ${
         maximized
-          ? "inset-x-0 top-12 bottom-20 rounded-none border-none w-full"
-          : "w-full max-w-[680px] h-[480px] rounded-xl border border-white/10 shadow-2xl"
-      } bg-background/70 backdrop-blur-xl flex flex-col overflow-hidden transition-all duration-300 ease-out`}
+          ? "inset-x-0 top-12 bottom-[calc(5rem+env(safe-area-inset-bottom,0px))] rounded-none border-none w-full"
+          : "w-[calc(100%-2rem)] max-w-[680px] h-[min(480px,75dvh)] rounded-xl shadow-glass-hover"
+      } glass flex flex-col overflow-hidden transition-all duration-glass ease-glass`}
       initial={maximized ? {} : { scale: 0.95, opacity: 0 }}
       animate={{ scale: 1, opacity: 1 }}
       exit={{ scale: 0.95, opacity: 0 }}
     >
       {/* Title Bar */}
-      <div className="window-drag-handle flex items-center justify-between px-4 py-2 bg-muted/40 border-b border-border select-none cursor-move">
+      <div
+        className="window-drag-handle flex items-center justify-between px-4 py-2 bg-white/5 border-b border-white/10 select-none cursor-move"
+        onPointerDown={(e) => !maximized && dragControls.start(e)}
+      >
         {/* Traffic Lights */}
         <div className="flex items-center gap-2">
           <button
@@ -340,44 +342,39 @@ const Index = () => {
     <Layout hideNavbar={isOSMode}>
       {isOSMode ? (
         <div className="fixed inset-0 h-screen w-screen overflow-hidden flex flex-col z-[10]">
-          {/* WebGL desktop background behind status bar */}
-          <div className="absolute inset-0 z-[-10] pointer-events-none">
-            <Home />
-          </div>
-
           {/* Top Status Bar */}
-          <div className="h-12 bg-background/50 backdrop-blur-md border-b border-border flex items-center justify-between px-6 z-50 select-none">
-            <div className="flex items-center gap-3">
-              <span className="font-brand font-bold italic tracking-tighter text-sm flex items-center gap-0.5">
+          <div className="h-12 glass border-b border-white/10 flex items-center justify-between px-3 sm:px-6 z-50 select-none safe-top safe-x">
+            <div className="flex items-center gap-2 sm:gap-3 min-w-0">
+              <span className="font-brand font-bold italic tracking-tighter text-sm flex items-center gap-0.5 shrink-0">
                 Priyansu<span className="text-primary">OS</span>
               </span>
-              <span className="text-[9px] font-mono text-muted-foreground bg-muted border border-border px-1.5 py-0.5 rounded">
+              <span className="hidden sm:inline text-[9px] font-mono text-muted-foreground bg-muted border border-border px-1.5 py-0.5 rounded">
                 v1.0.0
               </span>
             </div>
 
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-2 sm:gap-4 shrink-0">
               <button
                 onClick={switchToScrollMode}
-                className="text-[10px] font-mono font-bold tracking-wider uppercase bg-primary/10 hover:bg-primary/20 text-primary border border-primary/20 px-3 py-1 rounded-full transition-all flex items-center gap-1.5 cursor-pointer"
+                className="text-[10px] font-mono font-bold tracking-wider uppercase glass-btn-ghost px-2 sm:px-3 py-1 flex items-center gap-1 cursor-pointer min-h-9"
                 title="Switch back to standard scrolling view"
               >
                 <Layers size={10} />
-                <span>Scroll Mode</span>
+                <span className="hidden sm:inline">Scroll</span>
               </button>
 
               <ThemeToggle />
 
-              <span className="text-xs font-mono font-bold text-muted-foreground">
+              <span className="text-[10px] sm:text-xs font-mono font-bold text-muted-foreground tabular-nums">
                 {currentTime}
               </span>
             </div>
           </div>
 
           {/* Desktop Canvas Workspace */}
-          <div className="flex-1 relative p-6 mt-2 overflow-hidden">
-            {/* Desktop Shortcuts */}
-            <div className="absolute left-6 top-6 grid grid-cols-1 gap-6 justify-items-center select-none z-10">
+          <div className="flex-1 relative p-3 sm:p-6 mt-1 sm:mt-2 overflow-hidden">
+            {/* Desktop Shortcuts — hidden on mobile (dock is used instead) */}
+            <div className="hidden sm:grid absolute left-6 top-6 grid-cols-1 gap-6 justify-items-center select-none z-10">
               {apps.map((app) => {
                 const Icon = app.icon;
                 return (
@@ -391,7 +388,7 @@ const Index = () => {
                     }}
                     className="flex flex-col items-center gap-1.5 cursor-pointer group w-20 text-center"
                   >
-                    <IconContainer className="w-11 h-11 bg-background/55 border border-white/10 rounded-xl group-hover:bg-primary/10 transition-colors">
+                    <IconContainer className="w-11 h-11 rounded-xl group-hover:border-primary/30">
                       <Icon size={18} strokeWidth={1.5} className="text-foreground group-hover:text-primary transition-colors" />
                     </IconContainer>
                     <span className="text-[9px] font-mono tracking-wide text-muted-foreground group-hover:text-foreground transition-colors break-words max-w-full truncate">
@@ -406,7 +403,7 @@ const Index = () => {
                 onClick={openAI}
                 className="flex flex-col items-center gap-1.5 cursor-pointer group w-20 text-center"
               >
-                <IconContainer className="w-11 h-11 bg-primary/10 border border-primary/20 rounded-xl hover:bg-primary/20 transition-colors">
+                <IconContainer className="w-11 h-11 rounded-xl border-primary/20 hover:border-primary/40">
                   <Sparkles size={18} strokeWidth={1.5} className="text-primary" />
                 </IconContainer>
                 <span className="text-[9px] font-mono tracking-wide text-primary/80 group-hover:text-primary transition-colors truncate">
@@ -446,8 +443,8 @@ const Index = () => {
           </div>
 
           {/* Frosted Dock */}
-          <div className="h-20 flex items-center justify-center pb-4 select-none z-50">
-            <div className="flex items-end gap-3 px-4 py-2 rounded-2xl bg-background/40 backdrop-blur-xl border border-white/10 shadow-2xl h-14">
+          <div className="h-[calc(4.5rem+env(safe-area-inset-bottom,0px))] flex items-center justify-center pb-[max(0.75rem,env(safe-area-inset-bottom))] select-none z-50 safe-x">
+            <div className="flex items-end gap-2 sm:gap-3 px-3 sm:px-4 py-2 rounded-2xl glass-panel shadow-glass-hover h-14 max-w-[calc(100vw-1.5rem)] overflow-x-auto no-scrollbar">
               {apps.map((app) => {
                 const Icon = app.icon;
                 const isOpen = openApps[app.id];
@@ -458,10 +455,10 @@ const Index = () => {
                   <div key={app.id} className="relative flex flex-col items-center">
                     <button
                       onClick={() => toggleAppFromDock(app.id)}
-                      className={`flex items-center justify-center w-11 h-11 rounded-xl border transition-all duration-300 transform hover:-translate-y-1 cursor-pointer ${
+                      className={`flex items-center justify-center w-11 h-11 rounded-xl border transition-all duration-glass ease-glass transform hover:-translate-y-1 active:scale-[0.98] cursor-pointer ${
                         isFocused
-                          ? "bg-primary/10 border-primary/20 text-primary"
-                          : "bg-muted/30 border-transparent hover:border-white/10 text-muted-foreground hover:text-foreground"
+                          ? "glass-btn-ghost"
+                          : "glass-badge border-transparent hover:border-white/10 text-glass-secondary hover:text-foreground"
                       }`}
                       title={app.title}
                     >
@@ -484,7 +481,7 @@ const Index = () => {
               <div className="relative flex flex-col items-center">
                 <button
                   onClick={openAI}
-                  className="flex items-center justify-center w-11 h-11 rounded-xl bg-primary/10 border border-primary/20 hover:bg-primary/20 text-primary transition-all duration-300 transform hover:-translate-y-1 cursor-pointer"
+                  className="flex items-center justify-center w-11 h-11 rounded-xl glass-btn-ghost transition-all duration-glass ease-glass transform hover:-translate-y-1 active:scale-[0.98] cursor-pointer"
                   title="Ask Lea (AI Assistant)"
                 >
                   <Sparkles size={18} strokeWidth={1.5} />

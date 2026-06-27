@@ -1,11 +1,11 @@
-import { lazy, Suspense } from "react";
+import { lazy, Suspense, useState, useEffect } from "react";
 import { Routes, Route, BrowserRouter, useLocation } from "react-router-dom";
 import { Toaster } from "./components/ui/sonner";
 import { TooltipProvider } from "./components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
+import { AIProvider } from "./context/AIContext";
 import Loader from "./components/ui/Loader";
 
-// Lazy Load Pages
 const Index = lazy(() => import("./pages/Index"));
 const NotFound = lazy(() => import("./pages/NotFound"));
 
@@ -28,36 +28,29 @@ const PageLoader = () => (
 
 const ScrollToTop = () => {
   const { pathname } = useLocation();
-  if (typeof window !== "undefined") {
+  useEffect(() => {
     window.scrollTo(0, 0);
-  }
+  }, [pathname]);
   return null;
 };
 
-const AppRoutes = () => {
-  return (
-    <>
-      <ScrollToTop />
-      <Suspense fallback={<PageLoader />}>
-        <Routes>
-          <Route path="/" element={<Index />} />
-          <Route path="*" element={<NotFound />} />
-        </Routes>
-      </Suspense>
-    </>
-  );
-};
-
-import { useState, useEffect } from "react";
+const AppRoutes = () => (
+  <>
+    <ScrollToTop />
+    <Suspense fallback={<PageLoader />}>
+      <Routes>
+        <Route path="/" element={<Index />} />
+        <Route path="*" element={<NotFound />} />
+      </Routes>
+    </Suspense>
+  </>
+);
 
 const AppContent = () => {
   const [isLoading, setIsLoading] = useState(true);
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setIsLoading(false);
-    }, 3000);
-
+    const timer = setTimeout(() => setIsLoading(false), 3000);
     return () => clearTimeout(timer);
   }, []);
 
@@ -73,16 +66,11 @@ const AppContent = () => {
   );
 };
 
-import { AIProvider } from "./context/AIContext";
-
 const App = () => (
   <QueryClientProvider client={queryClient}>
     <TooltipProvider>
       <AIProvider>
         <Toaster />
-        {/* FIX: Future flags explicitly set to true. 
-          This silences the React Router v7 depreciation warnings.
-        */}
         <BrowserRouter
           future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
         >

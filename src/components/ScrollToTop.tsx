@@ -28,7 +28,7 @@ const ScrollToTop = () => {
   return (
     <button
       onClick={scrollToTop}
-      className={`fixed bottom-8 right-8 p-3 rounded-full glass shadow-lg transition-all duration-300 ${
+      className={`fixed z-40 touch-target flex items-center justify-center rounded-full glass shadow-glass hover:shadow-glass-hover active:scale-[0.98] transition-all duration-glass ease-glass bottom-[max(1.25rem,env(safe-area-inset-bottom))] right-[max(1rem,env(safe-area-inset-right))] ${
         isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10 pointer-events-none"
       }`}
       aria-label="Scroll to top"

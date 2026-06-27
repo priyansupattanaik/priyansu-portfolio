@@ -13,7 +13,7 @@ export const IconContainer = ({
   return (
     <div
       className={cn(
-        "relative flex items-center justify-center p-3.5 rounded-xl border border-white/10 dark:border-white/5 bg-card/35 backdrop-blur-md text-primary transition-all duration-500 ease-out group-hover:scale-105 group-hover:border-primary/30 group-hover:shadow-[0_0_25px_rgba(59,130,246,0.15)] shadow-inner",
+        "relative flex items-center justify-center p-3.5 rounded-xl glass text-primary transition-all duration-glass ease-glass group-hover:scale-105 group-hover:border-primary/30 group-hover:shadow-glass-glow",
         className
       )}
       {...props}

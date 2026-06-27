@@ -24,9 +24,4 @@ export const techItem: Variants = {
   },
 };
 
-export const decodeEffect = {
-  hidden: { opacity: 0 },
-  show: { opacity: 1 },
-};
 
-export const strictEase = [0.25, 0.1, 0.25, 1];
