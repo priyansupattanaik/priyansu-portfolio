@@ -1,5 +1,18 @@
-# Logs
-logs
+# dependencies
+node_modules/
+
+# build output
+dist/
+build/
+dist-ssr/
+
+# local env
+.env
+.env.local
+.env.*.local
+
+# logs
+logs/
 *.log
 npm-debug.log*
 yarn-debug.log*
@@ -7,17 +20,45 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-node_modules
-dist
-dist-ssr
-*.local
-.env
+# test / coverage
+coverage/
+test-results/
+playwright-report/
 
-# Editor directories and files
+# local audit artifacts
+audit-screenshots/
+screenshots/
+
+# vite / caches
+.vite/
+.cache/
+node_modules/.cache/
+.turbo/
+
+# typescript
+*.tsbuildinfo
+
+# netlify local CLI state
+.netlify/
+
+# editor / agent tooling (local only)
+.agents/
+.codex/
+mcps/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+.idea/
 .vscode/*
 !.vscode/extensions.json
-.idea
-.DS_Store
+!.vscode/settings.json.example
+
+# agent / IDE session output
+terminals/
+
+# misc local
+*.local
 *.suo
 *.ntvs*
 *.njsproj

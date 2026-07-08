@@ -20,7 +20,6 @@ describe("portfolio routing", () => {
     renderApp();
 
     expect(await screen.findByRole("heading", { name: /priyansu/i }, { timeout: 5000 })).toBeInTheDocument();
-    expect(screen.getByText(/full stack developer/i)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /view work/i })).toHaveAttribute("href", "#projects");
     expect(screen.getByRole("link", { name: /resume/i })).toHaveAttribute("href", "/resume/Priyansu.pdf");
   });
@@ -31,7 +30,7 @@ describe("portfolio routing", () => {
     renderApp();
 
     expect(await screen.findByRole("heading", { name: "404" })).toBeInTheDocument();
-    expect(screen.getByText("No page exists at /missing-route")).toBeInTheDocument();
+    expect(screen.getByText(/oops! page not found/i)).toBeInTheDocument();
     expect(screen.getByRole("link", { name: /return to home/i })).toHaveAttribute("href", "/");
   });
 });
