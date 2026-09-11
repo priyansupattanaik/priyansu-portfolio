@@ -1,4 +1,4 @@
-import { lazy, Suspense, useState, useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { Routes, Route, BrowserRouter, useLocation } from "react-router-dom";
 import { Toaster } from "./components/ui/sonner";
 import { TooltipProvider } from "./components/ui/tooltip";
@@ -29,9 +29,25 @@ const PageLoader = () => (
 const ScrollToTop = () => {
   const { pathname } = useLocation();
   useEffect(() => {
+    // Don't scroll-restore on the CMS handoff route.
+    if (pathname.startsWith("/admin")) return;
     window.scrollTo(0, 0);
   }, [pathname]);
   return null;
+};
+
+// /admin is a static Decap CMS document (public/admin/index.html), not a SPA view.
+// The catch-all "*" below would otherwise render the 404 page for /admin in dev
+// and (without _redirects exceptions) in prod. Full-page handoff bypasses the router.
+const AdminHandoff = () => {
+  useEffect(() => {
+    window.location.replace("/admin/index.html");
+  }, []);
+  return (
+    <div className="min-h-screen flex items-center justify-center bg-background">
+      <p className="text-sm text-muted-foreground">Opening content manager…</p>
+    </div>
+  );
 };
 
 const AppRoutes = () => (
@@ -40,31 +56,14 @@ const AppRoutes = () => (
     <Suspense fallback={<PageLoader />}>
       <Routes>
         <Route path="/" element={<Index />} />
+        <Route path="/admin/*" element={<AdminHandoff />} />
         <Route path="*" element={<NotFound />} />
       </Routes>
     </Suspense>
   </>
 );
 
-const AppContent = () => {
-  const [isLoading, setIsLoading] = useState(true);
-
-  useEffect(() => {
-    const timer = setTimeout(() => setIsLoading(false), 3000);
-    return () => clearTimeout(timer);
-  }, []);
-
-  return (
-    <>
-      {isLoading && (
-        <div className="fixed inset-0 z-50 bg-background">
-          <PageLoader />
-        </div>
-      )}
-      <AppRoutes />
-    </>
-  );
-};
+const AppContent = () => <AppRoutes />;
 
 const App = () => (
   <QueryClientProvider client={queryClient}>

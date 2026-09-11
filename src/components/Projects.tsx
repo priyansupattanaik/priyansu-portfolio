@@ -35,7 +35,9 @@ const Projects = () => {
           {categories.map((cat) => (
             <button
               key={cat}
+              type="button"
               onClick={() => setActiveCategory(cat)}
+              aria-pressed={activeCategory === cat}
               className={`shrink-0 flex items-center justify-center min-h-11 px-5 rounded-full font-mono text-xs uppercase tracking-wider border transition-all duration-glass ease-glass cursor-pointer active:scale-[0.98] ${
                 activeCategory === cat
                   ? "glass-btn-ghost border-primary/30"

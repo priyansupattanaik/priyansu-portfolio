@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { cn } from "@/lib/utils";
 
 interface ProgressiveImageProps extends React.ImgHTMLAttributes<HTMLImageElement> {
@@ -13,13 +13,7 @@ const ProgressiveImage = ({
   ...props
 }: ProgressiveImageProps) => {
   const [isLoaded, setIsLoaded] = useState(false);
-  const [shouldRender, setShouldRender] = useState(false);
-
-  useEffect(() => {
-    // Small delay to prevent flashing on cached images
-    const timer = setTimeout(() => setShouldRender(true), 50);
-    return () => clearTimeout(timer);
-  }, []);
+  const [hasError, setHasError] = useState(false);
 
   return (
     <div
@@ -27,17 +21,19 @@ const ProgressiveImage = ({
     >
       {/* Loading Skeleton */}
       <div
+        aria-hidden="true"
         className={cn(
-          "absolute inset-0 bg-zinc-800/50 animate-pulse transition-opacity duration-500",
-          isLoaded ? "opacity-0" : "opacity-100",
+          "absolute inset-0 bg-muted animate-pulse transition-opacity duration-500",
+          isLoaded || hasError ? "opacity-0" : "opacity-100",
         )}
       />
 
       {/* The Image */}
-      {shouldRender && (
+      {!hasError && (
         <img
+          {...props}
           src={src}
-          alt={alt}
+          alt={alt || ""}
           className={cn(
             "transition-all duration-700 ease-in-out",
             isLoaded
@@ -46,8 +42,13 @@ const ProgressiveImage = ({
             className,
           )}
           onLoad={() => setIsLoaded(true)}
-          {...props}
+          onError={() => setHasError(true)}
         />
+      )}
+      {hasError && (
+        <div className="absolute inset-0 flex items-center justify-center px-4 text-center text-xs text-muted-foreground">
+          Image unavailable
+        </div>
       )}
     </div>
   );

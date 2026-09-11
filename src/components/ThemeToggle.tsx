@@ -3,19 +3,22 @@ import Switch from "./ui/Switch";
 
 const ThemeToggle = () => {
   const { theme, setTheme } = useTheme();
+  const isDark = theme === "dark";
 
   const toggleTheme = () => {
-    setTheme(theme === "dark" ? "light" : "dark");
+    setTheme(isDark ? "light" : "dark");
   };
 
   return (
     <button
+      type="button"
       onClick={toggleTheme}
-      className="touch-target flex items-center justify-center rounded-full hover:bg-muted/50 transition-colors cursor-pointer focus:outline-none"
-      aria-label="Toggle theme"
+      aria-pressed={isDark}
+      aria-label={isDark ? "Switch to light theme" : "Switch to dark theme"}
+      className="touch-target flex items-center justify-center rounded-full hover:bg-muted/50 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-primary"
     >
-      <div className="pointer-events-none">
-        <Switch checked={theme === "dark"} onChange={() => {}} />
+      <div className="pointer-events-none" aria-hidden="true">
+        <Switch checked={isDark} onChange={toggleTheme} />
       </div>
     </button>
   );

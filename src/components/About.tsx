@@ -30,7 +30,7 @@ const About = () => {
               <div className="w-24 h-24 rounded-sm overflow-hidden mb-6 border border-primary/30">
                 <img
                   src={data.personalInfo.profileImage}
-                  alt="User"
+                  alt={data.personalInfo.name}
                   className="w-full h-full object-cover filter grayscale group-hover:grayscale-0 transition-all duration-500"
                 />
               </div>
@@ -83,7 +83,7 @@ const About = () => {
           >
             <div>
               <span className="block text-4xl font-display font-bold text-foreground">
-                15+
+                {data.projects.length}+
               </span>
               <span className="text-xs uppercase tracking-widest text-muted-foreground font-medium">
                 Projects Completed

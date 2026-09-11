@@ -1,5 +1,5 @@
 
-import React from 'react';
+import { useId } from 'react';
 
 interface SwitchProps {
   checked: boolean;
@@ -7,16 +7,19 @@ interface SwitchProps {
 }
 
 const Switch = ({ checked, onChange }: SwitchProps) => {
+  const id = useId();
   return (
     <>
       <style>{switchCSS}</style>
       <div className="theme-switch-wrap">
         <label className="switch">
-          <input 
-            id="toggle-switch" 
-            type="checkbox" 
-            checked={checked} 
+          <input
+            id={id}
+            type="checkbox"
+            checked={checked}
             onChange={onChange}
+            tabIndex={-1}
+            aria-hidden="true"
           />
           <div className="slider round">
             <div className="sun-moon">

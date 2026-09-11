@@ -4,18 +4,15 @@ import AIChatWidget from "./AIChatWidget";
 
 interface LayoutProps {
   children: ReactNode;
-  hideNavbar?: boolean;
 }
 
-const Layout: React.FC<LayoutProps> = ({ children, hideNavbar = false }) => {
+const Layout: React.FC<LayoutProps> = ({ children }) => {
   return (
-    <div className="min-h-[100dvh] text-foreground font-sans selection:bg-primary/30 selection:text-primary relative flex flex-col">
-      <div className="fixed inset-0 z-[-20] glass-gradient-bg pointer-events-none" />
-
-      {!hideNavbar && <Navbar />}
+    <div className="min-h-[100dvh] bg-background text-foreground font-sans selection:bg-primary/30 selection:text-primary relative flex flex-col">
+      <Navbar />
       <AIChatWidget />
 
-      <main className="relative flex-grow w-full overflow-x-hidden flow-root">
+      <main className="relative isolate flex-grow w-full overflow-x-hidden flow-root">
         {children}
       </main>
     </div>

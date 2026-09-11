@@ -1,4 +1,4 @@
-import React, { useRef, useEffect, useState } from "react";
+﻿import React, { useRef, useEffect, useState } from "react";
 import { Send, X, Cpu, Sparkles, Trash2 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 import { useAIContext } from "../context/AIContext";
@@ -12,22 +12,40 @@ const TypingText = ({
   onComplete?: () => void;
   onType?: () => void;
 }) => {
-  const [displayedText, setDisplayedText] = useState("");
+  const [displayedText, setDisplayedText] = useState(() => {
+    try {
+      if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) return content;
+    } catch {
+      // ignore
+    }
+    return "";
+  });
 
   useEffect(() => {
-    let index = 0;
+    try {
+      if (window.matchMedia?.("(prefers-reduced-motion: reduce)").matches) {
+        setDisplayedText(content);
+        if (onComplete) onComplete();
+        return;
+      }
+    } catch {
+      // fall through to animation
+    }
+    let index = displayedText.length;
+    // Chunked typing to avoid per-char setState + layout thrash on long answers.
     const interval = setInterval(() => {
-      setDisplayedText((prev) => prev + content.charAt(index));
-      index++;
+      index += 3;
+      setDisplayedText(content.slice(0, index));
       if (onType) onType();
       if (index >= content.length) {
         clearInterval(interval);
         if (onComplete) onComplete();
       }
-    }, 12);
+    }, 24);
 
     return () => clearInterval(interval);
-  }, [content, onComplete, onType]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [content]);
 
   return (
     <p className="text-sm leading-relaxed">
@@ -98,7 +116,7 @@ const AIChatWidget = () => {
                   <h3 className="font-bold text-sm">Ask Lea</h3>
                   <p className="text-xs text-muted-foreground flex items-center gap-1">
                     <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse" />
-                    Online
+                    AI Assistant
                     {messages.length > 0 && (
                       <span className="text-[10px] text-glass-secondary ml-1">
                         · {messages.length} saved
@@ -111,12 +129,14 @@ const AIChatWidget = () => {
                 <button
                   onClick={handleClearChat}
                   title="Clear Chat History"
+                  aria-label="Clear chat history"
                   className="p-2 rounded-full hover:bg-white/10 transition-colors duration-glass text-glass-secondary hover:text-foreground mr-1"
                 >
                   <Trash2 size={16} strokeWidth={1.5} />
                 </button>
                 <button
                   onClick={closeAI}
+                  aria-label="Close AI assistant"
                   className="p-2 rounded-full hover:bg-white/10 transition-colors duration-glass"
                 >
                   <X size={20} strokeWidth={1.5} />
@@ -211,8 +231,10 @@ const AIChatWidget = () => {
                 <input
                   type="text"
                   value={input}
-                  onChange={(e) => setInput(e.target.value)}
+                  onChange={(e) => setInput(e.target.value.slice(0, 2000))}
                   placeholder="Type a message..."
+                  maxLength={2000}
+                  autoComplete="off"
                   className="w-full glass-input rounded-full py-3 pl-4 pr-12 text-base min-h-11"
                 />
                 <button

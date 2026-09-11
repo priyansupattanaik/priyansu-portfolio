@@ -1,4 +1,4 @@
-import React from "react";
+﻿import React from "react";
 import {
   Blocks,
   Clapperboard,
@@ -67,9 +67,9 @@ export type SocialLink = {
 const data = {
   personalInfo: {
     name: "Priyansu Pattanaik",
-    title: "Full Stack Developer",
+    title: "AI Engineer",
     description:
-      "I’m Priyansu Pattanaik, a passionate tech enthusiast and creative problem-solver, building innovative solutions.",
+      "I’m Priyansu Pattanaik, an AI Engineer building LLM-powered products, Generative AI experiences, and high-performance web interfaces.",
     resumeUrl: "/resume/Priyansu.pdf",
     profileImage: "/profile-image/me.JPG",
     email: "priyansupattanaikwork@gmail.com",
@@ -194,7 +194,7 @@ const data = {
       title: "Data Science Foundations",
       issuer: "Great Learning Academy",
       date: "2024-12-31",
-      verificationUrl: "https://verify.mygreatlearning.com/ZSBOSHNX",
+      verificationUrl: "",
     },
     {
       id: "cert-008",
@@ -381,7 +381,6 @@ const data = {
       description:
         "Aura AI is a smart and friendly chatbot built with the Gemini API.",
       image: "/project-image/auraai-project.jpeg",
-      liveUrl: "https://theauraai.netlify.app/",
       technologies: [
         "React",
         "TypeScript",
@@ -486,7 +485,6 @@ const data = {
         "Identified and developed new business opportunities, expanding client base in target markets.",
         "Maintained client relationships and supported negotiation and deal closures",
       ],
-      logo: "/company-logos/launched.png",
       website: "https://launchedglobal.in/",
     },
     {
@@ -527,6 +525,13 @@ const data = {
       icon: <Link className="w-5 h-5" strokeWidth={1.5} />,
     },
   ],
+
+  linkedinBadge: {
+    vanity: "priyansupattanaik",
+    size: "medium" as const,
+    theme: "auto" as const,
+    showBadge: true,
+  },
 };
 
 export default data;

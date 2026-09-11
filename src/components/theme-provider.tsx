@@ -20,6 +20,17 @@ const initialState: ThemeProviderState = {
 
 const ThemeProviderContext = createContext<ThemeProviderState>(initialState)
 
+const readStoredTheme = (storageKey: string, defaultTheme: Theme): Theme => {
+  try {
+    const stored = localStorage.getItem(storageKey)
+    return stored === "dark" || stored === "light" || stored === "system"
+      ? stored
+      : defaultTheme
+  } catch {
+    return defaultTheme
+  }
+}
+
 export function ThemeProvider({
   children,
   defaultTheme = "system",
@@ -27,8 +38,7 @@ export function ThemeProvider({
   ...props
 }: ThemeProviderProps) {
   const [theme, setThemeState] = useState<Theme>(() => {
-    const stored = localStorage.getItem(storageKey) as Theme | null
-    return stored ?? defaultTheme
+    return readStoredTheme(storageKey, defaultTheme)
   })
 
   useEffect(() => {
@@ -52,7 +62,11 @@ export function ThemeProvider({
   const value = {
     theme,
     setTheme: (newTheme: Theme) => {
-      localStorage.setItem(storageKey, newTheme)
+      try {
+        localStorage.setItem(storageKey, newTheme)
+      } catch {
+        // Continue with the in-memory theme when storage is unavailable.
+      }
       setThemeState(newTheme)
     },
   }

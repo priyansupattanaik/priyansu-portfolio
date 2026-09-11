@@ -42,7 +42,6 @@
 - **Location:** Karnataka, India
 - **Duration:** June/2025 - August/2025
 - **Website:** https://launchedglobal.in/
-- **Logo:** `/company-logos/launched.png`
 - **Responsibilities:**
   - Drove business growth through client acquisition, market research, and strategic partnerships
   - Identified and developed new business opportunities, expanding client base in target markets
@@ -116,7 +115,6 @@ Photoshop, Figma, Canva
 ### 2. AI Chat Bot (Aura AI)
 - **Category:** AI & Machine Learning
 - **Description:** Aura AI is a smart and friendly chatbot built with the Gemini API.
-- **Live URL:** https://theauraai.netlify.app/
 - **Image:** `/project-image/auraai-project.jpeg`
 - **Technologies:** React, TypeScript, Tailwind CSS, Google Gemini API
 
@@ -194,7 +192,7 @@ Photoshop, Figma, Canva
 | 11 | Introduction to Artificial Intelligence (NASBA) | LinkedIn Learning | 2024-05-27 | — |
 | 12 | Introduction to Generative AI | Google Cloud (Coursera) | 2024-04-20 | [Verify](https://coursera.org/verify/F7129BV6YL5S) |
 | 13 | Web Development Training | Acmegrade | 2024-04-12 | — |
-| 14 | Data Science Foundations | Great Learning Academy | 2024-12-31 | [Verify](https://verify.mygreatlearning.com/ZSBOSHNX) |
+| 14 | Data Science Foundations | Great Learning Academy | 2024-12-31 | — |
 | 15 | Data Analytics and Visualization Job Simulation | Accenture (Forage) | 2023-10-29 | — |
 | 16 | On-Premise Sales Job Simulation | Red Bull (Forage) | 2023-10-29 | — |
 | 17 | Android Industry Oriented Training | Trident Academy of Technology | 2023-09-30 | — |
@@ -208,18 +206,17 @@ Photoshop, Figma, Canva
 ### Tech Stack
 | Layer | Technology |
 |-------|-----------|
-| **Framework** | React 18 + TypeScript |
+| **Framework** | React 18 + TypeScript (strict) |
 | **Build Tool** | Vite 5 with SWC |
-| **Styling** | Tailwind CSS 3 + CSS variables (shadcn theme) |
-| **Fonts** | Outfit (sans), Cormorant Garamond (display) |
+| **Styling** | Tailwind CSS 3 + CSS variables |
+| **Fonts** | Plus Jakarta Sans (sans), Urbanist (display), Cormorant Garamond (brand) via Google Fonts `<link>` |
 | **Animations** | Framer Motion |
-| **Backend** | None (Static Data) |
-| **AI Chat** | Groq SDK (Netlify Function) |
-| **State** | TanStack React Query |
-| **Routing** | React Router DOM v6 |
-| **PWA** | vite-plugin-pwa (Workbox) |
-| **Deployment** | Netlify |
-| **Hero Background** | UnicornStudio (WebGL scene) |
+| **Backend** | None (Static Data) + Netlify Function `chat.js` for AI |
+| **AI Chat** | Serverless fetch to OpenRouter/Groq/NVIDIA (no client SDK, server-owned system prompt, 10/min/IP rate limit) |
+| **State** | Static `usePortfolio` + TanStack React Query (GitHub stats only) |
+| **Routing** | React Router DOM v6 (`/` + 404) |
+| **PWA** | vite-plugin-pwa (Workbox, fonts cached) |
+| **Deployment** | Netlify (`public/_redirects` SPA fallback) |
 
 ### File Structure
 ```
@@ -228,19 +225,18 @@ priyansu-portfolio/
 │   ├── favicon.ico
 │   ├── pwa-192x192.png, pwa-512x512.png
 │   ├── robots.txt, _redirects
-│   ├── scene.json              ← UnicornStudio scene data
 │   ├── profile-image/          ← Profile photos
 │   ├── project-image/          ← Project screenshots
 │   └── resume/                 ← Resume PDF
 ├── src/
 │   ├── main.tsx                ← Entry point + PWA registration
 │   ├── App.tsx                 ← Router + QueryClient + Toaster
-│   ├── index.css               ← Global CSS + Tailwind directives
+│   ├── index.css               ← Global CSS + Tailwind directives (fonts via index.html link)
 │   ├── components/
-│   │   ├── Home.tsx            ← Hero section (Raycast background)
+│   │   ├── Home.tsx            ← Hero section
 │   │   ├── About.tsx           ← About section
-│   │   ├── Skills.tsx          ← Skills grid
-│   │   ├── Projects.tsx        ← Project cards
+│   │   ├── Skills.tsx          ← Skills grid + GitHub card
+│   │   ├── Projects.tsx        ← Project cards (category filter)
 │   │   ├── Experience.tsx      ← Timeline
 │   │   ├── Certifications.tsx  ← Certification list
 │   │   ├── Footer.tsx          ← Footer + social links
@@ -248,31 +244,32 @@ priyansu-portfolio/
 │   │   ├── Layout.tsx          ← Page layout wrapper
 │   │   ├── ScrollToTop.tsx     ← Scroll-to-top button
 │   │   ├── ThemeToggle.tsx     ← Dark/light mode switch
-│   │   ├── AIChatWidget.tsx    ← AI chat overlay
+│   │   ├── AIChatWidget.tsx    ← AI chat overlay (maxLength 2000, reduced-motion aware)
 │   │   ├── theme-provider.tsx  ← Theme context
-│   │   └── ui/                 ← Shadcn UI primitives
-│   │       ├── Loader.tsx
+│   │   └── ui/                 ← UI primitives
 │   │       ├── Switch.tsx
 │   │       ├── ProgressiveImage.tsx
 │   │       ├── sonner.tsx
 │   │       ├── tooltip.tsx
-│   │       └── raycast-animated-background.tsx
+│   │       ├── SectionHeader.tsx
+│   │       └── IconContainer.tsx
 │   ├── pages/
-│   │   ├── Index.tsx           ← Main portfolio page
+│   │   ├── Index.tsx           ← Main portfolio page (fixed section order)
 │   │   └── NotFound.tsx        ← 404 page
 │   ├── hooks/
 │   │   ├── usePortfolio.tsx    ← Static data loading
-│   │   ├── useAI.ts            ← Groq AI chat hook
 │   │   └── useScrollTo.ts     ← Smooth scroll utility
 │   ├── context/
-│   │   └── AIContext.tsx       ← AI chat context
+│   │   └── AIContext.tsx       ← AI chat context (no client system prompt, capped storage)
 │   ├── data/
-│   │   └── data.tsx            ← Initial/default portfolio data
+│   │   ├── data.tsx            ← Portfolio data (source of truth for contact links)
+│   │   └── ai-knowledge.md     ← Offline fallback knowledge (emails must match data.tsx)
 │   └── lib/
 │       └── utils.ts            ← cn() utility
 ├── netlify/
 │   └── functions/
-│       └── chat.js             ← Serverless AI chat endpoint
+│       └── chat.js             ← Serverless AI chat endpoint (system prompt server-side, rate-limited, CORS)
+```
 ├── vite.config.ts
 ├── tailwind.config.ts
 ├── tsconfig.json / tsconfig.app.json / tsconfig.node.json
@@ -283,19 +280,24 @@ priyansu-portfolio/
 └── .env                        ← Environment variables
 ```
 
-### Environment Variables Required
+### Environment Variables Required (server-only, Netlify Dashboard)
 ```env
-VITE_GROQ_API_KEY=<your-groq-api-key>
-VITE_SITE_URL=<your-deployed-url>
+OPENROUTER_API_KEY=
+GROQ_API_KEY=
+NVIDIA_API_KEY=
+OPENROUTER_MODEL=openrouter/free
+GROQ_MODEL=llama-3.3-70b-versatile
+NVIDIA_MODEL=nvidia/llama-3.1-nemotron-ultra-253b-v1
+APP_URL=https://priyansupattanaik.netlify.app/
 ```
+Never use `VITE_*` for secrets.
 
 ### Key Design Decisions
-1. **Section Randomization** — Middle sections (Skills, Experience, Projects, Certifications) are shuffled on each page load using Fisher-Yates algorithm
-2. **Instant Render** — Portfolio data is imported statically from `data/data.tsx` as fallback, so the page never shows a blank loading state
-3. **Lazy Loading** — All page sections use `React.lazy()` for code splitting
-4. **PWA** — Full offline support with Workbox caching for fonts and assets
-5. **Dark Mode Default** — Theme defaults to dark, persisted in localStorage
-6. **Hero Background** — WebGL scene from UnicornStudio, self-hosted JSON in `public/scene.json`
+1. **Static Data** — Portfolio data imported from `data/data.tsx`, never blank loading state
+2. **Lazy Loading** — Below-fold sections use `React.lazy()` for code splitting
+3. **PWA** — Workbox caches fonts; app shell offline-ready
+4. **Dark Mode Default** — Theme defaults to dark, persisted in localStorage
+5. **Fixed Section Order** — `Home → About → Skills → Projects → Experience → Certifications` (no shuffle)
 
 ### Color System (CSS Variables)
 ```css
@@ -319,19 +321,13 @@ VITE_SITE_URL=<your-deployed-url>
 | Package | Purpose |
 |---------|---------|
 | `react`, `react-dom` | UI framework |
-| `react-router-dom` | Client-side routing |
-| `@tanstack/react-query` | Client state management & caching |
+| `react-router-dom` | Client-side routing (`^6.30.3`, no user-controlled redirects in app; GHSA-2j2x-hqr9-3h42 still flags 6.x — upgrade to v7 when ready) |
+| `@tanstack/react-query` | GitHub stats caching only |
 | `framer-motion` | Animations |
 | `lucide-react` | Icons |
 | `sonner` | Toast notifications |
-| `next-themes` | Theme switching |
-| `class-variance-authority` | Component variants |
 | `clsx`, `tailwind-merge` | Class name utilities |
-| `@radix-ui/react-slot` | Polymorphic components |
-| `@radix-ui/react-switch` | Theme toggle switch |
 | `@radix-ui/react-tooltip` | Tooltip provider |
-| `groq-sdk` | AI chat (Groq API) |
-| `unicornstudio-react` | WebGL hero background |
 
 ## 📦 Dependencies (Dev)
 
@@ -341,11 +337,10 @@ VITE_SITE_URL=<your-deployed-url>
 | `@vitejs/plugin-react-swc` | SWC-powered React transform |
 | `tailwindcss`, `autoprefixer`, `postcss` | CSS framework |
 | `tailwindcss-animate` | Animation utilities |
-| `typescript`, `typescript-eslint` | Type checking |
+| `typescript`, `typescript-eslint` | Type checking (strict) |
 | `eslint`, `eslint-plugin-react-hooks`, `eslint-plugin-react-refresh` | Linting |
 | `vite-plugin-compression` | Gzip compression |
 | `vite-plugin-pwa` | PWA generation |
-| `@tailwindcss/typography` | Prose styling |
 
 ---
 

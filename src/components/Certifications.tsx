@@ -10,7 +10,14 @@ const Certifications = () => {
   if (!data) return null;
 
   const handleVerify = (url: string) => {
-    if (url) window.open(url, "_blank");
+    if (url) window.open(url, "_blank", "noopener,noreferrer");
+  };
+
+  const handleKeyDown = (event: React.KeyboardEvent, url: string) => {
+    if (url && (event.key === "Enter" || event.key === " ")) {
+      event.preventDefault();
+      handleVerify(url);
+    }
   };
 
   return (
@@ -29,7 +36,11 @@ const Certifications = () => {
               key={cert.id}
               variants={techItem}
               onClick={() => handleVerify(cert.verificationUrl)}
-              className="group relative cursor-pointer"
+              onKeyDown={(event) => handleKeyDown(event, cert.verificationUrl)}
+              role={cert.verificationUrl ? "link" : undefined}
+              tabIndex={cert.verificationUrl ? 0 : undefined}
+              aria-label={cert.verificationUrl ? `Verify ${cert.title}` : undefined}
+              className={`group relative ${cert.verificationUrl ? "cursor-pointer" : "cursor-default"}`}
             >
               <div className="absolute -inset-0.5 bg-gradient-to-r from-primary/20 to-purple-500/20 rounded-lg blur opacity-0 group-hover:opacity-100 transition duration-500" />
               <div className="relative h-full glass-card-interactive p-5 sm:p-8 flex flex-col justify-between">
@@ -39,7 +50,7 @@ const Certifications = () => {
                   </IconContainer>
                   <div className="flex items-center gap-1.5 px-2 py-1 rounded-full bg-green-500/10 border border-green-500/20 text-[10px] font-mono text-green-500 uppercase tracking-wide">
                     <ShieldCheck size={10} strokeWidth={1.5} />
-                    <span>Verified</span>
+                    <span>{cert.verificationUrl ? "Verified" : "No verification link"}</span>
                   </div>
                 </div>
                 <div className="space-y-4">
@@ -54,7 +65,8 @@ const Certifications = () => {
                   <div className="pt-4 border-t border-border flex items-center justify-between text-xs font-mono text-muted-foreground">
                     <span>Issued: {cert.date}</span>
                     <span className="flex items-center gap-1 group-hover:text-foreground transition-colors">
-                      Verify Credential <ArrowUpRight size={10} strokeWidth={1.5} />
+                      {cert.verificationUrl ? "Verify Credential" : "Credential details unavailable"}
+                      {cert.verificationUrl && <ArrowUpRight size={10} strokeWidth={1.5} />}
                     </span>
                   </div>
                 </div>

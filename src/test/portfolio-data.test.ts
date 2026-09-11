@@ -1,7 +1,8 @@
-import { existsSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 import data from "../data/data";
+import { mergePortfolioContent } from "../lib/content";
 
 const publicPathExists = (assetPath: string) =>
   existsSync(join(process.cwd(), "public", assetPath.replace(/^\//, "")));
@@ -35,5 +36,34 @@ describe("portfolio data", () => {
     for (const project of data.projects.filter((item) => item.liveUrl)) {
       expect(project.liveUrl).toMatch(/^https:\/\//);
     }
+  });
+
+  it("brands the owner as AI Engineer", () => {
+    expect(data.personalInfo.title).toBe("AI Engineer");
+  });
+
+  it("keeps CMS JSON in sync and mergeable without code changes", () => {
+    const jsonPath = join(process.cwd(), "public", "content", "portfolio.json");
+    expect(existsSync(jsonPath)).toBe(true);
+    const json = JSON.parse(readFileSync(jsonPath, "utf-8")) as Record<string, unknown>;
+    expect((json.personalInfo as { title: string }).title).toBe("AI Engineer");
+
+    const merged = mergePortfolioContent(data, {
+      personalInfo: {
+        ...data.personalInfo,
+        title: "AI Engineer",
+        profileImage: "/profile-image/me.JPG",
+      },
+      sections: data.sections,
+      certifications: data.certifications,
+      skills: [],
+      projects: data.projects,
+      experience: data.experience,
+      socialLinks: [],
+    });
+    // Empty CMS arrays fall back to bundled defaults, never blank the UI.
+    expect(merged.personalInfo.title).toBe("AI Engineer");
+    expect(merged.skills.length).toBeGreaterThan(0);
+    expect(merged.socialLinks.length).toBeGreaterThan(0);
   });
 });

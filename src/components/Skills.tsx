@@ -4,14 +4,6 @@ import {
   ArrowUpRight,
   HardDrive,
   Share2,
-  Code,
-  Server,
-  Database,
-  Cloud,
-  Terminal,
-  Cpu,
-  Globe,
-  Layout,
 } from "lucide-react";
 import { useQuery } from "@tanstack/react-query";
 import { usePortfolio } from "../hooks/usePortfolio";
@@ -19,24 +11,12 @@ import { techContainer, techItem } from "../utils/tech-animations";
 import IconContainer from "./ui/IconContainer";
 import SectionHeader from "./ui/SectionHeader";
 
-const fetchGithubStats = async (username: string) => {
-  const response = await fetch(`https://api.github.com/users/${username}`);
-  if (!response.ok) throw new Error("Failed to fetch github stats");
-  return response.json();
-};
+type GithubStats = { public_repos?: number; followers?: number };
 
-const getIconComponent = (iconName: React.ReactNode) => {
-  if (typeof iconName !== "string") return iconName;
-  const name = iconName.toLowerCase();
-  if (name.includes("code")) return <Code size={24} strokeWidth={1.5} />;
-  if (name.includes("server")) return <Server size={24} strokeWidth={1.5} />;
-  if (name.includes("data")) return <Database size={24} strokeWidth={1.5} />;
-  if (name.includes("cloud")) return <Cloud size={24} strokeWidth={1.5} />;
-  if (name.includes("terminal")) return <Terminal size={24} strokeWidth={1.5} />;
-  if (name.includes("cpu")) return <Cpu size={24} strokeWidth={1.5} />;
-  if (name.includes("web")) return <Globe size={24} strokeWidth={1.5} />;
-  if (name.includes("layout")) return <Layout size={24} strokeWidth={1.5} />;
-  return <Code size={24} strokeWidth={1.5} />;
+const fetchGithubStats = async (username: string): Promise<GithubStats> => {
+  const response = await fetch(`https://api.github.com/users/${username}`);
+  if (!response.ok) throw new Error(`GitHub stats failed: status=${response.status}`);
+  return response.json() as Promise<GithubStats>;
 };
 
 const Skills = () => {
@@ -46,6 +26,9 @@ const Skills = () => {
     queryKey: ["githubStats", githubUsername],
     queryFn: () => fetchGithubStats(githubUsername),
     staleTime: 1000 * 60 * 60,
+    gcTime: 1000 * 60 * 60,
+    retry: 1,
+    refetchOnWindowFocus: false,
   });
 
   if (!portfolioData) return null;
@@ -69,7 +52,7 @@ const Skills = () => {
             >
               <div className="flex items-center gap-4 mb-6 pb-4 border-b border-border">
                 <IconContainer className="p-2.5">
-                  {getIconComponent(category.icon)}
+                  {category.icon}
                 </IconContainer>
                 <h3 className="font-mono text-lg font-bold uppercase tracking-wider text-foreground/80">
                   {category.name}
@@ -80,6 +63,7 @@ const Skills = () => {
                   <div
                     key={skill.name}
                     className="flex flex-col items-center gap-2 group/skill"
+                    title={skill.name}
                   >
                     <div className="w-10 h-10 rounded-lg glass-badge flex items-center justify-center p-2 transition-all duration-glass ease-glass group-hover/skill:bg-primary/10 group-hover/skill:border-primary/30 group-hover/skill:scale-105">
                       <img
@@ -87,12 +71,25 @@ const Skills = () => {
                         alt={skill.name}
                         className="w-full h-full object-contain opacity-70 group-hover/skill:opacity-100 transition-opacity"
                         loading="lazy"
-                        // Fallback to placeholder if image link is broken
-                        onError={(e) =>
-                          (e.currentTarget.src = "/placeholder.svg")
-                        }
+                        onError={(e) => {
+                          const img = e.currentTarget;
+                          img.style.display = "none";
+                          const fallback = img.parentElement?.querySelector("[data-fallback]");
+                          if (fallback) (fallback as HTMLElement).style.display = "flex";
+                        }}
                       />
+                      <span
+                        data-fallback
+                        style={{ display: "none" }}
+                        className="items-center justify-center text-[10px] font-bold text-muted-foreground"
+                        aria-hidden="true"
+                      >
+                        {skill.name.slice(0, 2).toUpperCase()}
+                      </span>
                     </div>
+                    <span className="text-[10px] text-muted-foreground text-center leading-tight line-clamp-2">
+                      {skill.name}
+                    </span>
                   </div>
                 ))}
               </div>

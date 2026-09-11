@@ -1,0 +1,138 @@
+backend:
+  name: git-gateway
+  branch: main
+  # commit messages from CMS
+  commit_messages:
+    create: "cms: create {{collection}} {{slug}}"
+    update: "cms: update {{collection}} {{slug}}"
+    delete: "cms: delete {{collection}} {{slug}}"
+    uploadMedia: "cms: upload {{path}}"
+    deleteMedia: "cms: delete {{path}}"
+
+# Where uploads go. public/ is published as / so profile uploads land at /profile-image/...
+media_folder: "public/profile-image"
+public_folder: "/profile-image"
+
+# Single-file portfolio content. No DB: edits commit JSON to git, Netlify rebuilds.
+collections:
+  - name: "portfolio"
+    label: "Portfolio content"
+    files:
+      - name: "site"
+        label: "All site content"
+        file: "public/content/portfolio.json"
+        description: "Edit everything on the site. Publish to redeploy automatically."
+        fields:
+          - label: "Personal info"
+            name: "personalInfo"
+            widget: "object"
+            fields:
+              - { label: "Name", name: "name", widget: "string" }
+              - { label: "Title (e.g. AI Engineer)", name: "title", widget: "string" }
+              - { label: "Bio / description", name: "description", widget: "text" }
+              - { label: "Email", name: "email", widget: "string" }
+              - { label: "Profile photo", name: "profileImage", widget: "image", allow_multiple: false, media_folder: "public/profile-image", public_folder: "/profile-image" }
+              - { label: "Resume PDF", name: "resumeUrl", widget: "file", allow_multiple: false, media_folder: "public/resume", public_folder: "/resume", required: false }
+              - label: "Section titles"
+                name: "sectionTitles"
+                widget: "object"
+                required: false
+                fields:
+                  - { label: "Projects", name: "projects", widget: "string", required: false }
+                  - { label: "Experience", name: "experience", widget: "string", required: false }
+                  - { label: "Skills", name: "skills", widget: "string", required: false }
+                  - { label: "Certifications", name: "certifications", widget: "string", required: false }
+                  - { label: "Contact", name: "contact", widget: "string", required: false }
+          - label: "Sections"
+            name: "sections"
+            widget: "list"
+            summary: "{{fields.title}}"
+            fields:
+              - { label: "ID (home/about/skills/projects/experience/certifications)", name: "id", widget: "string" }
+              - { label: "Title", name: "title", widget: "string" }
+          - label: "Skills"
+            name: "skills"
+            widget: "list"
+            summary: "{{fields.name}}"
+            fields:
+              - { label: "Category name", name: "name", widget: "string" }
+              - label: "Icon"
+                name: "icon"
+                widget: "select"
+                options: ["cpu", "layers", "blocks", "palette", "clapperboard"]
+                default: "cpu"
+              - label: "Skills in category"
+                name: "skills"
+                widget: "list"
+                summary: "{{fields.name}}"
+                fields:
+                  - { label: "Skill name", name: "name", widget: "string" }
+                  - { label: "Icon image URL (icons8/jsdelivr)", name: "image", widget: "string" }
+          - label: "Projects"
+            name: "projects"
+            widget: "list"
+            summary: "{{fields.name}}"
+            fields:
+              - { label: "ID (unique, no spaces)", name: "id", widget: "string" }
+              - { label: "Name", name: "name", widget: "string" }
+              - { label: "Category", name: "category", widget: "string" }
+              - { label: "Description", name: "description", widget: "text" }
+              - { label: "Cover image", name: "image", widget: "image", allow_multiple: false, media_folder: "public/project-image", public_folder: "/project-image" }
+              - { label: "Live URL", name: "liveUrl", widget: "string", required: false }
+              - label: "Technologies"
+                name: "technologies"
+                widget: "list"
+                allow_add: true
+                field: { label: "Technology", name: "technology", widget: "string" }
+          - label: "Experience"
+            name: "experience"
+            widget: "list"
+            summary: "{{fields.title}} @ {{fields.company}}"
+            fields:
+              - { label: "ID", name: "id", widget: "string" }
+              - { label: "Job title", name: "title", widget: "string" }
+              - { label: "Company", name: "company", widget: "string" }
+              - { label: "Location", name: "location", widget: "string" }
+              - { label: "Duration", name: "duration", widget: "string" }
+              - { label: "Bullets", name: "description", widget: "list", field: { label: "Bullet", name: "bullet", widget: "string" } }
+              - { label: "Website", name: "website", widget: "string", required: false }
+          - label: "Certifications"
+            name: "certifications"
+            widget: "list"
+            summary: "{{fields.title}}"
+            fields:
+              - { label: "ID", name: "id", widget: "string" }
+              - { label: "Title", name: "title", widget: "string" }
+              - { label: "Issuer", name: "issuer", widget: "string" }
+              - { label: "Date (YYYY-MM-DD)", name: "date", widget: "string" }
+              - { label: "Verification URL", name: "verificationUrl", widget: "string", required: false }
+          - label: "Social links"
+            name: "socialLinks"
+            widget: "list"
+            summary: "{{fields.name}}"
+            fields:
+              - { label: "ID (linkedin/email/medium)", name: "id", widget: "string" }
+              - { label: "Label", name: "name", widget: "string" }
+              - { label: "URL", name: "url", widget: "string" }
+              - label: "Icon"
+                name: "icon"
+                widget: "select"
+                options: ["linkedin", "mail", "link"]
+                default: "link"
+          - label: "LinkedIn badge"
+            name: "linkedinBadge"
+            widget: "object"
+            required: false
+            fields:
+              - { label: "Vanity (linkedin.com/in/<vanity>)", name: "vanity", widget: "string", default: "priyansupattanaik" }
+              - label: "Size"
+                name: "size"
+                widget: "select"
+                options: ["small", "medium", "large", "extra-large"]
+                default: "medium"
+              - label: "Theme"
+                name: "theme"
+                widget: "select"
+                options: ["auto", "light", "dark"]
+                default: "auto"
+              - { label: "Show badge", name: "showBadge", widget: "boolean", default: true }

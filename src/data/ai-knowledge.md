@@ -12,9 +12,9 @@ Welcome to the knowledge base! You can edit this file to teach Lea about your ac
 - **Vite & React Portfolios**: Built premium portfolios utilizing Tailwind CSS, Framer Motion, and Three.js canvas physics.
 - **AI Chat Widgets**: Specialized in creating responsive, custom, and offline-capable AI conversational interfaces.
 
-## ✉️ Contact & Social Mediums
-- **Primary Email**: ircpriyansupattanaik99@gmail.com
-- **LinkedIn**: https://linkedin.com/in/priyansu-pattanaik
+## ✉️ Contact & Social Mediums (must match src/data/data.tsx)
+- **Primary Email**: priyansupattanaikwork@gmail.com
+- **LinkedIn**: https://linkedin.com/in/priyansupattanaik
 - **GitHub**: https://github.com/priyansupattanaik
 
 ## 🧠 Behavior & Preferences

@@ -1,5 +1,5 @@
-import React, { createContext, useContext, useState, useEffect, useRef, ReactNode } from "react";
-import data, { Project, SkillCategory } from "../data/data";
+import { createContext, useContext, useState, useEffect, useRef, type ReactNode } from "react";
+import data, { type Project, type SkillCategory, type Skill } from "../data/data";
 import aiKnowledge from "../data/ai-knowledge.md?raw";
 
 const CHAT_STORAGE_KEY = "lea_chat_history";
@@ -53,10 +53,10 @@ const loadStoredMessages = (): Message[] => {
           m.content.trim().length > 0
       )
       .map((m) => ({
-        id: m.id ?? generateId(),
+        id: typeof m.id === "string" && m.id.trim() ? m.id : generateId(),
         role: m.role,
         content: m.content,
-        timestamp: m.timestamp ?? Date.now(),
+        timestamp: typeof m.timestamp === "number" ? m.timestamp : Date.now(),
       }));
   } catch {
     return [];
@@ -81,7 +81,7 @@ const generateMockResponse = (input: string): string => {
 
   if (lowerInput.includes("skill") || lowerInput.includes("stack") || lowerInput.includes("tech")) {
     const techStack = data.skills
-      .flatMap((s: SkillCategory) => s.skills.map((skill) => skill.name))
+      .flatMap((s: SkillCategory) => s.skills.map((skill: Skill) => skill.name))
       .slice(0, 5)
       .join(", ");
     return `(Offline Mode) My technical stack includes ${techStack}, and more. I'm always learning new technologies!`;
@@ -106,39 +106,8 @@ const generateMockResponse = (input: string): string => {
   );
 };
 
-const createSystemPrompt = (): string => {
-  const skills = data.skills.flatMap((cat) => cat.skills.map((s) => s.name)).join(", ");
-  const projects = data.projects.map((p) => `${p.name} (${p.technologies.join(", ")})`).join("; ");
-
-  return `
-    You are Lea, Priyansu's AI Assistant.
-    Your goal is to answer questions about Priyansu Pattanaik based on his portfolio data.
-    
-    Here is the general context about Priyansu:
-    - Name: ${data.personalInfo.name}
-    - Title: ${data.personalInfo.title}
-    - Summary: ${data.personalInfo.description}
-    - Email: ${data.personalInfo.email}
-    - LinkedIn: ${data.socialLinks.find((l) => l.id === "linkedin")?.url}
-    
-    - Skills: ${skills}
-    
-    - Projects: ${projects}
-    
-    - Experience: ${data.experience.map((e) => `${e.title} at ${e.company} (${e.duration})`).join("; ")}
-
-    Additional Knowledge Base from ai-knowledge.md:
-    ${aiKnowledge}
-
-    Guidelines:
-    - Be concise, professional, and friendly.
-    - If you are asked something you do not know, say: "I don't have that information right now. You can reach out to Priyansu."
-    - If you cannot answer a question, advise the user to contact Priyansu.
-    - Do not make up facts.
-    - Keep answers short (under 3 sentences) unless asked for details.
-    - Remember prior messages in this conversation and refer back to them when relevant.
-  `;
-};
+const MAX_CLIENT_INPUT_LENGTH = 2000;
+const MAX_STORED_MESSAGES = 100;
 
 export const AIProvider = ({ children }: { children: ReactNode }) => {
   const [isAIOpen, setIsAIOpen] = useState(false);
@@ -156,7 +125,9 @@ export const AIProvider = ({ children }: { children: ReactNode }) => {
 
   useEffect(() => {
     try {
-      localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(messages));
+      // Cap stored history to prevent unbounded localStorage growth (quota DoS).
+      const capped = messages.slice(-MAX_STORED_MESSAGES);
+      localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(capped));
     } catch (e) {
       console.error("Failed to save chat history:", e);
     }
@@ -165,11 +136,15 @@ export const AIProvider = ({ children }: { children: ReactNode }) => {
   const clearChat = () => {
     setMessages([]);
     messagesRef.current = [];
-    localStorage.removeItem(CHAT_STORAGE_KEY);
+    try {
+      localStorage.removeItem(CHAT_STORAGE_KEY);
+    } catch {
+      // The visible chat is still cleared when storage is unavailable.
+    }
   };
 
   const sendMessage = async (content: string) => {
-    const trimmed = content.trim();
+    const trimmed = content.trim().slice(0, MAX_CLIENT_INPUT_LENGTH);
     if (!trimmed || isLoading) return;
 
     const newUserMsg: Message = {
@@ -179,13 +154,15 @@ export const AIProvider = ({ children }: { children: ReactNode }) => {
       timestamp: Date.now(),
     };
 
-    const updatedHistory = [...messagesRef.current, newUserMsg];
+    const updatedHistory = [...messagesRef.current, newUserMsg].slice(-MAX_STORED_MESSAGES);
     setMessages(updatedHistory);
     messagesRef.current = updatedHistory;
     setIsLoading(true);
 
     try {
-      const systemPrompt = createSystemPrompt();
+      // Server owns the system prompt (see netlify/functions/chat.js).
+      // Only send user/assistant history to prevent client prompt-injection.
+      const requestHistory = updatedHistory.slice(-23);
 
       const response = await fetch("/.netlify/functions/chat", {
         method: "POST",
@@ -193,15 +170,16 @@ export const AIProvider = ({ children }: { children: ReactNode }) => {
           "Content-Type": "application/json",
         },
         body: JSON.stringify({
-          messages: [
-            { role: "system", content: systemPrompt },
-            ...updatedHistory.map((m) => ({ role: m.role, content: m.content })),
-          ],
+          messages: requestHistory.map((m) => ({ role: m.role, content: m.content })),
         }),
       });
 
       if (!response.ok) {
-        throw new Error(`API returned status ${response.status}`);
+        // Enriched error per fix-errors skill: include status + truncated body type, still throw to fallback.
+        const errText = await response.text().catch(() => "");
+        throw new Error(
+          `Chat API failed: status=${response.status}, body=${errText.slice(0, 120)}`,
+        );
       }
 
       const responseData = await response.json();
@@ -215,7 +193,7 @@ export const AIProvider = ({ children }: { children: ReactNode }) => {
       };
 
       setMessages((prev) => {
-        const next = [...prev, assistantMsg];
+        const next = [...prev, assistantMsg].slice(-MAX_STORED_MESSAGES);
         messagesRef.current = next;
         return next;
       });
@@ -230,7 +208,7 @@ export const AIProvider = ({ children }: { children: ReactNode }) => {
       };
 
       setMessages((prev) => {
-        const next = [...prev, assistantMsg];
+        const next = [...prev, assistantMsg].slice(-MAX_STORED_MESSAGES);
         messagesRef.current = next;
         return next;
       });

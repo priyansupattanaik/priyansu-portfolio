@@ -1,4 +1,4 @@
-import { motion, type Variants } from "framer-motion";
+﻿import { motion, type Variants } from "framer-motion";
 import {
   Github,
   Linkedin,
@@ -14,10 +14,16 @@ import {
   Link as LinkIcon,
 } from "lucide-react";
 import { usePortfolio } from "../hooks/usePortfolio";
+import LinkedInBadge, { getLinkedInVanity } from "./LinkedInBadge";
 
 const Footer = () => {
   const { data } = usePortfolio();
   if (!data) return null;
+
+  const linkedinUrl = data.socialLinks.find((l) => l.id === "linkedin")?.url;
+  const badge = (data as { linkedinBadge?: { vanity?: string; size?: "small" | "medium" | "large" | "extra-large"; theme?: "auto" | "light" | "dark"; showBadge?: boolean } }).linkedinBadge;
+  const vanity = badge?.vanity || getLinkedInVanity(linkedinUrl);
+  const showBadge = badge?.showBadge !== false && !!vanity;
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: "smooth" });
@@ -124,12 +130,41 @@ const Footer = () => {
           )}
         </motion.div>
 
+        {/* LinkedIn profile badge (official builder embed) */}
+        {showBadge && (
+          <motion.div
+            initial={{ opacity: 0, y: 10 }}
+            whileInView={{ opacity: 1, y: 0 }}
+            viewport={{ once: true, margin: "-50px" }}
+            className="mb-16 flex flex-col items-center gap-4"
+          >
+            <p className="text-[10px] font-mono uppercase tracking-[0.25em] text-muted-foreground">
+              Connect on LinkedIn
+            </p>
+            <LinkedInBadge
+              vanity={vanity}
+              size={badge?.size ?? "medium"}
+              theme={badge?.theme ?? "auto"}
+              name={data.personalInfo.name}
+              headline={data.personalInfo.title}
+              profileUrl={linkedinUrl}
+            />
+          </motion.div>
+        )}
+
         {/* Footer Bottom Bar */}
         <div className="w-full max-w-2xl flex flex-col md:flex-row items-center justify-between gap-6 pt-8 border-t border-border/40 text-[10px] md:text-xs font-sans font-medium text-muted-foreground/60">
           <div className="flex items-center gap-4">
             <p>
               © {new Date().getFullYear()} {data.personalInfo.name}. All rights reserved.
             </p>
+            <a
+              href="/admin/"
+              className="hover:text-primary transition-colors"
+              aria-label="Content manager"
+            >
+              Manage
+            </a>
           </div>
 
           <button
