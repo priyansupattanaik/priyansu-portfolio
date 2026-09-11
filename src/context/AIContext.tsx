@@ -160,7 +160,7 @@ export const AIProvider = ({ children }: { children: ReactNode }) => {
     setIsLoading(true);
 
     try {
-      // Server owns the system prompt (see netlify/functions/chat.js).
+      // Server owns the system prompt (see netlify/functions/chat/chat.js).
       // Only send user/assistant history to prevent client prompt-injection.
       const requestHistory = updatedHistory.slice(-23);
 

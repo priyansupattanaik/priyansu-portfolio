@@ -2,7 +2,7 @@ import { beforeEach, describe, expect, it } from "vitest";
 import {
   handleChatRequest,
   _resetRateLimitForTests,
-} from "../../netlify/functions/chat.js";
+} from "../../netlify/functions/chat/chat.js";
 
 const request = (messages: unknown) =>
   new Request("http://localhost/.netlify/functions/chat", {

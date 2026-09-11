@@ -5,7 +5,7 @@ import path from "path";
 
 import viteCompression from "vite-plugin-compression";
 import { VitePWA } from "vite-plugin-pwa";
-import { handleChatRequest } from "./netlify/functions/chat.js";
+import { handleChatRequest } from "./netlify/functions/chat/chat.js";
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), "");
