@@ -13,6 +13,31 @@
     <script src="https://identity.netlify.com/v1/netlify-identity-widget.js"></script>
   </head>
   <body>
+    <script>
+      // Invite/recovery links may land here with a token hash (the site root
+      // forwards them). Force-open the signup form so a password can be set;
+      // Decap performs its own init afterwards as a fallback.
+      (function () {
+        function openSignupForToken() {
+          try {
+            var w = window.netlifyIdentity;
+            if (!w) return;
+            if (!/(invite_token|confirmation_token|recovery_token)/.test(window.location.hash)) return;
+            w.on("init", function (user) {
+              if (!user) w.open("signup");
+            });
+            w.init();
+          } catch (e) {
+            /* Decap's own init remains as fallback */
+          }
+        }
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", openSignupForToken);
+        } else {
+          openSignupForToken();
+        }
+      })();
+    </script>
     <script src="https://unpkg.com/decap-cms@^3.0.0/dist/decap-cms.js"></script>
   </body>
 </html>

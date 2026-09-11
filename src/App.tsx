@@ -39,9 +39,11 @@ const ScrollToTop = () => {
 // /admin is a static Decap CMS document (public/admin/index.html), not a SPA view.
 // The catch-all "*" below would otherwise render the 404 page for /admin in dev
 // and (without _redirects exceptions) in prod. Full-page handoff bypasses the router.
+// The location hash is preserved so Netlify Identity invite/recovery tokens
+// (/#invite_token=...) survive the handoff to the admin page that consumes them.
 const AdminHandoff = () => {
   useEffect(() => {
-    window.location.replace("/admin/index.html");
+    window.location.replace(`/admin/index.html${window.location.hash || ""}`);
   }, []);
   return (
     <div className="min-h-screen flex items-center justify-center bg-background">
