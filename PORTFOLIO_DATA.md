@@ -299,19 +299,19 @@ Never use `VITE_*` for secrets.
 4. **Dark Mode Default** — Theme defaults to dark, persisted in localStorage
 5. **Fixed Section Order** — `Home → About → Skills → Projects → Experience → Certifications` (no shuffle)
 
-### Color System (CSS Variables)
+### Color System (CSS Variables — ink navy base + electric blue pop)
 ```css
-/* Dark Mode (default) */
---background: 240 10% 3.9%;
---foreground: 0 0% 98%;
---primary: 211 100% 50%;        /* Blue accent */
---muted-foreground: 240 5% 64.9%;
---border: 240 3.7% 15.9%;
+/* Dark Mode (default): ink-navy black + electric sky */
+--background: 222 47% 6%;      /* #080C16 */
+--foreground: 36 15% 96%;      /* warm white, 17.9:1 */
+--primary: 199 95% 62%;        /* #42C0FA electric sky (ink text, 8.5:1) */
+--muted-foreground: 220 12% 65%;
+--border: 222 25% 16%;
 
-/* Light Mode */
---background: 0 0% 100%;
---foreground: 240 10% 4%;
---primary: 211 100% 50%;
+/* Light Mode: warm paper + royal blue */
+--background: 40 20% 96%;      /* #F7F5F3 warm paper */
+--foreground: 222 47% 12%;     /* #10192D ink navy, 16.1:1 */
+--primary: 221 83% 53%;        /* #2463EB royal (white text, 5.0:1) */
 ```
 
 ---

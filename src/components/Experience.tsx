@@ -28,7 +28,7 @@ const Experience = () => {
               variants={techItem}
               className="relative pl-8 md:pl-12 group"
             >
-              <div className="absolute -left-[5px] top-6 w-[9px] h-[9px] bg-background border border-primary/50 rounded-full group-hover:bg-primary transition-colors z-10 shadow-[0_0_10px_rgba(59,130,246,0.2)]" />
+              <div className="absolute -left-[5px] top-6 w-[9px] h-[9px] bg-background border border-primary/50 rounded-full group-hover:bg-primary transition-colors z-10 shadow-[0_0_10px_rgba(66,192,250,0.3)]" />
 
               <div className="relative glass-card-interactive p-5 sm:p-8">
                 <div className="absolute top-0 right-0 p-2 opacity-5">

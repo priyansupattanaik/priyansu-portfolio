@@ -4,25 +4,26 @@
 
 @layer base {
   :root {
-    --background: 220 20% 97%;
-    --foreground: 240 10% 4%;
-    --card: 0 0% 100%;
-    --card-foreground: 240 10% 3.9%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 240 10% 3.9%;
-    --primary: 211 100% 50%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 240 4.8% 95.9%;
-    --secondary-foreground: 240 5.9% 10%;
-    --muted: 240 4.8% 95.9%;
-    --muted-foreground: 240 3.8% 46.1%;
-    --accent: 211 100% 50%;
-    --accent-foreground: 0 0% 98%;
+    /* Light mode: warm paper + ink navy + suit navy (derived from profile photo) */
+    --background: 40 20% 96%;
+    --foreground: 222 47% 12%;
+    --card: 40 20% 99%;
+    --card-foreground: 222 47% 12%;
+    --popover: 40 20% 99%;
+    --popover-foreground: 222 47% 12%;
+    --primary: 221 83% 53%;
+    --primary-foreground: 40 20% 98%;
+    --secondary: 40 18% 90%;
+    --secondary-foreground: 222 47% 12%;
+    --muted: 40 15% 90%;
+    --muted-foreground: 222 15% 40%;
+    --accent: 221 83% 53%;
+    --accent-foreground: 40 20% 98%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
-    --border: 240 5.9% 90%;
-    --input: 240 5.9% 90%;
-    --ring: 211 100% 50%;
+    --border: 40 12% 84%;
+    --input: 40 12% 84%;
+    --ring: 221 83% 53%;
     --radius: 0.75rem;
 
     /* Glass tokens */
@@ -32,39 +33,40 @@
     --glass-highlight: 0 0% 100% / 0.6;
     --glass-blur: 16px;
     --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.06), 0 2px 8px rgba(0, 0, 0, 0.04);
-    --glass-shadow-hover: 0 16px 48px rgba(59, 130, 246, 0.1), 0 4px 16px rgba(0, 0, 0, 0.06);
-    --glass-glow: 0 0 20px rgba(59, 130, 246, 0.15);
+    --glass-shadow-hover: 0 16px 48px rgba(36, 99, 235, 0.18), 0 4px 16px rgba(0, 0, 0, 0.06);
+    --glass-glow: 0 0 20px rgba(36, 99, 235, 0.2);
     --glass-transition: 200ms cubic-bezier(0.25, 0.1, 0.25, 1);
   }
 
   .dark {
-    --background: 230 25% 5%;
-    --foreground: 0 0% 98%;
-    --card: 240 10% 3.9%;
-    --card-foreground: 0 0% 98%;
-    --popover: 240 10% 3.9%;
-    --popover-foreground: 0 0% 98%;
-    --primary: 211 100% 50%;
-    --primary-foreground: 240 5.9% 10%;
-    --secondary: 240 3.7% 15.9%;
-    --secondary-foreground: 0 0% 98%;
-    --muted: 240 3.7% 15.9%;
-    --muted-foreground: 240 5% 64.9%;
-    --accent: 211 100% 50%;
-    --accent-foreground: 0 0% 98%;
+    /* Dark mode: ink-navy black + luminous steel blue (suit navy lifted for contrast) */
+    --background: 222 47% 6%;
+    --foreground: 36 15% 96%;
+    --card: 222 40% 9%;
+    --card-foreground: 36 15% 96%;
+    --popover: 222 40% 9%;
+    --popover-foreground: 36 15% 96%;
+    --primary: 199 95% 62%;
+    --primary-foreground: 222 47% 12%;
+    --secondary: 222 30% 14%;
+    --secondary-foreground: 36 15% 96%;
+    --muted: 222 25% 14%;
+    --muted-foreground: 220 12% 65%;
+    --accent: 199 95% 62%;
+    --accent-foreground: 222 47% 12%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
-    --border: 240 3.7% 15.9%;
-    --input: 240 3.7% 15.9%;
-    --ring: 240 4.9% 83.9%;
+    --border: 222 25% 16%;
+    --input: 222 25% 16%;
+    --ring: 199 95% 62%;
 
     --glass-bg: 0 0% 100% / 0.05;
     --glass-bg-hover: 0 0% 100% / 0.1;
     --glass-border: 0 0% 100% / 0.1;
     --glass-highlight: 0 0% 100% / 0.12;
     --glass-shadow: 0 8px 32px rgba(0, 0, 0, 0.3), 0 2px 8px rgba(0, 0, 0, 0.2);
-    --glass-shadow-hover: 0 16px 48px rgba(59, 130, 246, 0.12), 0 4px 16px rgba(0, 0, 0, 0.25);
-    --glass-glow: 0 0 24px rgba(59, 130, 246, 0.2);
+    --glass-shadow-hover: 0 16px 48px rgba(66, 192, 250, 0.16), 0 4px 16px rgba(0, 0, 0, 0.25);
+    --glass-glow: 0 0 24px rgba(66, 192, 250, 0.25);
   }
 
   html {

@@ -1,6 +1,6 @@
 # Priyansu Pattanaik Portfolio — AI Engineer
 
-React 18 + Vite 5 + Tailwind 3 portfolio with serverless AI chat (`Lea`) + no-DB CMS.
+React 18 + Vite 5 + Tailwind 3 portfolio with serverless AI chat (`Lea`).
 
 ## Quick start
 
@@ -37,20 +37,17 @@ Server prepends system prompt, validates (max 24 msgs, 8k chars, 100KB body), ra
 - No client `system` role accepted.
 - Chat history capped at 100 msgs in `localStorage`.
 
-## Edit everything without code (no DB, Netlify)
+## Edit content
 
-Content lives in `public/content/portfolio.json`. The site fetches it at runtime and falls back to `src/data/data.tsx`, so it never blanks.
+All site content lives in `src/data/data.tsx` (single source of truth — no database).
 
-1. Netlify Dashboard → Identity → Enable Identity, Registration: Invite only, add yourself as user.
-2. Netlify Dashboard → Identity → Services → Enable Git Gateway (repo must be connected via GitHub/GitLab).
-3. Deploy this build. Open `https://YOUR-SITE.netlify.app/admin/` → Login with Identity.
-4. Edit Personal info / Skills / Projects / Experience / Certifications / Social links → Publish. Each publish commits JSON + uploads to git and triggers a redeploy (~1 min). No code edits needed.
-5. Profile photo: Admin → Personal info → Profile photo → Upload your suit photo → Publish. It saves to `/profile-image/...` and updates `profileImage` automatically. First time: you can also manually replace `public/profile-image/me.JPG` with the new photo and redeploy.
-6. Local preview of CMS JSON: edit `public/content/portfolio.json` directly and `npm run dev` — changes appear without touching `src/`.
+1. Edit Personal info / Skills / Projects / Experience / Certifications / Social links / LinkedIn badge in `src/data/data.tsx`.
+2. Profile photo: replace `public/profile-image/me.JPG` with the new photo (same filename, JPG).
+3. Commit + push — Netlify rebuilds and deploys (~1 min).
 
 ## LinkedIn badge (official builder embed)
 
 Footer renders the official badge from your screenshots: `platform.linkedin.com/badges/js/profile.js` + `LI-profile-badge` div (`data-vanity="priyansupattanaik"`, medium, theme follows site dark/light).
 - Lazy-loads on scroll into view; glass link-card fallback if blocked/offline; `noscript` link included.
 - CSP in `index.html` allows `platform.linkedin.com` (script/style/img/connect/frame) + `media.licdn.com` images.
-- Edit without code: `/admin` → LinkedIn badge (vanity/size/theme/show), or `public/content/portfolio.json` → `linkedinBadge`.
+- Badge config lives in `src/data/data.tsx` → `linkedinBadge` (vanity/size/theme/show).

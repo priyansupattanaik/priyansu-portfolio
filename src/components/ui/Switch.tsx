@@ -103,7 +103,7 @@ const switchCSS = `
     left: 0;
     right: 0;
     bottom: 0;
-    background-color: #2196f3;
+    background-color: #2463EB;
     -webkit-transition: 0.4s;
     transition: 0.4s;
     z-index: 0;
@@ -127,7 +127,7 @@ const switchCSS = `
   }
 
   .theme-switch-wrap input:focus + .slider {
-    box-shadow: 0 0 1px #2196f3;
+    box-shadow: 0 0 1px #2463EB;
   }
 
   .theme-switch-wrap input:checked + .slider .sun-moon {

@@ -158,13 +158,6 @@ const Footer = () => {
             <p>
               © {new Date().getFullYear()} {data.personalInfo.name}. All rights reserved.
             </p>
-            <a
-              href="/admin/"
-              className="hover:text-primary transition-colors"
-              aria-label="Content manager"
-            >
-              Manage
-            </a>
           </div>
 
           <button

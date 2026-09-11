@@ -57,13 +57,33 @@ const getClientIp = (req) => {
     if (typeof headers.get === "function") return headers.get(name) || "";
     return headers[name] || headers[name.toLowerCase()] || "";
   };
-  const forwarded = get("x-forwarded-for") || get("x-nf-client-connection-ip") || get("cf-connecting-ip");
+  // Trust platform-provided client IPs first: x-forwarded-for is client-spoofable
+  // and would let an attacker rotate buckets to bypass the rate limit.
+  const platformIp = get("x-nf-client-connection-ip") || get("cf-connecting-ip");
+  if (platformIp) return platformIp.split(",")[0].trim().slice(0, 64);
+  const forwarded = get("x-forwarded-for");
   if (forwarded) return forwarded.split(",")[0].trim().slice(0, 64);
   return "unknown";
 };
 
+const MAX_TRACKED_IPS = 1000;
+
+const sweepStaleBuckets = (now) => {
+  for (const [ip, stamps] of rateBuckets) {
+    if (!Array.isArray(stamps) || stamps.length === 0) {
+      rateBuckets.delete(ip);
+      continue;
+    }
+    const fresh = stamps.filter((t) => now - t < RATE_LIMIT_WINDOW_MS);
+    if (fresh.length === 0) rateBuckets.delete(ip);
+    else if (fresh.length !== stamps.length) rateBuckets.set(ip, fresh);
+  }
+};
+
 const checkRateLimit = (ip) => {
   const now = Date.now();
+  // Bound memory: evict stale buckets before inserting when tracking many IPs.
+  if (rateBuckets.size > MAX_TRACKED_IPS) sweepStaleBuckets(now);
   const bucket = rateBuckets.get(ip) || [];
   const fresh = bucket.filter((t) => now - t < RATE_LIMIT_WINDOW_MS);
   if (fresh.length >= RATE_LIMIT_MAX) {
@@ -81,8 +101,16 @@ const getCorsHeaders = (req, getEnv) => {
       ? req.headers.get("origin")
       : req?.headers?.origin) || "";
   const appUrl = getEnv("APP_URL") || getEnv("URL") || "";
+  // Same-origin requests carry an Origin equal to the function's own origin.
+  // Derive it from the request URL so production works even when APP_URL is unset.
+  let requestOrigin = "";
+  try {
+    if (typeof req?.url === "string") requestOrigin = new URL(req.url).origin;
+  } catch {
+    requestOrigin = "";
+  }
   const allowed = new Set(
-    [appUrl, "http://localhost:8080", "http://127.0.0.1:8080"].filter(Boolean),
+    [appUrl, requestOrigin, "http://localhost:8080", "http://127.0.0.1:8080"].filter(Boolean),
   );
   // Same-origin (no Origin header e.g. same-site fetch) is always allowed.
   // Cross-origin is only allowed if explicitly listed.
@@ -211,14 +239,6 @@ export const handleChatRequest = async (
     return json({ error: "Origin not allowed" }, { status: 403 });
   }
 
-  const ip = getClientIp(req);
-  if (!checkRateLimit(ip)) {
-    return json(
-      { error: "Rate limit exceeded. Try again in a minute." },
-      { status: 429, extra: { ...cors, "Retry-After": "60" } },
-    );
-  }
-
   let rawText = "";
   try {
     rawText = await req.text();
@@ -269,6 +289,16 @@ export const handleChatRequest = async (
         )})`,
       },
       { status: 400, extra: cors },
+    );
+  }
+
+  // Rate-limit after cheap validation so malformed requests get a 400
+  // without burning the sender's quota.
+  const ip = getClientIp(req);
+  if (!checkRateLimit(ip)) {
+    return json(
+      { error: "Rate limit exceeded. Try again in a minute." },
+      { status: 429, extra: { ...cors, "Retry-After": "60" } },
     );
   }
 

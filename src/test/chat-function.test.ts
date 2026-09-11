@@ -120,4 +120,90 @@ describe("chat provider fallback", () => {
     }
     expect(lastStatus).toBe(429);
   });
+
+  it("does not burn quota on malformed requests", async () => {
+    const env = getEnv({ GROQ_API_KEY: "groq-test" });
+    const fetchImpl = (async () =>
+      new Response(JSON.stringify({ choices: [{ message: { content: "hi" } }] }), {
+        status: 200,
+      })) as typeof fetch;
+
+    for (let i = 0; i < 11; i++) {
+      const res = await handleChatRequest(request([{ role: "user" }]), {
+        getEnv: env,
+        fetchImpl,
+      });
+      expect(res.status).toBe(400);
+    }
+    const valid = await handleChatRequest(request([{ role: "user", content: "hi" }]), {
+      getEnv: env,
+      fetchImpl,
+    });
+    expect(valid.status).toBe(200);
+  });
+
+  it("allows same-origin requests when APP_URL is unset", async () => {
+    const sameOrigin = new Request(
+      "https://priyansupattanaik.netlify.app/.netlify/functions/chat",
+      {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          origin: "https://priyansupattanaik.netlify.app",
+        },
+        body: JSON.stringify({ messages: [{ role: "user", content: "hi" }] }),
+      },
+    );
+    const response = await handleChatRequest(sameOrigin, {
+      getEnv: getEnv({ GROQ_API_KEY: "groq-test" }),
+      fetchImpl: (async () =>
+        new Response(JSON.stringify({ choices: [{ message: { content: "hi" } }] }), {
+          status: 200,
+        })) as typeof fetch,
+    });
+
+    expect(response.status).toBe(200);
+  });
+
+  it("still rejects foreign origins", async () => {
+    const foreign = new Request("https://priyansupattanaik.netlify.app/.netlify/functions/chat", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        origin: "https://evil.example",
+      },
+      body: JSON.stringify({ messages: [{ role: "user", content: "hi" }] }),
+    });
+    const response = await handleChatRequest(foreign, {
+      getEnv: getEnv({ GROQ_API_KEY: "groq-test" }),
+      fetchImpl: (async () => {
+        throw new Error("should not be called");
+      }) as typeof fetch,
+    });
+
+    expect(response.status).toBe(403);
+  });
+
+  it("prefers the platform client IP over spoofed x-forwarded-for", async () => {
+    const env = getEnv({ GROQ_API_KEY: "groq-test" });
+    const fetchImpl = (async () =>
+      new Response(JSON.stringify({ choices: [{ message: { content: "hi" } }] }), {
+        status: 200,
+      })) as typeof fetch;
+
+    let lastStatus = 200;
+    for (let i = 0; i < 11; i++) {
+      const req = new Request("http://localhost/.netlify/functions/chat", {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          "x-nf-client-connection-ip": "9.9.9.9",
+          "x-forwarded-for": `10.1.0.${i}`,
+        },
+        body: JSON.stringify({ messages: [{ role: "user", content: "hi" }] }),
+      });
+      lastStatus = (await handleChatRequest(req, { getEnv: env, fetchImpl })).status;
+    }
+    expect(lastStatus).toBe(429);
+  });
 });

@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { getLinkedInVanity } from "../components/LinkedInBadge";
 import data from "../data/data";
-import { mergePortfolioContent } from "../lib/content";
 
 describe("linkedin badge", () => {
   it("extracts vanity from public profile urls", () => {
@@ -15,16 +14,10 @@ describe("linkedin badge", () => {
     expect(getLinkedInVanity(undefined)).toBe("");
   });
 
-  it("defaults to the portfolio linkedin vanity and validates overrides", () => {
-    const merged = mergePortfolioContent(data, {});
-    expect(merged.linkedinBadge.vanity).toBe("priyansupattanaik");
-    expect(merged.linkedinBadge.showBadge).toBe(true);
-
-    const bad = mergePortfolioContent(data, {
-      linkedinBadge: { vanity: "!!!", size: "huge", theme: "neon", showBadge: false } as never,
-    });
-    expect(bad.linkedinBadge.vanity).toBe("priyansupattanaik");
-    expect(bad.linkedinBadge.size).toBe("medium");
-    expect(bad.linkedinBadge.showBadge).toBe(false);
+  it("reads badge config from bundled portfolio data", () => {
+    const badge = (data as { linkedinBadge?: { vanity?: string; showBadge?: boolean } })
+      .linkedinBadge;
+    expect(badge?.vanity).toBe("priyansupattanaik");
+    expect(badge?.showBadge).toBe(true);
   });
 });

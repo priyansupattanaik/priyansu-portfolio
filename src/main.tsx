@@ -19,11 +19,6 @@ registerSW({
 });
 
 import { ThemeProvider } from "./components/theme-provider";
-import { initInviteGate } from "./lib/identity";
-
-// Netlify Identity invite links land on the site root with a token hash.
-// The gate loads the widget on demand only in that case, then hands off to /admin/.
-initInviteGate();
 
 createRoot(document.getElementById("root")!).render(
   <ThemeProvider defaultTheme="dark" storageKey="vite-ui-theme">

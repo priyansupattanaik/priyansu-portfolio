@@ -25,7 +25,7 @@ const About = () => {
             variants={techItem}
             className="md:row-span-2 glass-card-interactive p-5 sm:p-8 flex flex-col justify-between overflow-hidden relative group glass-facet"
           >
-            <div className="absolute inset-0 bg-gradient-to-tr from-primary/5 via-transparent to-purple-500/5 opacity-40 pointer-events-none" />
+            <div className="absolute inset-0 bg-gradient-to-tr from-primary/5 via-transparent to-primary/10 opacity-40 pointer-events-none" />
             <div className="relative z-10">
               <div className="w-24 h-24 rounded-sm overflow-hidden mb-6 border border-primary/30">
                 <img
@@ -89,7 +89,7 @@ const About = () => {
                 Projects Completed
               </span>
             </div>
-            <Cpu size={32} strokeWidth={1.5} className="text-purple-500/50 group-hover:text-purple-400 transition-colors" />
+            <Cpu size={32} strokeWidth={1.5} className="text-primary/50 group-hover:text-primary transition-colors" />
           </motion.div>
         </div>
       </motion.div>
