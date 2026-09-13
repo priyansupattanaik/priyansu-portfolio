@@ -206,4 +206,84 @@ describe("chat provider fallback", () => {
     }
     expect(lastStatus).toBe(429);
   });
+
+  it("autonomously executes tool_calls (browse_web) and feeds results back to model", async () => {
+    let callCount = 0;
+    let toolObservationSent = "";
+
+    const fetchImpl = (async (url: string | URL | Request, init?: RequestInit) => {
+      const urlStr = String(url);
+      // If fetching the web page to browse
+      if (urlStr.includes("careercopilotai.vercel.app")) {
+        return new Response(
+          `<html><head><title>Career Copilot App</title><meta name="description" content="AI platform" /></head><body><h1>Live App</h1></body></html>`,
+          { status: 200, headers: { "Content-Type": "text/html" } },
+        );
+      }
+
+      // LLM API calls
+      callCount++;
+      if (callCount === 1) {
+        // Step 1: Model requests tool browse_web
+        return new Response(
+          JSON.stringify({
+            choices: [
+              {
+                finish_reason: "tool_calls",
+                message: {
+                  role: "assistant",
+                  content: null,
+                  tool_calls: [
+                    {
+                      id: "call_abc123",
+                      type: "function",
+                      function: {
+                        name: "browse_web",
+                        arguments: JSON.stringify({ url: "https://careercopilotai.vercel.app/" }),
+                      },
+                    },
+                  ],
+                },
+              },
+            ],
+          }),
+          { status: 200, headers: { "Content-Type": "application/json" } },
+        );
+      }
+
+      // Step 2: Model receives tool output and synthesizes final response
+      const body = JSON.parse(String(init?.body || "{}"));
+      const toolMsg = body.messages?.find((m: { role: string }) => m.role === "tool");
+      toolObservationSent = toolMsg?.content || "";
+
+      return new Response(
+        JSON.stringify({
+          choices: [
+            {
+              message: {
+                role: "assistant",
+                content: "I browsed Career Copilot and found it is an AI career workspace.",
+              },
+            },
+          ],
+        }),
+        { status: 200, headers: { "Content-Type": "application/json" } },
+      );
+    }) as typeof fetch;
+
+    const response = await handleChatRequest(
+      request([{ role: "user", content: "Please browse https://careercopilotai.vercel.app/" }]),
+      {
+        getEnv: getEnv({ NVIDIA_API_KEY: "nvidia-test" }),
+        fetchImpl,
+      },
+    );
+
+    expect(response.status).toBe(200);
+    const data = await response.json();
+    expect(data.choices[0].message.content).toContain("I browsed Career Copilot");
+    expect(data.tool_calls).toHaveLength(1);
+    expect(data.tool_calls[0].tool).toBe("browse_web");
+    expect(toolObservationSent).toContain("Career Copilot App");
+  });
 });

@@ -1,6 +1,6 @@
 import React from "react"
 import { cn } from "@/lib/utils"
-import { useAIContext } from "../../context/AIContext"
+import { useAIContext } from "../../context/useAIContext";
 
 interface OrbProps {
   dimension?: string

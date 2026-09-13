@@ -1,28 +1,15 @@
-import { createContext, useContext, useState, useEffect, useRef, type ReactNode } from "react";
-import data, { type Project, type SkillCategory, type Skill } from "../data/data";
-import aiKnowledge from "../data/ai-knowledge.md?raw";
+import { useState, useEffect, useRef, type ReactNode } from "react";
+import { Message, MessageAction } from "./ai-types";
+import { AIContext } from "./ai-context";
+import LeaAgent from "../utils/lea-agent";
+import { useScrollTo } from "../hooks/useScrollTo";
+import { usePalette } from "../hooks/usePalette";
+import { useTheme } from "../components/theme-provider";
+import { PaletteId } from "./palette-types";
 
 const CHAT_STORAGE_KEY = "lea_chat_history";
-
-type Message = {
-  id: string;
-  role: "user" | "assistant";
-  content: string;
-  timestamp: number;
-};
-
-interface AIContextType {
-  isAIOpen: boolean;
-  toggleAI: () => void;
-  openAI: () => void;
-  closeAI: () => void;
-  messages: Message[];
-  sendMessage: (content: string) => Promise<void>;
-  isLoading: boolean;
-  clearChat: () => void;
-}
-
-const AIContext = createContext<AIContextType | undefined>(undefined);
+const MAX_CLIENT_INPUT_LENGTH = 2000;
+const MAX_STORED_MESSAGES = 100;
 
 const generateId = () =>
   typeof crypto !== "undefined" && crypto.randomUUID
@@ -57,63 +44,21 @@ const loadStoredMessages = (): Message[] => {
         role: m.role,
         content: m.content,
         timestamp: typeof m.timestamp === "number" ? m.timestamp : Date.now(),
+        actions: Array.isArray(m.actions) ? m.actions : undefined,
       }));
   } catch {
     return [];
   }
 };
 
-const generateMockResponse = (input: string): string => {
-  const lowerInput = input.toLowerCase().trim();
-
-  const knowledgeLines = aiKnowledge.split("\n");
-  for (const line of knowledgeLines) {
-    const cleanLine = line.trim();
-    if (cleanLine.startsWith("-") && cleanLine.toLowerCase().includes(lowerInput)) {
-      return `(Offline Knowledge) ${cleanLine.replace(/^-\s*/, "")}`;
-    }
-  }
-
-  if (lowerInput.includes("project") || lowerInput.includes("work") || lowerInput.includes("build")) {
-    const projectNames = data.projects.map((p: Project) => p.name).join(", ");
-    return `(Offline Mode) I've worked on several exciting projects, including ${projectNames}. You can view more details in the Projects section!`;
-  }
-
-  if (lowerInput.includes("skill") || lowerInput.includes("stack") || lowerInput.includes("tech")) {
-    const techStack = data.skills
-      .flatMap((s: SkillCategory) => s.skills.map((skill: Skill) => skill.name))
-      .slice(0, 5)
-      .join(", ");
-    return `(Offline Mode) My technical stack includes ${techStack}, and more. I'm always learning new technologies!`;
-  }
-
-  if (lowerInput.includes("contact") || lowerInput.includes("email") || lowerInput.includes("reach")) {
-    return `(Offline Mode) You can reach me at ${data.personalInfo.email}. I'm always open to new opportunities!`;
-  }
-
-  if (lowerInput.includes("experience") || lowerInput.includes("job") || lowerInput.includes("history")) {
-    return `(Offline Mode) I have experience working as a ${data.personalInfo.title}. Check out the Experience section for my work history.`;
-  }
-
-  if (lowerInput.includes("hello") || lowerInput.includes("hi") || lowerInput.includes("hey")) {
-    return `(Offline Mode) Hello! I'm Lea, Priyansu's AI assistant. How can I help you today?`;
-  }
-
-  return (
-    "(Offline Mode) I'm currently unable to access the cloud, but you can contact Priyansu at " +
-    data.personalInfo.email +
-    "!"
-  );
-};
-
-const MAX_CLIENT_INPUT_LENGTH = 2000;
-const MAX_STORED_MESSAGES = 100;
-
 export const AIProvider = ({ children }: { children: ReactNode }) => {
   const [isAIOpen, setIsAIOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>(loadStoredMessages);
   const [isLoading, setIsLoading] = useState(false);
   const messagesRef = useRef<Message[]>(messages);
+  const scrollTo = useScrollTo();
+  const { setPaletteId } = usePalette();
+  const { setTheme } = useTheme();
 
   const toggleAI = () => setIsAIOpen((prev) => !prev);
   const openAI = () => setIsAIOpen(true);
@@ -125,7 +70,6 @@ export const AIProvider = ({ children }: { children: ReactNode }) => {
 
   useEffect(() => {
     try {
-      // Cap stored history to prevent unbounded localStorage growth (quota DoS).
       const capped = messages.slice(-MAX_STORED_MESSAGES);
       localStorage.setItem(CHAT_STORAGE_KEY, JSON.stringify(capped));
     } catch (e) {
@@ -139,7 +83,48 @@ export const AIProvider = ({ children }: { children: ReactNode }) => {
     try {
       localStorage.removeItem(CHAT_STORAGE_KEY);
     } catch {
-      // The visible chat is still cleared when storage is unavailable.
+      // ignore
+    }
+  };
+
+  const executeAction = (action: MessageAction) => {
+    try {
+      switch (action.type) {
+        case "navigate":
+          if (action.payload) {
+            scrollTo(action.payload);
+            // On mobile view, optionally close chat so user sees the section
+            if (window.innerWidth < 640) {
+              setIsAIOpen(false);
+            }
+          }
+          break;
+        case "link":
+          if (action.payload) {
+            window.open(action.payload, "_blank", "noopener,noreferrer");
+          }
+          break;
+        case "resume":
+          window.open(action.payload || "/resume/Priyansu.pdf", "_blank", "noopener,noreferrer");
+          break;
+        case "palette":
+          if (action.payload) {
+            setPaletteId(action.payload as PaletteId);
+          }
+          break;
+        case "theme":
+          if (action.payload === "dark" || action.payload === "light") {
+            setTheme(action.payload);
+          }
+          break;
+        case "email":
+          if (action.payload) {
+            window.location.href = `mailto:${action.payload}`;
+          }
+          break;
+      }
+    } catch (e) {
+      console.error("Action execution error:", e);
     }
   };
 
@@ -160,36 +145,62 @@ export const AIProvider = ({ children }: { children: ReactNode }) => {
     setIsLoading(true);
 
     try {
-      // Server owns the system prompt (see netlify/functions/chat/chat.js).
-      // Only send user/assistant history to prevent client prompt-injection.
-      const requestHistory = updatedHistory.slice(-23);
+      let botContent = "";
+      let botActions: MessageAction[] | undefined;
+      let botToolCalls: import("./ai-types").ToolExecutionRecord[] | undefined;
 
-      const response = await fetch("/.netlify/functions/chat", {
-        method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-        },
-        body: JSON.stringify({
-          messages: requestHistory.map((m) => ({ role: m.role, content: m.content })),
-        }),
-      });
+      // 1. Try cloud serverless endpoint first
+      try {
+        const requestHistory = updatedHistory.slice(-23);
+        const response = await fetch("/.netlify/functions/chat", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify({
+            messages: requestHistory.map((m) => ({ role: m.role, content: m.content })),
+          }),
+        });
 
-      if (!response.ok) {
-        // Enriched error per fix-errors skill: include status + truncated body type, still throw to fallback.
-        const errText = await response.text().catch(() => "");
-        throw new Error(
-          `Chat API failed: status=${response.status}, body=${errText.slice(0, 120)}`,
-        );
+        if (response.ok) {
+          const responseData = await response.json();
+          const text = responseData?.choices?.[0]?.message?.content;
+          if (typeof text === "string" && text.trim().length > 0) {
+            botContent = text;
+            botToolCalls = Array.isArray(responseData.tool_calls) ? responseData.tool_calls : undefined;
+            botActions = Array.isArray(responseData.actions) && responseData.actions.length > 0 ? responseData.actions : undefined;
+
+            // Enrich with edge agent actions if server didn't provide specific chips
+            if (!botActions || botActions.length === 0) {
+              const agentRes = LeaAgent.processQuery(trimmed, updatedHistory);
+              botActions = agentRes.actions;
+              if (!botToolCalls || botToolCalls.length === 0) {
+                botToolCalls = agentRes.toolCalls;
+              }
+            }
+          }
+        }
+      } catch {
+        // Fall through to autonomous edge agent engine
       }
 
-      const responseData = await response.json();
-      const botContent = responseData.choices?.[0]?.message?.content || "I couldn't generate a response.";
+      // 2. If cloud is not configured or fails, execute Lea Autonomous Agent engine
+      if (!botContent) {
+        // Simulate natural agent thinking latency
+        await new Promise((r) => setTimeout(r, 350));
+        const agentRes = LeaAgent.processQuery(trimmed, updatedHistory);
+        botContent = agentRes.content;
+        botActions = agentRes.actions;
+        botToolCalls = agentRes.toolCalls;
+      }
 
       const assistantMsg: Message = {
         id: generateId(),
         role: "assistant",
         content: botContent,
         timestamp: Date.now(),
+        actions: botActions,
+        toolCalls: botToolCalls,
       };
 
       setMessages((prev) => {
@@ -197,21 +208,22 @@ export const AIProvider = ({ children }: { children: ReactNode }) => {
         messagesRef.current = next;
         return next;
       });
-    } catch (error) {
-      console.warn("API failed, falling back to mock:", error);
 
-      const assistantMsg: Message = {
-        id: generateId(),
-        role: "assistant",
-        content: generateMockResponse(trimmed),
-        timestamp: Date.now(),
-      };
-
-      setMessages((prev) => {
-        const next = [...prev, assistantMsg].slice(-MAX_STORED_MESSAGES);
-        messagesRef.current = next;
-        return next;
-      });
+      // Auto-trigger direct navigational or palette agent actions
+      if (botActions && botActions.length > 0) {
+        for (const act of botActions) {
+          if (act.type === "navigate" && act.payload && /go to|jump to|scroll to|navigate to/i.test(trimmed)) {
+            scrollTo(act.payload);
+            break;
+          } else if (act.type === "palette" && act.payload) {
+            setPaletteId(act.payload as PaletteId);
+            break;
+          } else if (act.type === "theme" && (act.payload === "dark" || act.payload === "light")) {
+            setTheme(act.payload);
+            break;
+          }
+        }
+      }
     } finally {
       setIsLoading(false);
     }
@@ -228,6 +240,7 @@ export const AIProvider = ({ children }: { children: ReactNode }) => {
         sendMessage,
         isLoading,
         clearChat,
+        executeAction,
       }}
     >
       {children}
@@ -235,10 +248,4 @@ export const AIProvider = ({ children }: { children: ReactNode }) => {
   );
 };
 
-export const useAIContext = () => {
-  const context = useContext(AIContext);
-  if (context === undefined) {
-    throw new Error("useAIContext must be used within an AIProvider");
-  }
-  return context;
-};
+export default AIProvider;

@@ -1,4 +1,4 @@
-﻿import { motion, type Variants } from "framer-motion";
+import { motion, type Variants } from "framer-motion";
 import {
   Github,
   Linkedin,
@@ -75,7 +75,6 @@ const Footer = () => {
 
   return (
     <footer className="relative glass border-t border-white/10 pt-16 sm:pt-24 pb-[calc(3rem+env(safe-area-inset-bottom,0px))] overflow-hidden">
-      <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_bottom,hsl(var(--primary)/0.08),transparent_60%)] pointer-events-none" />
       <div className="absolute top-0 left-1/2 -translate-x-1/2 w-full max-w-3xl glass-divider opacity-50" />
 
       <div className="max-w-7xl mx-auto px-4 sm:px-6 safe-x relative z-10 flex flex-col items-center">
@@ -115,12 +114,9 @@ const Footer = () => {
                 <span className="relative z-10">{link.icon || getIcon(link.id || link.name)}</span>
 
                 {/* Tooltip */}
-                <span className="absolute -top-10 left-1/2 -translate-x-1/2 px-3 py-1 bg-primary text-primary-foreground text-xs font-sans font-medium rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap shadow-lg">
+                <span className="absolute -top-10 left-1/2 -translate-x-1/2 px-3 py-1 bg-primary text-primary-foreground text-xs font-sans font-medium rounded-full opacity-0 group-hover:opacity-100 transition-opacity duration-200 pointer-events-none whitespace-nowrap shadow-md">
                   {link.name}
                 </span>
-
-                {/* Glow */}
-                <span className="absolute inset-0 rounded-full bg-primary/5 opacity-0 group-hover:opacity-100 transition-opacity blur-md" />
               </motion.a>
             ))
           ) : (

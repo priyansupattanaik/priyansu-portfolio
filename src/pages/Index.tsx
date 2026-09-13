@@ -6,6 +6,7 @@ const About = lazy(() => import("../components/About"));
 const Skills = lazy(() => import("../components/Skills"));
 const Projects = lazy(() => import("../components/Projects"));
 const Experience = lazy(() => import("../components/Experience"));
+const Education = lazy(() => import("../components/Education"));
 const Certifications = lazy(() => import("../components/Certifications"));
 const Footer = lazy(() => import("../components/Footer"));
 const ScrollToTop = lazy(() => import("../components/ScrollToTop"));
@@ -27,6 +28,7 @@ const Index = () => (
       <Skills />
       <Projects />
       <Experience />
+      <Education />
       <Certifications />
       <Footer />
       <ScrollToTop />

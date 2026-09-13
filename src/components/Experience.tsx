@@ -1,4 +1,4 @@
-﻿import { motion } from "framer-motion";
+import { motion } from "framer-motion";
 import { Clock, Navigation, Cpu, ArrowUpRight } from "lucide-react";
 import { usePortfolio } from "../hooks/usePortfolio";
 import { techContainer, techItem } from "../utils/tech-animations";
@@ -21,16 +21,22 @@ const Experience = () => {
       >
         <SectionHeader title={data.personalInfo.sectionTitles.experience} />
 
-        <div className="relative border-l border-white/10 ml-3 sm:ml-4 space-y-8 sm:space-y-12">
+        <div className="relative border-l-2 border-primary/20 ml-3 sm:ml-4 space-y-8 sm:space-y-12">
           {data.experience.map((exp) => (
             <motion.div
               key={exp.id}
               variants={techItem}
               className="relative pl-8 md:pl-12 group"
             >
-              <div className="absolute -left-[5px] top-6 w-[9px] h-[9px] bg-background border border-primary/50 rounded-full group-hover:bg-primary transition-colors z-10 shadow-[0_0_10px_rgba(66,192,250,0.3)]" />
+              {/* Timeline Node */}
+              <div className="absolute -left-[7px] top-6 z-20 flex items-center justify-center">
+                <span className="h-3.5 w-3.5 rounded-full border-2 border-background bg-primary shadow-xs group-hover:scale-110 transition-transform duration-200" />
+              </div>
 
-              <div className="relative glass-card-interactive p-5 sm:p-8">
+              <div className="relative glass-card-interactive p-5 sm:p-8 depth-bevel transition-all duration-300 hover:shadow-[0_20px_40px_-15px_rgba(0,0,0,0.15)] dark:hover:shadow-[0_20px_50px_-15px_rgba(0,0,0,0.65)] hover:-translate-y-1">
+                {/* 3D top specular shine line */}
+                <div className="absolute top-0 inset-x-0 h-[1px] bg-gradient-to-r from-transparent via-primary/30 to-transparent pointer-events-none opacity-60 group-hover:opacity-100 transition-opacity" />
+
                 <div className="absolute top-0 right-0 p-2 opacity-5">
                   <Cpu size={64} strokeWidth={1.2} className="text-foreground" />
                 </div>
@@ -47,7 +53,7 @@ const Experience = () => {
                       </div>
                     </div>
                     <div className="flex flex-row sm:flex-col flex-wrap sm:items-end gap-2 sm:gap-1 text-[10px] font-mono text-muted-foreground uppercase tracking-wider">
-                      <div className="flex items-center gap-1.5 glass-badge px-2 py-1 rounded-full">
+                      <div className="flex items-center gap-1.5 glass-badge px-2 py-1 rounded-full shadow-sm">
                         <Clock size={10} strokeWidth={1.5} /> {exp.duration}
                       </div>
                       <div className="flex items-center gap-1.5">

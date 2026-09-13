@@ -11,18 +11,19 @@
 | Field | Value |
 |-------|-------|
 | **Name** | Priyansu Pattanaik |
-| **Title** | Full Stack Developer |
+| **Title** | AI Engineer |
 | **Email** | priyansupattanaikwork@gmail.com |
 | **Resume** | `/resume/Priyansu.pdf` |
 | **Profile Image** | `/profile-image/me.JPG` |
-| **Bio** | I'm Priyansu Pattanaik, a passionate tech enthusiast and creative problem-solver, building innovative solutions. |
+| **Bio** | I'm Priyansu Pattanaik, an AI Engineer building LLM-powered products, RAG systems, and multi-agent AI experiences. |
 
 ### Section Title Aliases
-- Projects → `PROJECT_Repo`
-- Experience → `EXP_LOGS`
-- Skills → `SYS_MODULES`
-- Certifications → `CERT_KEYS`
-- Contact → `NET_LINKS`
+- Projects → `PROJECTS`
+- Experience → `EXPERIENCE`
+- Skills → `SKILLS`
+- Education → `EDUCATION`
+- Certifications → `CERTIFICATIONS`
+- Contact → `CONTACT`
 
 ---
 
@@ -31,6 +32,7 @@
 | Platform | URL |
 |----------|-----|
 | LinkedIn | https://linkedin.com/in/priyansupattanaik |
+| GitHub | https://github.com/priyansupattanaik |
 | Email | mailto:priyansupattanaikwork@gmail.com |
 | Medium | https://medium.com/@priyansupattanaik |
 
@@ -38,72 +40,63 @@
 
 ## 💼 Experience
 
-### 1. Business Development Associate — LaunchED Global
-- **Location:** Karnataka, India
-- **Duration:** June/2025 - August/2025
-- **Website:** https://launchedglobal.in/
-- **Responsibilities:**
-  - Drove business growth through client acquisition, market research, and strategic partnerships
-  - Identified and developed new business opportunities, expanding client base in target markets
-  - Maintained client relationships and supported negotiation and deal closures
-
-### 2. Full Stack Developer Intern — Indoplus
-- **Location:** Odisha, India
-- **Duration:** August/2024 - April/2025
+### 1. Full Stack Developer Intern — Indoplus
+- **Location:** Bhubaneswar, India
+- **Duration:** Aug 2024 – Apr 2025
 - **Website:** https://www.indoplus.net/
-- **Logo:** `https://www.indoplus.net/_next/static/media/IP-Logo-Hori.86db063b.86db063b.png`
 - **Responsibilities:**
-  - Developed full-stack applications using the MERN stack and optimized mobile apps with React Native
-  - Built and deployed SiwaConnect (event management app) and an HRMS with admin panels and SQL backends
-  - Designed RESTful APIs for improved response times
-  - Conducted testing and debugging to ensure application reliability
-  - Contributed to the development of My Job, a job-finding application
+  - Built an internal HRMS for employee management, attendance tracking, salary allocation, reports, dashboards, authentication, and RBAC using React, Node.js, and SQL
+  - Developed MyJob, a React Native recruitment app with a React/Node.js web dashboard and SQL backend for recruiters and job seekers
+  - Added OpenAI-based chatbot and job-description parsing features to support recruitment workflows
+  - Deployed production components on AWS
 
 ---
 
-## 🛠️ Skills
+## 🛠️ Skills (no external icon URLs — initials fallback tiles)
 
-### Web Development
-C, C++, HTML, CSS, JavaScript, TypeScript, React, React Native, Next.js, Tailwind CSS, Node.js, Express.js
+### Languages
+Python, JavaScript, TypeScript, Java
 
-### Database
-MySQL, PostgreSQL, MongoDB, Firebase
+### AI & GenAI
+LLMs, RAG, Embeddings, LangChain, LangGraph, CrewAI, AI Agents, Multi-Agent Systems, Hugging Face Transformers, Prompt Engineering
 
-### Video Editing
-Adobe Premiere Pro, After Effects
+### ML & Computer Vision
+Machine Learning, Deep Learning, NLP, Computer Vision, PyTorch, TensorFlow, OpenCV, Scikit-learn
 
-### Graphics Design
-Photoshop, Figma, Canva
+### Data
+SQL, PySpark, Pandas, NumPy, EDA, Feature Engineering
 
-### Skill Icon URLs
+### Backend
+FastAPI, Flask, Node.js, REST APIs
 
-| Skill | Icon URL |
-|-------|----------|
-| C | https://img.icons8.com/color/48/c-programming.png |
-| C++ | https://img.icons8.com/color/48/c-plus-plus-logo.png |
-| HTML | https://img.icons8.com/?size=100&id=v8RpPQUwv0N8&format=png&color=000000 |
-| CSS | https://img.icons8.com/?size=100&id=21278&format=png&color=000000 |
-| JavaScript | https://img.icons8.com/?size=100&id=108784&format=png&color=000000 |
-| TypeScript | https://img.icons8.com/?size=100&id=uJM6fQYqDaZK&format=png&color=000000 |
-| React | https://img.icons8.com/?size=100&id=bzf0DqjXFHIW&format=png&color=000000 |
-| React Native | https://img.icons8.com/?size=100&id=bzf0DqjXFHIW&format=png&color=000000 |
-| Next.js | https://img.icons8.com/?size=100&id=yUdJlcKanVbh&format=png&color=000000 |
-| Tailwind CSS | https://img.icons8.com/?size=100&id=4PiNHtUJVbLs&format=png&color=000000 |
-| Node.js | https://img.icons8.com/?size=100&id=54087&format=png&color=000000 |
-| Express.js | https://img.icons8.com/?size=100&id=9Gfx4Dfxl0JK&format=png&color=000000 |
-| MySQL | https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mysql/mysql-original.svg |
-| PostgreSQL | https://cdn.jsdelivr.net/gh/devicons/devicon/icons/postgresql/postgresql-original.svg |
-| MongoDB | https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mongodb/mongodb-original.svg |
-| Firebase | https://cdn.jsdelivr.net/gh/devicons/devicon/icons/firebase/firebase-plain.svg |
-| Premiere Pro | https://img.icons8.com/?size=100&id=e57Y1CnsOasB&format=png&color=000000 |
-| After Effects | https://img.icons8.com/?size=100&id=108781&format=png&color=000000 |
-| Photoshop | https://img.icons8.com/?size=100&id=13677&format=png&color=000000 |
-| Figma | https://img.icons8.com/?size=100&id=zfHRZ6i1Wg0U&format=png&color=000000 |
-| Canva | https://img.icons8.com/?size=100&id=iWw83PVcBpLw&format=png&color=000000 |
+### Databases
+PostgreSQL, MySQL, MongoDB, ChromaDB, Vector Databases
+
+### Frontend
+React, Next.js, React Native, Tailwind CSS
+
+### Tools & Cloud
+Git, Docker, AWS, Linux, Postman, GitHub Actions
 
 ---
 
 ## 🚀 Projects
+
+### 1. Career Copilot
+- **Category:** AI & Machine Learning
+- **Description:** AI career platform for resume parsing, ATS analysis, interview practice, learning recommendations, and job matching.
+- **Technologies:** Python, FastAPI, Firebase, React, CrewAI, LLMs, Multi-Agent AI
+
+### 2. Vision Guard AI
+- **Category:** AI & Machine Learning
+- **Description:** Video RAG system for CCTV search using natural-language queries and exact timestamp retrieval.
+- **Technologies:** Python, YOLO, Vector DB, Video RAG, Gradio
+
+### 3. Prompt LAB
+- **Category:** AI & Machine Learning
+- **Description:** IDE companion that rewrites vague instructions into precise, context-aware prompts for AI coding assistants.
+- **Technologies:** Python, PostgreSQL, SQLAlchemy, Jinja2, Generative AI, Prompt Engineering, LLM APIs
+
 
 ### 1. AI-Powered Resume Scanner
 - **Category:** AI & Machine Learning
@@ -172,10 +165,31 @@ Photoshop, Figma, Canva
 - **Live URL:** https://tasker-seven-jade.vercel.app/
 - **Image:** `/project-image/retrotasker-project.png`
 - **Technologies:** Generative AI
+---
+
+## 🎓 Education
+
+### 1. Post Graduate Certificate Program in Artificial Intelligence (PGCP-AI)
+- **School:** Centre for Development of Advanced Computing (CDAC)
+- **Location:** Mumbai, India
+- **Duration:** Feb 2026 – Aug 2026
+
+### 2. B.Tech, Electronics & Telecommunication Engineering
+- **School:** Trident Academy of Technology
+- **Location:** Bhubaneswar, Odisha
+- **Duration:** 2021 – 2025
 
 ---
 
 ## 📜 Certifications
+
+| # | Title | Issuer | Date | Verification URL |
+|---|-------|--------|------|-----------------|
+| 1 | Generative AI Foundations | AWS Academy | 2026-08-01 | — |
+| 2 | Full Stack Web Development | Udemy | 2025-09-01 | — |
+| 3 | Prompt Engineering for Generative AI | LinkedIn Learning | 2024-06-01 | — |
+| 4 | Introduction to Generative AI | Google Cloud | 2024-04-01 | — |
+
 
 | # | Title | Issuer | Date | Verification URL |
 |---|-------|--------|------|-----------------|
@@ -198,7 +212,6 @@ Photoshop, Figma, Canva
 | 17 | Android Industry Oriented Training | Trident Academy of Technology | 2023-09-30 | — |
 | 18 | Seminar on Emerging Technologies | Trident Academy of Technology | 2023-01-12 | — |
 | 19 | Certificate of Appreciation — Trithon Triplets | Trident Academy of Technology | 2023-12-31 | — |
-
 ---
 
 ## 🏗️ Architecture Overview
@@ -238,6 +251,7 @@ priyansu-portfolio/
 │   │   ├── Skills.tsx          ← Skills grid + GitHub card
 │   │   ├── Projects.tsx        ← Project cards (category filter)
 │   │   ├── Experience.tsx      ← Timeline
+│   │   ├── Education.tsx       ← Education section
 │   │   ├── Certifications.tsx  ← Certification list
 │   │   ├── Footer.tsx          ← Footer + social links
 │   │   ├── Navbar.tsx          ← Navigation bar
@@ -297,7 +311,7 @@ Never use `VITE_*` for secrets.
 2. **Lazy Loading** — Below-fold sections use `React.lazy()` for code splitting
 3. **PWA** — Workbox caches fonts; app shell offline-ready
 4. **Dark Mode Default** — Theme defaults to dark, persisted in localStorage
-5. **Fixed Section Order** — `Home → About → Skills → Projects → Experience → Certifications` (no shuffle)
+5. **Fixed Section Order** — `Home → About → Skills → Projects → Experience → Education → Certifications` (no shuffle)
 
 ### Color System (CSS Variables — ink navy base + electric blue pop)
 ```css

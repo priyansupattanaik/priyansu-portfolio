@@ -1,12 +1,17 @@
-﻿import React from "react";
+import React from "react";
 import {
-  Blocks,
-  Clapperboard,
-  Layers,
+  Cloud,
+  Cpu,
+  Database,
+  Github,
+  HardDrive,
+  Layout,
   Link,
   Linkedin,
   Mail,
-  Palette,
+  Server,
+  Sparkles,
+  Terminal,
 } from "lucide-react";
 
 export type SectionType = {
@@ -23,14 +28,14 @@ export type SkillCategory = {
 
 export type Skill = {
   name: string;
-  image: string;
+  image?: string;
 };
 
 export type Project = {
   id: string;
   name: string;
   description: string;
-  image: string;
+  image?: string;
   liveUrl?: string;
   codeUrl?: string;
   technologies: string[];
@@ -46,6 +51,14 @@ export type Experience = {
   description: string[];
   logo?: string;
   website?: string;
+};
+
+export type Education = {
+  id: string;
+  degree: string;
+  school: string;
+  location: string;
+  duration: string;
 };
 
 export type Certification = {
@@ -69,16 +82,18 @@ const data = {
     name: "Priyansu Pattanaik",
     title: "AI Engineer",
     description:
-      "I’m Priyansu Pattanaik, an AI Engineer building LLM-powered products, Generative AI experiences, and high-performance web interfaces.",
+      "I’m Priyansu Pattanaik, an AI Engineer building LLM-powered products, RAG systems, and multi-agent AI experiences.",
     resumeUrl: "/resume/Priyansu.pdf",
     profileImage: "/profile-image/me.JPG",
     email: "priyansupattanaikwork@gmail.com",
     sectionTitles: {
+      about: "ABOUT ME",
       projects: "PROJECTS",
       experience: "EXPERIENCE",
       skills: "SKILLS",
       certifications: "CERTIFICATIONS",
       contact: "CONTACT",
+      education: "EDUCATION",
     },
   },
 
@@ -88,10 +103,39 @@ const data = {
     { id: "skills", title: "Skills" },
     { id: "projects", title: "Projects" },
     { id: "experience", title: "Experience" },
+    { id: "education", title: "Education" },
     { id: "certifications", title: "Certifications" },
   ],
 
   certifications: [
+    {
+      id: "cert-aws-genai",
+      title: "Generative AI Foundations",
+      issuer: "AWS Academy",
+      date: "2026-08-01",
+      verificationUrl: "",
+    },
+    {
+      id: "cert-udemy-fs",
+      title: "Full Stack Web Development",
+      issuer: "Udemy",
+      date: "2025-09-01",
+      verificationUrl: "",
+    },
+    {
+      id: "cert-li-prompt",
+      title: "Prompt Engineering for Generative AI",
+      issuer: "LinkedIn Learning",
+      date: "2024-06-01",
+      verificationUrl: "",
+    },
+    {
+      id: "cert-gcp-genai",
+      title: "Introduction to Generative AI",
+      issuer: "Google Cloud",
+      date: "2024-04-01",
+      verificationUrl: "",
+    },
     {
       id: "cert-004",
       title: "PreCAT - Preparatory Course For CDAC Entrance",
@@ -235,135 +279,161 @@ const data = {
 
   skills: [
     {
-      name: "Web Development",
-      icon: <Layers className="w-6 h-6" strokeWidth={1.5} />,
+      name: "Languages",
+      icon: <Terminal className="w-6 h-6" strokeWidth={1.5} />,
       skills: [
-        {
-          name: "C",
-          image: "https://img.icons8.com/color/48/c-programming.png",
-        },
-        {
-          name: "C++",
-          image: "https://img.icons8.com/color/48/c-plus-plus-logo.png",
-        },
-        {
-          name: "HTML",
-          image:
-            "https://img.icons8.com/?size=100&id=v8RpPQUwv0N8&format=png&color=000000",
-        },
-        {
-          name: "CSS",
-          image:
-            "https://img.icons8.com/?size=100&id=21278&format=png&color=000000",
-        },
-        {
-          name: "JavaScript",
-          image:
-            "https://img.icons8.com/?size=100&id=108784&format=png&color=000000",
-        },
-        {
-          name: "TypeScript",
-          image:
-            "https://img.icons8.com/?size=100&id=uJM6fQYqDaZK&format=png&color=000000",
-        },
-        {
-          name: "React",
-          image:
-            "https://img.icons8.com/?size=100&id=bzf0DqjXFHIW&format=png&color=000000",
-        },
-        {
-          name: "React Native",
-          image:
-            "https://img.icons8.com/?size=100&id=bzf0DqjXFHIW&format=png&color=000000",
-        },
-        {
-          name: "Next.js",
-          image:
-            "https://img.icons8.com/?size=100&id=yUdJlcKanVbh&format=png&color=000000",
-        },
-        {
-          name: "Tailwind CSS",
-          image:
-            "https://img.icons8.com/?size=100&id=4PiNHtUJVbLs&format=png&color=000000",
-        },
-        {
-          name: "Node.js",
-          image:
-            "https://img.icons8.com/?size=100&id=54087&format=png&color=000000",
-        },
-        {
-          name: "Express.js",
-          image:
-            "https://img.icons8.com/?size=100&id=9Gfx4Dfxl0JK&format=png&color=000000",
-        },
+        { name: "Python", image: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/python/python-original.svg" },
+        { name: "JavaScript", image: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/javascript/javascript-original.svg" },
+        { name: "TypeScript", image: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/typescript/typescript-original.svg" },
+        { name: "Java", image: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/java/java-original.svg" },
       ],
     },
     {
-      name: "Database",
-      icon: <Blocks className="w-6 h-6" strokeWidth={1.5} />,
+      name: "AI & GenAI",
+      icon: <Sparkles className="w-6 h-6" strokeWidth={1.5} />,
       skills: [
-        {
-          name: "MySQL",
-          image:
-            "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mysql/mysql-original.svg",
-        },
-        {
-          name: "PostgreSQL",
-          image:
-            "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/postgresql/postgresql-original.svg",
-        },
-        {
-          name: "MongoDB",
-          image:
-            "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/mongodb/mongodb-original.svg",
-        },
-        {
-          name: "Firebase",
-          image:
-            "https://cdn.jsdelivr.net/gh/devicons/devicon/icons/firebase/firebase-plain.svg",
-        },
+        { name: "LLMs", image: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/pytorch/pytorch-original.svg" },
+        { name: "RAG", image: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/elasticsearch/elasticsearch-original.svg" },
+        { name: "Embeddings", image: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/numpy/numpy-original.svg" },
+        { name: "LangChain", image: "https://raw.githubusercontent.com/langchain-ai/langchain/master/docs/static/img/favicon.ico" },
+        { name: "LangGraph", image: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/networkx/networkx-original.svg" },
+        { name: "CrewAI", image: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/ansible/ansible-original.svg" },
+        { name: "AI Agents", image: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/openai/openai-original.svg" },
+        { name: "Multi-Agent Systems", image: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/apachespark/apachespark-original.svg" },
+        { name: "Hugging Face Transformers", image: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/huggingface/huggingface-original.svg" },
+        { name: "Prompt Engineering", image: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/googlecloud/googlecloud-original.svg" },
       ],
     },
     {
-      name: "Video Editing",
-      icon: <Clapperboard className="w-6 h-6" strokeWidth={1.5} />,
+      name: "ML & Computer Vision",
+      icon: <Cpu className="w-6 h-6" strokeWidth={1.5} />,
       skills: [
-        {
-          name: "Adobe Premiere Pro",
-          image:
-            "https://img.icons8.com/?size=100&id=e57Y1CnsOasB&format=png&color=000000",
-        },
-        {
-          name: "After Effects",
-          image:
-            "https://img.icons8.com/?size=100&id=108781&format=png&color=000000",
-        },
+        { name: "Machine Learning", image: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/scikitlearn/scikitlearn-original.svg" },
+        { name: "Deep Learning", image: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/tensorflow/tensorflow-original.svg" },
+        { name: "NLP", image: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/keras/keras-original.svg" },
+        { name: "Computer Vision", image: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/opencv/opencv-original.svg" },
+        { name: "PyTorch", image: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/pytorch/pytorch-original.svg" },
+        { name: "TensorFlow", image: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/tensorflow/tensorflow-original.svg" },
+        { name: "OpenCV", image: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/opencv/opencv-original.svg" },
+        { name: "Scikit-learn", image: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/scikitlearn/scikitlearn-original.svg" },
       ],
     },
     {
-      name: "Graphics Design",
-      icon: <Palette className="w-6 h-6" strokeWidth={1.5} />,
+      name: "Data",
+      icon: <Database className="w-6 h-6" strokeWidth={1.5} />,
       skills: [
-        {
-          name: "Photoshop",
-          image:
-            "https://img.icons8.com/?size=100&id=13677&format=png&color=000000",
-        },
-        {
-          name: "Figma",
-          image:
-            "https://img.icons8.com/?size=100&id=zfHRZ6i1Wg0U&format=png&color=000000",
-        },
-        {
-          name: "Canva",
-          image:
-            "https://img.icons8.com/?size=100&id=iWw83PVcBpLw&format=png&color=000000",
-        },
+        { name: "SQL", image: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/azuresqldatabase/azuresqldatabase-original.svg" },
+        { name: "PySpark", image: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/apachespark/apachespark-original.svg" },
+        { name: "Pandas", image: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/pandas/pandas-original.svg" },
+        { name: "NumPy", image: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/numpy/numpy-original.svg" },
+        { name: "EDA", image: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/matplotlib/matplotlib-original.svg" },
+        { name: "Feature Engineering", image: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/jupyter/jupyter-original.svg" },
       ],
     },
-  ],
+    {
+      name: "Backend",
+      icon: <Server className="w-6 h-6" strokeWidth={1.5} />,
+      skills: [
+        { name: "FastAPI", image: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/fastapi/fastapi-original.svg" },
+        { name: "Flask", image: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/flask/flask-original.svg" },
+        { name: "Node.js", image: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nodejs/nodejs-original.svg" },
+        { name: "REST APIs", image: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/fastapi/fastapi-original.svg" },
+      ],
+    },
+    {
+      name: "Databases",
+      icon: <HardDrive className="w-6 h-6" strokeWidth={1.5} />,
+      skills: [
+        { name: "PostgreSQL", image: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postgresql/postgresql-original.svg" },
+        { name: "MySQL", image: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mysql/mysql-original.svg" },
+        { name: "MongoDB", image: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mongodb/mongodb-original.svg" },
+        { name: "ChromaDB", image: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/chromadb/chromadb-original.svg" },
+        { name: "Vector Databases", image: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/elasticsearch/elasticsearch-original.svg" },
+      ],
+    },
+    {
+      name: "Frontend",
+      icon: <Layout className="w-6 h-6" strokeWidth={1.5} />,
+      skills: [
+        { name: "React", image: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg" },
+        { name: "Next.js", image: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/nextjs/nextjs-original.svg" },
+        { name: "React Native", image: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/react/react-original.svg" },
+        { name: "Tailwind CSS", image: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/tailwindcss/tailwindcss-original.svg" },
+      ],
+    },
+    {
+      name: "Tools & Cloud",
+      icon: <Cloud className="w-6 h-6" strokeWidth={1.5} />,
+      skills: [
+        { name: "Git", image: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/git/git-original.svg" },
+        { name: "Docker", image: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/docker/docker-original.svg" },
+        { name: "AWS", image: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/amazonwebservices/amazonwebservices-plain-wordmark.svg" },
+        { name: "Linux", image: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/linux/linux-original.svg" },
+        { name: "Postman", image: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postman/postman-original.svg" },
+        { name: "GitHub Actions", image: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/githubactions/githubactions-original.svg" },
+      ],
+    },
+  ] as SkillCategory[],
 
   projects: [
+    {
+      id: "project-career-copilot",
+      category: "AI & Machine Learning",
+      name: "Career Copilot",
+      description:
+        "AI career platform for resume parsing, ATS analysis, interview practice, learning recommendations, and job matching — with authentication, database integration, file handling, deployment, and CrewAI multi-agent workflows.",
+      image: "/project-image/career-copilot-project.jpg",
+      liveUrl: "https://careercopilotai.vercel.app/",
+      codeUrl: "https://github.com/priyansupattanaik/career-copilot",
+      technologies: [
+        "Python",
+        "FastAPI",
+        "Firebase",
+        "React",
+        "CrewAI",
+        "LLMs",
+        "Multi-Agent AI",
+      ],
+    },
+    {
+      id: "project-vision-guard",
+      category: "AI & Machine Learning",
+      name: "Vision Guard AI",
+      description:
+        "Video RAG system for CCTV search using natural-language queries and exact timestamp retrieval — frame ingestion, deduplication, YOLO detection, tracking, embeddings, ANN retrieval, and Qwen2.5-VL multimodal verification via FastAPI.",
+      image: "/project-image/visionguard-project.jpg",
+      codeUrl: "https://github.com/priyansupattanaik/visionguard-VideoRAG",
+      technologies: ["Python", "YOLO", "Vector DB", "Video RAG", "Gradio"],
+    },
+    {
+      id: "project-prompt-lab",
+      category: "AI & Machine Learning",
+      name: "Prompt LAB",
+      description:
+        "IDE companion that rewrites vague instructions into precise, context-aware prompts using live IDE context — with a context → analyzer → optimizer → validator flow, local history, and NVIDIA Nemotron / local-LLM refinement.",
+      image: "/project-image/promptlab-project.jpg",
+      codeUrl: "https://github.com/priyansupattanaik/promptLAB",
+      technologies: [
+        "Python",
+        "PostgreSQL",
+        "SQLAlchemy",
+        "Jinja2",
+        "Generative AI",
+        "Prompt Engineering",
+        "LLM APIs",
+      ],
+    },
+    {
+      id: "project-aegis-node",
+      category: "Developer Tools",
+      name: "Aegis Node",
+      description:
+        "Windows security middleware CLI that intercepts, analyzes, and blocks malicious or hallucinated npm packages from AI coding agents — with a three-layer defense pipeline: local blocklist cache, cloud heuristic API (typosquat detection, hallucination checks), and LLM-readable error output.",
+      image: "/project-image/aegisnode-project.png",
+      codeUrl: "https://github.com/priyansupattanaik/aegis-node",
+      liveUrl: "https://npm-aegisnode.vercel.app",
+      technologies: ["TypeScript", "Node.js", "CLI", "Security", "npm"],
+    },
     {
       id: "project1",
       category: "AI & Machine Learning",
@@ -372,6 +442,7 @@ const data = {
         "Upload your resume to ResuScanner for a quick ATS score. Get insights on how well your resume stacks up and tips to make it shine, helping you stand out to recruiters.",
       image: "/project-image/resuscanner.png",
       liveUrl: "https://resuscanner.netlify.app",
+      codeUrl: "https://github.com/priyansupattanaik/resuscanner.ai",
       technologies: ["Python", "Streamlit", "NLP"],
     },
     {
@@ -396,6 +467,7 @@ const data = {
         "Discover and explore the most powerful AI tools to enhance your workflow.",
       image: "/project-image/aitoolbox-project.png",
       liveUrl: "https://aitoolsbox.netlify.app/",
+      codeUrl: "https://github.com/priyansupattanaik/aitoolbox",
       technologies: [
         "React",
         "Gemini API",
@@ -410,6 +482,7 @@ const data = {
       description: "A futuristic, offline-first P2P file-sharing web app.",
       image: "/project-image/peerdrop-project.png",
       liveUrl: "https://peer-drop.netlify.app/",
+      codeUrl: "https://github.com/priyansupattanaik/peerdrop",
       technologies: ["Web RTC", "PeerJS", "Web Bluetooth API", "WebSocket"],
     },
     {
@@ -436,7 +509,7 @@ const data = {
       category: "Game Development",
       name: "Arcade Game",
       description:
-        "Dive into a fun, retro gaming experience with our Pong game, built using HTML, CSS, and JavaScript. It’s a simple yet addictive way to relive the classic arcade action right in your browser.",
+        "Dive into a fun, retro gaming experience with our Pong game, built using HTML, CSS, and JavaScript. It's a simple yet addictive way to relive the classic arcade action right in your browser.",
       image: "/project-image/arcade-project.jpeg",
       liveUrl: "https://thepandorabox.netlify.app/",
       technologies: ["HTML", "CSS", "JavaScript"],
@@ -471,39 +544,41 @@ const data = {
       liveUrl: "https://tasker-seven-jade.vercel.app/",
       technologies: ["Generative AI"],
     },
-  ],
+  ] as Project[],
 
   experience: [
     {
-      id: "exp1",
-      title: "Business Development Associate",
-      company: "LaunchED Global",
-      location: "Karnataka, India",
-      duration: "June/2025 - August/2025",
-      description: [
-        "Drove business growth through client acquisition, market research, and strategic partnerships, supporting revenue generation and brand visibility.",
-        "Identified and developed new business opportunities, expanding client base in target markets.",
-        "Maintained client relationships and supported negotiation and deal closures",
-      ],
-      website: "https://launchedglobal.in/",
-    },
-    {
-      id: "exp2",
+      id: "exp-indoplus",
       title: "Full Stack Developer Intern",
       company: "Indoplus",
-      location: "Odisha, India",
-      duration: "August/2024 - April/2025",
+      location: "Bhubaneswar, India",
+      duration: "Aug 2024 – Apr 2025",
       description: [
-        "Developed full-stack applications using the MERN stack and optimized mobile apps with React Native for high performance.",
-        "Built and deployed SiwaConnect (event management app) and an HRMS with admin panels and SQL backends",
-        "Designed RESTful APIs for improved response times and collaborated with teams to meet project deadlines.",
-        "Conducted testing and debugging to ensure application reliability.",
-        "Contributed to the development of My Job, a job-finding application, enhancing its functionality and user experience.",
+        "Built an internal HRMS for employee management, attendance tracking, salary allocation, reports, dashboards, authentication, and RBAC using React, Node.js, and SQL.",
+        "Developed MyJob, a React Native recruitment app with a React/Node.js web dashboard and SQL backend for recruiters and job seekers.",
+        "Added OpenAI-based chatbot and job-description parsing features to support recruitment workflows.",
+        "Deployed production components on AWS.",
       ],
-      logo: "https://www.indoplus.net/_next/static/media/IP-Logo-Hori.86db063b.86db063b.png",
       website: "https://www.indoplus.net/",
     },
   ],
+
+  education: [
+    {
+      id: "edu-pgcp-ai",
+      degree: "Post Graduate Certificate Program in Artificial Intelligence (PGCP-AI)",
+      school: "Centre for Development of Advanced Computing (CDAC)",
+      location: "Mumbai, India",
+      duration: "Feb 2026 – Aug 2026",
+    },
+    {
+      id: "edu-btech",
+      degree: "B.Tech, Electronics & Telecommunication Engineering",
+      school: "Trident Academy of Technology",
+      location: "Bhubaneswar, Odisha",
+      duration: "2021 – 2025",
+    },
+  ] as Education[],
 
   socialLinks: [
     {
@@ -511,6 +586,12 @@ const data = {
       name: "LinkedIn",
       url: "https://linkedin.com/in/priyansupattanaik",
       icon: <Linkedin className="w-5 h-5" strokeWidth={1.5} />,
+    },
+    {
+      id: "github",
+      name: "GitHub",
+      url: "https://github.com/priyansupattanaik",
+      icon: <Github className="w-5 h-5" strokeWidth={1.5} />,
     },
     {
       id: "email",

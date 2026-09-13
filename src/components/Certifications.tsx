@@ -42,7 +42,6 @@ const Certifications = () => {
               aria-label={cert.verificationUrl ? `Verify ${cert.title}` : undefined}
               className={`group relative ${cert.verificationUrl ? "cursor-pointer" : "cursor-default"}`}
             >
-              <div className="absolute -inset-0.5 bg-gradient-to-r from-primary/20 to-primary/10 rounded-lg blur opacity-0 group-hover:opacity-100 transition duration-500" />
               <div className="relative h-full glass-card-interactive p-5 sm:p-8 flex flex-col justify-between">
                 <div className="flex justify-between items-start mb-6">
                   <IconContainer className="p-2.5">
@@ -53,6 +52,7 @@ const Certifications = () => {
                     <span>{cert.verificationUrl ? "Verified" : "No verification link"}</span>
                   </div>
                 </div>
+
                 <div className="space-y-4">
                   <div>
                     <h3 className="text-lg font-bold text-foreground group-hover:text-primary transition-colors line-clamp-2">
@@ -62,6 +62,7 @@ const Certifications = () => {
                       Issued by {cert.issuer}
                     </p>
                   </div>
+
                   <div className="pt-4 border-t border-border flex items-center justify-between text-xs font-mono text-muted-foreground">
                     <span>Issued: {cert.date}</span>
                     <span className="flex items-center gap-1 group-hover:text-foreground transition-colors">
