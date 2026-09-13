@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react"
-import { useTheme } from "../theme-provider"
+import { useTheme } from "../theme-context"
 import { Toaster as Sonner } from "sonner"
 
 type ToasterProps = React.ComponentProps<typeof Sonner>
@@ -26,12 +26,12 @@ const Toaster = ({ ...props }: ToasterProps) => {
       toastOptions={{
         classNames: {
           toast:
-            "group toast group-[.toaster]:glass group-[.toaster]:text-foreground group-[.toaster]:border-white/10 group-[.toaster]:shadow-glass",
-          description: "group-[.toast]:text-glass-secondary",
+            "group toast group-[.toaster]:bg-card group-[.toaster]:text-foreground group-[.toaster]:border-border group-[.toaster]:shadow-2xl group-[.toaster]:rounded-xl",
+          description: "group-[.toast]:text-muted-foreground",
           actionButton:
             "group-[.toast]:bg-primary group-[.toast]:text-primary-foreground",
           cancelButton:
-            "group-[.toast]:glass-badge group-[.toast]:text-glass-secondary",
+            "group-[.toast]:bg-muted group-[.toast]:text-muted-foreground",
         },
       }}
       {...props}

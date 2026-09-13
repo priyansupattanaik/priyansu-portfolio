@@ -1,11 +1,19 @@
-﻿import { useState } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { Braces, ArrowUpRight } from "lucide-react";
+import { useState } from "react";
+import { motion, AnimatePresence, type Variants } from "framer-motion";
+import { ArrowUpRight, Code2, FolderOpen } from "lucide-react";
 import { usePortfolio } from "../hooks/usePortfolio";
-import { techContainer, techItem } from "../utils/tech-animations";
-import ProgressiveImage from "./ui/ProgressiveImage";
-import SectionHeader from "./ui/SectionHeader";
-import Tilt3DCard from "./ui/Tilt3DCard";
+
+const EASE: [number, number, number, number] = [0.32, 0.72, 0, 1];
+
+const fadeUp: Variants = {
+  hidden: { opacity: 0, y: 24, filter: "blur(6px)" },
+  show: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.7, ease: EASE } },
+};
+
+const container: Variants = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.07 } },
+};
 
 const Projects = () => {
   const { data } = usePortfolio();
@@ -14,7 +22,7 @@ const Projects = () => {
   if (!data) return null;
 
   const categories = ["All", ...new Set(data.projects.map((p) => p.category))];
-  const filteredProjects =
+  const filtered =
     activeCategory === "All"
       ? data.projects
       : data.projects.filter((p) => p.category === activeCategory);
@@ -22,154 +30,146 @@ const Projects = () => {
   return (
     <section id="projects" className="section-pad">
       <motion.div
-        variants={techContainer}
+        variants={container}
         initial="hidden"
         whileInView="show"
-        viewport={{ once: true, margin: "-100px" }}
+        viewport={{ once: true, margin: "-80px" }}
       >
-        <SectionHeader title={data.personalInfo.sectionTitles.projects} />
+        {/* Header */}
+        <motion.div variants={fadeUp} className="mb-10 sm:mb-14">
+          <span className="section-eyebrow">
+            <FolderOpen size={10} className="text-primary" />
+            Projects
+          </span>
+          <h2 className="section-title">What I've built.</h2>
+          <div className="section-rule" />
+        </motion.div>
 
-        {/* Category Filters */}
-        <motion.div
-          variants={techItem}
-          className="flex flex-wrap gap-2 mb-8 sm:mb-12 overflow-x-auto pb-2 no-scrollbar"
-        >
-          {categories.map((category) => (
+        {/* Category filter */}
+        <motion.div variants={fadeUp} className="flex flex-wrap gap-2 mb-10 sm:mb-14 no-scrollbar">
+          {categories.map((cat) => (
             <button
-              key={category}
-              onClick={() => setActiveCategory(category)}
-              className={`px-4 py-2 rounded-full text-xs font-mono transition-all duration-glass ease-glass ${
-                activeCategory === category
-                  ? "bg-primary text-primary-foreground shadow-sm scale-105"
-                  : "glass-btn-secondary text-muted-foreground hover:text-foreground"
+              key={cat}
+              onClick={() => setActiveCategory(cat)}
+              className={`px-4 py-2 rounded-full text-[11px] font-mono uppercase tracking-[0.12em] transition-all duration-250 ${
+                activeCategory === cat
+                  ? "bg-primary text-primary-foreground shadow-[0_4px_16px_hsl(var(--primary)/0.35)]"
+                  : "border border-border bg-card text-muted-foreground hover:text-foreground hover:border-primary/30"
               }`}
             >
-              {category}
+              {cat}
             </button>
           ))}
         </motion.div>
 
-        <motion.div
-          layout
-          className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"
-        >
-          <AnimatePresence mode="popLayout">
-            {filteredProjects.map((project) => (
-              <motion.div
-                layout
-                key={project.id}
-                variants={techItem}
-                initial="hidden"
-                animate="show"
-                exit="hidden"
-                transition={{ duration: 0.3, ease: "easeInOut" }}
-                className="relative z-10 h-full"
+        {/* Bento grid */}
+        <motion.div layout className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5 sm:gap-6">
+          {filtered.length === 0 && (
+            <div className="card-dark p-10 text-center md:col-span-2 lg:col-span-3">
+              <p className="font-display text-xl font-semibold text-foreground">No projects here yet</p>
+              <button
+                onClick={() => setActiveCategory("All")}
+                className="btn-ghost mt-6 px-6 py-2.5 text-xs"
               >
-                <Tilt3DCard maxTilt={5} scale={1.01} className="h-full">
-                  <div className="group glass-card-interactive overflow-hidden flex flex-col h-full relative z-10 depth-bevel transition-all duration-300 hover:shadow-[0_20px_40px_-15px_rgba(0,0,0,0.18)] dark:hover:shadow-[0_20px_50px_-15px_rgba(0,0,0,0.7)] [transform-style:preserve-3d]">
-                    {/* 3D top specular highlight line */}
-                    <div className="absolute top-0 inset-x-0 h-[1px] bg-gradient-to-r from-transparent via-primary/35 to-transparent pointer-events-none z-30 opacity-70 group-hover:opacity-100 transition-opacity" />
-
-                    <div
-                      style={{ transform: "translateZ(14px)" }}
-                      className="aspect-video relative overflow-hidden border-b border-border [transform-style:preserve-3d]"
-                    >
-                      {/* Background overlay */}
-                      <div className="absolute inset-0 bg-primary/5 mix-blend-overlay z-10 pointer-events-none" />
-
-                      {project.image ? (
-                        <ProgressiveImage
-                          src={project.image}
-                          alt={project.name}
-                          containerClassName="w-full h-full"
-                          className="w-full h-full object-cover opacity-85 group-hover:opacity-100 group-hover:scale-105 transition-all duration-500"
-                          loading="lazy"
-                        />
-                      ) : (
-                        <div
-                          role="img"
-                          aria-label={project.name}
-                          className="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary/20 via-primary/5 to-transparent"
-                        >
-                          <span className="text-4xl font-display font-bold tracking-tight text-primary/50">
-                            {project.name
-                              .split(" ")
-                              .map((w) => w.charAt(0))
-                              .slice(0, 2)
-                              .join("")}
-                          </span>
-                        </div>
-                      )}
-
-                      <div
-                        style={{ transform: "translateZ(24px)" }}
-                        className="absolute top-2 right-2 z-20"
-                      >
-                        <span className="glass-badge text-[10px] font-mono px-2 py-1 text-glass-secondary uppercase shadow-sm">
-                          v1.0.0
+                Show all
+              </button>
+            </div>
+          )}
+          <AnimatePresence mode="popLayout">
+            {filtered.map((project, idx) => {
+              const isFeatured = idx === 0 && activeCategory === "All";
+              return (
+                <motion.div
+                  layout
+                  key={project.id}
+                  initial={{ opacity: 0, y: 24, filter: "blur(8px)" }}
+                  animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+                  exit={{ opacity: 0, y: -12, filter: "blur(4px)" }}
+                  transition={{ duration: 0.45, ease: EASE }}
+                  className={`group relative flex flex-col card-dark overflow-hidden ${
+                    isFeatured ? "md:col-span-2" : ""
+                  }`}
+                >
+                  {/* Image */}
+                  <div className={`relative overflow-hidden border-b border-border ${isFeatured ? "aspect-[16/7]" : "aspect-video"}`}>
+                    {project.image ? (
+                      <img
+                        src={project.image}
+                        alt={project.name}
+                        className="h-full w-full object-cover opacity-80 group-hover:opacity-100 group-hover:scale-105 transition-all duration-700"
+                        loading="lazy"
+                      />
+                    ) : (
+                      <div className="w-full h-full flex items-center justify-center bg-gradient-to-br from-primary/15 to-primary/5">
+                        <span className="font-display text-5xl font-black text-primary/30">
+                          {project.name.split(" ").map((w) => w[0]).slice(0, 2).join("")}
                         </span>
                       </div>
+                    )}
+                    {/* Gold wash */}
+                    <div className="absolute inset-0 bg-gradient-to-br from-primary/0 to-primary/0 group-hover:from-primary/10 transition-all duration-500 pointer-events-none" />
+                    {/* Category chip */}
+                    <span className="absolute top-3 right-3 bg-black/60 backdrop-blur-sm text-[9px] font-mono px-2.5 py-1 rounded-md text-white/70 uppercase tracking-widest border border-white/10">
+                      {project.category}
+                    </span>
+                  </div>
+
+                  {/* Body */}
+                  <div className="flex flex-col flex-grow p-5 sm:p-6">
+                    <div className="flex-grow">
+                      <h3 className="font-display text-lg font-bold text-foreground mb-2 group-hover:text-primary transition-colors duration-300">
+                        {project.name}
+                      </h3>
+                      <p className="text-sm text-muted-foreground line-clamp-3 leading-relaxed">
+                        {project.description}
+                      </p>
                     </div>
 
-                    <div
-                      style={{ transform: "translateZ(18px)" }}
-                      className="p-4 sm:p-6 flex flex-col flex-grow relative [transform-style:preserve-3d]"
-                    >
-                      <div className="mb-4">
-                        <h3 className="text-lg font-mono font-bold text-foreground mb-2 group-hover:text-primary transition-colors">
-                          {project.name}
-                        </h3>
-                        <p className="text-sm text-muted-foreground line-clamp-3 font-light leading-relaxed">
-                          {project.description}
-                        </p>
-                      </div>
-                      <div className="mt-auto space-y-4">
-                        <div
-                          style={{ transform: "translateZ(20px)" }}
-                          className="flex flex-wrap gap-1.5"
+                    {/* Tech tags */}
+                    <div className="flex flex-wrap gap-1.5 mt-4">
+                      {project.technologies.slice(0, 4).map((tech) => (
+                        <span
+                          key={tech}
+                          className="text-[10px] font-mono px-2.5 py-1 rounded-full border border-border bg-muted text-muted-foreground"
                         >
-                          {project.technologies.slice(0, 3).map((tech) => (
-                            <span
-                              key={tech}
-                              className="text-[10px] font-mono px-2 py-1 rounded-full glass-badge text-glass-secondary"
-                            >
-                              {tech}
-                            </span>
-                          ))}
-                        </div>
-                        <div
-                          style={{ transform: "translateZ(24px)" }}
-                          className="flex flex-col sm:flex-row gap-2 pt-4 border-t border-white/10 relative z-20"
+                          {tech}
+                        </span>
+                      ))}
+                    </div>
+
+                    {/* Action buttons */}
+                    <div className="flex gap-2 mt-5 pt-4 border-t border-border">
+                      {project.liveUrl && (
+                        <a
+                          href={project.liveUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="group/btn flex-1 btn-ghost min-h-10 px-4 py-2 text-[11px] font-mono uppercase tracking-[0.1em]"
                         >
-                          {project.liveUrl && (
-                            <a
-                              href={project.liveUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="flex-1 glass-btn-ghost min-h-11 text-xs font-mono uppercase cursor-pointer relative z-30 shadow-sm"
-                            >
-                              <ArrowUpRight size={14} strokeWidth={1.5} /> Live Preview
-                            </a>
-                          )}
-                          {"codeUrl" in project &&
-                            typeof project.codeUrl === "string" &&
-                            project.codeUrl && (
-                            <a
-                              href={project.codeUrl}
-                              target="_blank"
-                              rel="noopener noreferrer"
-                              className="flex-1 glass-btn-secondary min-h-11 text-xs font-mono text-glass-secondary uppercase cursor-pointer relative z-30 shadow-sm"
-                            >
-                              <Braces size={14} strokeWidth={1.5} /> Source
-                            </a>
-                          )}
-                        </div>
-                      </div>
+                          <span>Live</span>
+                          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10 transition-transform duration-300 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5">
+                            <ArrowUpRight size={12} className="text-primary" />
+                          </span>
+                        </a>
+                      )}
+                      {project.codeUrl && (
+                        <a
+                          href={project.codeUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="group/code flex-1 btn-ghost min-h-10 px-4 py-2 text-[11px] font-mono uppercase tracking-[0.1em]"
+                        >
+                          <span>Code</span>
+                          <span className="flex h-6 w-6 items-center justify-center rounded-full bg-muted transition-transform duration-300 group-hover/code:translate-x-0.5 group-hover/code:-translate-y-0.5">
+                            <Code2 size={12} />
+                          </span>
+                        </a>
+                      )}
                     </div>
                   </div>
-                </Tilt3DCard>
-              </motion.div>
-            ))}
+                </motion.div>
+              );
+            })}
           </AnimatePresence>
         </motion.div>
       </motion.div>

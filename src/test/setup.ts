@@ -20,6 +20,8 @@ Object.defineProperty(window, "scrollTo", {
   value: vi.fn(),
 });
 
+HTMLCanvasElement.prototype.getContext = vi.fn().mockReturnValue(null);
+
 class MockIntersectionObserver implements IntersectionObserver {
   readonly root = null;
   readonly rootMargin = "";
@@ -52,3 +54,20 @@ Object.defineProperty(globalThis, "IntersectionObserver", {
   writable: true,
   value: MockIntersectionObserver,
 });
+
+class MockResizeObserver {
+  observe() {}
+  unobserve() {}
+  disconnect() {}
+}
+
+if (!globalThis.ResizeObserver) {
+  Object.defineProperty(globalThis, "ResizeObserver", {
+    writable: true,
+    value: MockResizeObserver,
+  });
+  Object.defineProperty(window, "ResizeObserver", {
+    writable: true,
+    value: MockResizeObserver,
+  });
+}

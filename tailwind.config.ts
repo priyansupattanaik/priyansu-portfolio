@@ -20,10 +20,10 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ["Plus Jakarta Sans", "sans-serif"],
-        display: ["Urbanist", "sans-serif"],
-        brand: ["Cormorant Garamond", "serif"],
-        mono: ["Plus Jakarta Sans", "sans-serif"],
+        sans: ['Geist', 'Plus Jakarta Sans', 'sans-serif'],
+        display: ['Clash Display', 'Geist', 'sans-serif'],
+        brand: ['Clash Display', 'sans-serif'],
+        mono: ['Geist Mono', 'Geist', 'monospace'],
       },
       colors: {
         border: "hsl(var(--border))",
@@ -108,12 +108,17 @@ export default {
           from: { transform: "scaleX(0)" },
           to: { transform: "scaleX(1)" },
         },
+        'orb-pulse': {
+          '0%, 100%': { opacity: '0.4', transform: 'scale(1)' },
+          '50%': { opacity: '0.7', transform: 'scale(1.08)' },
+        },
       },
       animation: {
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
         "spin-slow": "spin-slow 10s linear infinite",
         progress: "progress 1.5s cubic-bezier(0.25, 0.1, 0.25, 1) infinite",
+        'orb-pulse': 'orb-pulse 6s ease-in-out infinite',
       },
     },
   },

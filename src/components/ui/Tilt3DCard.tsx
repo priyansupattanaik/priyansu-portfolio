@@ -86,7 +86,7 @@ export const Tilt3DCard: React.FC<Tilt3DCardProps> = ({
         animate={{
           scale: isHovered ? scale : 1,
         }}
-        transition={{ scale: { duration: 0.25, ease: "easeOut" } }}
+        transition={{ scale: { duration: 0.25, ease: [0.32, 0.72, 0, 1] } }}
         className="w-full h-full relative [transform-style:preserve-3d]"
       >
         {children}

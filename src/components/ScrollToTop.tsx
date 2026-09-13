@@ -27,7 +27,7 @@ const ScrollToTop = () => {
   return (
     <button
       onClick={scrollToTop}
-      className={`fixed z-40 touch-target flex items-center justify-center rounded-full bg-card border border-border shadow-[0_4px_16px_rgba(0,0,0,0.1)] dark:shadow-[0_4px_24px_rgba(0,0,0,0.5)] hover:shadow-[0_12px_32px_rgba(0,0,0,0.2)] dark:hover:shadow-[0_12px_32px_rgba(0,0,0,0.7)] hover:-translate-y-1 active:scale-95 transition-all duration-300 bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-[max(1rem,env(safe-area-inset-left))] group ${
+      className={`z-scrolltop fixed touch-target flex items-center justify-center rounded-full bg-card border border-border shadow-[0_4px_16px_rgba(0,0,0,0.1)] dark:shadow-[0_4px_24px_rgba(0,0,0,0.5)] hover:shadow-[0_12px_32px_rgba(0,0,0,0.2)] dark:hover:shadow-[0_12px_32px_rgba(0,0,0,0.7)] hover:-translate-y-1 active:scale-95 transition-all duration-300 ease-[cubic-bezier(0.32,0.72,0,1)] bottom-[calc(4.5rem+env(safe-area-inset-bottom))] lg:bottom-[max(1.25rem,env(safe-area-inset-bottom))] left-[max(1rem,env(safe-area-inset-left))] group ${
         isVisible ? "opacity-100 translate-y-0" : "opacity-0 translate-y-10 pointer-events-none"
       }`}
       aria-label="Scroll to top"
@@ -53,7 +53,7 @@ const ScrollToTop = () => {
           style={{ pathLength }}
         />
       </svg>
-      <ArrowUp className="w-4 h-4 text-foreground group-hover:text-primary group-hover:-translate-y-0.5 transition-all duration-200 relative z-10" strokeWidth={2} />
+      <ArrowUp className="w-4 h-4 text-foreground group-hover:text-primary group-hover:-translate-y-0.5 transition-all duration-200 relative z-10" strokeWidth={1.5} />
     </button>
   );
 };

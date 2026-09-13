@@ -1,10 +1,8 @@
-﻿import { lazy, Suspense, useEffect } from "react";
+import { lazy, Suspense, useEffect } from "react";
 import { Routes, Route, BrowserRouter, useLocation } from "react-router-dom";
 import { Toaster } from "./components/ui/sonner";
 import { TooltipProvider } from "./components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { AIProvider } from "./context/AIContext";
-import { PaletteProvider } from "./context/PaletteContext";
 import Loader from "./components/ui/Loader";
 
 const Index = lazy(() => import("./pages/Index"));
@@ -47,22 +45,16 @@ const AppRoutes = () => (
   </>
 );
 
-const AppContent = () => <AppRoutes />;
-
 const App = () => (
   <QueryClientProvider client={queryClient}>
-    <PaletteProvider>
-      <TooltipProvider>
-        <AIProvider>
-          <Toaster />
-          <BrowserRouter
-            future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
-          >
-            <AppContent />
-          </BrowserRouter>
-        </AIProvider>
-      </TooltipProvider>
-    </PaletteProvider>
+    <TooltipProvider>
+      <Toaster />
+      <BrowserRouter
+        future={{ v7_startTransition: true, v7_relativeSplatPath: true }}
+      >
+        <AppRoutes />
+      </BrowserRouter>
+    </TooltipProvider>
   </QueryClientProvider>
 );
 

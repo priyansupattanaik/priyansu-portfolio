@@ -1,153 +1,136 @@
-import { motion } from "framer-motion";
-import {
-  Github,
-  ArrowUpRight,
-  HardDrive,
-  Share2,
-} from "lucide-react";
-import { useQuery } from "@tanstack/react-query";
+import { motion, type Variants } from "framer-motion";
+import { Zap, Github, ArrowUpRight } from "lucide-react";
 import { usePortfolio } from "../hooks/usePortfolio";
-import { techContainer, techItem } from "../utils/tech-animations";
-import IconContainer from "./ui/IconContainer";
-import SectionHeader from "./ui/SectionHeader";
+import GitHubActivity from "./ui/github-activity";
 
-type GithubStats = { public_repos?: number; followers?: number };
+const EASE: [number, number, number, number] = [0.32, 0.72, 0, 1];
 
-const fetchGithubStats = async (username: string): Promise<GithubStats> => {
-  const response = await fetch(`https://api.github.com/users/${username}`);
-  if (!response.ok) throw new Error(`GitHub stats failed: status=${response.status}`);
-  return response.json() as Promise<GithubStats>;
+const fadeUp: Variants = {
+  hidden: { opacity: 0, y: 24, filter: "blur(6px)" },
+  show: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.7, ease: EASE } },
 };
 
-const Skills = () => {
-  const { data: portfolioData } = usePortfolio();
-  const githubUsername = "priyansupattanaik";
-  const { data: stats, isLoading } = useQuery({
-    queryKey: ["githubStats", githubUsername],
-    queryFn: () => fetchGithubStats(githubUsername),
-    staleTime: 1000 * 60 * 60,
-    gcTime: 1000 * 60 * 60,
-    retry: 1,
-    refetchOnWindowFocus: false,
-  });
+const container: Variants = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.08 } },
+};
 
-  if (!portfolioData) return null;
+/** Single marquee row for one category */
+function MarqueeRow({
+  skills,
+  reverse = false,
+  duration = 28,
+}: {
+  skills: { name: string; image?: string }[];
+  reverse?: boolean;
+  duration?: number;
+}) {
+  // Duplicate for seamless loop
+  const doubled = [...skills, ...skills, ...skills];
 
   return (
-    <section id="skills" className="section-pad relative z-10">
+    <div className="marquee-wrapper overflow-hidden marquee-fade">
+      <div
+        className={`marquee-track ${reverse ? "marquee-track-reverse" : ""}`}
+        style={{ "--marquee-duration": `${duration}s` } as React.CSSProperties}
+      >
+        {doubled.map((skill, i) => (
+          <div
+            key={`${skill.name}-${i}`}
+            className="flex items-center gap-2.5 mx-2 px-4 py-2.5 rounded-xl border border-border bg-card text-sm text-muted-foreground whitespace-nowrap hover:border-primary/40 hover:text-foreground transition-all duration-200 cursor-default"
+          >
+            {skill.image && (
+              <img
+                src={skill.image}
+                alt={skill.name}
+                className="h-4 w-4 object-contain opacity-70"
+                loading="lazy"
+                onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = "none"; }}
+              />
+            )}
+            <span className="text-[12px] font-medium">{skill.name}</span>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
+
+const Skills = () => {
+  const { data } = usePortfolio();
+  if (!data) return null;
+
+  return (
+    <section id="skills" className="section-pad">
       <motion.div
-        variants={techContainer}
+        variants={container}
         initial="hidden"
         whileInView="show"
-        viewport={{ once: true, margin: "-100px" }}
+        viewport={{ once: true, margin: "-80px" }}
       >
-        <SectionHeader title={portfolioData.personalInfo.sectionTitles.skills} />
+        {/* Header */}
+        <motion.div variants={fadeUp} className="mb-14">
+          <span className="section-eyebrow">
+            <Zap size={10} className="text-primary" />
+            Skills
+          </span>
+          <h2 className="section-title">What I build with.</h2>
+          <div className="section-rule" />
+        </motion.div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6">
-          {portfolioData.skills.map((category) => (
-            <motion.div
-              key={category.name}
-              variants={techItem}
-              className="glass-card-interactive p-5 sm:p-8 group"
-            >
-              <div className="flex items-center gap-4 mb-6 pb-4 border-b border-border">
-                <IconContainer className="p-2.5">
-                  {category.icon}
-                </IconContainer>
-                <h3 className="font-mono text-lg font-bold uppercase tracking-wider text-foreground/80">
-                  {category.name}
-                </h3>
-              </div>
-              <div className="grid grid-cols-4 gap-3 sm:gap-4">
-                {category.skills.map((skill) => (
-                  <div
-                    key={skill.name}
-                    className="flex flex-col items-center gap-2 group/skill"
-                    title={skill.name}
-                  >
-                    <div className="w-10 h-10 rounded-lg glass-badge flex items-center justify-center p-2 transition-all duration-glass ease-glass group-hover/skill:bg-primary/10 group-hover/skill:border-primary/30 group-hover/skill:scale-105">
-                      <img
-                        src={skill.image}
-                        alt={skill.name}
-                        className="w-full h-full object-contain opacity-70 group-hover/skill:opacity-100 transition-opacity"
-                        loading="lazy"
-                        onError={(e) => {
-                          const img = e.currentTarget;
-                          img.style.display = "none";
-                          const fallback = img.parentElement?.querySelector("[data-fallback]");
-                          if (fallback) (fallback as HTMLElement).style.display = "flex";
-                        }}
-                      />
-                      <span
-                        data-fallback
-                        style={{ display: "none" }}
-                        className="items-center justify-center text-[10px] font-bold text-muted-foreground"
-                        aria-hidden="true"
-                      >
-                        {skill.name.slice(0, 2).toUpperCase()}
-                      </span>
-                    </div>
-                    <span className="text-[10px] text-muted-foreground text-center leading-tight line-clamp-2">
-                      {skill.name}
-                    </span>
-                  </div>
-                ))}
-              </div>
+        {/* Marquee rows — one per category */}
+        <div className="space-y-6">
+          {data.skills.map((category, idx) => (
+            <motion.div key={category.name} variants={fadeUp}>
+              {/* Category label */}
+              <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground mb-3 px-1">
+                {category.name}
+              </p>
+              <MarqueeRow
+                skills={category.skills}
+                reverse={idx % 2 === 1}
+                duration={20 + idx * 4}
+              />
             </motion.div>
           ))}
-
-          {/* Github Card (Unchanged) */}
-          <motion.div
-            variants={techItem}
-            className="md:col-span-2 lg:col-span-1 glass-card-interactive p-5 sm:p-8 flex flex-col justify-between min-h-[220px] sm:min-h-[250px] relative overflow-hidden border-primary/20"
-          >
-            <div className="absolute top-0 right-0 p-4 opacity-10">
-              <Github size={100} className="text-foreground" />
-            </div>
-            <div className="flex items-center justify-between mb-6 relative z-10">
-              <div className="flex items-center gap-3">
-                <Github className="w-5 h-5 text-primary" strokeWidth={1.5} />
-                <span className="text-sm font-medium tracking-wide text-primary">
-                  GitHub Profile
-                </span>
-              </div>
-              <a
-                href={`https://github.com/${githubUsername}`}
-                target="_blank"
-                rel="noopener noreferrer"
-              >
-                <ArrowUpRight className="w-4 h-4 text-muted-foreground hover:text-foreground transition-colors" strokeWidth={1.5} />
-              </a>
-            </div>
-            <div className="grid grid-cols-2 gap-4 relative z-10">
-              <div className="p-4 rounded-lg glass-badge">
-                <div className="flex items-center gap-2 mb-2 text-muted-foreground">
-                  <HardDrive size={14} strokeWidth={1.5} />
-                  <span className="text-[10px] font-medium uppercase tracking-widest">
-                    Projects
-                  </span>
-                </div>
-                <span className="text-3xl font-display font-bold text-foreground">
-                  {isLoading ? "..." : stats?.public_repos || "-"}
-                </span>
-              </div>
-              <div className="p-4 rounded-lg glass-badge">
-                <div className="flex items-center gap-2 mb-2 text-muted-foreground">
-                  <Share2 size={14} strokeWidth={1.5} />
-                  <span className="text-[10px] font-medium uppercase tracking-widest">
-                    Followers
-                  </span>
-                </div>
-                <span className="text-3xl font-display font-bold text-foreground">
-                  {isLoading ? "..." : stats?.followers || "-"}
-                </span>
-              </div>
-            </div>
-          </motion.div>
         </div>
+
+        {/* GitHub Activity Card */}
+        <motion.div variants={fadeUp} className="mt-16 sm:mt-20 pt-10 border-t border-border/40 flex flex-col items-center">
+          <div className="w-full flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 mb-6">
+            <div>
+              <span className="inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-[10px] font-mono uppercase tracking-[0.2em] text-primary mb-2">
+                <Github size={11} className="text-primary" />
+                Open Source
+              </span>
+              <h3 className="font-display text-xl sm:text-2xl font-bold text-foreground">
+                GitHub Contributions & Activity
+              </h3>
+            </div>
+            <a
+              href="https://github.com/priyansupattanaik"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group btn-ghost inline-flex items-center gap-2 px-4 py-2 text-xs font-mono"
+            >
+              <Github size={14} className="text-primary" />
+              <span>@priyansupattanaik</span>
+              <ArrowUpRight size={12} className="text-muted-foreground group-hover:text-primary transition-colors" />
+            </a>
+          </div>
+
+          <div className="w-full flex justify-center overflow-x-auto no-scrollbar py-2">
+            <GitHubActivity
+              username="priyansupattanaik"
+              showMonths={true}
+              className="w-full max-w-4xl"
+            />
+          </div>
+        </motion.div>
       </motion.div>
     </section>
   );
 };
 
 export default Skills;
+

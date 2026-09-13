@@ -4,7 +4,7 @@ import { AIContext } from "./ai-context";
 import LeaAgent from "../utils/lea-agent";
 import { useScrollTo } from "../hooks/useScrollTo";
 import { usePalette } from "../hooks/usePalette";
-import { useTheme } from "../components/theme-provider";
+import { useTheme } from "../components/theme-context";
 import { PaletteId } from "./palette-types";
 
 const CHAT_STORAGE_KEY = "lea_chat_history";

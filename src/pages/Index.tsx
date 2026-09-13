@@ -9,7 +9,6 @@ const Experience = lazy(() => import("../components/Experience"));
 const Education = lazy(() => import("../components/Education"));
 const Certifications = lazy(() => import("../components/Certifications"));
 const Footer = lazy(() => import("../components/Footer"));
-const ScrollToTop = lazy(() => import("../components/ScrollToTop"));
 
 const SectionLoader = () => (
   <div className="flex h-full min-h-[150px] w-full items-center justify-center">
@@ -31,7 +30,6 @@ const Index = () => (
       <Education />
       <Certifications />
       <Footer />
-      <ScrollToTop />
     </Suspense>
   </Layout>
 );

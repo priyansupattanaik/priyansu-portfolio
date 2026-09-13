@@ -1,9 +1,27 @@
-import { useTheme } from "./theme-provider";
+import { useEffect, useState } from "react";
+import { useTheme } from "./theme-context";
 import Switch from "./ui/Switch";
 
 const ThemeToggle = () => {
   const { theme, setTheme } = useTheme();
-  const isDark = theme === "dark";
+
+  const [isDark, setIsDark] = useState(() => {
+    if (typeof window === "undefined") return true;
+    if (theme === "dark") return true;
+    if (theme === "light") return false;
+    return window.matchMedia("(prefers-color-scheme: dark)").matches;
+  });
+
+  useEffect(() => {
+    if (theme === "system") {
+      const mq = window.matchMedia("(prefers-color-scheme: dark)");
+      const handler = () => setIsDark(mq.matches);
+      setIsDark(mq.matches);
+      mq.addEventListener("change", handler);
+      return () => mq.removeEventListener("change", handler);
+    }
+    setIsDark(theme === "dark");
+  }, [theme]);
 
   const toggleTheme = () => {
     setTheme(isDark ? "light" : "dark");

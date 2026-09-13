@@ -1,10 +1,8 @@
 import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
-import { render, screen, cleanup } from '@testing-library/react';
+import { render, cleanup } from '@testing-library/react';
 import ScrollToTop from '../components/ScrollToTop';
-import FloatingMascotCompanion from '../components/mascot/FloatingMascotCompanion';
 import Navbar from '../components/Navbar';
-import { AIProvider } from '../context/AIContext';
-import { PaletteProvider } from '../context/PaletteContext';
+import MobileBottomNav from '../components/MobileBottomNav';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -36,92 +34,76 @@ const queryClient = new QueryClient({
 const renderWithProviders = (ui: React.ReactElement) => {
   return render(
     <QueryClientProvider client={queryClient}>
-      <PaletteProvider>
-        <AIProvider>{ui}</AIProvider>
-      </PaletteProvider>
+      {ui}
     </QueryClientProvider>
   );
 };
 
 describe('Responsive Layout & Viewport Anti-Overlap Tests', () => {
-  it('ScrollToTop is positioned on bottom-left, preventing collision with bottom-right floating companion', () => {
+  it('ScrollToTop is positioned on bottom-left and offset above mobile bottom nav to prevent overlap', () => {
     const { container } = render(<ScrollToTop />);
     const button = container.querySelector('button[aria-label="Scroll to top"]');
     expect(button).toBeTruthy();
 
     const classNames = button?.className || '';
     expect(classNames).toContain('left-[max(1rem,env(safe-area-inset-left))]');
-    expect(classNames).not.toContain('right-[max(1rem,env(safe-area-inset-right))]');
+    expect(classNames).toContain('bottom-[calc(4.5rem+env(safe-area-inset-bottom))]');
+    expect(classNames).toContain('lg:bottom-[max(1.25rem,env(safe-area-inset-bottom))]');
   });
 
- it('FloatingMascotCompanion is positioned on bottom-right and does NOT contain ambient blur-lg halo', () => {
- const { container } = renderWithProviders(<FloatingMascotCompanion />);
- const companionRoot = container.firstElementChild as HTMLElement;
- expect(companionRoot).toBeTruthy();
- expect(companionRoot.className).toContain('right-4');
- expect(companionRoot.className).toContain('bottom-4');
+  it('MobileBottomNav renders 5 core navigation buttons with icons', () => {
+    const { container } = render(<MobileBottomNav />);
+    const nav = container.querySelector('nav[aria-label="Mobile navigation"]');
+    expect(nav).toBeTruthy();
 
- const halo = container.querySelector('.blur-lg');
- expect(halo).toBeNull();
+    const buttons = nav?.querySelectorAll('button');
+    expect(buttons?.length).toBe(5);
+    expect(nav?.className).toContain('mobile-nav');
+    expect(nav?.className).toContain('z-mobile-nav');
+  });
 
- const blur3xl = container.querySelector('.blur-3xl');
- expect(blur3xl).toBeNull();
- });
+  it('Navbar renders sticky header with ThemeToggle and centered links on desktop', () => {
+    const { container } = renderWithProviders(<Navbar />);
+    const header = container.querySelector('header');
+    expect(header).toBeTruthy();
+    expect(header?.className).toContain('navbar');
+    expect(header?.className).toContain('h-12');
 
- it('FloatingMascotCompanion speech bubble has responsive max-width to avoid mobile screen overflow', () => {
- window.innerWidth = 1024;
- const { container } = renderWithProviders(<FloatingMascotCompanion />);
- const bubble = container.querySelector('.max-w-\\[320px\\]');
- expect(bubble).toBeTruthy();
- expect(bubble?.className).toContain('w-[calc(100vw-2.5rem)]');
- });
+    // Desktop nav links exist
+    const desktopNav = header?.querySelector('nav.hidden.lg\\:flex');
+    expect(desktopNav).toBeTruthy();
+  });
 
- it('Navbar renders PaletteSwitcher and ThemeToggle in mobile header', () => {
- renderWithProviders(<Navbar />);
- const menuButton = screen.getByRole('button', { name: /open menu/i });
- expect(menuButton).toBeTruthy();
- const mobileControls = menuButton.parentElement;
- expect(mobileControls?.className).toContain('lg:hidden');
- });
+  it('Source files do NOT contain muddy ambient lighting or blur-3xl backgrounds', () => {
+    const threeDBackgroundPath = path.resolve(__dirname, '../components/ui/ThreeDBackground.tsx');
+    const threeDContent = fs.readFileSync(threeDBackgroundPath, 'utf-8');
 
- it('Source files do NOT contain muddy ambient lighting or blur-3xl backgrounds', () => {
- const threeDBackgroundPath = path.resolve(__dirname, '../components/ui/ThreeDBackground.tsx');
- const threeDContent = fs.readFileSync(threeDBackgroundPath, 'utf-8');
+    expect(threeDContent).not.toContain('blur-3xl');
+    expect(threeDContent).not.toContain('shadow-[0_0_15px');
+    expect(threeDContent).not.toContain('shadow-[0_0_25px');
 
- expect(threeDContent).not.toContain('blur-3xl');
- expect(threeDContent).not.toContain('shadow-[0_0_15px');
- expect(threeDContent).not.toContain('shadow-[0_0_25px');
+    const indexCssPath = path.resolve(__dirname, '../index.css');
+    const cssContent = fs.readFileSync(indexCssPath, 'utf-8');
+    expect(cssContent).toContain('.grain-overlay');
+    expect(cssContent).toContain('.mobile-nav');
+    expect(cssContent).not.toContain('filter: blur(80px)');
+  });
 
- const indexCssPath = path.resolve(__dirname, '../index.css');
- const cssContent = fs.readFileSync(indexCssPath, 'utf-8');
- expect(cssContent).toContain('--glass-glow: none;');
- expect(cssContent).not.toContain('filter: blur(80px)');
- });
+  it('Home hero headline and CTA buttons contain responsive layout classes', () => {
+    const homePath = path.resolve(__dirname, '../components/Home.tsx');
+    const homeContent = fs.readFileSync(homePath, 'utf-8');
 
- it('BloubCloudMascot contains valid SVG defs tag and handles click bounce', () => {
- const mascotPath = path.resolve(__dirname, '../components/mascot/BloubCloudMascot.tsx');
- const mascotContent = fs.readFileSync(mascotPath, 'utf-8');
-
- expect(mascotContent).toContain('<defs>');
- expect(mascotContent).toContain('</defs>');
- });
-
- it('Home hero headline and CTA buttons contain mobile-first responsive classes', () => {
- const homePath = path.resolve(__dirname, '../components/Home.tsx');
- const homeContent = fs.readFileSync(homePath, 'utf-8');
-
- expect(homeContent).toContain('clamp(2.5rem,9.5vw,8.5rem)');
-    expect(homeContent).toContain('pt-24');
+    expect(homeContent).toContain('clamp(3.5rem,12vw,10rem)');
+    expect(homeContent).toContain('pt-28');
     expect(homeContent).toContain('sm:pt-36');
-    expect(homeContent).toContain('w-full sm:w-auto');
-    expect(homeContent).toContain('hidden md:inline-flex');
+    expect(homeContent).toContain('min-h-[100dvh]');
   });
 
- it('Tilt3DCard detects touch devices to disable tilt jitter on mobile', () => {
- const tiltPath = path.resolve(__dirname, '../components/ui/Tilt3DCard.tsx');
- const tiltContent = fs.readFileSync(tiltPath, 'utf-8');
+  it('Tilt3DCard detects touch devices to disable tilt jitter on mobile', () => {
+    const tiltPath = path.resolve(__dirname, '../components/ui/Tilt3DCard.tsx');
+    const tiltContent = fs.readFileSync(tiltPath, 'utf-8');
 
- expect(tiltContent).toContain('isTouchDevice');
- expect(tiltContent).toContain('pointer: coarse');
- });
+    expect(tiltContent).toContain('isTouchDevice');
+    expect(tiltContent).toContain('pointer: coarse');
+  });
 });

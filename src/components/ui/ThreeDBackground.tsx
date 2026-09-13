@@ -142,15 +142,7 @@ export const ThreeDBackground: React.FC = () => {
       </div>
 
       {/* ── Perspective Ground Grid Mesh ── */}
-      <div
-        className="absolute inset-0 opacity-[0.035] dark:opacity-[0.055] pointer-events-none"
-        style={{
-          backgroundImage: `linear-gradient(to right, currentColor 1px, transparent 1px), linear-gradient(to bottom, currentColor 1px, transparent 1px)`,
-          backgroundSize: "48px 48px",
-          maskImage: "radial-gradient(ellipse 80% 60% at 50% 30%, black 40%, transparent 85%)",
-          WebkitMaskImage: "radial-gradient(ellipse 80% 60% at 50% 30%, black 40%, transparent 85%)",
-        }}
-      />
+      <div className="mesh-grid absolute inset-0 opacity-[0.035] dark:opacity-[0.055] pointer-events-none text-foreground" />
     </div>
   );
 };

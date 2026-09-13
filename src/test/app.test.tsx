@@ -33,9 +33,8 @@ describe("portfolio routing", () => {
 
     renderApp();
 
-    expect(await screen.findByRole("heading", { name: "404" }, { timeout: 5000 })).toBeInTheDocument();
-    expect(screen.getByText(/oops! page not found/i)).toBeInTheDocument();
-    expect(screen.getByRole("link", { name: /return to home/i })).toHaveAttribute("href", "/");
+    expect(await screen.findByRole("heading", { name: /this page does not exist/i }, { timeout: 5000 })).toBeInTheDocument();
+    expect(screen.getByRole("link", { name: /return home/i })).toHaveAttribute("href", "/");
   });
 });
 

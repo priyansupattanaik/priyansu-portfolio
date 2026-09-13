@@ -1,178 +1,235 @@
-import { motion } from "framer-motion";
-import { ArrowDown, ArrowUpRight, MapPin } from "lucide-react";
+import { useEffect, useRef } from "react";
+import { motion, type Variants } from "framer-motion";
+import { ArrowDown, MapPin, ArrowUpRight } from "lucide-react";
 import { usePortfolio } from "../hooks/usePortfolio";
-import defaultData from "../data/data";
-import { techContainer, techItem } from "../utils/tech-animations";
+import defaultData from "../data/data.tsx";
 import { useScrollTo } from "../hooks/useScrollTo";
-import { useAIContext } from "../context/useAIContext";
-import Tilt3DCard from "./ui/Tilt3DCard";
-import BloubCloudMascot from "./mascot/BloubCloudMascot";
+
+const EASE: [number, number, number, number] = [0.32, 0.72, 0, 1];
+
+const containerVariants: Variants = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.1 } },
+};
+
+const itemVariants: Variants = {
+  hidden: { opacity: 0, y: 28, filter: "blur(8px)" },
+  show: {
+    opacity: 1, y: 0, filter: "blur(0px)",
+    transition: { duration: 0.8, ease: EASE },
+  },
+};
+
+/** Lightweight canvas particle field — gold dots connected by thin lines */
+function ParticleCanvas() {
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas) return;
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
+
+    let raf = 0;
+    const particles: { x: number; y: number; vx: number; vy: number }[] = [];
+    const COUNT = 60;
+    const MAX_DIST = 130;
+
+    const resize = () => {
+      canvas.width = canvas.offsetWidth || window.innerWidth;
+      canvas.height = canvas.offsetHeight || window.innerHeight;
+    };
+    resize();
+    window.addEventListener("resize", resize, { passive: true });
+
+    const initialW = canvas.width || window.innerWidth;
+    const initialH = canvas.height || window.innerHeight;
+
+    for (let i = 0; i < COUNT; i++) {
+      particles.push({
+        x: Math.random() * initialW,
+        y: Math.random() * initialH,
+        vx: (Math.random() - 0.5) * 0.3,
+        vy: (Math.random() - 0.5) * 0.3,
+      });
+    }
+
+    const isDark = () => document.documentElement.classList.contains("dark") ||
+      !document.documentElement.classList.contains("light");
+
+    const draw = () => {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const dark = isDark();
+      const dotColor = dark ? "rgba(200,160,80,0.55)" : "rgba(160,110,20,0.4)";
+      const lineColor = dark ? "rgba(200,160,80," : "rgba(160,110,20,";
+
+      for (const p of particles) {
+        p.x += p.vx;
+        p.y += p.vy;
+        if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
+        if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+
+        ctx.beginPath();
+        ctx.arc(p.x, p.y, 1.5, 0, Math.PI * 2);
+        ctx.fillStyle = dotColor;
+        ctx.fill();
+      }
+
+      for (let i = 0; i < particles.length; i++) {
+        for (let j = i + 1; j < particles.length; j++) {
+          const dx = particles[i].x - particles[j].x;
+          const dy = particles[i].y - particles[j].y;
+          const dist = Math.sqrt(dx * dx + dy * dy);
+          if (dist < MAX_DIST) {
+            const alpha = (1 - dist / MAX_DIST) * 0.25;
+            ctx.beginPath();
+            ctx.moveTo(particles[i].x, particles[i].y);
+            ctx.lineTo(particles[j].x, particles[j].y);
+            ctx.strokeStyle = `${lineColor}${alpha})`;
+            ctx.lineWidth = 0.8;
+            ctx.stroke();
+          }
+        }
+      }
+
+      raf = requestAnimationFrame(draw);
+    };
+
+    draw();
+    return () => {
+      window.removeEventListener("resize", resize);
+      cancelAnimationFrame(raf);
+    };
+  }, []);
+
+  return (
+    <canvas
+      ref={canvasRef}
+      className="absolute inset-0 w-full h-full pointer-events-none"
+      aria-hidden="true"
+    />
+  );
+}
 
 const Home = () => {
   const { data } = usePortfolio();
   const scrollTo = useScrollTo();
-  const { openAI } = useAIContext();
   const displayData = data || defaultData;
-  const [firstName, ...restOfName] = displayData.personalInfo.name.split(" ");
-  const lastName = restOfName.join(" ");
-
-  const handleScrollTo = (event: React.MouseEvent<HTMLAnchorElement>, id: string) => {
-    event.preventDefault();
-    scrollTo(id);
-  };
+  const [firstName, ...rest] = displayData.personalInfo.name.split(" ");
+  const lastName = rest.join(" ");
 
   return (
-    <section
-      id="home"
-      className="relative mx-auto grid min-h-[min(860px,100dvh)] max-w-7xl items-center gap-10 sm:gap-14 px-5 pb-16 pt-24 sm:px-8 sm:pt-36 sm:pb-20 lg:grid-cols-[1.08fr_0.92fr] lg:gap-20 lg:pb-24"
-    >
-      <motion.div
-        variants={techContainer}
-        initial="hidden"
-        animate="show"
-        className="relative z-10"
-      >
+    <section id="home" className="relative min-h-[100dvh] overflow-hidden flex items-center">
+
+      {/* ── Background: orbs + mesh + particle canvas ── */}
+      <div className="absolute inset-0 -z-10 pointer-events-none">
+        <div className="absolute inset-0 mesh-grid opacity-30" />
+        <div className="hero-orb hero-orb-a" />
+        <div className="hero-orb hero-orb-b" />
+        <div className="hero-orb hero-orb-c" />
+        {/* Vignette */}
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_80%_80%_at_50%_50%,transparent_30%,hsl(var(--background)/0.7)_100%)]" />
+      </div>
+
+      {/* Particle canvas */}
+      <div className="absolute inset-0 -z-10 overflow-hidden pointer-events-none opacity-70">
+        <ParticleCanvas />
+      </div>
+
+      {/* ── Content ── */}
+      <div className="relative z-10 w-full max-w-5xl mx-auto px-5 sm:px-8 pt-28 pb-20 sm:pt-36 flex flex-col items-center text-center">
         <motion.div
-          variants={techItem}
-          className="mb-6 sm:mb-7 inline-flex items-center gap-2 rounded-full border border-primary/20 bg-primary/5 px-3 py-1.5 text-[10px] font-mono uppercase tracking-[0.22em] text-primary"
+          variants={containerVariants}
+          initial="hidden"
+          animate="show"
+          className="flex flex-col items-center"
         >
-          <span className="h-1.5 w-1.5 rounded-full bg-primary shadow-[0_0_0_4px_hsl(var(--primary)/0.12)]" />
-          AI Engineer
-        </motion.div>
+          {/* Eyebrow */}
+          <motion.div variants={itemVariants} className="section-eyebrow">
+            <span className="relative flex h-1.5 w-1.5">
+              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-60" />
+              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-primary" />
+            </span>
+            {displayData.personalInfo.title}
+          </motion.div>
 
-        <motion.h1
-          variants={techItem}
-          className="max-w-4xl font-brand text-[clamp(2.5rem,9.5vw,8.5rem)] font-bold italic leading-[0.88] tracking-[-0.07em] text-foreground break-words sm:break-normal"
-        >
-          {firstName}
-          <span className="text-primary">.</span>
-          <span className="mt-2.5 block text-[0.42em] not-italic font-light tracking-[-0.04em] text-muted-foreground sm:mt-5">
-            {lastName}
-          </span>
-        </motion.h1>
-
-        <motion.p
-          variants={techItem}
-          className="mt-6 sm:mt-9 max-w-xl text-base leading-8 text-muted-foreground sm:text-lg"
-        >
-          {displayData.personalInfo.description}
-        </motion.p>
-
-        <motion.div variants={techItem} className="mt-8 sm:mt-9 flex flex-col gap-3 sm:flex-row w-full sm:w-auto">
-          <a
-            href="#projects"
-            onClick={(event) => handleScrollTo(event, "projects")}
-            className="glass-btn-primary min-h-12 w-full sm:w-auto px-6 py-3.5"
+          {/* Headline */}
+          <motion.h1
+            variants={itemVariants}
+            className="font-display text-[clamp(3.5rem,12vw,10rem)] font-black leading-[0.85] tracking-[-0.04em] text-foreground text-glow"
           >
-            View work <ArrowUpRight size={15} strokeWidth={1.7} />
-          </a>
-          <a
-            href={displayData.personalInfo.resumeUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="glass-btn-secondary min-h-12 w-full sm:w-auto px-6 py-3.5"
-          >
-            View resume
-          </a>
-          <button
-            type="button"
-            onClick={openAI}
-            className="glass-btn-ghost min-h-12 w-full sm:w-auto px-4 py-3.5 flex items-center justify-center gap-2 group cursor-pointer"
-          >
-            <BloubCloudMascot size={26} lookAtPointer={true} interactive={false} glow={false} />
-            <span>Ask Lea</span>
-          </button>
-        </motion.div>
+            {firstName}
+            <span className="text-primary">.</span>
+            <br />
+            <span className="text-[0.45em] font-light tracking-[-0.01em] text-muted-foreground">
+              {lastName}
+            </span>
+          </motion.h1>
 
-        <motion.div
-          variants={techItem}
-          className="mt-12 flex flex-wrap items-center gap-x-6 gap-y-3 text-xs text-muted-foreground"
-        >
-          <span className="inline-flex items-center gap-2">
-            <MapPin size={14} className="text-primary" /> India
-          </span>
-          <span className="h-1 w-1 rounded-full bg-border" />
-          <span>{displayData.projects.length}+ shipped projects</span>
-          <span className="h-1 w-1 rounded-full bg-border" />
-          <span>{displayData.certifications.length} certifications</span>
-        </motion.div>
-      </motion.div>
+          {/* Description */}
+          <motion.p
+            variants={itemVariants}
+            className="mt-8 max-w-xl text-pretty text-base sm:text-lg leading-8 text-muted-foreground"
+          >
+            {displayData.personalInfo.description}
+          </motion.p>
 
-      <motion.div
-        initial={{ opacity: 0, y: 24 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.7, delay: 0.25, ease: [0.25, 0.1, 0.25, 1] }}
-        className="relative z-10 mx-auto w-full max-w-md lg:justify-self-end"
-      >
-        <div className="absolute -inset-2 sm:-inset-5 rounded-[2rem] border border-primary/20 opacity-60 animate-float-subtle pointer-events-none hidden sm:block" />
-        
-        <Tilt3DCard maxTilt={6} scale={1.015}>
-          <div className="glass-card relative overflow-hidden rounded-[1.75rem] p-3.5 shadow-glass-hover depth-bevel [transform-style:preserve-3d]">
-            {/* 3D Floating Status Badge */}
-            <div
-              style={{ transform: "translateZ(36px)" }}
-              className="absolute top-3 right-3 sm:top-6 sm:right-6 z-30 flex items-center gap-2 rounded-full border border-primary/30 bg-card/95 px-2.5 sm:px-3 py-1 shadow-[0_4px_16px_rgba(0,0,0,0.12)] dark:shadow-[0_8px_20px_rgba(0,0,0,0.6)] backdrop-blur-md"
+          {/* CTAs */}
+          <motion.div variants={itemVariants} className="mt-10 flex flex-col sm:flex-row gap-3 items-center">
+            <a
+              href="#projects"
+              onClick={(e) => { e.preventDefault(); scrollTo("projects"); }}
+              className="group btn-primary min-h-12 px-7 py-3.5"
             >
-              <span className="relative flex h-2 w-2">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-emerald-400 opacity-75" />
-                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-500" />
+              <span>View Work</span>
+              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-black/15 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5">
+                <ArrowUpRight size={14} strokeWidth={2} />
               </span>
-              <span className="text-[10px] font-mono font-medium tracking-wider text-foreground uppercase">
-                Available for work
-              </span>
-            </div>
-
-            {/* Inner Image with 3D translateZ */}
-            <div
-              style={{ transform: "translateZ(20px)" }}
-              className="relative aspect-[4/5] overflow-hidden rounded-[1.2rem] bg-muted shadow-inner [transform-style:preserve-3d]"
+            </a>
+            <a
+              href={displayData.personalInfo.resumeUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-ghost min-h-12 px-7 py-3.5"
             >
-              <img
-                src={displayData.personalInfo.profileImage}
-                alt={displayData.personalInfo.name}
-                className="h-full w-full object-cover grayscale transition duration-700 hover:scale-105 hover:grayscale-0"
-              />
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/80 via-black/30 to-transparent p-5 pt-24 text-white">
-                <p className="text-[10px] font-mono uppercase tracking-[0.2em] text-white/70">Currently focused on</p>
-                <p className="mt-1 text-lg font-medium">Useful, thoughtful digital products.</p>
-              </div>
-            </div>
+              Resume
+            </a>
+          </motion.div>
 
-            {/* Bottom bar with 3D elevation */}
-            <div
-              style={{ transform: "translateZ(28px)" }}
-              className="flex items-center justify-between gap-4 px-2 pb-1 pt-4"
-            >
-              <div>
-                <p className="text-sm font-semibold text-foreground flex items-center gap-1.5">
-                  Meet Lea <span className="text-[10px] font-mono font-medium px-1.5 py-0.5 rounded-full bg-primary/10 text-primary border border-primary/20">AI BOT</span>
-                </p>
-                <p className="mt-0.5 text-xs text-muted-foreground">Reactive cloud mascot • Click to chat</p>
-              </div>
-              <button
-                type="button"
-                onClick={openAI}
-                className="flex items-center justify-center rounded-full p-1 border border-primary/25 bg-primary/10 hover:bg-primary/20 hover:scale-105 active:scale-95 transition-all shadow-sm cursor-pointer"
-                title="Chat with Lea"
-              >
-                <BloubCloudMascot size={40} lookAtPointer={true} interactive={true} />
-              </button>
-            </div>
-          </div>
-        </Tilt3DCard>
-      </motion.div>
+          {/* Meta */}
+          <motion.div
+            variants={itemVariants}
+            className="tnum mt-10 flex flex-wrap items-center justify-center gap-x-5 gap-y-2 text-xs text-muted-foreground"
+          >
+            <span className="inline-flex items-center gap-1.5">
+              <MapPin size={11} strokeWidth={1.5} className="text-primary" />
+              India
+            </span>
+            <span className="h-1 w-1 rounded-full bg-border" />
+            <span>{displayData.projects.length}+ shipped projects</span>
+            <span className="h-1 w-1 rounded-full bg-border" />
+            <span>{displayData.certifications.length} certifications</span>
+          </motion.div>
+        </motion.div>
+      </div>
 
+      {/* Scroll cue */}
       <motion.button
         type="button"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: 0.8 }}
+        transition={{ delay: 1.4, duration: 0.6 }}
         onClick={() => scrollTo("about")}
-        className="hidden md:inline-flex absolute bottom-7 left-1/2 -translate-x-1/2 items-center gap-2 text-[10px] font-mono uppercase tracking-[0.2em] text-muted-foreground transition-colors hover:text-primary"
+        className="hidden md:inline-flex absolute bottom-8 left-1/2 -translate-x-1/2 flex-col items-center gap-2 text-muted-foreground hover:text-primary transition-colors duration-300"
         aria-label="Scroll to about"
       >
-        Scroll to explore
-        <ArrowDown size={14} className="animate-bounce" />
+        <span className="text-[9px] font-mono uppercase tracking-[0.25em]">Scroll</span>
+        <motion.div
+          animate={{ y: [0, 5, 0] }}
+          transition={{ duration: 1.5, repeat: Infinity, ease: EASE }}
+        >
+          <ArrowDown size={13} strokeWidth={1.5} />
+        </motion.div>
       </motion.button>
     </section>
   );

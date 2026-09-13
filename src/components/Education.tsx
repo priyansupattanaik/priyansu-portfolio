@@ -1,68 +1,94 @@
-﻿import { motion } from "framer-motion";
-import { Clock, Navigation, GraduationCap } from "lucide-react";
+import { motion, type Variants } from "framer-motion";
+import { Clock, MapPin, GraduationCap } from "lucide-react";
 import { usePortfolio } from "../hooks/usePortfolio";
-import { techContainer, techItem } from "../utils/tech-animations";
-import SectionHeader from "./ui/SectionHeader";
-import IconContainer from "./ui/IconContainer";
-import Tilt3DCard from "./ui/Tilt3DCard";
+
+const EASE: [number, number, number, number] = [0.32, 0.72, 0, 1];
+
+const fadeUp: Variants = {
+  hidden: { opacity: 0, y: 32, filter: "blur(8px)" },
+  show: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.75, ease: EASE } },
+};
+
+const container: Variants = {
+  hidden: {},
+  show: { transition: { staggerChildren: 0.12 } },
+};
 
 const Education = () => {
   const { data } = usePortfolio();
   if (!data?.education?.length) return null;
 
-  const sectionTitle = data.personalInfo.sectionTitles?.education || "EDUCATION";
-
   return (
     <section id="education" className="section-pad">
       <motion.div
-        variants={techContainer}
+        variants={container}
         initial="hidden"
         whileInView="show"
-        viewport={{ once: true, margin: "-100px" }}
+        viewport={{ once: true, margin: "-80px" }}
       >
-        <SectionHeader title={sectionTitle} />
+        {/* Header */}
+        <motion.div variants={fadeUp} className="mb-14">
+          <span className="section-eyebrow">
+            <GraduationCap size={10} className="text-primary" />
+            Education
+          </span>
+          <h2 className="section-title">Where I've studied.</h2>
+          <div className="section-rule" />
+        </motion.div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4 sm:gap-6">
-          {data.education.map((educationItem) => (
-            <motion.div
-              key={educationItem.id}
-              variants={techItem}
-              className="h-full"
-            >
-              <Tilt3DCard maxTilt={5} scale={1.01} className="h-full">
-                <div className="group relative glass-card-interactive p-5 sm:p-8 flex flex-col justify-between h-full depth-bevel [transform-style:preserve-3d]">
-                  {/* 3D top specular shine line */}
-                  <div className="absolute top-0 inset-x-0 h-[1px] bg-gradient-to-r from-transparent via-primary/30 to-transparent pointer-events-none opacity-60 group-hover:opacity-100 transition-opacity" />
+        {/* Cards */}
+        <div className="space-y-6">
+          {data.education.map((edu) => {
+            const abbr = edu.degree
+              .split(/[,\s]+/)
+              .filter((w) => /^[A-Z]/.test(w))
+              .slice(0, 3)
+              .join(".");
 
-                  <div
-                    style={{ transform: "translateZ(20px)" }}
-                    className="flex items-start gap-4 mb-6"
-                  >
-                    <IconContainer className="p-2.5 shrink-0 shadow-sm">
-                      <GraduationCap size={20} strokeWidth={1.5} />
-                    </IconContainer>
+            return (
+              <motion.div
+                key={edu.id}
+                variants={fadeUp}
+                className="group relative card-dark overflow-hidden p-6 sm:p-10"
+              >
+                {/* Gold left border */}
+                <div
+                  className="absolute inset-y-0 left-0 w-[3px] bg-primary opacity-50 group-hover:opacity-90 transition-opacity duration-300"
+                  style={{ boxShadow: "2px 0 12px hsl(var(--primary) / 0.25)" }}
+                />
+
+                {/* Degree abbreviation watermark */}
+                <div className="absolute bottom-4 right-6 font-display text-7xl sm:text-8xl font-black text-foreground/[0.025] group-hover:text-primary/[0.04] pointer-events-none select-none transition-colors duration-700 leading-none">
+                  {abbr}
+                </div>
+
+                <div className="relative z-10">
+                  <div className="flex items-start gap-4 mb-6">
+                    <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-primary/20 bg-primary/10">
+                      <GraduationCap size={18} strokeWidth={1.5} className="text-primary" />
+                    </div>
                     <div>
-                      <h3 className="text-lg font-display font-semibold text-foreground group-hover:text-primary transition-colors">
-                        {educationItem.degree}
+                      <h3 className="font-display text-xl sm:text-2xl font-bold text-foreground group-hover:text-primary transition-colors duration-300 leading-tight">
+                        {edu.degree}
                       </h3>
-                      <p className="text-sm text-muted-foreground mt-1">{educationItem.school}</p>
+                      <p className="mt-1 text-sm text-muted-foreground font-medium">{edu.school}</p>
                     </div>
                   </div>
-                  <div
-                    style={{ transform: "translateZ(24px)" }}
-                    className="pt-4 border-t border-border flex flex-wrap items-center gap-2 text-[10px] text-muted-foreground uppercase tracking-wider"
-                  >
-                    <span className="flex items-center gap-1.5 glass-badge px-2 py-1 rounded-full font-medium shadow-sm">
-                      <Clock size={10} strokeWidth={1.5} /> {educationItem.duration}
+
+                  <div className="flex flex-wrap gap-2">
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-[10px] font-mono uppercase tracking-widest text-primary">
+                      <Clock size={9} strokeWidth={1.5} />
+                      {edu.duration}
                     </span>
-                    <span className="flex items-center gap-1.5 px-2 py-1">
-                      <Navigation size={10} strokeWidth={1.5} /> {educationItem.location}
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
+                      <MapPin size={9} strokeWidth={1.5} />
+                      {edu.location}
                     </span>
                   </div>
                 </div>
-              </Tilt3DCard>
-            </motion.div>
-          ))}
+              </motion.div>
+            );
+          })}
         </div>
       </motion.div>
     </section>

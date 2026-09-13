@@ -1,0 +1,75 @@
+import { useEffect, useState } from "react";
+import { motion } from "framer-motion";
+import { Home, User, Zap, FolderOpen, Briefcase } from "lucide-react";
+import { useScrollTo } from "../hooks/useScrollTo";
+
+const ITEMS = [
+  { id: "home",       icon: Home,       label: "Home" },
+  { id: "about",      icon: User,       label: "About" },
+  { id: "skills",     icon: Zap,        label: "Skills" },
+  { id: "projects",   icon: FolderOpen, label: "Projects" },
+  { id: "experience", icon: Briefcase,  label: "Exp" },
+];
+
+const MobileBottomNav = () => {
+  const scrollTo = useScrollTo();
+  const [activeId, setActiveId] = useState("home");
+
+  useEffect(() => {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) setActiveId(entry.target.id);
+        }
+      },
+      { rootMargin: "-40% 0px -55% 0px", threshold: 0 }
+    );
+    ITEMS.forEach(({ id }) => {
+      const el = document.getElementById(id);
+      if (el) observer.observe(el);
+    });
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <motion.nav
+      initial={{ y: 80, opacity: 0 }}
+      animate={{ y: 0, opacity: 1 }}
+      transition={{ duration: 0.5, ease: [0.32, 0.72, 0, 1], delay: 0.3 }}
+      className="lg:hidden z-mobile-nav fixed inset-x-0 bottom-0 mobile-nav"
+      style={{ paddingBottom: "max(env(safe-area-inset-bottom, 0px), 4px)" }}
+      aria-label="Mobile navigation"
+    >
+      <div className="flex items-center justify-around px-2 h-14">
+        {ITEMS.map(({ id, icon: Icon, label }) => {
+          const isActive = activeId === id;
+          return (
+            <button
+              key={id}
+              onClick={() => { scrollTo(id); setActiveId(id); }}
+              className="flex flex-col items-center justify-center gap-0.5 flex-1 h-full relative group"
+              aria-label={label}
+            >
+              {/* Active glow dot above icon */}
+              <span
+                className={`absolute top-1.5 left-1/2 -translate-x-1/2 h-0.5 w-5 rounded-full transition-all duration-300 ${
+                  isActive ? "bg-primary opacity-100" : "opacity-0"
+                }`}
+                style={isActive ? { boxShadow: "0 0 8px hsl(var(--primary) / 0.8)" } : {}}
+              />
+              <Icon
+                className={`transition-colors duration-200 ${
+                  isActive ? "text-primary" : "text-muted-foreground group-hover:text-foreground"
+                }`}
+                size={20}
+                strokeWidth={isActive ? 2 : 1.5}
+              />
+            </button>
+          );
+        })}
+      </div>
+    </motion.nav>
+  );
+};
+
+export default MobileBottomNav;

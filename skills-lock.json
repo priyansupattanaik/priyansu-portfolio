@@ -18,6 +18,12 @@
       "sourceType": "github",
       "skillPath": ".agents/skills/fix-errors/SKILL.md",
       "computedHash": "3e674209191285cb0698b746dfc7bf470e742bce0838b2d3dca76674233db034"
+    },
+    "high-end-visual-design": {
+      "source": "leonxlnx/taste-skill",
+      "sourceType": "github",
+      "skillPath": "skills/soft-skill/SKILL.md",
+      "computedHash": "f730e4132775f13eea19e3dc39afc6bb453cfc0498872b127ad8f0d47cfd802d"
     }
   }
 }
