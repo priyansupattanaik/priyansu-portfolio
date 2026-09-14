@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { motion, type Variants } from "framer-motion";
 import { Clock, MapPin, GraduationCap } from "lucide-react";
 import { usePortfolio } from "../hooks/usePortfolio";
@@ -95,4 +96,4 @@ const Education = () => {
   );
 };
 
-export default Education;
+export default memo(Education);

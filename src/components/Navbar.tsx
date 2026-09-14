@@ -1,8 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, memo } from "react";
 import { motion, useScroll, useSpring } from "framer-motion";
 import data from "../data/data.tsx";
 import ThemeToggle from "./ThemeToggle";
 import { useScrollTo } from "../hooks/useScrollTo";
+import { throttle } from "../utils/debounce";
 
 const NAV_LINKS = data.sections.slice(1); // skip "home"
 
@@ -15,7 +16,9 @@ const Navbar = () => {
   const scaleX = useSpring(scrollYProgress, { stiffness: 240, damping: 30, restDelta: 0.001 });
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 10);
+    const onScroll = throttle(() => {
+      setScrolled(window.scrollY > 10);
+    }, 100);
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
     return () => window.removeEventListener("scroll", onScroll);
@@ -96,4 +99,4 @@ const Navbar = () => {
   );
 };
 
-export default Navbar;
+export default memo(Navbar);

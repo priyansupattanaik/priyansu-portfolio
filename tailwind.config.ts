@@ -85,6 +85,7 @@ export default {
       },
       transitionTimingFunction: {
         glass: "cubic-bezier(0.25, 0.1, 0.25, 1)",
+        "ease-out-expo": "cubic-bezier(0.32, 0.72, 0, 1)",
       },
       boxShadow: {
         glass: "var(--glass-shadow)",

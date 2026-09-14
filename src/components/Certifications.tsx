@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { motion, type Variants } from "framer-motion";
 import { FileCheck, ShieldCheck, Lock, ArrowUpRight, Award } from "lucide-react";
 import { usePortfolio } from "../hooks/usePortfolio";
@@ -108,4 +109,4 @@ const Certifications = () => {
   );
 };
 
-export default Certifications;
+export default memo(Certifications);

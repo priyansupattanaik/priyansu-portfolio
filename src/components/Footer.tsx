@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { motion, type Variants } from "framer-motion";
 import {
   Github, Linkedin, Mail, Twitter, Instagram, Youtube,
@@ -149,4 +150,4 @@ const Footer = () => {
   );
 };
 
-export default Footer;
+export default memo(Footer);

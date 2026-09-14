@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { motion, type Variants } from "framer-motion";
 import { Clock, MapPin, ArrowUpRight, Briefcase } from "lucide-react";
 import { usePortfolio } from "../hooks/usePortfolio";
@@ -112,4 +113,4 @@ const Experience = () => {
   );
 };
 
-export default Experience;
+export default memo(Experience);

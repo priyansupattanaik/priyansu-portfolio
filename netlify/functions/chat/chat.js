@@ -31,7 +31,21 @@ const RATE_LIMIT_MAX = 10;
 
 const rateBuckets = new Map();
 
-export const _resetRateLimitForTests = () => rateBuckets.clear();
+// In-Memory API Response Cache (LRU cache with TTL)
+const apiCache = new Map();
+const CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes
+const MAX_CACHE_ENTRIES = 200;
+
+// Load balancer state: round-robin pointer and failure tracker
+let roundRobinIndex = 0;
+const providerHealth = new Map(); // providerName -> { failedUntil: number }
+
+export const _resetRateLimitForTests = () => {
+  rateBuckets.clear();
+  apiCache.clear();
+  providerHealth.clear();
+  roundRobinIndex = 0;
+};
 
 const getRuntimeEnv = (name) => {
   const netlifyEnv = globalThis.Netlify?.env?.get?.(name);
@@ -831,18 +845,67 @@ export const handleChatRequest = async (
     );
   }
 
+  // Hash cache key based on recent normalized messages
+  const cacheKey = JSON.stringify(clientMessages.map((m) => ({ r: m.role, c: m.content.trim() })));
+  const cached = apiCache.get(cacheKey);
+  const now = Date.now();
+  if (cached && now - cached.timestamp < CACHE_TTL_MS) {
+    return json(cached.data, {
+      status: 200,
+      extra: {
+        ...cors,
+        "X-AI-Provider": `${cached.provider}-cached`,
+        "Cache-Control": "public, max-age=60, s-maxage=300, stale-while-revalidate=600",
+      },
+    });
+  }
+
   const messages = [
     { role: "system", content: SERVER_SYSTEM_PROMPT },
     ...clientMessages.slice(-23),
   ];
 
-  for (const provider of configuredProviders) {
+  // Load balancing: reorder configuredProviders based on roundRobinIndex and health status
+  const healthyProviders = configuredProviders.filter((p) => {
+    const health = providerHealth.get(p.name);
+    return !health || now > health.failedUntil;
+  });
+
+  const availableProviders = healthyProviders.length > 0 ? healthyProviders : configuredProviders;
+  const startIndex = roundRobinIndex % availableProviders.length;
+  roundRobinIndex = (roundRobinIndex + 1) % availableProviders.length;
+  const orderedProviders = [
+    ...availableProviders.slice(startIndex),
+    ...availableProviders.slice(0, startIndex),
+  ];
+
+  for (const provider of orderedProviders) {
     const result = await requestProvider(provider, messages, getEnv, fetchImpl);
     if (result.ok) {
+      providerHealth.delete(provider.name);
+
+      // Store in LRU cache
+      if (apiCache.size >= MAX_CACHE_ENTRIES) {
+        const oldestKey = apiCache.keys().next().value;
+        if (oldestKey) apiCache.delete(oldestKey);
+      }
+      apiCache.set(cacheKey, {
+        timestamp: Date.now(),
+        data: result.data,
+        provider: provider.name,
+      });
+
       return json(result.data, {
         status: 200,
-        extra: { ...cors, "X-AI-Provider": provider.name },
+        extra: {
+          ...cors,
+          "X-AI-Provider": provider.name,
+          "Cache-Control": "public, max-age=60, s-maxage=300, stale-while-revalidate=600",
+        },
       });
+    } else {
+      // Mark provider unhealthy for 30 seconds on failure
+      providerHealth.set(provider.name, { failedUntil: Date.now() + 30_000 });
     }
   }
 

@@ -1,7 +1,10 @@
+import { lazy, Suspense, memo } from "react";
 import { motion, type Variants } from "framer-motion";
 import { Zap, Github, ArrowUpRight } from "lucide-react";
 import { usePortfolio } from "../hooks/usePortfolio";
-import GitHubActivity from "./ui/github-activity";
+import { Skeleton } from "./ui/Skeleton";
+
+const GitHubActivity = lazy(() => import("./ui/github-activity"));
 
 const EASE: [number, number, number, number] = [0.32, 0.72, 0, 1];
 
@@ -16,7 +19,7 @@ const container: Variants = {
 };
 
 /** Single marquee row for one category */
-function MarqueeRow({
+const MarqueeRow = memo(function MarqueeRow({
   skills,
   reverse = false,
   duration = 28,
@@ -43,6 +46,9 @@ function MarqueeRow({
               <img
                 src={skill.image}
                 alt={skill.name}
+                width={16}
+                height={16}
+                decoding="async"
                 className="h-4 w-4 object-contain opacity-70"
                 loading="lazy"
                 onError={(e) => { (e.currentTarget as HTMLImageElement).style.display = "none"; }}
@@ -54,7 +60,9 @@ function MarqueeRow({
       </div>
     </div>
   );
-}
+});
+
+MarqueeRow.displayName = "MarqueeRow";
 
 const Skills = () => {
   const { data } = usePortfolio();
@@ -120,11 +128,20 @@ const Skills = () => {
           </div>
 
           <div className="w-full flex justify-center overflow-x-auto no-scrollbar py-2">
-            <GitHubActivity
-              username="priyansupattanaik"
-              showMonths={true}
-              className="w-full max-w-4xl"
-            />
+            <Suspense
+              fallback={
+                <div className="w-full max-w-4xl p-6 rounded-[24px] border border-border bg-card space-y-4">
+                  <Skeleton className="h-6 w-48" />
+                  <Skeleton className="h-28 w-full" />
+                </div>
+              }
+            >
+              <GitHubActivity
+                username="priyansupattanaik"
+                showMonths={true}
+                className="w-full max-w-4xl"
+              />
+            </Suspense>
           </div>
         </motion.div>
       </motion.div>
@@ -132,5 +149,5 @@ const Skills = () => {
   );
 };
 
-export default Skills;
+export default memo(Skills);
 

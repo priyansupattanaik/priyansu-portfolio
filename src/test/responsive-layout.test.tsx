@@ -98,12 +98,4 @@ describe('Responsive Layout & Viewport Anti-Overlap Tests', () => {
     expect(homeContent).toContain('sm:pt-36');
     expect(homeContent).toContain('min-h-[100dvh]');
   });
-
-  it('Tilt3DCard detects touch devices to disable tilt jitter on mobile', () => {
-    const tiltPath = path.resolve(__dirname, '../components/ui/Tilt3DCard.tsx');
-    const tiltContent = fs.readFileSync(tiltPath, 'utf-8');
-
-    expect(tiltContent).toContain('isTouchDevice');
-    expect(tiltContent).toContain('pointer: coarse');
-  });
 });

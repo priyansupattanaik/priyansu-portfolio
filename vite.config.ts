@@ -64,11 +64,18 @@ export default defineConfig(({ mode }) => {
       },
 
     viteCompression({
-      verbose: true,
+      verbose: false,
       disable: false,
-      threshold: 10240,
+      threshold: 1024,
       algorithm: "gzip",
       ext: ".gz",
+    }),
+    viteCompression({
+      verbose: false,
+      disable: false,
+      threshold: 1024,
+      algorithm: "brotliCompress",
+      ext: ".br",
     }),
     VitePWA({
       registerType: "autoUpdate",
@@ -140,6 +147,10 @@ export default defineConfig(({ mode }) => {
       "@": path.resolve(__dirname, "./src"),
     },
   },
+  esbuild: {
+    legalComments: "none",
+    drop: mode === "production" ? ["console", "debugger"] : [],
+  },
   build: {
     minify: "esbuild",
     cssMinify: true,
@@ -147,20 +158,24 @@ export default defineConfig(({ mode }) => {
     chunkSizeWarningLimit: 1000,
     rollupOptions: {
       output: {
-        manualChunks: {
-          "vendor-react": [
-            "react",
-            "react-dom",
-            "react-router-dom",
-            "@tanstack/react-query",
-          ],
-          "vendor-ui": [
-            "@radix-ui/react-tooltip",
-            "clsx",
-            "tailwind-merge",
-            "framer-motion",
-            "lucide-react",
-          ],
+        manualChunks(id) {
+          if (id.includes("node_modules")) {
+            if (id.includes("react-router-dom") || id.includes("react-dom") || id.includes("/react/")) {
+              return "vendor-react";
+            }
+            if (id.includes("@tanstack/react-query")) {
+              return "vendor-query";
+            }
+            if (id.includes("framer-motion") || id.includes("/motion/")) {
+              return "vendor-motion";
+            }
+            if (id.includes("lucide-react")) {
+              return "vendor-icons";
+            }
+            if (id.includes("@radix-ui") || id.includes("sonner") || id.includes("clsx") || id.includes("tailwind-merge")) {
+              return "vendor-ui";
+            }
+          }
         },
       },
     },

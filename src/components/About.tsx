@@ -1,3 +1,4 @@
+import { memo } from "react";
 import { motion, type Variants } from "framer-motion";
 import { Compass, Network, Activity, Cpu, Sparkles } from "lucide-react";
 import { usePortfolio } from "../hooks/usePortfolio";
@@ -88,6 +89,10 @@ const About = () => {
               <img
                 src={data.personalInfo.profileImage}
                 alt={data.personalInfo.name}
+                width={420}
+                height={525}
+                decoding="async"
+                fetchPriority="high"
                 className="h-full w-full object-cover grayscale hover:grayscale-0 transition-all duration-700 hover:scale-105"
               />
               {/* Gradient overlay */}
@@ -113,4 +118,4 @@ const About = () => {
   );
 };
 
-export default About;
+export default memo(About);

@@ -1,11 +1,16 @@
 import data from "../data/data";
-import aiKnowledge from "../data/ai-knowledge.md?raw";
-import { ToolExecutionRecord } from "../context/ai-types";
 
 export interface AgentAction {
   label: string;
   type: "navigate" | "link" | "resume" | "palette" | "theme" | "email";
   payload?: string;
+}
+
+export interface ToolExecutionRecord {
+  tool: string;
+  input: Record<string, unknown>;
+  outputSummary: string;
+  status: string;
 }
 
 export interface AgentResponse {
@@ -394,19 +399,7 @@ export class LeaAgent {
       };
     }
 
-    // 12. Fallback semantic extraction from aiKnowledge
-    const lines = aiKnowledge.split("\n");
-    for (const line of lines) {
-      const clean = line.trim();
-      if (clean.startsWith("-") && clean.toLowerCase().includes(q)) {
-        return {
-          content: clean.replace(/^-\s*(\*\*[^*]+\*\*:)?\s*/, ""),
-          actions: [{ label: "📍 Explore Portfolio", type: "navigate", payload: "about" }],
-        };
-      }
-    }
-
-    // Context-aware default agent response
+// Context-aware default agent response
     return {
       content: `Priyansu Pattanaik is an AI Engineer specializing in LLMs, RAG, and Multi-Agent AI systems. He builds production-grade software combining FastAPI, React, PyTorch, and CrewAI. Would you like to check out his shipped projects, view his technical skills, or download his resume?`,
       actions: [
