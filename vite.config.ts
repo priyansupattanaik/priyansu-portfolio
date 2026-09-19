@@ -14,6 +14,9 @@ export default defineConfig(({ mode }) => {
     server: {
       host: "127.0.0.1",
       port: 8080,
+      watch: {
+        ignored: ["**/demos/output/**", "**/demos/node_modules/**"],
+      },
     },
     plugins: [
       react(),

@@ -44,7 +44,13 @@ node_modules/.cache/
 # editor / agent tooling (local only)
 .agents/
 .codex/
+.claude/
+.grok/
+agent/
 mcps/
+demos/
+brag-output*
+
 
 # OS / editor
 .DS_Store
