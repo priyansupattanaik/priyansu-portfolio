@@ -1,26 +1,15 @@
 
-import { useId } from 'react';
-
 interface SwitchProps {
   checked: boolean;
-  onChange: () => void;
+  onChange?: () => void;
 }
 
-const Switch = ({ checked, onChange }: SwitchProps) => {
-  const id = useId();
+const Switch = ({ checked }: SwitchProps) => {
   return (
     <>
       <style>{switchCSS}</style>
       <div className="theme-switch-wrap">
-        <label className="switch">
-          <input
-            id={id}
-            type="checkbox"
-            checked={checked}
-            onChange={onChange}
-            tabIndex={-1}
-            aria-hidden="true"
-          />
+        <div className={`switch ${checked ? "checked" : ""}`} aria-hidden="true">
           <div className="slider round">
             <div className="sun-moon">
               <svg id="moon-dot-1" className="moon-dot" viewBox="0 0 100 100">
@@ -75,7 +64,7 @@ const Switch = ({ checked, onChange }: SwitchProps) => {
               </svg>
             </div>
           </div>
-        </label>
+        </div>
       </div>
     </>
   );
@@ -88,12 +77,6 @@ const switchCSS = `
     width: 60px;
     height: 34px;
     transform: scale(0.6);
-  }
-
-  .theme-switch-wrap .switch input {
-    opacity: 0;
-    width: 0;
-    height: 0;
   }
 
   .theme-switch-wrap .slider {
@@ -122,15 +105,11 @@ const switchCSS = `
     transition: 0.4s;
   }
 
-  .theme-switch-wrap input:checked + .slider {
+  .theme-switch-wrap .switch.checked .slider {
     background-color: black;
   }
 
-  .theme-switch-wrap input:focus + .slider {
-    box-shadow: 0 0 1px #2463EB;
-  }
-
-  .theme-switch-wrap input:checked + .slider .sun-moon {
+  .theme-switch-wrap .switch.checked .slider .sun-moon {
     -webkit-transform: translateX(26px);
     -ms-transform: translateX(26px);
     transform: translateX(26px);
@@ -145,7 +124,7 @@ const switchCSS = `
     fill: gray;
   }
 
-  .theme-switch-wrap input:checked + .slider .sun-moon .moon-dot {
+  .theme-switch-wrap .switch.checked .slider .sun-moon .moon-dot {
     opacity: 1;
   }
 
@@ -205,7 +184,7 @@ const switchCSS = `
     animation-iteration-count: infinite;
   }
 
-  .theme-switch-wrap input:checked + .slider .stars {
+  .theme-switch-wrap .switch.checked .slider .stars {
     -webkit-transform: translateY(0);
     -ms-transform: translateY(0);
     transform: translateY(0);

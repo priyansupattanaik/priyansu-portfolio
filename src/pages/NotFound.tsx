@@ -1,12 +1,15 @@
+import { useNavigate, Link } from "react-router-dom";
 import { useScrollTo } from "../hooks/useScrollTo";
 
 const NotFound = () => {
+  const navigate = useNavigate();
   const scrollTo = useScrollTo();
 
   const goSection = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
     e.preventDefault();
     if (window.location.pathname !== "/") {
-      window.location.href = `/#${id}`;
+      navigate(`/#${id}`);
+      setTimeout(() => scrollTo(id), 100);
       return;
     }
     scrollTo(id);
@@ -26,9 +29,9 @@ const NotFound = () => {
           options below to get back to the portfolio.
         </p>
         <div className="mt-8 flex flex-col gap-3 sm:flex-row sm:justify-center">
-          <a href="/" className="btn-primary min-h-11 px-6 py-2.5 text-sm">
+          <Link to="/" className="btn-primary min-h-11 px-6 py-2.5 text-sm">
             Return home
-          </a>
+          </Link>
           <a
             href="#projects"
             onClick={(e) => goSection(e, "projects")}

@@ -28,8 +28,8 @@ const MarqueeRow = memo(function MarqueeRow({
   reverse?: boolean;
   duration?: number;
 }) {
-  // Duplicate for seamless loop
-  const doubled = [...skills, ...skills, ...skills];
+  // Tripled array for seamless loop with calc(-100% / 3) keyframe
+  const tripled = [...skills, ...skills, ...skills];
 
   return (
     <div className="marquee-wrapper overflow-hidden marquee-fade">
@@ -37,7 +37,7 @@ const MarqueeRow = memo(function MarqueeRow({
         className={`marquee-track ${reverse ? "marquee-track-reverse" : ""}`}
         style={{ "--marquee-duration": `${duration}s` } as React.CSSProperties}
       >
-        {doubled.map((skill, i) => (
+        {tripled.map((skill, i) => (
           <div
             key={`${skill.name}-${i}`}
             className="flex items-center gap-2.5 mx-2 px-4 py-2.5 rounded-xl border border-border bg-card text-sm text-muted-foreground whitespace-nowrap hover:border-primary/40 hover:text-foreground transition-all duration-200 cursor-default"

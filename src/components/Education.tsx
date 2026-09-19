@@ -40,11 +40,17 @@ const Education = () => {
         {/* Cards */}
         <div className="space-y-6">
           {data.education.map((edu) => {
-            const abbr = edu.degree
-              .split(/[,\s]+/)
-              .filter((w) => /^[A-Z]/.test(w))
-              .slice(0, 3)
-              .join(".");
+            const parenMatch = edu.degree.match(/\(([^)]+)\)/);
+            const primary = edu.degree.split(/[,:]/)[0].trim();
+            const abbr = parenMatch
+              ? parenMatch[1]
+              : primary.length <= 10
+              ? primary
+              : primary
+                  .split(/\s+/)
+                  .filter((w) => /^[A-Z]/.test(w))
+                  .map((w) => w[0])
+                  .join(".");
 
             return (
               <motion.div

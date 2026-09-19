@@ -1,26 +1,10 @@
-const providerDefinitions = [
-  {
-    name: "openrouter",
-    key: "OPENROUTER_API_KEY",
-    modelKey: "OPENROUTER_MODEL",
-    defaultModel: "openai/gpt-4o-mini",
-    endpoint: "https://openrouter.ai/api/v1/chat/completions",
-  },
-  {
-    name: "groq",
-    key: "GROQ_API_KEY",
-    modelKey: "GROQ_MODEL",
-    defaultModel: "llama-3.3-70b-versatile",
-    endpoint: "https://api.groq.com/openai/v1/chat/completions",
-  },
-  {
-    name: "nvidia",
-    key: "NVIDIA_API_KEY",
-    modelKey: "NVIDIA_MODEL",
-    defaultModel: "meta/llama-3.2-11b-vision-instruct",
-    endpoint: "https://integrate.api.nvidia.com/v1/chat/completions",
-  },
-];
+const NVIDIA_PROVIDER = {
+  name: "nvidia",
+  key: "NVIDIA_API_KEY",
+  modelKey: "NVIDIA_MODEL",
+  defaultModel: "meta/llama-3.2-11b-vision-instruct",
+  endpoint: "https://integrate.api.nvidia.com/v1/chat/completions",
+};
 
 const MAX_MESSAGES = 24;
 const MAX_MESSAGE_LENGTH = 8_000;
@@ -36,15 +20,9 @@ const apiCache = new Map();
 const CACHE_TTL_MS = 10 * 60 * 1000; // 10 minutes
 const MAX_CACHE_ENTRIES = 200;
 
-// Load balancer state: round-robin pointer and failure tracker
-let roundRobinIndex = 0;
-const providerHealth = new Map(); // providerName -> { failedUntil: number }
-
 export const _resetRateLimitForTests = () => {
   rateBuckets.clear();
   apiCache.clear();
-  providerHealth.clear();
-  roundRobinIndex = 0;
 };
 
 const getRuntimeEnv = (name) => {
@@ -471,12 +449,6 @@ const requestProvider = async (provider, initialMessages, getEnv, fetchImpl) => 
       "Content-Type": "application/json",
     };
 
-    const siteUrl = getEnv("APP_URL");
-    if (provider.name === "openrouter" && siteUrl) {
-      headers["HTTP-Referer"] = siteUrl;
-      headers["X-Title"] = "Priyansu Pattanaik Portfolio";
-    }
-
     const messages = [...initialMessages];
     const executedToolCalls = [];
     const collectedActions = [];
@@ -787,12 +759,10 @@ export const handleChatRequest = async (
     );
   }
 
-  const configuredProviders = providerDefinitions.filter((provider) =>
-    getProviderEnv(provider, getEnv),
-  );
+  const isNvidiaConfigured = Boolean(getProviderEnv(NVIDIA_PROVIDER, getEnv));
 
-  // If no external cloud API keys are configured, activate the built-in Lea Portfolio Agent engine
-  if (configuredProviders.length === 0) {
+  // If NVIDIA cloud API key is not configured, activate the built-in Lea Portfolio Agent engine
+  if (!isNvidiaConfigured) {
     const lastUserMsg = clientMessages.filter((m) => m && m.role === "user").pop();
     const query = lastUserMsg?.content || "";
     const responseContent = generateAgentServerResponse(query);
@@ -865,48 +835,27 @@ export const handleChatRequest = async (
     ...clientMessages.slice(-23),
   ];
 
-  // Load balancing: reorder configuredProviders based on roundRobinIndex and health status
-  const healthyProviders = configuredProviders.filter((p) => {
-    const health = providerHealth.get(p.name);
-    return !health || now > health.failedUntil;
-  });
-
-  const availableProviders = healthyProviders.length > 0 ? healthyProviders : configuredProviders;
-  const startIndex = roundRobinIndex % availableProviders.length;
-  roundRobinIndex = (roundRobinIndex + 1) % availableProviders.length;
-  const orderedProviders = [
-    ...availableProviders.slice(startIndex),
-    ...availableProviders.slice(0, startIndex),
-  ];
-
-  for (const provider of orderedProviders) {
-    const result = await requestProvider(provider, messages, getEnv, fetchImpl);
-    if (result.ok) {
-      providerHealth.delete(provider.name);
-
-      // Store in LRU cache
-      if (apiCache.size >= MAX_CACHE_ENTRIES) {
-        const oldestKey = apiCache.keys().next().value;
-        if (oldestKey) apiCache.delete(oldestKey);
-      }
-      apiCache.set(cacheKey, {
-        timestamp: Date.now(),
-        data: result.data,
-        provider: provider.name,
-      });
-
-      return json(result.data, {
-        status: 200,
-        extra: {
-          ...cors,
-          "X-AI-Provider": provider.name,
-          "Cache-Control": "public, max-age=60, s-maxage=300, stale-while-revalidate=600",
-        },
-      });
-    } else {
-      // Mark provider unhealthy for 30 seconds on failure
-      providerHealth.set(provider.name, { failedUntil: Date.now() + 30_000 });
+  const result = await requestProvider(NVIDIA_PROVIDER, messages, getEnv, fetchImpl);
+  if (result.ok) {
+    // Store in LRU cache
+    if (apiCache.size >= MAX_CACHE_ENTRIES) {
+      const oldestKey = apiCache.keys().next().value;
+      if (oldestKey) apiCache.delete(oldestKey);
     }
+    apiCache.set(cacheKey, {
+      timestamp: Date.now(),
+      data: result.data,
+      provider: NVIDIA_PROVIDER.name,
+    });
+
+    return json(result.data, {
+      status: 200,
+      extra: {
+        ...cors,
+        "X-AI-Provider": NVIDIA_PROVIDER.name,
+        "Cache-Control": "public, max-age=60, s-maxage=300, stale-while-revalidate=600",
+      },
+    });
   }
 
   return json(

@@ -174,27 +174,45 @@ async function fetchRepos(login: string): Promise<RepoContribution[]> {
 }
 
 function useGitHubUser(login?: string) {
-  const [data, setData] = React.useState<{
-    contributions: Contribution[];
-    repos: RepoContribution[];
-  }>();
+  const [state, setState] = React.useState<{
+    loading: boolean;
+    error: boolean;
+    data?: {
+      contributions: Contribution[];
+      repos: RepoContribution[];
+    };
+  }>({
+    loading: !!login,
+    error: false,
+  });
 
   React.useEffect(() => {
-    if (!login) return;
+    if (!login) {
+      setState({ loading: false, error: false });
+      return;
+    }
     let active = true;
+    setState({ loading: true, error: false });
 
     Promise.all([fetchCalendar(login), fetchRepos(login)])
       .then(([contributions, repos]) => {
-        if (active && contributions) setData({ contributions, repos });
+        if (!active) return;
+        if (contributions && contributions.length > 0) {
+          setState({ loading: false, error: false, data: { contributions, repos } });
+        } else {
+          setState({ loading: false, error: true });
+        }
       })
-      .catch(() => {});
+      .catch(() => {
+        if (active) setState({ loading: false, error: true });
+      });
 
     return () => {
       active = false;
     };
   }, [login]);
 
-  return data;
+  return state;
 }
 
 function emptyDays(weeks: number): Contribution[] {
@@ -533,7 +551,7 @@ const GitHubActivity = ({
   };
 
   const needsFetch = !contributionsProp.length || !reposProp.length;
-  const fetched = useGitHubUser(needsFetch ? username : undefined);
+  const { loading, error, data: fetched } = useGitHubUser(needsFetch ? username : undefined);
   const placeholder = React.useMemo(
     () => (username ? emptyDays(weeksFor(months)) : []),
     [username, months],
@@ -586,19 +604,47 @@ const GitHubActivity = ({
       style={{ width, ...style }}
       {...props}
     >
-      <p className="mb-4 text-base font-medium text-foreground px-1.5">
-        {heading}
-      </p>
+      {error && !contributionsProp.length ? (
+        <div className="flex flex-col items-center justify-center py-8 text-center px-4">
+          <p className="text-sm font-medium text-foreground mb-1">
+            GitHub activity temporarily unavailable
+          </p>
+          <p className="text-xs text-muted-foreground mb-4 max-w-sm">
+            Unable to fetch real-time contributions right now. View recent activity directly on GitHub.
+          </p>
+          {username && (
+            <a
+              href={`https://github.com/${username}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="btn-ghost px-4 py-2 text-xs font-mono text-primary border-primary/30 hover:border-primary"
+            >
+              View @{username} on GitHub
+            </a>
+          )}
+        </div>
+      ) : loading && !contributionsProp.length ? (
+        <div className="space-y-4 py-3 px-1.5 animate-pulse">
+          <div className="h-5 w-48 rounded bg-foreground/10" />
+          <div className="h-28 w-full rounded-xl bg-foreground/5" />
+        </div>
+      ) : (
+        <>
+          <p className="mb-4 text-base font-medium text-foreground px-1.5">
+            {heading}
+          </p>
 
-      <ContributionGrid
-        contributions={contributions}
-        scale={scale}
-        cellSize={cellSize}
-        months={months}
-        showMonths={showMonths}
-        label={heading}
-        reduceMotion={reduceMotion}
-      />
+          <ContributionGrid
+            contributions={contributions}
+            scale={scale}
+            cellSize={cellSize}
+            months={months}
+            showMonths={showMonths}
+            label={heading}
+            reduceMotion={reduceMotion}
+          />
+        </>
+      )}
 
       {repos.length > 0 && (
         <motion.div

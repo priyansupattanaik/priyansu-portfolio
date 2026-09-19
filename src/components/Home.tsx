@@ -31,24 +31,29 @@ function ParticleCanvas() {
     if (!ctx) return;
 
     let raf = 0;
+    let isVisible = true;
     const particles: { x: number; y: number; vx: number; vy: number }[] = [];
     const COUNT = 60;
     const MAX_DIST = 130;
 
+    let width = canvas.offsetWidth || window.innerWidth;
+    let height = canvas.offsetHeight || window.innerHeight;
+
     const resize = () => {
-      canvas.width = canvas.offsetWidth || window.innerWidth;
-      canvas.height = canvas.offsetHeight || window.innerHeight;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      width = canvas.offsetWidth || window.innerWidth;
+      height = canvas.offsetHeight || window.innerHeight;
+      canvas.width = Math.floor(width * dpr);
+      canvas.height = Math.floor(height * dpr);
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     };
     resize();
     window.addEventListener("resize", resize, { passive: true });
 
-    const initialW = canvas.width || window.innerWidth;
-    const initialH = canvas.height || window.innerHeight;
-
     for (let i = 0; i < COUNT; i++) {
       particles.push({
-        x: Math.random() * initialW,
-        y: Math.random() * initialH,
+        x: Math.random() * width,
+        y: Math.random() * height,
         vx: (Math.random() - 0.5) * 0.3,
         vy: (Math.random() - 0.5) * 0.3,
       });
@@ -58,7 +63,8 @@ function ParticleCanvas() {
       !document.documentElement.classList.contains("light");
 
     const draw = () => {
-      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      if (!isVisible) return;
+      ctx.clearRect(0, 0, width, height);
       const dark = isDark();
       const dotColor = dark ? "rgba(200,160,80,0.55)" : "rgba(160,110,20,0.4)";
       const lineColor = dark ? "rgba(200,160,80," : "rgba(160,110,20,";
@@ -66,8 +72,8 @@ function ParticleCanvas() {
       for (const p of particles) {
         p.x += p.vx;
         p.y += p.vy;
-        if (p.x < 0 || p.x > canvas.width) p.vx *= -1;
-        if (p.y < 0 || p.y > canvas.height) p.vy *= -1;
+        if (p.x < 0 || p.x > width) p.vx *= -1;
+        if (p.y < 0 || p.y > height) p.vy *= -1;
 
         ctx.beginPath();
         ctx.arc(p.x, p.y, 1.5, 0, Math.PI * 2);
@@ -92,11 +98,33 @@ function ParticleCanvas() {
         }
       }
 
-      raf = requestAnimationFrame(draw);
+      const prefersReducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+      if (!prefersReducedMotion) {
+        raf = requestAnimationFrame(draw);
+      }
     };
+
+    const observer = new IntersectionObserver(
+      ([entry]) => {
+        const prefersReducedMotion = window.matchMedia?.("(prefers-reduced-motion: reduce)").matches;
+        if (prefersReducedMotion) return;
+
+        const visible = entry.isIntersecting;
+        if (visible && !isVisible) {
+          isVisible = true;
+          raf = requestAnimationFrame(draw);
+        } else if (!visible && isVisible) {
+          isVisible = false;
+          cancelAnimationFrame(raf);
+        }
+      },
+      { threshold: 0 }
+    );
+    observer.observe(canvas);
 
     draw();
     return () => {
+      observer.disconnect();
       window.removeEventListener("resize", resize);
       cancelAnimationFrame(raf);
     };

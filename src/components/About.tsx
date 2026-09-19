@@ -92,7 +92,7 @@ const About = () => {
                 width={420}
                 height={525}
                 decoding="async"
-                fetchPriority="high"
+                loading="eager"
                 className="h-full w-full object-cover grayscale hover:grayscale-0 transition-all duration-700 hover:scale-105"
               />
               {/* Gradient overlay */}

@@ -13,11 +13,13 @@ import {
   Sparkles,
   Terminal,
 } from "lucide-react";
+import showcaseProjectsRaw from "./showcase-projects.json";
 
 export type SectionType = {
   id: string;
   title: string;
   subtitle?: string;
+  label?: string;
 };
 
 export type SkillCategory = {
@@ -105,51 +107,23 @@ const data = {
     { id: "experience", title: "Experience" },
     { id: "education", title: "Education" },
     { id: "certifications", title: "Certifications" },
+    { id: "contact", title: "Contact", label: "Contact" },
   ],
 
   certifications: [
-    {
-      id: "cert-aws-genai",
-      title: "Generative AI Foundations",
-      issuer: "AWS Academy",
-      date: "2026-08-01",
-      verificationUrl: "",
-    },
-    {
-      id: "cert-udemy-fs",
-      title: "Full Stack Web Development",
-      issuer: "Udemy",
-      date: "2025-09-01",
-      verificationUrl: "",
-    },
-    {
-      id: "cert-li-prompt",
-      title: "Prompt Engineering for Generative AI",
-      issuer: "LinkedIn Learning",
-      date: "2024-06-01",
-      verificationUrl: "",
-    },
-    {
-      id: "cert-gcp-genai",
-      title: "Introduction to Generative AI",
-      issuer: "Google Cloud",
-      date: "2024-04-01",
-      verificationUrl: "",
-    },
     {
       id: "cert-004",
       title: "PreCAT - Preparatory Course For CDAC Entrance",
       issuer: "SunBeam Infotech Pvt. Ltd.",
       date: "2026-01-08",
-      verificationUrl:
-        "https://certificate.sunbeamapps.org/validate-certificate?b=OC-20-LAPTOP&s=69109c6b1400811c5b7a6d5d",
+      verificationUrl: "",
     },
     {
       id: "cert-011",
       title: "The Complete Full-Stack Web Development Bootcamp",
       issuer: "Udemy",
       date: "2025-09-26",
-      verificationUrl: "https://ude.my/UC-505e4d4772a9-4a7f-8a6f-c757efebatc7",
+      verificationUrl: "",
     },
     {
       id: "cert-010",
@@ -295,12 +269,12 @@ const data = {
         { name: "LLMs", image: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/pytorch/pytorch-original.svg" },
         { name: "RAG", image: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/elasticsearch/elasticsearch-original.svg" },
         { name: "Embeddings", image: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/numpy/numpy-original.svg" },
-        { name: "LangChain", image: "https://raw.githubusercontent.com/langchain-ai/langchain/master/docs/static/img/favicon.ico" },
+        { name: "LangChain", image: "/icons/langchain.svg" },
         { name: "LangGraph", image: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/networkx/networkx-original.svg" },
         { name: "CrewAI", image: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/ansible/ansible-original.svg" },
-        { name: "AI Agents", image: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/openai/openai-original.svg" },
+        { name: "AI Agents", image: "/icons/openai.svg" },
         { name: "Multi-Agent Systems", image: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/apachespark/apachespark-original.svg" },
-        { name: "Hugging Face Transformers", image: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/huggingface/huggingface-original.svg" },
+        { name: "Hugging Face Transformers", image: "/icons/huggingface.svg" },
         { name: "Prompt Engineering", image: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/googlecloud/googlecloud-original.svg" },
       ],
     },
@@ -347,7 +321,7 @@ const data = {
         { name: "PostgreSQL", image: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/postgresql/postgresql-original.svg" },
         { name: "MySQL", image: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mysql/mysql-original.svg" },
         { name: "MongoDB", image: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/mongodb/mongodb-original.svg" },
-        { name: "ChromaDB", image: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/chromadb/chromadb-original.svg" },
+        { name: "ChromaDB", image: "/icons/chromadb.svg" },
         { name: "Vector Databases", image: "https://cdn.jsdelivr.net/gh/devicons/devicon@latest/icons/elasticsearch/elasticsearch-original.svg" },
       ],
     },
@@ -375,8 +349,9 @@ const data = {
     },
   ] as SkillCategory[],
 
-  projects: [
-    {
+  projects: (() => {
+    const baseProjects: Project[] = [
+      {
       id: "project-career-copilot",
       category: "AI & Machine Learning",
       name: "Career Copilot",
@@ -544,7 +519,34 @@ const data = {
       liveUrl: "https://tasker-seven-jade.vercel.app/",
       technologies: ["Generative AI"],
     },
-  ] as Project[],
+  ];
+
+  const showcaseProjects = (Array.isArray(showcaseProjectsRaw) ? showcaseProjectsRaw : []) as Project[];
+  const merged: Project[] = [...baseProjects];
+  const existingCodeUrls = new Set(
+    baseProjects.map((p) => (p.codeUrl || "").toLowerCase().replace(/\/$/, "")).filter(Boolean)
+  );
+  const existingNames = new Set(baseProjects.map((p) => p.name.toLowerCase().trim()));
+
+  for (const sp of showcaseProjects) {
+    if (!sp || !sp.name) continue;
+    const normUrl = (sp.codeUrl || "").toLowerCase().replace(/\/$/, "");
+    if (normUrl && existingCodeUrls.has(normUrl)) continue;
+    if (existingNames.has(sp.name.toLowerCase().trim())) continue;
+    merged.push({
+      id: sp.id || `showcase-${merged.length + 1}`,
+      name: sp.name,
+      category: sp.category || "Web Development",
+      description: sp.description || "",
+      image: sp.image,
+      liveUrl: sp.liveUrl,
+      codeUrl: sp.codeUrl,
+      technologies: Array.isArray(sp.technologies) ? sp.technologies : [],
+    });
+  }
+
+  return merged;
+})(),
 
   experience: [
     {
@@ -559,9 +561,8 @@ const data = {
         "Added OpenAI-based chatbot and job-description parsing features to support recruitment workflows.",
         "Deployed production components on AWS.",
       ],
-      website: "https://www.indoplus.net/",
     },
-  ],
+  ] as Experience[],
 
   education: [
     {

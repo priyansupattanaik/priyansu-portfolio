@@ -10,6 +10,7 @@
     "lint": "eslint .",
     "typecheck": "tsc -b --noEmit",
     "test": "vitest run",
+    "sync-projects": "node scripts/sync-github-projects.mjs",
     "preview": "vite preview",
     "start": "vite"
   },

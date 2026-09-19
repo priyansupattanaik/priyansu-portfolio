@@ -8,8 +8,10 @@ export const useScrollTo = () => {
     }
     const element = document.getElementById(id);
     if (element) {
-      const headerOffset = 85; // slightly more than 80px to give breathing room
-      const elementPosition = element.getBoundingClientRect().top;
+      // Find the heading or eyebrow inside the section to avoid the 144px section-pad void
+      const target = element.querySelector<HTMLElement>("[data-scroll-target], .section-eyebrow, .section-title, h2") ?? element;
+      const headerOffset = 70; // 48px sticky navbar + 22px breathing room
+      const elementPosition = target.getBoundingClientRect().top;
       const offsetPosition = Math.max(0, elementPosition + window.scrollY - headerOffset);
 
       window.scrollTo({

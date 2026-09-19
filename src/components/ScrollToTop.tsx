@@ -10,7 +10,7 @@ const ScrollToTop = () => {
 
   useEffect(() => {
     const toggleVisibility = throttle(() => {
-      setIsVisible(window.pageYOffset > 400);
+      setIsVisible(window.scrollY > 400);
     }, 100);
 
     window.addEventListener("scroll", toggleVisibility, { passive: true });

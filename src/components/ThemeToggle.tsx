@@ -6,19 +6,21 @@ const ThemeToggle = () => {
   const { theme, setTheme } = useTheme();
 
   const [isDark, setIsDark] = useState(() => {
-    if (typeof window === "undefined") return true;
+    if (typeof window === "undefined" || !window.matchMedia) return true;
     if (theme === "dark") return true;
     if (theme === "light") return false;
-    return window.matchMedia("(prefers-color-scheme: dark)").matches;
+    return window.matchMedia("(prefers-color-scheme: dark)")?.matches ?? true;
   });
 
   useEffect(() => {
-    if (theme === "system") {
+    if (theme === "system" && typeof window !== "undefined" && window.matchMedia) {
       const mq = window.matchMedia("(prefers-color-scheme: dark)");
-      const handler = () => setIsDark(mq.matches);
-      setIsDark(mq.matches);
-      mq.addEventListener("change", handler);
-      return () => mq.removeEventListener("change", handler);
+      if (mq) {
+        const handler = () => setIsDark(mq.matches);
+        setIsDark(mq.matches);
+        mq.addEventListener?.("change", handler);
+        return () => mq.removeEventListener?.("change", handler);
+      }
     }
     setIsDark(theme === "dark");
   }, [theme]);
@@ -36,7 +38,7 @@ const ThemeToggle = () => {
       className="touch-target flex items-center justify-center rounded-full hover:bg-muted/50 transition-colors cursor-pointer focus-visible:outline-2 focus-visible:outline-primary"
     >
       <div className="pointer-events-none" aria-hidden="true">
-        <Switch checked={isDark} onChange={toggleTheme} />
+        <Switch checked={isDark} />
       </div>
     </button>
   );

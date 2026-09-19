@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
-import { Home, User, Zap, FolderOpen, Briefcase } from "lucide-react";
+import { Home, User, Zap, FolderOpen, Briefcase, Mail } from "lucide-react";
 import { useScrollTo } from "../hooks/useScrollTo";
+
+import { throttle } from "../utils/debounce";
 
 const ITEMS = [
   { id: "home",       icon: Home,       label: "Home" },
@@ -9,6 +11,7 @@ const ITEMS = [
   { id: "skills",     icon: Zap,        label: "Skills" },
   { id: "projects",   icon: FolderOpen, label: "Projects" },
   { id: "experience", icon: Briefcase,  label: "Exp" },
+  { id: "contact",    icon: Mail,       label: "Contact" },
 ];
 
 const MobileBottomNav = () => {
@@ -16,13 +19,33 @@ const MobileBottomNav = () => {
   const [activeId, setActiveId] = useState("home");
 
   useEffect(() => {
+    const onScroll = throttle(() => {
+      const isAtBottom =
+        window.scrollY > 100 &&
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 60;
+      if (isAtBottom) {
+        setActiveId("contact");
+      }
+    }, 100);
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
+
+  useEffect(() => {
     const observer = new IntersectionObserver(
       (entries) => {
+        const isAtBottom =
+          window.scrollY > 100 &&
+          window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 60;
+        if (isAtBottom) {
+          setActiveId("contact");
+          return;
+        }
         for (const entry of entries) {
           if (entry.isIntersecting) setActiveId(entry.target.id);
         }
       },
-      { rootMargin: "-40% 0px -55% 0px", threshold: 0 }
+      { rootMargin: "-30% 0px -40% 0px", threshold: 0 }
     );
     ITEMS.forEach(({ id }) => {
       const el = document.getElementById(id);

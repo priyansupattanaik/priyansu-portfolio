@@ -15,11 +15,7 @@ npm run build
 ## Env (server-only, Netlify Dashboard)
 
 ```
-OPENROUTER_API_KEY=
-GROQ_API_KEY=
 NVIDIA_API_KEY=
-OPENROUTER_MODEL=openrouter/free
-GROQ_MODEL=llama-3.3-70b-versatile
 NVIDIA_MODEL=nvidia/llama-3.1-nemotron-ultra-253b-v1
 APP_URL=https://priyansupattanaik.netlify.app/
 ```
@@ -29,7 +25,7 @@ Never use `VITE_*` for secrets. `.env` is gitignored. Rotate keys if ever expose
 ## AI chat
 
 Frontend `POST /.netlify/functions/chat` with `{messages:[{role:"user"|"assistant",content}]}`.
-Server prepends system prompt, validates (max 24 msgs, 8k chars, 100KB body), rate-limits 10/min/IP, CORS same-origin + `APP_URL`, falls back OpenRouter → Groq → NVIDIA.
+Server prepends system prompt, validates (max 24 msgs, 8k chars, 100KB body), rate-limits 10/min/IP, CORS same-origin + `APP_URL`, uses NVIDIA NIM as LLM provider.
 
 ## Security notes
 

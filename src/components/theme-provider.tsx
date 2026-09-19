@@ -32,13 +32,20 @@ export function ThemeProvider({
     root.classList.remove("light", "dark")
 
     if (theme === "system") {
-      const systemTheme = window.matchMedia("(prefers-color-scheme: dark)")
-        .matches
-        ? "dark"
-        : "light"
+      const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)")
+      const applySystemTheme = () => {
+        root.classList.remove("light", "dark")
+        root.classList.add(mediaQuery.matches ? "dark" : "light")
+      }
+      applySystemTheme()
 
-      root.classList.add(systemTheme)
-      return
+      if (mediaQuery.addEventListener) {
+        mediaQuery.addEventListener("change", applySystemTheme)
+        return () => mediaQuery.removeEventListener("change", applySystemTheme)
+      } else if (mediaQuery.addListener) {
+        mediaQuery.addListener(applySystemTheme)
+        return () => mediaQuery.removeListener(applySystemTheme)
+      }
     }
 
     root.classList.add(theme)

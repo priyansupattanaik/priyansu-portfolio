@@ -230,8 +230,13 @@ export class LeaAgent {
 
     // 5. Specific Project deep-dives
     if (/career copilot/i.test(q)) {
+      const isArchitectureQuery = /architect|pipeline|flow|design|system|how it works|spec|tradeoff/i.test(q);
+      const content = isArchitectureQuery
+        ? "Career Copilot is an end-to-end AI career platform built with CrewAI, FastAPI, Python, and React.\n\n**5-Stage Execution Pipeline:**\n- **01. Ingestion & Extraction**: Decodes PDF/DOCX resumes via `pdfplumber` with spatial layout normalization.\n- **02. Semantic Vectorization**: Transforms experience bullets into dense vector embeddings for semantic matching.\n- **03. CrewAI Multi-Agent Pipeline**: 4 autonomous agents (ATS Auditor, Mock Interviewer, Roadmap Architect, Job Matcher) collaborate asynchronously.\n- **04. Pydantic Schema Validation**: 100% strict JSON schema validation guaranteeing zero malformed LLM outputs.\n- **05. Real-Time Streaming Delivery**: Streams conversational feedback via WebSockets and Server-Sent Events.\n\n**Performance Milestone**: Parallelized task concurrency with `asyncio.gather` reduced turnaround latency by **72%** (from 14s to 3.8s) with **94.2%** ATS scoring accuracy."
+        : "Career Copilot is an end-to-end AI career platform. It performs automated resume parsing, ATS scoring, interactive mock interview practice, learning roadmap generation, and smart job matching using CrewAI multi-agent workflows, Python, FastAPI, Firebase, and React.";
+
       return {
-        content: "Career Copilot is an end-to-end AI career platform. It performs automated resume parsing, ATS scoring, interactive mock interview practice, learning roadmap generation, and smart job matching using CrewAI multi-agent workflows, Python, FastAPI, Firebase, and React.",
+        content,
         toolCalls: [
           { tool: "get_project_details", input: { projectName: "Career Copilot" }, outputSummary: "Retrieved Career Copilot specs", status: "success" },
         ],
@@ -337,8 +342,23 @@ export class LeaAgent {
       };
     }
 
-    // 7. Skills & Tech Stack
-    if (/skill|tech stack|technolog|stack|langchain|rag|pytorch|python/i.test(q)) {
+    // 7. RAG Stack Specific Inquiry
+    if (/rag/i.test(q)) {
+      return {
+        content: "Priyansu's **RAG Stack** spans multimodal video, document parsing, and IDE context architectures:\n\n- **Video RAG (Vision Guard AI)**: Ingests RTSP surveillance video, performs SSIM perceptual deduplication eliminating 85% redundant frames, tracks targets with YOLOv8, computes visual embeddings, and retrieves exact timestamps verified via Qwen2.5-VL.\n- **Document RAG & Multi-Agent Workflows (Career Copilot)**: Spatial PDF decoding via `pdfplumber`, dense vectorization, ChromaDB vector retrieval, and CrewAI autonomous agent orchestration.\n- **IDE Context RAG (Prompt LAB)**: AST extraction, live IDE context ranking, and context-injected prompt optimization with NVIDIA Nemotron.\n\nHis primary RAG frameworks include **LangChain**, **LangGraph**, **ChromaDB**, **PyTorch**, and **FastAPI**.",
+        toolCalls: [
+          { tool: "search_portfolio", input: { query: "rag stack" }, outputSummary: "Vision Guard Video RAG & Career Copilot RAG matched", status: "success" },
+        ],
+        actions: [
+          { label: "📹 Vision Guard AI (Video RAG)", type: "link", payload: "https://github.com/priyansupattanaik/visionguard-VideoRAG" },
+          { label: "🚀 Career Copilot (CrewAI)", type: "link", payload: "https://careercopilotai.vercel.app/" },
+          { label: "📍 View Projects", type: "navigate", payload: "projects" },
+        ],
+      };
+    }
+
+    // 8. Skills & Tech Stack
+    if (/skill|tech stack|technolog|stack|langchain|pytorch|python/i.test(q)) {
       return {
         content: "Priyansu's core technical toolkit spans AI & GenAI (LLMs, RAG, Embeddings, LangChain, LangGraph, CrewAI, Multi-Agent Systems), Machine Learning (PyTorch, TensorFlow, OpenCV, Scikit-learn), Backend (FastAPI, Flask, Node.js), Databases (PostgreSQL, MongoDB, ChromaDB vector search), and Frontend (React, Next.js, Tailwind CSS).",
         toolCalls: [
@@ -360,7 +380,6 @@ export class LeaAgent {
         ],
         actions: [
           { label: "📍 View Experience", type: "navigate", payload: "experience" },
-          { label: "🌐 Indoplus Website", type: "link", payload: "https://www.indoplus.net/" },
         ],
       };
     }

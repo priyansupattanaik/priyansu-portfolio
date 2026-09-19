@@ -225,7 +225,7 @@ Git, Docker, AWS, Linux, Postman, GitHub Actions
 | **Fonts** | Plus Jakarta Sans (sans), Urbanist (display), Cormorant Garamond (brand) via Google Fonts `<link>` |
 | **Animations** | Framer Motion |
 | **Backend** | None (Static Data) + Netlify Function `chat.js` for AI |
-| **AI Chat** | Serverless fetch to OpenRouter/Groq/NVIDIA (no client SDK, server-owned system prompt, 10/min/IP rate limit) |
+| **AI Chat** | Serverless fetch to NVIDIA NIM (no client SDK, server-owned system prompt, 10/min/IP rate limit) |
 | **State** | Static `usePortfolio` + TanStack React Query (GitHub stats only) |
 | **Routing** | React Router DOM v6 (`/` + 404) |
 | **PWA** | vite-plugin-pwa (Workbox, fonts cached) |
@@ -296,11 +296,7 @@ priyansu-portfolio/
 
 ### Environment Variables Required (server-only, Netlify Dashboard)
 ```env
-OPENROUTER_API_KEY=
-GROQ_API_KEY=
 NVIDIA_API_KEY=
-OPENROUTER_MODEL=openrouter/free
-GROQ_MODEL=llama-3.3-70b-versatile
 NVIDIA_MODEL=nvidia/llama-3.1-nemotron-ultra-253b-v1
 APP_URL=https://priyansupattanaik.netlify.app/
 ```
