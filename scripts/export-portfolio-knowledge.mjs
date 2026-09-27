@@ -92,6 +92,11 @@ if (!knowledge.name || projects.length < 5 || experience.length < 1) {
   process.exit(1);
 }
 
-const destination = path.join(root, "netlify/functions/chat/portfolio-knowledge.json");
-writeFileSync(destination, `${JSON.stringify(knowledge, null, 2)}\n`);
+const chatDir = path.join(root, "netlify/functions/chat");
+const json = `${JSON.stringify(knowledge, null, 2)}\n`;
+writeFileSync(path.join(chatDir, "portfolio-knowledge.json"), json);
+writeFileSync(
+  path.join(chatDir, "portfolio-knowledge.js"),
+  `const portfolioKnowledge = ${JSON.stringify(knowledge)};\nexport default portfolioKnowledge;\n`,
+);
 console.log(`Wrote ${projects.length} projects, ${skills.length} skills, ${experience.length} roles.`);

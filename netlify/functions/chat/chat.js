@@ -1,4 +1,4 @@
-import portfolioKnowledge from "./portfolio-knowledge.json" with { type: "json" };
+import portfolioKnowledge from "./portfolio-knowledge.js";
 
 const NVIDIA_PROVIDER = {
   name: "nvidia",
