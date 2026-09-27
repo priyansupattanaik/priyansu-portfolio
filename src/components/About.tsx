@@ -53,12 +53,22 @@ const About = () => {
           <motion.div variants={fadeUp} className="mx-auto w-full max-w-sm lg:max-w-none">
             <div className="relative rounded-2xl overflow-hidden border border-border bg-card aspect-[4/5]">
               <img
-                src={data.personalInfo.profileImage}
+                src={data.personalInfo.profileImage || "/profile-image/me.JPG"}
                 alt={data.personalInfo.name}
                 width={420}
                 height={525}
                 decoding="async"
                 loading="eager"
+                onError={(e) => {
+                  const img = e.currentTarget;
+                  if (!img.dataset.fallback) {
+                    img.dataset.fallback = "1";
+                    img.src = "/profile-image/me.JPG";
+                  } else if (img.dataset.fallback === "1") {
+                    img.dataset.fallback = "2";
+                    img.src = "/profile-image/me.png";
+                  }
+                }}
                 className="h-full w-full object-cover grayscale hover:grayscale-0 transition-all duration-700 hover:scale-105"
               />
               {/* Gradient overlay */}

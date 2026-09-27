@@ -1,25 +1,12 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "redirects": [
-    {
-      "source": "/:path*",
-      "has": [
-        {
-          "type": "host",
-          "value": "priyansupattanaik.vercel.app"
-        }
-      ],
-      "destination": "https://priyansupattanaik.netlify.app/:path*",
-      "permanent": true
-    }
-  ],
   "rewrites": [
     {
       "source": "/.netlify/functions/chat",
       "destination": "/api/chat"
     },
     {
-      "source": "/((?!api/)(?!.*\\.).*)",
+      "source": "/((?!api/)(?!.*\\.[^/]+$).*)",
       "destination": "/index.html"
     }
   ],
@@ -55,7 +42,20 @@
       ]
     },
     {
-      "source": "/(.*)\\.(ico|png|jpg|jpeg|svg|webp)",
+      "source": "/profile-image/(.*)",
+      "headers": [
+        {
+          "key": "Cache-Control",
+          "value": "public, max-age=2592000, stale-while-revalidate=86400"
+        },
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        }
+      ]
+    },
+    {
+      "source": "/(.*)\\.(ico|png|jpg|jpeg|JPG|JPEG|svg|webp)",
       "headers": [
         {
           "key": "Cache-Control",

@@ -14,6 +14,7 @@ import {
   Terminal,
 } from "lucide-react";
 import showcaseProjectsRaw from "./showcase-projects.json";
+import profilePhoto from "../assets/profile-image/me.jpg";
 
 export type SectionType = {
   id: string;
@@ -86,7 +87,7 @@ const data = {
     description:
       "I’m Priyansu Pattanaik, an AI Engineer building LLM-powered products, RAG systems, and multi-agent AI experiences.",
     resumeUrl: "/resume/Priyansu.pdf",
-    profileImage: "/profile-image/me.JPG",
+    profileImage: profilePhoto,
     email: "priyansupattanaikwork@gmail.com",
     sectionTitles: {
       about: "ABOUT ME",
