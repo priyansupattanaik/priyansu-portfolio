@@ -18,7 +18,7 @@ const Layout: React.FC<LayoutProps> = ({ children }) => {
       <ThreeDBackground />
       <Navbar />
       {/* pb-20 on mobile creates clearance for the fixed bottom nav */}
-      <main id="main" className="relative isolate flex-grow w-full overflow-x-hidden flow-root pb-20 lg:pb-0">
+      <main id="main" className="relative isolate flex-grow w-full overflow-x-hidden flow-root pb-24 lg:pb-0">
         {children}
       </main>
       <MobileBottomNav />

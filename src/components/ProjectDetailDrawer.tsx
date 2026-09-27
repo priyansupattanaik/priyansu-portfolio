@@ -6,7 +6,6 @@ import {
   Code2,
   Cpu,
   Layers,
-  ShieldCheck,
   Zap,
   CheckCircle2,
   Workflow,
@@ -14,6 +13,13 @@ import {
 } from "lucide-react";
 import type { ProjectItem } from "../utils/portfolioIndex";
 import { getArchitectureForProject } from "../data/project-architectures";
+
+const architectureDiagram: Record<string, string> = {
+  "Career Copilot": "/architecture/career-copilot.dataflow.html",
+  "Vision Guard AI": "/architecture/vision-guard.dataflow.html",
+  "Prompt LAB": "/architecture/prompt-lab.dataflow.html",
+  "Aegis Node": "/architecture/aegis-node.dataflow.html",
+};
 
 interface ProjectDetailDrawerProps {
   project: ProjectItem | null;
@@ -62,9 +68,12 @@ const ProjectDetailDrawer: React.FC<ProjectDetailDrawerProps> = ({ project, isOp
 
   const tabs: Array<{ id: TabKey; label: string; icon: React.ReactNode }> = [
     { id: "overview", label: "Overview", icon: <Layers size={13} /> },
-    { id: "architecture", label: "Architecture", icon: <Workflow size={13} /> },
-    { id: "challenges", label: "Engineering Challenges", icon: <Cpu size={13} /> },
-    { id: "metrics", label: "Metrics & Links", icon: <ShieldCheck size={13} /> },
+    ...(spec.pipelineSteps.length
+      ? [{ id: "architecture" as const, label: "Architecture", icon: <Workflow size={13} /> }]
+      : []),
+    ...(spec.challenges.length
+      ? [{ id: "challenges" as const, label: "Decisions", icon: <Cpu size={13} /> }]
+      : []),
   ];
 
   return (
@@ -175,21 +184,23 @@ const ProjectDetailDrawer: React.FC<ProjectDetailDrawerProps> = ({ project, isOp
                   )}
 
                   {/* Problem Statement Card */}
+                  {spec.problemStatement ? (
                   <div className="p-5 rounded-2xl bg-white/[0.02] border border-border/80">
-                    <div className="flex items-center gap-2 mb-2 text-primary text-xs font-mono uppercase tracking-widest">
+                    <div className="flex items-center gap-2 mb-2 text-primary text-xs font-medium">
                       <Zap size={14} />
-                      <span>The Engineering Problem</span>
+                      <span>Problem</span>
                     </div>
                     <p className="text-muted-foreground text-sm leading-relaxed">
                       {spec.problemStatement}
                     </p>
                   </div>
+                  ) : null}
 
                   {/* Solution Overview Card */}
                   <div className="p-5 rounded-2xl bg-white/[0.02] border border-border/80">
                     <div className="flex items-center gap-2 mb-2 text-primary text-xs font-mono uppercase tracking-widest">
                       <CheckCircle2 size={14} />
-                      <span>Solution Architecture</span>
+                      <span>What it does</span>
                     </div>
                     <p className="text-foreground text-sm leading-relaxed">
                       {spec.solutionOverview}
@@ -226,12 +237,16 @@ const ProjectDetailDrawer: React.FC<ProjectDetailDrawerProps> = ({ project, isOp
                   className="space-y-6"
                 >
                   <div>
-                    <span className="text-[10px] font-mono uppercase tracking-widest text-primary">
-                      Step-by-Step Data Flow
-                    </span>
-                    <h3 className="text-lg font-display font-bold text-foreground mt-1 mb-4">
-                      Execution Pipeline Topology
+                    <h3 className="mb-4 font-display text-lg font-bold text-foreground">
+                      Steps
                     </h3>
+                    {architectureDiagram[project.name] && (
+                      <iframe
+                        title={`${project.name} architecture diagram`}
+                        src={architectureDiagram[project.name]}
+                        className="mb-4 h-[28rem] w-full rounded-xl border border-border bg-background"
+                      />
+                    )}
                   </div>
 
                   <div className="relative space-y-4">

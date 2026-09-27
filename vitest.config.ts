@@ -13,6 +13,7 @@ export default defineConfig({
     environment: "jsdom",
     globals: false,
     passWithNoTests: true,
+    exclude: ["**/node_modules/**", "**/.agents/**", "**/dist/**"],
   },
 });
 

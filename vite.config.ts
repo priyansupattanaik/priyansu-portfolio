@@ -112,6 +112,14 @@ export default defineConfig(({ mode }) => {
         ],
       },
       workbox: {
+        // Opening /resume/Priyansu.pdf is a navigation. Without this denylist
+        // the service worker answers it with index.html, so the PDF never renders
+        // on Vercel or Netlify after the worker installs.
+        navigateFallbackDenylist: [
+          /^\/api\//,
+          /^\/\.netlify\//,
+          /\/[^/?]+\.[^/]+$/,
+        ],
         runtimeCaching: [
           {
             urlPattern: /^https:\/\/fonts\.googleapis\.com\/.*/i,
@@ -165,9 +173,6 @@ export default defineConfig(({ mode }) => {
           if (id.includes("node_modules")) {
             if (id.includes("react-router-dom") || id.includes("react-dom") || id.includes("/react/")) {
               return "vendor-react";
-            }
-            if (id.includes("@tanstack/react-query")) {
-              return "vendor-query";
             }
             if (id.includes("framer-motion") || id.includes("/motion/")) {
               return "vendor-motion";

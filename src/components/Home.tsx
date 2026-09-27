@@ -5,18 +5,17 @@ import { usePortfolio } from "../hooks/usePortfolio";
 import defaultData from "../data/data.tsx";
 import { useScrollTo } from "../hooks/useScrollTo";
 
-const EASE: [number, number, number, number] = [0.32, 0.72, 0, 1];
-
 const containerVariants: Variants = {
   hidden: {},
-  show: { transition: { staggerChildren: 0.1 } },
+  show: { transition: { staggerChildren: 0.045 } },
 };
 
 const itemVariants: Variants = {
-  hidden: { opacity: 0, y: 28, filter: "blur(8px)" },
+  hidden: { opacity: 0, y: 10 },
   show: {
-    opacity: 1, y: 0, filter: "blur(0px)",
-    transition: { duration: 0.8, ease: EASE },
+    opacity: 1,
+    y: 0,
+    transition: { type: "spring", bounce: 0, duration: 0.42 },
   },
 };
 
@@ -174,17 +173,14 @@ const Home = () => {
         >
           {/* Eyebrow */}
           <motion.div variants={itemVariants} className="section-eyebrow">
-            <span className="relative flex h-1.5 w-1.5">
-              <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-primary opacity-60" />
-              <span className="relative inline-flex h-1.5 w-1.5 rounded-full bg-primary" />
-            </span>
+            <span className="inline-flex h-1.5 w-1.5 rounded-full bg-primary" />
             {displayData.personalInfo.title}
           </motion.div>
 
           {/* Headline */}
           <motion.h1
             variants={itemVariants}
-            className="font-display text-[clamp(3.5rem,12vw,10rem)] font-black leading-[0.85] tracking-[-0.04em] text-foreground text-glow"
+            className="max-w-full font-display text-[clamp(2.6rem,12vw,10rem)] font-black leading-[0.9] tracking-[-0.04em] text-foreground text-glow break-words"
           >
             {firstName}
             <span className="text-primary">.</span>
@@ -234,7 +230,7 @@ const Home = () => {
               India
             </span>
             <span className="h-1 w-1 rounded-full bg-border" />
-            <span>{displayData.projects.length}+ shipped projects</span>
+            <span>{displayData.projects.length} projects</span>
             <span className="h-1 w-1 rounded-full bg-border" />
             <span>{displayData.certifications.length} certifications</span>
           </motion.div>
@@ -246,18 +242,13 @@ const Home = () => {
         type="button"
         initial={{ opacity: 0 }}
         animate={{ opacity: 1 }}
-        transition={{ delay: 1.4, duration: 0.6 }}
+        transition={{ type: "spring", bounce: 0, duration: 0.42, delay: 0.2 }}
         onClick={() => scrollTo("about")}
-        className="hidden md:inline-flex absolute bottom-8 left-1/2 -translate-x-1/2 flex-col items-center gap-2 text-muted-foreground hover:text-primary transition-colors duration-300"
+        className="hidden md:inline-flex absolute bottom-8 left-1/2 -translate-x-1/2 flex-col items-center gap-2 text-muted-foreground hover:text-primary transition-colors duration-200"
         aria-label="Scroll to about"
       >
         <span className="text-[9px] font-mono uppercase tracking-[0.25em]">Scroll</span>
-        <motion.div
-          animate={{ y: [0, 5, 0] }}
-          transition={{ duration: 1.5, repeat: Infinity, ease: EASE }}
-        >
-          <ArrowDown size={13} strokeWidth={1.5} />
-        </motion.div>
+        <ArrowDown size={13} strokeWidth={1.5} />
       </motion.button>
     </section>
   );

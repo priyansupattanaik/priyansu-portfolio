@@ -250,50 +250,10 @@ export const getArchitectureForProject = (project: ProjectItem): ProjectArchitec
   }
 
   return {
-    problemStatement: `${project.name} was engineered to solve key software engineering bottlenecks in ${project.category}, focusing on performance, developer ergonomics, and rock-solid reliability.`,
+    problemStatement: "",
     solutionOverview: project.description,
-    pipelineSteps: [
-      {
-        step: "01",
-        title: "Input Validation & Data Modeling",
-        description: `Ingests user inputs and system parameters, transforming raw data into structured models using ${project.technologies.slice(0, 2).join(" & ") || "modern standards"}.`,
-        tech: project.technologies[0] || "TypeScript",
-      },
-      {
-        step: "02",
-        title: "Core Business Logic & Processing",
-        description: `Executes primary workflow computations, leveraging optimized algorithms for state management and async operations.`,
-        tech: project.technologies[1] || "React",
-      },
-      {
-        step: "03",
-        title: "API Layer & Integration",
-        description: `Communicates with underlying services or browser APIs, ensuring low-latency data roundtrips and resilient error boundaries.`,
-        tech: project.technologies[2] || "Node.js",
-      },
-      {
-        step: "04",
-        title: "Responsive Presentation Layer",
-        description: `Renders smooth, accessible user interfaces with micro-interactions, hardware-accelerated animations, and responsive layout fidelity.`,
-        tech: "Tailwind CSS · Framer Motion",
-      },
-    ],
-    challenges: [
-      {
-        challenge: "State & Data Synchronization",
-        tradeoff: "Maintaining low latency while handling dynamic async state changes across sessions.",
-        resolution: "Implemented optimistic UI updates with cached invalidation routines to eliminate perceptual delays.",
-      },
-      {
-        challenge: "Cross-Platform Performance",
-        tradeoff: "Balancing rich animations and data visualization with low-end device constraints.",
-        resolution: "Offloaded heavy computations to GPU-accelerated compositing layers and memoized component subtrees.",
-      },
-    ],
-    benchmarks: [
-      { label: "Lighthouse Score", value: "98+", detail: "Performance & Accessibility" },
-      { label: "Architecture", value: "Modular", detail: "Decoupled component architecture" },
-      { label: "Deployment", value: "Production", detail: "CI/CD automated pipeline" },
-    ],
+    pipelineSteps: [],
+    challenges: [],
+    benchmarks: [],
   };
 };

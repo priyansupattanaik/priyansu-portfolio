@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Vision Guard AI",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "viewBox": [1100, 760]
+  },
+  "stages": [
+    { "label": "Sample" },
+    { "label": "Dedup" },
+    { "label": "Track" },
+    { "label": "Index" },
+    { "label": "Verify" }
+  ],
+  "nodes": [
+    { "id": "frames", "type": "cloud", "label": "Dynamic Frame Extraction", "stage": 0, "row": 0, "width": 150, "height": 72 },
+    { "id": "ssim", "type": "backend", "label": "Perceptual SSIM Deduplication", "stage": 1, "row": 1, "width": 190, "height": 72 },
+    { "id": "yolo", "type": "backend", "label": "Object Tracking & Detection", "stage": 2, "row": 0, "width": 180, "height": 72 },
+    { "id": "hnsw", "type": "database", "label": "Multimodal HNSW Indexing", "stage": 3, "row": 1, "width": 176, "height": 72 },
+    { "id": "vlm", "type": "backend", "label": "VLM Visual Confirmation", "stage": 4, "row": 0, "width": 188, "height": 72 }
+  ],
+  "flows": [
+    { "from": "frames", "to": "ssim", "label": "sampled frames", "route": "bottom-channel" },
+    { "from": "ssim", "to": "yolo", "label": "kept frames", "route": "bottom-channel" },
+    { "from": "yolo", "to": "hnsw", "label": "tracked objects", "route": "bottom-channel" },
+    { "from": "hnsw", "to": "vlm", "label": "candidate clips", "route": "bottom-channel" }
+  ]
+}

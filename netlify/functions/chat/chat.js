@@ -1,9 +1,21 @@
+import portfolioKnowledge from "./portfolio-knowledge.json" with { type: "json" };
+
 const NVIDIA_PROVIDER = {
   name: "nvidia",
   key: "NVIDIA_API_KEY",
   modelKey: "NVIDIA_MODEL",
-  defaultModel: "meta/llama-3.2-11b-vision-instruct",
+  defaultModel: "nvidia/nemotron-3-ultra-550b-a55b",
   endpoint: "https://integrate.api.nvidia.com/v1/chat/completions",
+};
+
+const buildSystemPrompt = () => {
+  const facts = portfolioKnowledge;
+  return `You are Lea, the portfolio assistant for ${facts.name}.
+Answer only from the JSON facts below. If a detail is missing, say you do not have that fact. Do not invent employers, dates, metrics, or links.
+Resume path: ${facts.resumeUrl}
+
+FACTS:
+${JSON.stringify(facts)}`;
 };
 
 const MAX_MESSAGES = 24;
@@ -441,7 +453,8 @@ const requestProvider = async (provider, initialMessages, getEnv, fetchImpl) => 
   const key = getProviderEnv(provider, getEnv);
   if (!key) return { ok: false, skipped: true };
 
-  const model = getEnv(provider.modelKey) || provider.defaultModel;
+  const requested = (getEnv(provider.modelKey) || "").trim();
+  const model = requested.startsWith("nvidia/") ? requested : provider.defaultModel;
 
   try {
     const headers = {
@@ -458,17 +471,11 @@ const requestProvider = async (provider, initialMessages, getEnv, fetchImpl) => 
       const payload = {
         model,
         messages,
-        temperature: 0.7,
+        temperature: 0.3,
         max_tokens: 1024,
       };
 
-      // Only offer tools on first step to enable tool calling, then allow synthesis
-      if (iteration === 0) {
-        payload.tools = AGENT_TOOLS;
-        payload.tool_choice = "auto";
-      }
-
-      const stepTimeout = createTimeoutSignal(25_000);
+      const stepTimeout = createTimeoutSignal(45_000);
       let response;
       try {
         response = await fetchImpl(provider.endpoint, {
@@ -761,7 +768,6 @@ export const handleChatRequest = async (
 
   const isNvidiaConfigured = Boolean(getProviderEnv(NVIDIA_PROVIDER, getEnv));
 
-  // If NVIDIA cloud API key is not configured, activate the built-in Lea Portfolio Agent engine
   if (!isNvidiaConfigured) {
     const lastUserMsg = clientMessages.filter((m) => m && m.role === "user").pop();
     const query = lastUserMsg?.content || "";
@@ -831,7 +837,7 @@ export const handleChatRequest = async (
   }
 
   const messages = [
-    { role: "system", content: SERVER_SYSTEM_PROMPT },
+    { role: "system", content: buildSystemPrompt() },
     ...clientMessages.slice(-23),
   ];
 

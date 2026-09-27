@@ -3,16 +3,14 @@ import { motion, type Variants } from "framer-motion";
 import {
   Github, Linkedin, Mail, Twitter, Instagram, Youtube,
   Facebook, Globe, Gitlab, ExternalLink, Link as LinkIcon, ChevronUp,
-  Copy, Check, Send, Loader2, AlertCircle, Sparkles,
+  Copy, Check, Send, Loader2, AlertCircle,
 } from "lucide-react";
 import { toast } from "sonner";
 import { usePortfolio } from "../hooks/usePortfolio";
 
-const EASE: [number, number, number, number] = [0.32, 0.72, 0, 1];
-
 const socialItem: Variants = {
-  hidden: { y: 16, opacity: 0, filter: "blur(4px)" },
-  visible: { y: 0, opacity: 1, filter: "blur(0px)", transition: { ease: EASE, duration: 0.6 } },
+  hidden: { y: 8, opacity: 0 },
+  visible: { y: 0, opacity: 1, transition: { type: "spring", bounce: 0, duration: 0.42 } },
 };
 
 const socialContainer: Variants = {
@@ -154,20 +152,13 @@ const Footer = () => {
         {/* Big heading */}
         <motion.div
           data-scroll-target
-          initial={{ opacity: 0, y: 32, filter: "blur(10px)" }}
-          whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+          initial={{ opacity: 0, y: 10 }}
+          whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-60px" }}
-          transition={{ duration: 0.9, ease: EASE }}
+          transition={{ type: "spring", bounce: 0, duration: 0.42 }}
           className="text-center mb-10 sm:mb-12"
         >
-          <p className="text-[11px] font-mono uppercase tracking-[0.3em] text-primary mb-5 flex items-center justify-center gap-1.5">
-            <Sparkles size={12} />
-            <span>Let&apos;s connect</span>
-          </p>
-          <h2 className="font-display text-4xl sm:text-5xl md:text-6xl lg:text-7xl font-black leading-[0.88] tracking-[-0.04em] text-foreground text-glow">
-            Let&apos;s build something<br />
-            <span className="text-primary">extraordinary.</span>
-          </h2>
+          <h2 id="contact-title" className="section-title text-center">Contact</h2>
           {emailAddress && (
             <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
               <a
@@ -195,10 +186,10 @@ const Footer = () => {
 
         {/* Double-Bezel Interactive Contact Form */}
         <motion.div
-          initial={{ opacity: 0, y: 24, filter: "blur(8px)" }}
-          whileInView={{ opacity: 1, y: 0, filter: "blur(0px)" }}
+          initial={{ opacity: 0, y: 10 }}
+          whileInView={{ opacity: 1, y: 0 }}
           viewport={{ once: true, margin: "-50px" }}
-          transition={{ duration: 0.7, ease: EASE }}
+          transition={{ type: "spring", bounce: 0, duration: 0.42 }}
           className="w-full max-w-xl mx-auto mb-14 sm:mb-16"
         >
           {/* Outer Shell */}
@@ -211,12 +202,9 @@ const Footer = () => {
                     <Send size={13} />
                   </span>
                   <h3 className="font-display font-bold text-base sm:text-lg text-foreground">
-                    Transmit Direct Message
+                    Message
                   </h3>
                 </div>
-                <span className="text-[10px] font-mono uppercase tracking-widest text-primary px-2.5 py-1 rounded-full bg-primary/10 border border-primary/25">
-                  Direct Line
-                </span>
               </div>
 
               <form onSubmit={handleFormSubmit} className="space-y-4" noValidate>
@@ -230,9 +218,9 @@ const Footer = () => {
                     type="text"
                     value={formData.name}
                     onChange={(e) => handleInputChange("name", e.target.value)}
-                    placeholder="e.g. Alex Mercer"
+                    placeholder="Your name"
                     disabled={isSubmitting}
-                    className={`w-full px-4 py-2.5 text-xs font-mono rounded-xl bg-white/5 border text-foreground placeholder:text-muted-foreground/50 focus:outline-none transition-colors ${
+                    className={`min-h-11 w-full rounded-xl border bg-white/5 px-4 py-2.5 text-base text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                       errors.name ? "border-destructive/80 focus:border-destructive" : "border-border focus:border-primary/60"
                     }`}
                   />
@@ -254,9 +242,9 @@ const Footer = () => {
                     type="email"
                     value={formData.email}
                     onChange={(e) => handleInputChange("email", e.target.value)}
-                    placeholder="e.g. alex@enterprise.com"
+                    placeholder="you@email.com"
                     disabled={isSubmitting}
-                    className={`w-full px-4 py-2.5 text-xs font-mono rounded-xl bg-white/5 border text-foreground placeholder:text-muted-foreground/50 focus:outline-none transition-colors ${
+                    className={`min-h-11 w-full rounded-xl border bg-white/5 px-4 py-2.5 text-base text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring ${
                       errors.email ? "border-destructive/80 focus:border-destructive" : "border-border focus:border-primary/60"
                     }`}
                   />
@@ -278,9 +266,9 @@ const Footer = () => {
                     rows={4}
                     value={formData.message}
                     onChange={(e) => handleInputChange("message", e.target.value)}
-                    placeholder="Let's discuss an AI engineering opportunity, project architecture, or collaboration..."
+                    placeholder="Write your message"
                     disabled={isSubmitting}
-                    className={`w-full px-4 py-2.5 text-xs font-mono rounded-xl bg-white/5 border text-foreground placeholder:text-muted-foreground/50 focus:outline-none transition-colors resize-none ${
+                    className={`min-h-28 w-full rounded-xl border bg-white/5 px-4 py-2.5 text-base text-foreground placeholder:text-muted-foreground/50 focus:outline-none focus-visible:ring-2 focus-visible:ring-ring resize-none ${
                       errors.message ? "border-destructive/80 focus:border-destructive" : "border-border focus:border-primary/60"
                     }`}
                   />
@@ -302,7 +290,7 @@ const Footer = () => {
                     {isSubmitting ? (
                       <>
                         <Loader2 size={14} className="animate-spin" />
-                        <span>Transmitting Dispatch...</span>
+                        <span>Sending…</span>
                       </>
                     ) : (
                       <>

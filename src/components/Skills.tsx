@@ -1,21 +1,19 @@
 import { lazy, Suspense, memo } from "react";
 import { motion, type Variants } from "framer-motion";
-import { Zap, Github, ArrowUpRight } from "lucide-react";
+import { Github, ArrowUpRight } from "lucide-react";
 import { usePortfolio } from "../hooks/usePortfolio";
 import { Skeleton } from "./ui/Skeleton";
 
 const GitHubActivity = lazy(() => import("./ui/github-activity"));
 
-const EASE: [number, number, number, number] = [0.32, 0.72, 0, 1];
-
 const fadeUp: Variants = {
-  hidden: { opacity: 0, y: 24, filter: "blur(6px)" },
-  show: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.7, ease: EASE } },
+  hidden: { opacity: 0, y: 10 },
+  show: { opacity: 1, y: 0, transition: { type: "spring", bounce: 0, duration: 0.42 } },
 };
 
 const container: Variants = {
   hidden: {},
-  show: { transition: { staggerChildren: 0.08 } },
+  show: { transition: { staggerChildren: 0.045 } },
 };
 
 /** Single marquee row for one category */
@@ -78,11 +76,7 @@ const Skills = () => {
       >
         {/* Header */}
         <motion.div variants={fadeUp} className="mb-14">
-          <span className="section-eyebrow">
-            <Zap size={10} className="text-primary" />
-            Skills
-          </span>
-          <h2 className="section-title">What I build with.</h2>
+          <h2 className="section-title">Skills</h2>
           <div className="section-rule" />
         </motion.div>
 

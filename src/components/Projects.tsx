@@ -1,22 +1,20 @@
 import { useState, useMemo, memo, forwardRef } from "react";
 import { motion, AnimatePresence, type Variants } from "framer-motion";
-import { ArrowUpRight, Code2, FolderOpen, ChevronDown, Search, X, Workflow } from "lucide-react";
+import { ArrowUpRight, Code2, ChevronDown, Search, X, Workflow } from "lucide-react";
 import { usePortfolio } from "../hooks/usePortfolio";
 import type { ProjectItem } from "../utils/portfolioIndex";
 import defaultData from "../data/data";
 import ProjectSkeleton from "./ui/ProjectSkeleton";
 import ProjectDetailDrawer from "./ProjectDetailDrawer";
 
-const EASE: [number, number, number, number] = [0.32, 0.72, 0, 1];
-
 const fadeUp: Variants = {
-  hidden: { opacity: 0, y: 24, filter: "blur(6px)" },
-  show: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.7, ease: EASE } },
+  hidden: { opacity: 0, y: 10 },
+  show: { opacity: 1, y: 0, transition: { type: "spring", bounce: 0, duration: 0.42 } },
 };
 
 const container: Variants = {
   hidden: {},
-  show: { transition: { staggerChildren: 0.07 } },
+  show: { transition: { staggerChildren: 0.045 } },
 };
 
 const PAGE_SIZE = 6;
@@ -38,10 +36,10 @@ const ProjectCard = memo(
         ref={ref}
         layout
         key={project.id}
-      initial={{ opacity: 0, y: 24, filter: "blur(8px)" }}
-      animate={{ opacity: 1, y: 0, filter: "blur(0px)" }}
-      exit={{ opacity: 0, y: -12, filter: "blur(4px)" }}
-      transition={{ duration: 0.45, ease: EASE }}
+      initial={{ opacity: 0, y: 10 }}
+      animate={{ opacity: 1, y: 0 }}
+      exit={{ opacity: 0 }}
+      transition={{ type: "spring", bounce: 0, duration: 0.42 }}
       className={`group relative flex flex-col card-dark overflow-hidden ${
         isFeatured ? "md:col-span-2" : ""
       }`}
@@ -283,11 +281,7 @@ const Projects = () => {
       >
         {/* Header */}
         <motion.div variants={fadeUp} className="mb-8 sm:mb-12">
-          <span className="section-eyebrow">
-            <FolderOpen size={10} className="text-primary" />
-            Projects
-          </span>
-          <h2 className="section-title">What I've built.</h2>
+          <h2 className="section-title">Projects</h2>
           <div className="section-rule" />
         </motion.div>
 
@@ -299,7 +293,7 @@ const Projects = () => {
               <button
                 key={cat}
                 onClick={() => handleCategoryChange(cat)}
-                className={`px-4 py-2 rounded-full text-[11px] font-mono uppercase tracking-[0.12em] transition-all duration-250 ${
+                className={`min-h-11 rounded-full px-4 py-2 text-sm transition-colors ${
                   activeCategory === cat
                     ? "bg-primary text-primary-foreground shadow-[0_4px_16px_hsl(var(--primary)/0.35)]"
                     : "border border-border bg-card text-muted-foreground hover:text-foreground hover:border-primary/30"
@@ -325,7 +319,7 @@ const Projects = () => {
                   setVisibleCount(PAGE_SIZE);
                 }}
                 placeholder="Search by keyword, tool, or description..."
-                className="w-full pl-9 pr-8 py-2 text-xs font-mono rounded-full border border-border bg-card text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary/50 transition-colors"
+                className="min-h-11 w-full rounded-full border border-border bg-card py-2 pl-9 pr-12 text-base text-foreground placeholder:text-muted-foreground/60 focus:border-primary/50 focus:outline-none"
                 aria-label="Search projects"
               />
               {searchQuery && (

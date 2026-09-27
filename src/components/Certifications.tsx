@@ -1,13 +1,11 @@
 import { memo } from "react";
 import { motion, type Variants } from "framer-motion";
-import { FileCheck, ShieldCheck, Lock, ArrowUpRight, Award } from "lucide-react";
+import { FileCheck, ShieldCheck, Lock, ArrowUpRight } from "lucide-react";
 import { usePortfolio } from "../hooks/usePortfolio";
 
-const EASE: [number, number, number, number] = [0.32, 0.72, 0, 1];
-
 const fadeUp: Variants = {
-  hidden: { opacity: 0, y: 24, filter: "blur(6px)" },
-  show: { opacity: 1, y: 0, filter: "blur(0px)", transition: { duration: 0.65, ease: EASE } },
+  hidden: { opacity: 0, y: 10 },
+  show: { opacity: 1, y: 0, transition: { type: "spring", bounce: 0, duration: 0.42 } },
 };
 
 const container: Variants = {
@@ -29,11 +27,7 @@ const Certifications = () => {
       >
         {/* Header */}
         <motion.div variants={fadeUp} className="mb-14">
-          <span className="section-eyebrow">
-            <Award size={10} className="text-primary" />
-            Certifications
-          </span>
-          <h2 className="section-title">What I've earned.</h2>
+          <h2 className="section-title">Certifications</h2>
           <div className="section-rule" />
         </motion.div>
 

@@ -30,6 +30,18 @@
       "sourceType": "github",
       "skillPath": "skills/soft-skill/SKILL.md",
       "computedHash": "f730e4132775f13eea19e3dc39afc6bb453cfc0498872b127ad8f0d47cfd802d"
+    },
+    "archify": {
+      "source": "tt-a1i/archify",
+      "sourceType": "github",
+      "skillPath": "archify/SKILL.md",
+      "computedHash": "10094272d6d1b4ad0f2c2e0880cb646fe4991454a2dc3d854aecb27e7407ee1f"
+    },
+    "ux-psych-design": {
+      "source": "priyansupattanaik/ux-psych-design",
+      "sourceType": "github",
+      "skillPath": "SKILL.md",
+      "computedHash": "8e1c8512eb32b85f97063b764e6c8a77560833ca49cf847518bda2ea29b972ab"
     }
   }
 }

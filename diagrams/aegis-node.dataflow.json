@@ -1,0 +1,30 @@
+{
+  "schema_version": 1,
+  "diagram_type": "dataflow",
+  "meta": {
+    "title": "Aegis Node",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "viewBox": [1100, 760]
+  },
+  "stages": [
+    { "label": "Intercept" },
+    { "label": "Blocklist" },
+    { "label": "Heuristic" },
+    { "label": "Registry" },
+    { "label": "Execute" }
+  ],
+  "nodes": [
+    { "id": "shim", "type": "security", "label": "CLI Interception", "stage": 0, "row": 0, "width": 150, "height": 72 },
+    { "id": "blocklist", "type": "database", "label": "Microsecond Blocklist", "stage": 1, "row": 1, "width": 150, "height": 72 },
+    { "id": "typosquat", "type": "security", "label": "Typosquat Check", "stage": 2, "row": 0, "width": 180, "height": 72 },
+    { "id": "exists", "type": "external", "label": "Registry Existence Check", "stage": 3, "row": 1, "width": 176, "height": 72 },
+    { "id": "exec", "type": "backend", "label": "Execute or Diagnostic", "stage": 4, "row": 0, "width": 188, "height": 72 }
+  ],
+  "flows": [
+    { "from": "shim", "to": "blocklist", "label": "package specs", "route": "bottom-channel" },
+    { "from": "blocklist", "to": "typosquat", "label": "unchecked packages", "route": "bottom-channel" },
+    { "from": "typosquat", "to": "exists", "label": "candidate names", "route": "bottom-channel" },
+    { "from": "exists", "to": "exec", "label": "approved or blocked", "route": "bottom-channel" }
+  ]
+}

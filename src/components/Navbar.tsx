@@ -15,7 +15,7 @@ const Navbar = () => {
   const scrollTo = useScrollTo();
 
   const { scrollYProgress } = useScroll();
-  const scaleX = useSpring(scrollYProgress, { stiffness: 240, damping: 30, restDelta: 0.001 });
+  const scaleX = useSpring(scrollYProgress, { stiffness: 170, damping: 26, mass: 0.9, restDelta: 0.001 });
 
   useEffect(() => {
     const onScroll = throttle(() => {

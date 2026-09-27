@@ -63,15 +63,16 @@ const MobileBottomNav = () => {
       style={{ paddingBottom: "max(env(safe-area-inset-bottom, 0px), 4px)" }}
       aria-label="Mobile navigation"
     >
-      <div className="flex items-center justify-around px-2 h-14">
+      <div className="flex items-stretch justify-around px-1 h-16">
         {ITEMS.map(({ id, icon: Icon, label }) => {
           const isActive = activeId === id;
           return (
             <button
               key={id}
               onClick={() => { scrollTo(id); setActiveId(id); }}
-              className="flex flex-col items-center justify-center gap-0.5 flex-1 h-full relative group"
+              className="flex min-h-11 min-w-0 flex-1 flex-col items-center justify-center gap-0.5 relative"
               aria-label={label}
+              aria-current={isActive ? "true" : undefined}
             >
               {/* Active glow dot above icon */}
               <span
@@ -81,12 +82,13 @@ const MobileBottomNav = () => {
                 style={isActive ? { boxShadow: "0 0 8px hsl(var(--primary) / 0.8)" } : {}}
               />
               <Icon
-                className={`transition-colors duration-200 ${
-                  isActive ? "text-primary" : "text-muted-foreground group-hover:text-foreground"
-                }`}
-                size={20}
+                className={isActive ? "text-primary" : "text-muted-foreground"}
+                size={18}
                 strokeWidth={isActive ? 2 : 1.5}
               />
+              <span className={`max-w-full truncate px-0.5 text-[10px] leading-none ${isActive ? "text-primary" : "text-muted-foreground"}`}>
+                {label}
+              </span>
             </button>
           );
         })}

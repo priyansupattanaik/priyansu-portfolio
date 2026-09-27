@@ -414,7 +414,7 @@ const data = {
       category: "AI & Machine Learning",
       name: "AI-Powered Resume Scanner",
       description:
-        "Upload your resume to ResuScanner for a quick ATS score. Get insights on how well your resume stacks up and tips to make it shine, helping you stand out to recruiters.",
+        "Upload a resume for an ATS score and notes on how it reads.",
       image: "/project-image/resuscanner.png",
       liveUrl: "https://resuscanner.netlify.app",
       codeUrl: "https://github.com/priyansupattanaik/resuscanner.ai",
@@ -425,7 +425,7 @@ const data = {
       category: "AI & Machine Learning",
       name: "AI Chat Bot",
       description:
-        "Aura AI is a smart and friendly chatbot built with the Gemini API.",
+        "Chatbot built with the Gemini API.",
       image: "/project-image/auraai-project.jpeg",
       technologies: [
         "React",
@@ -439,7 +439,7 @@ const data = {
       category: "AI & Machine Learning",
       name: "AI Tool Box",
       description:
-        "Discover and explore the most powerful AI tools to enhance your workflow.",
+        "A catalog of AI tools.",
       image: "/project-image/aitoolbox-project.png",
       liveUrl: "https://aitoolsbox.netlify.app/",
       codeUrl: "https://github.com/priyansupattanaik/aitoolbox",
@@ -454,7 +454,7 @@ const data = {
       id: "project4",
       category: "Web Development",
       name: "Peer Drop",
-      description: "A futuristic, offline-first P2P file-sharing web app.",
+      description: "Offline-first peer-to-peer file sharing in the browser.",
       image: "/project-image/peerdrop-project.png",
       liveUrl: "https://peer-drop.netlify.app/",
       codeUrl: "https://github.com/priyansupattanaik/peerdrop",
@@ -465,7 +465,7 @@ const data = {
       category: "AI & Machine Learning",
       name: "Vitamin Deficiency Detection",
       description:
-        "Engineered a system to detect vitamin deficiencies using ML and image processing.",
+        "Detects vitamin deficiencies from images with machine learning.",
       image: "/project-image/vitamin-project.webp",
       technologies: ["Python", "OpenCV", "Deep Learning", "Machine Learning"],
     },
@@ -474,7 +474,7 @@ const data = {
       category: "Game Development",
       name: "Meteor Drift",
       description:
-        "Control a rocket with hand gestures to dodge meteors and navigate space. Experience intuitive, immersive gameplay and stunning visuals in this thrilling space adventure.",
+        "Hand-gesture game: steer a rocket and dodge meteors.",
       image: "/project-image/meteordrift-project.jpg",
       liveUrl: "https://meteordrift.netlify.app/",
       technologies: ["TypeScript", "OpenCV", "JavaScript"],
@@ -484,7 +484,7 @@ const data = {
       category: "Game Development",
       name: "Arcade Game",
       description:
-        "Dive into a fun, retro gaming experience with our Pong game, built using HTML, CSS, and JavaScript. It's a simple yet addictive way to relive the classic arcade action right in your browser.",
+        "Browser Pong game built with HTML, CSS, and JavaScript.",
       image: "/project-image/arcade-project.jpeg",
       liveUrl: "https://thepandorabox.netlify.app/",
       technologies: ["HTML", "CSS", "JavaScript"],
@@ -492,9 +492,8 @@ const data = {
     {
       id: "project8",
       category: "Frontend UI (Hackathon)",
-      name: "🎶 Vinyl Vibes - A Retro Music Player",
-      description:
-        "A vintage-themed interactive music player that fuses nostalgic vinyl vibes with modern functionality and smooth UX",
+      name: "Vinyl Vibes",
+      description: "Vintage-themed music player.",
       image: "/project-image/vintagevibes-project.png",
       liveUrl: "https://vintage-vibes.vercel.app/",
       technologies: ["Generative AI"],
@@ -502,9 +501,8 @@ const data = {
     {
       id: "project9",
       category: "Frontend UI (Hackathon)",
-      name: "🗞️ NeoPress – A Retro-Themed News Website",
-      description:
-        "NeoPress is a vintage-inspired, fully functional digital news platform designed with retro editorial flair. It features immersive UI/UX inspired by classic print newspapers and magazines. From textures to typography, every interaction and detail evokes nostalgia while delivering modern functionality.",
+      name: "NeoPress",
+      description: "News site with a retro print layout.",
       image: "/project-image/neopress-project.png",
       liveUrl: "https://neopress-gray.vercel.app/",
       technologies: ["Generative AI"],
@@ -512,9 +510,8 @@ const data = {
     {
       id: "project10",
       category: "Frontend UI (Hackathon)",
-      name: "🎮 RetroTasker — A Retro-Themed To-Do App",
-      description:
-        "Welcome to RetroTasker, a stylish and functional to-do list app . Inspired by the aesthetics of 1980s personal computing, this app blends nostalgic design with modern features like category grouping and drag-to-reorder tasks.",
+      name: "RetroTasker",
+      description: "To-do list with categories and drag-to-reorder.",
       image: "/project-image/retrotasker-project.png",
       liveUrl: "https://tasker-seven-jade.vercel.app/",
       technologies: ["Generative AI"],
