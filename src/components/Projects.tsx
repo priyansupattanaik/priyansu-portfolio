@@ -40,10 +40,12 @@ const ProjectCard = memo(
       animate={{ opacity: 1, y: 0 }}
       exit={{ opacity: 0 }}
       transition={{ type: "spring", bounce: 0, duration: 0.42 }}
-      className={`group relative flex flex-col card-dark overflow-hidden ${
+      className={`group relative flex flex-col card-dark overflow-hidden transition-all duration-300 hover:shadow-2xl hover:border-primary/45 hover:-translate-y-1 ${
         isFeatured ? "md:col-span-2" : ""
       }`}
     >
+      {/* 3D Specular Sheen line */}
+      <div className="absolute inset-x-0 top-0 h-[1px] bg-gradient-to-r from-transparent via-primary/40 to-transparent opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none z-10" />
       {/* Image with explicit aspect ratio & async decoding */}
       <div className={`relative overflow-hidden border-b border-border ${isFeatured ? "aspect-[16/7]" : "aspect-video"}`}>
         {project.image ? (

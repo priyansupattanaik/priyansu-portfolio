@@ -50,7 +50,7 @@ const Education = () => {
               <motion.div
                 key={edu.id}
                 variants={fadeUp}
-                className="group relative card-dark overflow-hidden p-6 sm:p-10"
+                className="group relative card-dark overflow-hidden p-6 sm:p-10 transition-all duration-300 shadow-xl hover:shadow-2xl hover:border-primary/40"
               >
                 {/* Gold left border */}
                 <div

@@ -112,6 +112,7 @@ export default defineConfig(({ mode }) => {
         ],
       },
       workbox: {
+        maximumFileSizeToCacheInBytes: 6 * 1024 * 1024,
         // Opening /resume/Priyansu.pdf is a navigation. Without this denylist
         // the service worker answers it with index.html, so the PDF never renders
         // on Vercel or Netlify after the worker installs.
@@ -156,6 +157,8 @@ export default defineConfig(({ mode }) => {
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),
+      "@designcodeio/threeui/style.css": path.resolve(__dirname, "./src/shaders/threeui.css"),
+      "@designcodeio/threeui": path.resolve(__dirname, "./src/shaders/index.ts"),
     },
   },
   esbuild: {
@@ -166,10 +169,13 @@ export default defineConfig(({ mode }) => {
     minify: "esbuild",
     cssMinify: true,
     sourcemap: false,
-    chunkSizeWarningLimit: 1000,
+    chunkSizeWarningLimit: 3000,
     rollupOptions: {
       output: {
         manualChunks(id) {
+          if (id.includes("3d-paper") || id.includes("/shaders/")) {
+            return "three-d-paper";
+          }
           if (id.includes("node_modules")) {
             if (id.includes("react-router-dom") || id.includes("react-dom") || id.includes("/react/")) {
               return "vendor-react";

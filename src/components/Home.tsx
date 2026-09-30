@@ -199,7 +199,7 @@ const Home = () => {
           </motion.p>
 
           {/* CTAs */}
-          <motion.div variants={itemVariants} className="mt-10 flex flex-col sm:flex-row gap-3 items-center">
+          <motion.div variants={itemVariants} className="mt-8 flex flex-col sm:flex-row gap-3 items-center">
             <a
               href="#projects"
               onClick={(e) => { e.preventDefault(); scrollTo("projects"); }}
