@@ -105,4 +105,21 @@ describe("ThreeDPaper Component", () => {
       "*"
     );
   });
+
+  it("injects imageUrl into srcdoc when variant is certificate", () => {
+    const { container } = render(
+      <ThreeDPaper
+        variant="certificate"
+        certificateData={{
+          id: "cert-015",
+          title: "Introduction to Generative AI",
+          issuer: "Google Cloud",
+          imageUrl: "/certifications/rendered/Gen_AI_Google_Cloud_2024.webp",
+        }}
+      />
+    );
+
+    const iframe = container.querySelector("iframe");
+    expect(iframe?.getAttribute("srcdoc")).toContain("/certifications/rendered/Gen_AI_Google_Cloud_2024.webp");
+  });
 });

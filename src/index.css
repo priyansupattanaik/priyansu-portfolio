@@ -287,28 +287,9 @@
   66%       { transform: translate(-20px, 15px) scale(0.97); opacity: 0.5; }
 }
 
-@keyframes fadeInUp {
-  from { opacity: 0; transform: translateY(20px); filter: blur(6px); }
-  to   { opacity: 1; transform: translateY(0);    filter: blur(0); }
-}
-
-@keyframes spin-slow {
-  from { transform: rotate(0deg); }
-  to   { transform: rotate(360deg); }
-}
-
 @keyframes progress {
   from { transform: scaleX(0); }
   to   { transform: scaleX(1); }
-}
-
-@keyframes accordion-down {
-  from { height: 0; }
-  to   { height: var(--radix-accordion-content-height); }
-}
-@keyframes accordion-up {
-  from { height: var(--radix-accordion-content-height); }
-  to   { height: 0; }
 }
 
 @media (prefers-reduced-motion: reduce) {

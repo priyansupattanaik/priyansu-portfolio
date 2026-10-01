@@ -45,17 +45,24 @@ body{
 
 </style>
 
-<div id="bg"><h1>PRECAT</h1></div>
+<div id="bg"><h1>AI &amp; ML</h1></div>
 
 <div id="dof"></div>
 <canvas id="gl"></canvas>
 <div id="grain"></div>
 <div id="grain2"></div>
 <div id="vig"></div>
-<div id="hint"><b>Drag</b> to turn it<span class="ptr"> &nbsp;·&nbsp; <b>Hover</b> to light it</span></div>
+<div id="hint"><b>Drag</b> to turn<span class="ptr"> &nbsp;·&nbsp; <b>Scroll on the sheet</b> to zoom</span></div>
 
 <script>
 window.__pendingCert = null;
+if (window.__INITIAL_CERT__ && window.__INITIAL_CERT__.title) {
+  try {
+    var initWm = (window.__INITIAL_CERT__.watermark || window.__INITIAL_CERT__.title.split(' ')[0] || 'AI & ML').toUpperCase();
+    var bgH1 = document.querySelector('#bg h1');
+    if (bgH1) bgH1.textContent = initWm;
+  } catch(e) {}
+}
 window.addEventListener('message', function(e){
   if(e.data && e.data.type === 'SET_CERTIFICATE'){
     if(window.__sheet && typeof window.__sheet.updateCert === 'function'){
@@ -273,7 +280,7 @@ function drawOld(ctx, certData){
   // Date and Credential ID
   const d = cert.date ? new Date(cert.date) : new Date();
   const dateFormatted = isNaN(d.getTime()) ? (cert.date || '2024') : d.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
-  const credCode = cert.credentialId || (cert.id ? ('REF · ' + cert.id.toUpperCase()) : 'VERIFIED CREDENTIAL');
+  const credCode = cert.credentialId || (cert.id ? ('REF · ' + cert.id.toUpperCase()) : 'CREDENTIAL');
   ctx.fillStyle=METADATA_INK; ctx.font='800 22px Inter, sans-serif';
   trackBounded(ctx, 'GIVEN THIS ' + dateFormatted.toUpperCase() + ' · ' + credCode, 600, 1146, 6.5, true, 960);
 
@@ -293,8 +300,8 @@ function drawOld(ctx, certData){
   ctx.font='700 70px "EB Garamond", Georgia, serif';
   mid(ctx,'✓',22,0);
   ctx.font='800 13px Inter, sans-serif'; ctx.fillStyle='#FFEBD6';
-  track(ctx,'AUTHENTIC',0,-38,3,true);
-  track(ctx,'VERIFIED',0,44,3,true);
+  track(ctx,'RECORD',0,-38,3,true);
+  track(ctx,'ON FILE',0,44,3,true);
   ctx.restore();
 
   // Countersignatures
@@ -325,6 +332,95 @@ function drawOld(ctx, certData){
 
 let certCanvas = null;
 let certTex = null;
+const imageCache = new Map();
+
+// Real scan size. The sheet uses the image's own aspect, not a fixed A4 page.
+let paperW = 2.30, paperH = 2.72;
+let SW = paperW, SH = paperH;
+let paperReady = false;
+let mesh = null;
+let halo = null;
+let group = null;
+let vw = 0, vh = 0;
+let baseScale = 1;
+let zoom = 1;
+
+function seedPaperSize(pxW, pxH){
+  if(!(pxW > 0) || !(pxH > 0)) return;
+  const aspect = pxW / pxH;
+  const longEdge = 2.72;
+  if(aspect >= 1){
+    paperW = longEdge;
+    paperH = longEdge / aspect;
+  } else {
+    paperH = longEdge;
+    paperW = longEdge * aspect;
+  }
+  SW = paperW;
+  SH = paperH;
+}
+
+function syncPaper(pxW, pxH){
+  seedPaperSize(pxW, pxH);
+  if(typeof uni !== 'undefined' && uni && uni.uSize) uni.uSize.value.set(SW, SH);
+  if(!paperReady) return;
+  if(mesh){
+    const next = new T.PlaneGeometry(SW, SH, 72, 80);
+    mesh.geometry.dispose();
+    mesh.geometry = next;
+  }
+  if(halo){
+    const nextH = new T.PlaneGeometry(SW * 1.55, SH * 1.45);
+    halo.geometry.dispose();
+    halo.geometry = nextH;
+  }
+  if(group && typeof resize === 'function') resize();
+}
+
+function uploadCertTexture(){
+  if(!certCanvas || typeof T === 'undefined') return;
+  if(certTex) certTex.dispose();
+  certTex = new T.CanvasTexture(certCanvas);
+  certTex.encoding = T.sRGBEncoding;
+  const maxAniso = (typeof renderer !== 'undefined' && renderer && renderer.capabilities && renderer.capabilities.getMaxAnisotropy)
+    ? renderer.capabilities.getMaxAnisotropy() : 8;
+  certTex.anisotropy = Math.min(maxAniso, 16);
+  certTex.generateMipmaps = false;
+  certTex.minFilter = T.LinearFilter;
+  certTex.magFilter = T.LinearFilter;
+  if(typeof mat !== 'undefined' && mat){
+    mat.map = certTex;
+    mat.needsUpdate = true;
+  }
+}
+
+function renderImageToCert(img) {
+  const nw = img.naturalWidth || img.width;
+  const nh = img.naturalHeight || img.height;
+  if(!(nw > 0) || !(nh > 0)) return;
+  const maxEdge = 3072;
+  const scale = Math.min(1, maxEdge / Math.max(nw, nh));
+  const w = Math.max(2, Math.round(nw * scale));
+  const h = Math.max(2, Math.round(nh * scale));
+  if(!certCanvas) certCanvas = document.createElement('canvas');
+  if(certCanvas.width !== w || certCanvas.height !== h){
+    certCanvas.width = w;
+    certCanvas.height = h;
+  }
+  const ctx = certCanvas.getContext('2d');
+  ctx.setTransform(1, 0, 0, 1, 0, 0);
+  ctx.imageSmoothingEnabled = scale < 0.999;
+  ctx.imageSmoothingQuality = 'high';
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, w, h);
+  ctx.drawImage(img, 0, 0, w, h);
+  // Rebuild the GPU texture after the canvas changes size, or the type stays soft.
+  if(certTex) uploadCertTexture();
+  syncPaper(nw, nh);
+  if(typeof renderer !== 'undefined' && renderer && typeof scene !== 'undefined' && typeof camera !== 'undefined'){
+    renderer.render(scene, camera);
+  }
+}
 
 function makeCertTexture(certData){
   const cert = certData || currentCert;
@@ -335,18 +431,52 @@ function makeCertTexture(certData){
   }
   const ctx = certCanvas.getContext('2d');
   ctx.clearRect(0,0,CW,CH);
-  ctx.save();
-  ctx.scale(CW/TW, CH/TH);          // author on the 1200x1656 grid, render bigger
-  rr(ctx,0,0,TW,TH,26); ctx.clip();
-  drawOld(ctx, cert);
-  ctx.restore();
+
+  // If cert has imageUrl, check cache or load it
+  if(cert && cert.imageUrl){
+    const cached = imageCache.get(cert.imageUrl);
+    if(cached && cached.complete && cached.naturalWidth > 0){
+      renderImageToCert(cached, cert);
+    } else {
+      // Draw crisp fallback while loading
+      ctx.save();
+      ctx.scale(CW/TW, CH/TH);
+      rr(ctx,0,0,TW,TH,26); ctx.clip();
+      drawOld(ctx, cert);
+      ctx.restore();
+
+      const img = new Image();
+      img.crossOrigin = 'anonymous';
+      img.onload = () => {
+        imageCache.set(cert.imageUrl, img);
+        if(currentCert && currentCert.imageUrl === cert.imageUrl){
+          renderImageToCert(img, cert);
+          if(certTex) certTex.needsUpdate = true;
+          if(mat) mat.needsUpdate = true;
+          renderer.render(scene, camera);
+        }
+      };
+      img.onerror = () => {
+        console.warn('Could not load certificate image: ' + cert.imageUrl);
+      };
+      img.src = cert.imageUrl;
+    }
+  } else {
+    // Canvas procedural vector certificate
+    ctx.save();
+    ctx.scale(CW/TW, CH/TH);          // author on the 1200x1656 grid, render bigger
+    rr(ctx,0,0,TW,TH,26); ctx.clip();
+    drawOld(ctx, cert);
+    ctx.restore();
+  }
+
   if(!certTex){
     certTex = new T.CanvasTexture(certCanvas);
     certTex.encoding = T.sRGBEncoding;
     certTex.anisotropy = Math.min(renderer?.capabilities?.getMaxAnisotropy?.() || 8, 16);
-    certTex.minFilter = T.LinearMipmapLinearFilter;
+    certTex.minFilter = T.LinearFilter;
     certTex.magFilter = T.LinearFilter;
-    certTex.generateMipmaps = true;
+    certTex.generateMipmaps = false;
   }
   certTex.needsUpdate = true;
   return certTex;
@@ -404,20 +534,20 @@ const pmrem = new T.PMREMGenerator(renderer);
 pmrem.compileEquirectangularShader();
 scene.environment = pmrem.fromEquirectangular(envTexture()).texture;
 
-const key  = new T.DirectionalLight(0xfffaea, 1.10); key.position.set(-2.5,2.4,2.8);
-const fill = new T.DirectionalLight(0xbad2ff, 0.35); fill.position.set(2.8,-1.2,2.5);
-const rim  = new T.DirectionalLight(0xffe8c8, 0.20); rim.position.set(0,1.8,-2.2);
-scene.add(key,fill,rim,new T.AmbientLight(0xffffff,0.60));
+const key  = new T.DirectionalLight(0xffffff, 0.22); key.position.set(-2.2,2.2,3.2);
+const fill = new T.DirectionalLight(0xffffff, 0.16); fill.position.set(2.4,-0.6,2.8);
+const rim  = new T.DirectionalLight(0xfff6ea, 0.08); rim.position.set(0,1.4,-2.2);
+scene.add(key,fill,rim,new T.AmbientLight(0xffffff,0.92));
 
 const touchLight = new T.PointLight(0xfff0d0, 0, 8.5, 1.35);
 touchLight.position.set(0,0,1.8); scene.add(touchLight);
 
 /* ---- geometry + the bend ------------------------------------------- */
-const SW = 2.30, SH = 2.72;
-const geo = new T.PlaneGeometry(SW,SH,72,96);
+seedPaperSize(currentCert && currentCert.imageWidth, currentCert && currentCert.imageHeight);
+const geo = new T.PlaneGeometry(SW,SH,72,80);
 
 const uni = {
-  uTime:{value:0}, uAmp:{value:1.18}, uFreq:{value:4.70}, uTwist:{value:1.30},
+  uTime:{value:0}, uAmp:{value:0.38}, uFreq:{value:3.10}, uTwist:{value:0.72},
   uSize:{value:new T.Vector2(SW,SH)}, uFlutter:{value:0}, uPhase:{value:0},
   uRim:{value:0.0}, uRimA:{value:0.0}, uSpecA:{value:0.0},
   uRimCol:{value:new T.Color(0xffe8c8)}
@@ -487,9 +617,9 @@ void sheetPoint(vec2 q, out vec3 P, out vec3 NN){
 const tex = makeCertTexture();
 const mat = new T.MeshPhysicalMaterial({
   map: tex, color: new T.Color(0xffffff), side: T.DoubleSide, metalness: 0.0,
-  roughness: 0.94, clearcoat: 0.0, clearcoatRoughness: 0.6,
+  roughness: 1.0, clearcoat: 0.0, clearcoatRoughness: 1.0,
   sheen: 0.0, sheenRoughness: 1.0, sheenColor: new T.Color(0xffffff),
-  envMapIntensity: 0.03, specularIntensity: 0.06,
+  envMapIntensity: 0.0, specularIntensity: 0.0,
   transparent: true, alphaTest: 0.02, opacity: 1
 });
 mat.onBeforeCompile = (sh)=>{
@@ -511,17 +641,12 @@ mat.onBeforeCompile = (sh)=>{
     .replace('#include <alphatest_fragment>',
       '#ifdef USE_ALPHATEST\nif ( diffuseColor.a / max(opacity,1e-4) < alphaTest ) discard;\n#endif')
     .replace('#include <output_fragment>', `
-      float fres = pow(1.0 - clamp(abs(dot(geometry.normal, geometry.viewDir)),0.0,1.0), 3.2);
-      outgoingLight += fres * uRim * uRimCol;
-      float baseA = diffuseColor.a / max(opacity, 1e-4);
-      float outA  = clamp(baseA + fres*uRimA
-                        + uSpecA*dot(outgoingLight, vec3(0.3333)), 0.0, 1.0) * opacity;
-      gl_FragColor = vec4( outgoingLight, outA );
+      gl_FragColor = vec4(diffuseColor.rgb, 1.0);
     `);
 };
 
-const mesh  = new T.Mesh(geo, mat);
-const group = new T.Group(); group.add(mesh); scene.add(group);
+mesh = new T.Mesh(geo, mat);
+group = new T.Group(); group.add(mesh); scene.add(group);
 
 // a faint dark cloud so the sheet sits in front of the wordmark
 const haloTex = (()=>{
@@ -533,9 +658,16 @@ const haloTex = (()=>{
   x.fillStyle=g; x.fillRect(0,0,s,s);
   const t=new T.CanvasTexture(c); t.encoding=T.sRGBEncoding; return t;
 })();
-const halo = new T.Mesh(new T.PlaneGeometry(3.9,4.9),
+halo = new T.Mesh(new T.PlaneGeometry(SW * 1.55, SH * 1.45),
   new T.MeshBasicMaterial({map:haloTex, transparent:true, depthWrite:false, opacity:0.55}));
 halo.position.z = -0.62; group.add(halo);
+paperReady = true;
+if(currentCert && currentCert.imageUrl && imageCache.get(currentCert.imageUrl)){
+  const loaded = imageCache.get(currentCert.imageUrl);
+  if(loaded && loaded.naturalWidth) syncPaper(loaded.naturalWidth, loaded.naturalHeight);
+} else if(currentCert && currentCert.imageWidth && currentCert.imageHeight){
+  syncPaper(currentCert.imageWidth, currentCert.imageHeight);
+}
 
 /* ======================================================================
    4. POINTER — drag to turn, hover to light
@@ -591,9 +723,39 @@ function inQuad(px,py){
 }
 function useHint(){ hintUsed=true; hintEl.style.opacity='0'; }
 
+function wheelPixels(e){
+  if(e.deltaMode === 1) return e.deltaY * 16;
+  if(e.deltaMode === 2) return e.deltaY * window.innerHeight;
+  return e.deltaY;
+}
+
+window.addEventListener('wheel', (e)=>{
+  const onSheet = inQuad(e.clientX, e.clientY);
+  if(!onSheet){
+    if(window.parent && window.parent !== window){
+      window.parent.scrollBy(0, wheelPixels(e));
+    }
+    return;
+  }
+  e.preventDefault();
+  zoom = clamp(zoom * Math.exp(-wheelPixels(e) * 0.0016), 1, 2.8);
+}, {passive:false});
+
 window.addEventListener('pointermove', e=>{
   mouse.tx = (e.clientX/window.innerWidth  - 0.5)*2;
   mouse.ty = (e.clientY/window.innerHeight - 0.5)*2;
+  if(activePointers.has(e.pointerId)){
+    const p = activePointers.get(e.pointerId);
+    p.x = e.clientX;
+    p.y = e.clientY;
+  }
+  if(pinching){
+    const span = pointerSpan();
+    if(pinchStart > 8 && span > 0){
+      zoom = clamp(zoomAtPinch * (span / pinchStart), 1, 2.8);
+    }
+    return;
+  }
   if(dragging){
     const dx=e.clientX-lastPX, dy=e.clientY-lastPY;
     lastPX=e.clientX; lastPY=e.clientY; moved+=Math.abs(dx)+Math.abs(dy);
@@ -606,33 +768,59 @@ window.addEventListener('pointermove', e=>{
   hoverTarget = overSheet ? 1 : 0;
 }, {passive:true});
 
+const activePointers = new Map();
+let pinching = false;
+let pinchStart = 0;
+let zoomAtPinch = 1;
+
+function pointerSpan(){
+  const pts = [...activePointers.values()];
+  if(pts.length < 2) return 0;
+  return Math.hypot(pts[0].x - pts[1].x, pts[0].y - pts[1].y);
+}
+
 window.addEventListener('pointerdown', e=>{
-  if(inQuad(e.clientX,e.clientY)){
+  const onSheet = inQuad(e.clientX, e.clientY);
+  activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY, onSheet });
+  if(activePointers.size >= 2 && [...activePointers.values()].every((p)=>p.onSheet)){
+    pinching = true;
+    dragging = false;
+    pinchStart = pointerSpan();
+    zoomAtPinch = zoom;
+    return;
+  }
+  if(onSheet){
     dragging=true; moved=0; lastPX=e.clientX; lastPY=e.clientY;
     velYaw=velPitch=0; prevYaw=dragYaw; prevPitch=dragPitch;
   }
 });
-window.addEventListener('pointerup', ()=>{
+window.addEventListener('pointerup', (e)=>{
+  activePointers.delete(e.pointerId);
+  if(activePointers.size < 2) pinching = false;
   if(dragging){ dragging=false; release=0.6; }
+});
+window.addEventListener('pointercancel', (e)=>{
+  activePointers.delete(e.pointerId);
+  pinching = false;
+  dragging = false;
 });
 window.addEventListener('pointerleave', ()=>{ hoverTarget=0; });
 
 /* ======================================================================
    5. RESIZE
    ====================================================================== */
-let vw=0, vh=0;
 function resize(){
   vw = window.innerWidth; vh = window.innerHeight;
-  if(!vw || !vh || vw <= 0 || vh <= 0) return;
+  if(!vw || !vh || vw <= 0 || vh <= 0 || !renderer || !camera || !group) return;
   renderer.setPixelRatio(Math.min(window.devicePixelRatio||1, 2));
   renderer.setSize(vw,vh,false);
   camera.aspect = vw/vh; camera.updateProjectionMatrix();
   const visH = 2*camera.position.z*Math.tan(T.MathUtils.degToRad(camera.fov)/2);
   const visW = visH*camera.aspect;
-  // Ensure the certificate paper is prominently framed and clearly visible
-  const scaleH = (visH * 0.88) / SH;
+  const scaleH = (visH * 0.86) / SH;
   const scaleW = (visW * 0.90) / SW;
-  group.scale.setScalar(Math.min(scaleH, scaleW));
+  baseScale = Math.min(scaleH, scaleW);
+  group.scale.setScalar(baseScale * zoom);
 }
 window.addEventListener('resize', resize);
 if(typeof ResizeObserver !== 'undefined'){
@@ -692,6 +880,9 @@ function frame(){
   group.rotation.z = Math.sin(t*0.27)*0.018*idle;
   group.position.y = Math.sin(t*0.36)*0.06*idle;
   group.position.x = Math.sin(t*0.21)*0.05*idle + mouse.x*0.10;
+  const zoomed = baseScale * zoom;
+  const scaleNow = group.scale.x || zoomed;
+  group.scale.setScalar(scaleNow + (zoomed - scaleNow) * Math.min(1, dt * 12));
   group.updateMatrixWorld();
 
   hover += (hoverTarget - hover) * Math.min(1, dt*4.5);

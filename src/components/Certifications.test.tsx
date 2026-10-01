@@ -33,28 +33,20 @@ vi.mock("@designcodeio/threeui", () => ({
 }));
 
 describe("Certifications Component", () => {
-  it("renders certifications section with featured stage and grid cards", () => {
+  it("renders the floating certificate stage without the card grid", () => {
     render(<Certifications />);
 
     expect(screen.getByRole("heading", { name: "Certifications", level: 2 })).toBeDefined();
-    expect(screen.getByText(/Featured 3D Credential/i)).toBeDefined();
+    expect(screen.queryByText(/real proportions/i)).toBeNull();
+    expect(screen.queryByText(/floating in the paper view/i)).toBeNull();
+    expect(screen.queryByText(/Floating certificate/i)).toBeNull();
+    expect(screen.queryByText(/All Credentials/i)).toBeNull();
+    expect(screen.queryByText(/View PDF/i)).toBeNull();
+    expect(screen.queryByText(/^Verified$/i)).toBeNull();
 
-    // Check that certificates from defaultData are rendered in the grid
     const firstCert = defaultData.certifications[0];
     expect(screen.getAllByText(firstCert.title).length).toBeGreaterThanOrEqual(1);
-  });
-
-  it("opens CertificateModal when a certificate card is clicked", () => {
-    render(<Certifications />);
-
-    // Click on the first certificate card
-    const firstCert = defaultData.certifications[0];
-    const card = screen.getByLabelText(`Inspect ${firstCert.title} in 3D modal`);
-    fireEvent.click(card);
-
-    // Modal dialog should now be present in the document
-    expect(screen.getByRole("dialog")).toBeDefined();
-    expect(screen.getByLabelText(/Close certificate modal/i)).toBeDefined();
+    expect(screen.queryByRole("dialog")).toBeNull();
   });
 
   it("switches featured certificate on the stage via prev/next buttons", () => {

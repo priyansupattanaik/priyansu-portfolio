@@ -30,7 +30,7 @@ const MarqueeRow = memo(function MarqueeRow({
   const tripled = [...skills, ...skills, ...skills];
 
   return (
-    <div className="marquee-wrapper overflow-hidden marquee-fade">
+    <div className="marquee-wrapper w-full min-w-0 overflow-hidden marquee-fade">
       <div
         className={`marquee-track ${reverse ? "marquee-track-reverse" : ""}`}
         style={{ "--marquee-duration": `${duration}s` } as React.CSSProperties}
@@ -67,12 +67,13 @@ const Skills = () => {
   if (!data) return null;
 
   return (
-    <section id="skills" className="section-pad">
+    <section id="skills" className="section-pad w-full min-w-0">
       <motion.div
         variants={container}
         initial="hidden"
         whileInView="show"
         viewport={{ once: true, margin: "-80px" }}
+        className="w-full min-w-0"
       >
         {/* Header */}
         <motion.div variants={fadeUp} className="mb-14">
@@ -121,7 +122,7 @@ const Skills = () => {
             </a>
           </div>
 
-          <div className="w-full flex justify-center overflow-x-auto no-scrollbar py-2">
+          <div className="w-full min-w-0 py-2">
             <Suspense
               fallback={
                 <div className="w-full max-w-4xl p-6 rounded-[24px] border border-border bg-card space-y-4">
@@ -133,7 +134,7 @@ const Skills = () => {
               <GitHubActivity
                 username="priyansupattanaik"
                 showMonths={true}
-                className="w-full max-w-4xl"
+                className="w-full max-w-full sm:max-w-4xl"
               />
             </Suspense>
           </div>

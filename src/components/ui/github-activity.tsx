@@ -1,5 +1,3 @@
-"use client";
-
 import * as React from "react";
 import { createPortal } from "react-dom";
 import {
@@ -7,7 +5,7 @@ import {
   motion,
   useReducedMotion,
   type Transition,
-} from "motion/react";
+} from "framer-motion";
 import { cn } from "@/lib/utils";
 
 export type ContributionLevel = 0 | 1 | 2 | 3 | 4;
@@ -31,10 +29,7 @@ const DEFAULT_LABEL = "Top contributions in:";
 const DEFAULT_MONTHS = 12;
 const WEEKS_PER_MONTH = 365.25 / 12 / 7;
 const STACK_LIMIT = 3;
-const MIN_CARD_WIDTH = 320;
 const MIN_LABEL_WEEKS = 3;
-// the p-4 on the card, both sides; the width math below has to add it back
-const CARD_PADDING = 32;
 
 const gapFor = (cellSize: number) => Math.max(2, Math.round(cellSize / 4));
 // never zero: weeks.slice(-0) would hand back the whole history instead of nothing
@@ -251,26 +246,57 @@ function toWeeks(contributions: Contribution[]) {
   return weeks;
 }
 
-function useFittedColumns(cellSize: number, gap: number) {
+function gridWidth(cellSize: number, weeks: number) {
+  const gap = gapFor(cellSize);
+  return weeks * (cellSize + gap) - gap;
+}
+
+const MIN_READABLE_CELL = 10;
+
+/** Largest cell, at most `preferred`, that keeps every week inside `width`. */
+export function cellSizeThatFits(width: number, weeks: number, preferred: number) {
+  if (weeks < 1 || width <= 0) return preferred;
+  if (gridWidth(preferred, weeks) <= width) return preferred;
+
+  let low = 3;
+  let high = preferred - 1;
+  let best = 3;
+  while (low <= high) {
+    const mid = Math.floor((low + high) / 2);
+    if (gridWidth(mid, weeks) <= width) {
+      best = mid;
+      low = mid + 1;
+    } else {
+      high = mid - 1;
+    }
+  }
+  return best;
+}
+
+/** Readable squares for the whole year. Scroll sideways when shrinking would hide the streak. */
+export function contributionCellLayout(width: number, weeks: number, preferred: number) {
+  if (width <= 0) return { cellSize: preferred, scroll: false };
+  const fitted = cellSizeThatFits(width, weeks, preferred);
+  if (fitted < MIN_READABLE_CELL) return { cellSize: preferred, scroll: true };
+  return { cellSize: fitted, scroll: false };
+}
+
+function useContainerWidth() {
   const ref = React.useRef<HTMLDivElement>(null);
-  const [columns, setColumns] = React.useState<number>();
+  const [width, setWidth] = React.useState(0);
 
   useIsoLayoutEffect(() => {
     const el = ref.current;
     if (!el) return;
 
-    const measure = () =>
-      setColumns(
-        Math.max(1, Math.floor((el.clientWidth + gap) / (cellSize + gap))),
-      );
-
+    const measure = () => setWidth(el.clientWidth);
     measure();
     const observer = new ResizeObserver(measure);
     observer.observe(el);
     return () => observer.disconnect();
-  }, [cellSize, gap]);
+  }, []);
 
-  return [ref, columns] as const;
+  return [ref, width] as const;
 }
 
 const Tooltip = ({
@@ -331,13 +357,23 @@ const ContributionGrid = ({
   reduceMotion: boolean | null;
 }) => {
   const weeks = React.useMemo(() => toWeeks(contributions), [contributions]);
-  const gap = gapFor(cellSize);
-  const [ref, columns] = useFittedColumns(cellSize, gap);
+  const [ref, containerWidth] = useContainerWidth();
   const [hovered, setHovered] = React.useState<HoveredDay>();
 
   const cap = Math.min(weeks.length, weeksFor(months));
-  const visible = weeks.slice(-Math.min(cap, columns ?? cap));
+  const visible = weeks.slice(-cap);
+  const layout = contributionCellLayout(containerWidth, visible.length, cellSize);
+  const fittedCell = layout.cellSize;
+  const gap = gapFor(fittedCell);
+  const showMonthLabels = showMonths && fittedCell >= 8;
   const sweepEnd = (visible.length - 1) * COLUMN_STAGGER + CELL_FADE.duration;
+  const scrollerRef = React.useRef<HTMLDivElement>(null);
+
+  useIsoLayoutEffect(() => {
+    const el = scrollerRef.current;
+    if (!el || !layout.scroll) return;
+    el.scrollLeft = el.scrollWidth;
+  }, [layout.scroll, visible.length, fittedCell, containerWidth]);
 
   const hover = (day: Contribution) => (event: React.PointerEvent) => {
     const cell = event.currentTarget.getBoundingClientRect();
@@ -350,11 +386,16 @@ const ContributionGrid = ({
       data-slot="github-activity-grid"
       role="img"
       aria-label={label}
-      className="relative"
+      className="relative w-full min-w-0"
     >
-      {showMonths && (
+      <div
+        ref={scrollerRef}
+        className="w-full min-w-0 overflow-x-auto overscroll-x-contain pb-3"
+      >
+      <div className={layout.scroll ? "w-max" : "w-full"}>
+      {showMonthLabels && (
         <motion.div
-          className="flex justify-center"
+          className={layout.scroll ? "flex" : "flex justify-center"}
           style={{ gap, marginBottom: gap }}
           initial={
             reduceMotion
@@ -371,7 +412,7 @@ const ContributionGrid = ({
             <div
               key={index}
               className="relative h-3 shrink-0"
-              style={{ width: cellSize }}
+              style={{ width: fittedCell }}
             >
               {month && (
                 <span className="absolute left-0 top-0 text-[10px] leading-none text-foreground/40">
@@ -384,7 +425,7 @@ const ContributionGrid = ({
       )}
 
       <div
-        className="flex justify-center overflow-hidden"
+        className={layout.scroll ? "flex" : "flex w-full min-w-0 justify-center"}
         style={{ gap }}
         onPointerLeave={() => setHovered(undefined)}
       >
@@ -395,7 +436,7 @@ const ContributionGrid = ({
                 key={day.date}
                 onPointerEnter={hover(day)}
                 className="shrink-0 rounded-[3px] bg-foreground/[0.08]"
-                style={{ width: cellSize, height: cellSize }}
+                style={{ width: fittedCell, height: fittedCell }}
                 initial={reduceMotion ? false : { opacity: 0, scale: 0.4 }}
                 animate={{ opacity: 1, scale: 1 }}
                 transition={{
@@ -411,6 +452,8 @@ const ContributionGrid = ({
             ))}
           </div>
         ))}
+      </div>
+      </div>
       </div>
 
       <AnimatePresence>
@@ -583,25 +626,15 @@ const GitHubActivity = ({
   const displayYear = year ?? (Number.isFinite(parsedYear) ? parsedYear : null);
   const heading = `${total} contributions${displayYear ? ` in ${displayYear}` : ""}`;
 
-  const gap = gapFor(cellSize);
-  const columns = Math.min(
-    Math.ceil(contributions.length / 7),
-    weeksFor(months),
-  );
-  const width = Math.max(
-    MIN_CARD_WIDTH,
-    columns * (cellSize + gap) - gap + CARD_PADDING,
-  );
-
   return (
     <div
       data-slot="github-activity"
       className={cn(
-        "relative max-w-full overflow-hidden rounded-[24px] border border-border bg-card p-4 sm:p-5 text-foreground",
+        "relative w-full min-w-0 max-w-full overflow-hidden rounded-[24px] border border-border bg-card p-4 sm:p-5 text-foreground",
         repos.length > 0 && "pb-[76px]",
         className,
       )}
-      style={{ width, ...style }}
+      style={style}
       {...props}
     >
       {error && !contributionsProp.length ? (

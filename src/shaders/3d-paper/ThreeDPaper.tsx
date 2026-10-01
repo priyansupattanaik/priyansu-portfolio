@@ -1,11 +1,8 @@
 import { useEffect, useRef, useState, useMemo, type CSSProperties } from "react";
 
-import threeDPaperSource from "./sources/3d-paper.html?raw";
 import certificateSource from "./sources/3d-paper-certificate.html?raw";
-import japaneseSource from "./sources/3d-paper-japanese.html?raw";
-import siteOfTheYearSource from "./sources/3d-paper-site-of-the-year.html?raw";
 
-export type ThreeDPaperVariant = "original" | "site-of-the-year" | "japanese" | "certificate";
+export type ThreeDPaperVariant = "certificate";
 
 export type CertificateData = {
   id?: string;
@@ -17,6 +14,10 @@ export type CertificateData = {
   credentialId?: string;
   watermark?: string;
   category?: string;
+  imageUrl?: string;
+  imageWidth?: number;
+  imageHeight?: number;
+  pdfUrl?: string;
 };
 
 export type ThreeDPaperProps = {
@@ -27,24 +28,10 @@ export type ThreeDPaperProps = {
   onReady?: () => void;
 };
 
-const sources: Record<ThreeDPaperVariant, string> = {
-  original: threeDPaperSource,
-  "site-of-the-year": siteOfTheYearSource,
-  japanese: japaneseSource,
-  certificate: certificateSource,
-};
-
-const titles: Record<ThreeDPaperVariant, string> = {
-  original: "3D Paper",
-  "site-of-the-year": "3D Paper — Site of the Year",
-  japanese: "3D Paper — 認定証",
-  certificate: "3D Paper — Certificate",
-};
-
 export function ThreeDPaper({
   className = "",
   style,
-  variant = "original",
+  variant = "certificate",
   certificateData,
   onReady,
 }: ThreeDPaperProps) {
@@ -90,7 +77,7 @@ export function ThreeDPaper({
   }, [certificateData, variant]);
 
   const srcDocContent = useMemo(() => {
-    let source = sources[variant];
+    let source = certificateSource;
     const initialData = certificateData || latestCertRef.current;
     if (variant === "certificate" && initialData) {
       const injection = `<script>window.__INITIAL_CERT__ = ${JSON.stringify(initialData)};</script>`;
@@ -117,7 +104,7 @@ export function ThreeDPaper({
       {hasMounted ? (
         <iframe
           ref={iframeRef}
-          title={titles[variant]}
+          title="3D Paper — Certificate"
           srcDoc={srcDocContent}
           sandbox="allow-scripts allow-same-origin"
           loading="eager"

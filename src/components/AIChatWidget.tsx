@@ -7,19 +7,17 @@ import {
   Bot,
   User,
   ExternalLink,
-  Terminal,
   Loader2,
   Minimize2,
 } from "lucide-react";
-import { LeaAgent, type AgentAction, type ToolExecutionRecord } from "../utils/lea-agent";
+import { answerPortfolioQuestion, type AssistantAction } from "../utils/portfolio-answers";
 import { toast } from "sonner";
 
 interface ChatMessage {
   id: string;
   role: "user" | "assistant";
   content: string;
-  actions?: AgentAction[];
-  toolCalls?: ToolExecutionRecord[];
+  actions?: AssistantAction[];
   timestamp: Date;
 }
 
@@ -33,7 +31,7 @@ const INITIAL_MESSAGE: ChatMessage = {
   id: "init-1",
   role: "assistant",
   content:
-    "Hello! I'm **Lea**, Priyansu Pattanaik's autonomous AI assistant. I can explain his project architectures, detail his RAG & multi-agent systems, or navigate his portfolio for you. How can I assist you today?",
+    "Ask about Priyansu Pattanaik's projects, experience, or resume.",
   timestamp: new Date(),
   actions: [
     { label: "🚀 Career Copilot specs", type: "link", payload: "https://careercopilotai.vercel.app/" },
@@ -73,7 +71,7 @@ const AIChatWidget = () => {
   }, [isOpen]);
 
   // Execute an agent action button
-  const handleActionClick = useCallback((action: AgentAction) => {
+  const handleActionClick = useCallback((action: AssistantAction) => {
     if (action.type === "navigate" && action.payload) {
       const el = document.getElementById(action.payload);
       if (el) {
@@ -98,8 +96,6 @@ const AIChatWidget = () => {
         root.classList.remove("dark");
       }
       toast.success(`Theme switched to ${action.payload}`);
-    } else if (action.type === "palette" && action.payload) {
-      toast.success(`Palette preference: ${action.payload}`);
     }
   }, []);
 
@@ -129,8 +125,7 @@ const AIChatWidget = () => {
 
       let apiResponse: {
         choices?: Array<{ message?: { content?: string } }>;
-        tool_calls?: ToolExecutionRecord[];
-        actions?: AgentAction[];
+        actions?: AssistantAction[];
       } | null = null;
 
       // Try endpoints: /.netlify/functions/chat then /api/chat
@@ -165,31 +160,23 @@ const AIChatWidget = () => {
           id: `asst-${Date.now()}`,
           role: "assistant",
           content: apiResponse.choices[0].message.content,
-          toolCalls: apiResponse.tool_calls || [],
           actions: apiResponse.actions || [],
           timestamp: new Date(),
         };
         setMessages((prev) => [...prev, assistantMsg]);
       } else {
-        // Seamless fallback to client LeaAgent
-        const clientResult = LeaAgent.processQuery(
-          textToSend,
-          messages.map((m) => ({ role: m.role, content: m.content }))
-        );
-
+        const clientResult = answerPortfolioQuestion(textToSend);
         const assistantMsg: ChatMessage = {
           id: `asst-${Date.now()}`,
           role: "assistant",
           content: clientResult.content,
-          toolCalls: clientResult.toolCalls || [],
           actions: clientResult.actions || [],
           timestamp: new Date(),
         };
         setMessages((prev) => [...prev, assistantMsg]);
       }
     } catch {
-      // Last-resort offline fallback
-      const fallbackResult = LeaAgent.processQuery(textToSend);
+      const fallbackResult = answerPortfolioQuestion(textToSend);
       const assistantMsg: ChatMessage = {
         id: `asst-${Date.now()}`,
         role: "assistant",
@@ -276,18 +263,15 @@ const AIChatWidget = () => {
           whileHover={{ scale: 1.05 }}
           whileTap={{ scale: 0.95 }}
           className="group relative flex items-center gap-2 px-3.5 py-2.5 rounded-full backdrop-blur-xl bg-card/90 border border-primary/30 shadow-[0_8px_32px_rgba(0,0,0,0.5)] hover:border-primary/60 hover:shadow-[0_8px_32px_hsl(var(--primary)/0.25)] transition-all duration-300"
-          aria-label={isOpen ? "Close Lea AI Assistant" : "Open Lea AI Assistant"}
+          aria-label={isOpen ? "Close portfolio assistant" : "Open portfolio assistant"}
           aria-expanded={isOpen}
         >
           {/* Pulsing indicator orb */}
-          <span className="relative flex h-2.5 w-2.5">
-            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary opacity-75" />
-            <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-primary" />
-          </span>
+          <span className="relative flex h-2.5 w-2.5 rounded-full bg-primary" />
 
           <span className="flex items-center gap-1.5 text-xs font-mono font-medium text-foreground tracking-wide">
             <Sparkles size={13} className="text-primary group-hover:rotate-12 transition-transform duration-300" />
-            <span>Lea AI</span>
+            <span>Ask</span>
           </span>
         </motion.button>
       </div>
@@ -302,7 +286,7 @@ const AIChatWidget = () => {
             transition={{ duration: 0.25, ease: [0.32, 0.72, 0, 1] }}
             className="fixed z-[70] right-[max(1rem,env(safe-area-inset-right))] bottom-[calc(7.5rem+env(safe-area-inset-bottom))] lg:bottom-[max(4.5rem,env(safe-area-inset-bottom))] w-[calc(100vw-2rem)] sm:w-[410px] h-[540px] max-h-[75vh] flex flex-col rounded-3xl backdrop-blur-2xl bg-black/90 border border-primary/25 shadow-2xl shadow-black/80 overflow-hidden"
             role="dialog"
-            aria-label="Lea AI Assistant"
+            aria-label="Portfolio assistant"
           >
             {/* Header: Obsidian Double-Bezel Architecture */}
             <div className="flex items-center justify-between px-4 py-3.5 border-b border-primary/15 bg-card/40 backdrop-blur-md">
@@ -314,16 +298,9 @@ const AIChatWidget = () => {
                 <div>
                   <div className="flex items-center gap-1.5">
                     <h3 className="text-xs font-display font-bold text-foreground tracking-tight">
-                      Lea AI Assistant
+                      Portfolio assistant
                     </h3>
-                    <span className="text-[9px] font-mono px-1.5 py-0.2 rounded bg-primary/20 text-primary uppercase tracking-widest border border-primary/30">
-                      NIM
-                    </span>
                   </div>
-                  <p className="text-[10px] font-mono text-muted-foreground/80 flex items-center gap-1">
-                    <span className="h-1 w-1 rounded-full bg-emerald-400" />
-                    <span>Llama 3.2 · Autonomous Agent</span>
-                  </p>
                 </div>
               </div>
 
@@ -366,7 +343,7 @@ const AIChatWidget = () => {
                     ) : (
                       <>
                         <Bot size={10} className="text-primary" />
-                        <span className="text-primary">Lea</span>
+                        <span className="text-primary">Assistant</span>
                       </>
                     )}
                   </div>
@@ -381,21 +358,6 @@ const AIChatWidget = () => {
                   >
                     {renderMessageContent(msg.content)}
                   </div>
-
-                  {/* Tool Call Badges (if any) */}
-                  {msg.toolCalls && msg.toolCalls.length > 0 && (
-                    <div className="mt-1.5 flex flex-wrap gap-1">
-                      {msg.toolCalls.map((tool, idx) => (
-                        <span
-                          key={idx}
-                          className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[9px] font-mono bg-white/5 border border-white/10 text-muted-foreground"
-                        >
-                          <Terminal size={9} className="text-primary" />
-                          <span>tool: {tool.tool}</span>
-                        </span>
-                      ))}
-                    </div>
-                  )}
 
                   {/* Action Chips */}
                   {msg.actions && msg.actions.length > 0 && (
@@ -423,7 +385,7 @@ const AIChatWidget = () => {
                   </div>
                   <div className="flex items-center gap-1.5 px-3 py-2 rounded-2xl bg-card/60 border border-white/10 text-[11px] font-mono text-muted-foreground">
                     <Loader2 size={12} className="animate-spin text-primary" />
-                    <span>Lea is reasoning with NIM...</span>
+                    <span>Looking that up…</span>
                   </div>
                 </div>
               )}
@@ -466,10 +428,10 @@ const AIChatWidget = () => {
                 type="text"
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
-                placeholder="Ask Lea about Priyansu's AI projects..."
+                placeholder="Ask about Priyansu's work"
                 disabled={isLoading}
                 className="flex-1 px-3.5 py-2 text-xs font-mono rounded-full bg-white/5 border border-white/15 text-foreground placeholder:text-muted-foreground/60 focus:outline-none focus:border-primary/50 transition-colors"
-                aria-label="Ask Lea AI"
+                aria-label="Ask the portfolio assistant"
               />
               <button
                 type="submit"

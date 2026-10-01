@@ -7,6 +7,7 @@ import {
 } from "lucide-react";
 import { toast } from "sonner";
 import { usePortfolio } from "../hooks/usePortfolio";
+import PredictiveArc from "./originkit/predictive-arc";
 
 const socialItem: Variants = {
   hidden: { y: 8, opacity: 0 },
@@ -134,13 +135,28 @@ const Footer = () => {
 
   return (
     <footer id="contact" className="relative overflow-hidden border-t border-border/40">
+      {/* Originkit Predictive Arc interactive WebGL dot arch */}
+      <div className="absolute inset-0 pointer-events-none -z-10 overflow-hidden opacity-75">
+        <PredictiveArc
+          transparent={true}
+          baseColor="#784a14"
+          accentColor="#e5a84b"
+          highlight="#fff5db"
+          density={75}
+          dotSize={90}
+          speed={50}
+          arch={{ peak: 22, archHeight: 65, thickness: 110, falloff: 250 }}
+          pointer={{ enabled: true, radius: 240, strength: 70 }}
+        />
+      </div>
+
       {/* Background orb */}
       <div
-        className="absolute -bottom-40 left-1/2 -translate-x-1/2 w-[800px] h-[500px] rounded-full pointer-events-none"
+        className="absolute -bottom-40 left-1/2 -translate-x-1/2 w-[800px] h-[500px] rounded-full pointer-events-none -z-10"
         style={{ background: "radial-gradient(ellipse, hsl(var(--primary) / 0.07) 0%, transparent 70%)" }}
       />
       {/* Mesh grid */}
-      <div className="absolute inset-0 mesh-grid opacity-15 pointer-events-none" />
+      <div className="absolute inset-0 mesh-grid opacity-15 pointer-events-none -z-10" />
       {/* Gold top divider */}
       <div
         className="absolute top-0 left-1/2 -translate-x-1/2 h-[1px] w-2/3 max-w-md"
@@ -358,9 +374,6 @@ const Footer = () => {
                 &copy; {new Date().getFullYear()} · All rights reserved.
               </span>
             </div>
-            <p className="text-[10px] leading-relaxed text-muted-foreground/50">
-              Privacy-friendly: no tracking cookies.
-            </p>
           </div>
 
           <button

@@ -62,8 +62,8 @@ export const FLAGSHIP_ARCHITECTURES: Record<string, ProjectArchitectureSpec> = {
     challenges: [
       {
         challenge: "Multi-Agent Coordination Latency",
-        tradeoff: "Sequential execution across 4 autonomous agents caused a 14-second turnaround, causing poor user engagement.",
-        resolution: "Refactored independent tasks (ATS scoring and roadmap generation) to execute concurrently via Python asyncio.gather, reducing end-to-end turnaround to 3.8s.",
+        tradeoff: "Running the four agents one after another made each turn slow.",
+        resolution: "Independent tasks, including ATS scoring and roadmap generation, run concurrently with Python asyncio.gather.",
       },
       {
         challenge: "Prompt Drift & Evaluation Hallucination",
@@ -71,11 +71,7 @@ export const FLAGSHIP_ARCHITECTURES: Record<string, ProjectArchitectureSpec> = {
         resolution: "Introduced localized few-shot scoring rubrics and validated all scoring attributes through deterministic Pydantic schema validation.",
       },
     ],
-    benchmarks: [
-      { label: "Latency Reduction", value: "72%", detail: "Asynchronous agent task parallelism" },
-      { label: "ATS Accuracy", value: "94.2%", detail: "Benchmarked against 250+ tech job specs" },
-      { label: "JSON Compliance", value: "100%", detail: "Enforced via strict Pydantic models" },
-    ],
+    benchmarks: [],
   },
   "Vision Guard AI": {
     problemStatement:
@@ -92,7 +88,7 @@ export const FLAGSHIP_ARCHITECTURES: Record<string, ProjectArchitectureSpec> = {
       {
         step: "02",
         title: "Perceptual SSIM Deduplication",
-        description: "Applies Structural Similarity Index (SSIM) delta thresholding to eliminate 85% of redundant, static CCTV frames before heavy compute.",
+        description: "Applies Structural Similarity Index (SSIM) delta thresholding to skip redundant static CCTV frames before heavy compute.",
         tech: "Python · NumPy · SSIM",
       },
       {
@@ -118,7 +114,7 @@ export const FLAGSHIP_ARCHITECTURES: Record<string, ProjectArchitectureSpec> = {
       {
         challenge: "GPU Memory Saturation on Continuous Video",
         tradeoff: "Running continuous 30fps object detection on high-resolution CCTV feeds caused rapid GPU Out-Of-Memory crashes.",
-        resolution: "Designed an SSIM-based frame pre-filter that skips identical background frames, reducing GPU compute load by 85% without missing transient events.",
+        resolution: "An SSIM frame pre-filter skips identical background frames before the heavier detection step.",
       },
       {
         challenge: "Semantic Drift in Broad Language Queries",
@@ -126,11 +122,7 @@ export const FLAGSHIP_ARCHITECTURES: Record<string, ProjectArchitectureSpec> = {
         resolution: "Constructed a 2-stage verification pipeline: fast approximate nearest-neighbor retrieval followed by deep Qwen2.5-VL visual verification on top-k candidate clips.",
       },
     ],
-    benchmarks: [
-      { label: "Query Latency", value: "< 450ms", detail: "Across 24-hour recorded CCTV streams" },
-      { label: "Compute Savings", value: "85%", detail: "Via SSIM perceptual deduplication" },
-      { label: "Verification Precision", value: "96.4%", detail: "Validated with Qwen2.5-VL multimodal model" },
-    ],
+    benchmarks: [],
   },
   "Prompt LAB": {
     problemStatement:
@@ -178,14 +170,10 @@ export const FLAGSHIP_ARCHITECTURES: Record<string, ProjectArchitectureSpec> = {
       {
         challenge: "Enterprise Code Privacy",
         tradeoff: "Developers working on closed-source codebases cannot transmit proprietary IP to cloud LLMs.",
-        resolution: "Engineered a dual-target architecture enabling 100% offline local inference via Ollama and llama.cpp alongside cloud NIM.",
+        resolution: "The optimizer can run against a local Ollama or llama.cpp model, or against NVIDIA NIM.",
       },
     ],
-    benchmarks: [
-      { label: "One-Shot Accuracy", value: "4.2x", detail: "Improvement in coding LLM acceptance rate" },
-      { label: "Parse Overhead", value: "< 180ms", detail: "Tree-sitter AST extraction speed" },
-      { label: "Offline Ready", value: "100%", detail: "Full parity with local Ollama runtime" },
-    ],
+    benchmarks: [],
   },
   "Aegis Node": {
     problemStatement:
@@ -228,7 +216,7 @@ export const FLAGSHIP_ARCHITECTURES: Record<string, ProjectArchitectureSpec> = {
       {
         challenge: "Developer Velocity Impact from CLI Latency",
         tradeoff: "Adding network latency to every package installation slows down build pipelines and developer flow.",
-        resolution: "Built a tiered local cache for verified packages, ensuring 99% of repeated package lookups execute in < 2ms without network calls.",
+        resolution: "Verified packages stay in a local cache so repeated lookups do not wait on the network.",
       },
       {
         challenge: "Agent Retry Loops on Blocked Packages",
@@ -236,11 +224,7 @@ export const FLAGSHIP_ARCHITECTURES: Record<string, ProjectArchitectureSpec> = {
         resolution: "Formatted CLI error outputs in structured JSON with explicit reasoning and suggested alternative package names, enabling agents to self-correct in one step.",
       },
     ],
-    benchmarks: [
-      { label: "Local Cache Latency", value: "< 5ms", detail: "99th percentile evaluation time" },
-      { label: "Hallucination Interception", value: "100%", detail: "All non-existent packages trapped" },
-      { label: "False Positive Rate", value: "0.0%", detail: "Verified across top 5,000 npm libraries" },
-    ],
+    benchmarks: [],
   },
 };
 

@@ -347,34 +347,33 @@ const ProjectDetailDrawer: React.FC<ProjectDetailDrawerProps> = ({ project, isOp
                   transition={{ duration: 0.25 }}
                   className="space-y-6"
                 >
-                  <div>
-                    <span className="text-[10px] font-mono uppercase tracking-widest text-primary">
-                      Performance Benchmarks
-                    </span>
-                    <h3 className="text-lg font-display font-bold text-foreground mt-1 mb-4">
-                      Measured Impact
-                    </h3>
-                  </div>
-
-                  {/* Metric Cards Grid */}
-                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    {spec.benchmarks.map((b, idx) => (
-                      <div
-                        key={idx}
-                        className="p-4 rounded-2xl bg-primary/5 border border-primary/20 flex flex-col justify-between"
-                      >
-                        <span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
-                          {b.label}
-                        </span>
-                        <div className="my-2 font-display text-3xl font-black text-primary tracking-tight">
-                          {b.value}
-                        </div>
-                        <span className="text-[11px] text-muted-foreground">
-                          {b.detail}
+                  {spec.benchmarks.length > 0 && (
+                    <>
+                      <div>
+                        <span className="text-[10px] font-mono uppercase tracking-widest text-primary">
+                          Notes
                         </span>
                       </div>
-                    ))}
-                  </div>
+                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        {spec.benchmarks.map((b, idx) => (
+                          <div
+                            key={idx}
+                            className="p-4 rounded-2xl bg-primary/5 border border-primary/20 flex flex-col justify-between"
+                          >
+                            <span className="text-[10px] font-mono uppercase tracking-wider text-muted-foreground">
+                              {b.label}
+                            </span>
+                            <div className="my-2 font-display text-3xl font-black text-primary tracking-tight">
+                              {b.value}
+                            </div>
+                            <span className="text-[11px] text-muted-foreground">
+                              {b.detail}
+                            </span>
+                          </div>
+                        ))}
+                      </div>
+                    </>
+                  )}
 
                   {/* External Links */}
                   <div className="pt-4 border-t border-border/60">

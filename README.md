@@ -1,6 +1,6 @@
 # Priyansu Pattanaik Portfolio — AI Engineer
 
-React 18 + Vite 5 + Tailwind 3 portfolio with serverless AI chat (`Lea`).
+React 18 + Vite 5 + Tailwind 3 portfolio with a serverless portfolio assistant.
 
 ## Quick start
 

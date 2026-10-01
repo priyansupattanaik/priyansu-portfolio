@@ -4,13 +4,15 @@ import { Menu, X, ArrowUpRight } from "lucide-react";
 import data from "../data/data.tsx";
 import ThemeToggle from "./ThemeToggle";
 import { useScrollTo } from "../hooks/useScrollTo";
+import { useActiveSection } from "../hooks/activeSection";
 import { throttle } from "../utils/debounce";
 
 const NAV_LINKS = data.sections.slice(1); // skip "home"
+const SECTION_IDS = data.sections.map((section) => section.id);
 
 const Navbar = () => {
   const [scrolled, setScrolled] = useState(false);
-  const [activeId, setActiveId] = useState("home");
+  const [activeId, setActiveId] = useActiveSection(SECTION_IDS);
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const scrollTo = useScrollTo();
 
@@ -19,44 +21,12 @@ const Navbar = () => {
 
   useEffect(() => {
     const onScroll = throttle(() => {
-      // Morphs into pill as soon as user scrolls down (> 30px)
       setScrolled(window.scrollY > 30);
-
-      const isAtBottom =
-        window.scrollY > 100 &&
-        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 60;
-      if (isAtBottom) {
-        setActiveId("contact");
-      }
     }, 50);
 
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
     return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  useEffect(() => {
-    const ids = data.sections.map((s) => s.id);
-    const observer = new IntersectionObserver(
-      (entries) => {
-        const isAtBottom =
-          window.scrollY > 100 &&
-          window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 60;
-        if (isAtBottom) {
-          setActiveId("contact");
-          return;
-        }
-        for (const entry of entries) {
-          if (entry.isIntersecting) setActiveId(entry.target.id);
-        }
-      },
-      { rootMargin: "-30% 0px -40% 0px", threshold: 0 }
-    );
-    ids.forEach((id) => {
-      const el = document.getElementById(id);
-      if (el) observer.observe(el);
-    });
-    return () => observer.disconnect();
   }, []);
 
   // Close mobile menu on resize to desktop
