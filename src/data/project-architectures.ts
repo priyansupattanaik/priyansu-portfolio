@@ -226,6 +226,57 @@ export const FLAGSHIP_ARCHITECTURES: Record<string, ProjectArchitectureSpec> = {
     ],
     benchmarks: [],
   },
+  "UX Psych Design": {
+    problemStatement:
+      "AI coding agents frequently generate superficial, generic UI code that violates core UX heuristics, exhibits low accessibility compliance, hallucinates non-existent libraries or statistics, and lacks structured decision logging.",
+    solutionOverview:
+      "A psychologically-grounded UI/UX design framework and agent skill implementing a rigorous 5-phase engineering workflow (Discover, Flow, Tokens, Build, Review), 30 cognitive psychology laws, zero-hallucination contracts, and automated WCAG 2.2 AA accessibility validation.",
+    pipelineSteps: [
+      {
+        step: "01",
+        title: "Phase 1: Discovery & Scoping",
+        description: "Enforces single-batch requirement probing or explicit assumption mapping before pixel generation to prevent scope drift.",
+        tech: "Prompt Protocol · Assumption Ledger",
+      },
+      {
+        step: "02",
+        title: "Phase 2: Cognitive Flow Mapping",
+        description: "Structures user journeys, Hick-Hyman decision trees, and progressive disclosure architecture chunked under Miller's 7±2 rule.",
+        tech: "Cognitive Heuristics · IA Mapping",
+      },
+      {
+        step: "03",
+        title: "Phase 3: Design Token System",
+        description: "Establishes a 4px mathematical grid, harmonic typography scales, and tokenized APCA/WCAG contrast pairs across dark/light modes.",
+        tech: "Design Tokens · Contrast Math",
+      },
+      {
+        step: "04",
+        title: "Phase 4: Component State Matrix",
+        description: "Builds comprehensive 8+ state coverage (default, hover, focus, active, disabled, loading, error, success, empty) with single dominant focal action (von Restorff effect).",
+        tech: "Component Specs · State Harness",
+      },
+      {
+        step: "05",
+        title: "Phase 5: Self-Review & Verification",
+        description: "Executes pre-delivery quality audits, checking against 30 behavioral laws, dark-pattern boundaries, and generating principle-mapped decision logs.",
+        tech: "Audit Engine · WCAG 2.2 AA",
+      },
+    ],
+    challenges: [
+      {
+        challenge: "Agent Hallucination of UI Frameworks & Metrics",
+        tradeoff: "Agents tend to invent arbitrary statistics, fake user research, or non-existent npm packages when justifying design choices.",
+        resolution: "Enforced strict zero-hallucination contracts in the prompt protocol, forbidding unverified claims and requiring explicit traceability to established psychological laws.",
+      },
+      {
+        challenge: "Premature Code Generation",
+        tradeoff: "LLM agents reflexively rush to write JSX/CSS without analyzing user context, information hierarchy, or edge states.",
+        resolution: "Architected gated workflow phases requiring explicit discovery checkpoints and state matrices before any component generation.",
+      },
+    ],
+    benchmarks: [],
+  },
 };
 
 export const getArchitectureForProject = (project: ProjectItem): ProjectArchitectureSpec => {

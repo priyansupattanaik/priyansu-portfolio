@@ -18,6 +18,13 @@
       "codeUrl": "https://github.com/priyansupattanaik/career-copilot"
     },
     {
+      "name": "UX Psych Design",
+      "category": "Developer Tools",
+      "description": "Psychologically-correct UI/UX design and build skill for AI coding agents — grounded in 30 cognitive and behavioral psychology laws, strict 5-phase workflow, zero-hallucination contracts, and WCAG 2.2 AA compliance.",
+      "liveUrl": "",
+      "codeUrl": "https://github.com/priyansupattanaik/ux-psych-design"
+    },
+    {
       "name": "Vision Guard AI",
       "category": "AI & Machine Learning",
       "description": "Video RAG system for CCTV search using natural-language queries and exact timestamp retrieval — frame ingestion, deduplication, YOLO detection, tracking, embeddings, ANN retrieval, and Qwen2.5-VL multimodal verification via FastAPI.",

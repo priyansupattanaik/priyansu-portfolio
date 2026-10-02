@@ -110,6 +110,16 @@ export function answerPortfolioQuestion(query: string): AssistantAnswer {
     };
   }
 
+  if (/ux psych|ux-psych|psychology|agent skill|design system/i.test(q)) {
+    return {
+      content: "UX Psych Design is an open-source AI agent skill and framework implementing psychologically-correct UI/UX design grounded in 30 behavioral laws and WCAG 2.2 AA.",
+      actions: [
+        { label: "Source", type: "link", payload: "https://github.com/priyansupattanaik/ux-psych-design" },
+        { label: "Projects", type: "navigate", payload: "projects" },
+      ],
+    };
+  }
+
   if (/resuscanner|resume scanner/i.test(q)) {
     return {
       content: "ResuScanner compares a resume with a job description and reports an ATS-style score with revision notes.",
@@ -142,7 +152,7 @@ export function answerPortfolioQuestion(query: string): AssistantAnswer {
 
   if (/project|portfolio|built|shipped|apps/i.test(q)) {
     return {
-      content: "The Projects section lists the shipped work, including Career Copilot, Vision Guard AI, Prompt LAB, and Aegis Node.",
+      content: "The Projects section lists the shipped work, including Career Copilot, UX Psych Design, Vision Guard AI, Prompt LAB, and Aegis Node.",
       actions: [
         { label: "Projects", type: "navigate", payload: "projects" },
         { label: "Career Copilot", type: "link", payload: "https://careercopilotai.vercel.app/" },

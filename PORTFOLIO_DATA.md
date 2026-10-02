@@ -87,12 +87,19 @@ Git, Docker, AWS, Linux, Postman, GitHub Actions
 - **Description:** AI career platform for resume parsing, ATS analysis, interview practice, learning recommendations, and job matching.
 - **Technologies:** Python, FastAPI, Firebase, React, CrewAI, LLMs, Multi-Agent AI
 
-### 2. Vision Guard AI
+### 2. UX Psych Design
+- **Category:** Developer Tools
+- **Description:** Psychologically-correct UI/UX design and build skill for AI coding agents — grounded in 30 cognitive and behavioral psychology laws, strict 5-phase workflow, zero-hallucination contracts, and WCAG 2.2 AA compliance.
+- **Code URL:** https://github.com/priyansupattanaik/ux-psych-design
+- **Image:** `/project-image/ux-psych-design.jpg`
+- **Technologies:** AI Agents, Agent Skills, Cognitive Psychology, UI/UX Design, Design Systems, WCAG 2.2 AA, TypeScript
+
+### 3. Vision Guard AI
 - **Category:** AI & Machine Learning
 - **Description:** Video RAG system for CCTV search using natural-language queries and exact timestamp retrieval.
 - **Technologies:** Python, YOLO, Vector DB, Video RAG, Gradio
 
-### 3. Prompt LAB
+### 4. Prompt LAB
 - **Category:** AI & Machine Learning
 - **Description:** IDE companion that rewrites vague instructions into precise, context-aware prompts for AI coding assistants.
 - **Technologies:** Python, PostgreSQL, SQLAlchemy, Jinja2, Generative AI, Prompt Engineering, LLM APIs

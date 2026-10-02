@@ -225,8 +225,12 @@ const generateAgentServerResponse = (query) => {
     return "Aegis Node is a Windows security middleware CLI that intercepts, analyzes, and blocks malicious or hallucinated npm packages requested by AI coding agents before installation. It operates a three-layer defense: local blocklist cache, cloud heuristic API, and LLM-readable error outputs. Live demo: https://npm-aegisnode.vercel.app";
   }
 
+  if (/ux psych|ux-psych|psychology|agent skill|design system/i.test(q)) {
+    return "UX Psych Design is an open-source AI agent skill and framework implementing psychologically-correct UI/UX design grounded in 30 behavioral laws, a 5-phase workflow, zero-hallucination contracts, and WCAG 2.2 AA compliance. GitHub: https://github.com/priyansupattanaik/ux-psych-design";
+  }
+
   if (/project|portfolio|built|work/i.test(q)) {
-    return "Priyansu has shipped 14 featured projects across AI & Machine Learning, Developer Tools, and Web Applications. His flagships include Career Copilot (CrewAI multi-agent career platform), Vision Guard AI (Video RAG for CCTV), Prompt LAB (IDE prompt optimizer), and Aegis Node (AI npm security middleware).";
+    return "Priyansu has shipped 15 featured projects across AI & Machine Learning, Developer Tools, and Web Applications. His flagships include Career Copilot (CrewAI multi-agent career platform), UX Psych Design (AI agent psychological UI/UX skill), Vision Guard AI (Video RAG for CCTV), Prompt LAB (IDE prompt optimizer), and Aegis Node (AI npm security middleware).";
   }
 
   if (/resume|cv/i.test(q)) {

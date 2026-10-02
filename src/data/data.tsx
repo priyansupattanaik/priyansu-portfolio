@@ -452,6 +452,24 @@ const data = {
       ],
     },
     {
+      id: "project-ux-psych-design",
+      category: "Developer Tools",
+      name: "UX Psych Design",
+      description:
+        "Psychologically-correct UI/UX design and build skill for AI coding agents — grounded in 30 cognitive and behavioral psychology laws, strict 5-phase workflow, zero-hallucination contracts, and WCAG 2.2 AA compliance.",
+      image: "/project-image/ux-psych-design.jpg",
+      codeUrl: "https://github.com/priyansupattanaik/ux-psych-design",
+      technologies: [
+        "AI Agents",
+        "Agent Skills",
+        "Cognitive Psychology",
+        "UI/UX Design",
+        "Design Systems",
+        "WCAG 2.2 AA",
+        "TypeScript",
+      ],
+    },
+    {
       id: "project-vision-guard",
       category: "AI & Machine Learning",
       name: "Vision Guard AI",
