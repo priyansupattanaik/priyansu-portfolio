@@ -1,207 +1,133 @@
+@import '/fonts/fonts.css';
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 @layer base {
-  /* ── Sarvam-inspired Light-first Indian Modern Design Tokens ── */
   :root {
     color-scheme: light;
-    --bg: #FCFCFC;
-    --surface-1: #FFFFFF;
-    --surface-2: #F5F5F5;
-    --surface-3: #ECECEC;
-    --hairline: rgba(31, 31, 31, 0.08);
-    --hairline-strong: rgba(31, 31, 31, 0.16);
-
-    /* Text */
-    --text-primary: #1F1F1F;
-    --text-secondary: #4A4A4A;
-    --text-tertiary: #767676;
-
-    /* Saffron Terracotta Accent */
-    --accent-saffron: #E96C2F;
-    --accent-saffron-hover: #D3551C;
-    --accent-indigo: #6A88E2;
-
-    /* Tailwind HSL Mapping */
-    --background: 0 0% 99%;            /* #FCFCFC */
-    --foreground: 0 0% 12%;            /* #1F1F1F */
-    --card: 0 0% 100%;                 /* #FFFFFF */
-    --card-foreground: 0 0% 12%;       /* #1F1F1F */
-    --popover: 0 0% 100%;              /* #FFFFFF */
-    --popover-foreground: 0 0% 12%;    /* #1F1F1F */
-    --primary: 20 83% 55%;             /* #E96C2F Saffron */
-    --primary-foreground: 0 0% 100%;   /* #FFFFFF */
-    --secondary: 0 0% 96%;             /* #F5F5F5 */
-    --secondary-foreground: 0 0% 12%;
-    --muted: 0 0% 96%;                 /* #F5F5F5 */
-    --muted-foreground: 0 0% 45%;      /* #737373 */
-    --accent: 225 68% 65%;             /* #6A88E2 Indigo */
-    --accent-foreground: 0 0% 100%;
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 0 0% 0% / 0.08;          /* hairline */
-    --input: 0 0% 0% / 0.10;
-    --ring: 20 83% 55%;
-    --radius: 1.5rem;                  /* 24px */
-
-    /* Z-index scale */
-    --z-scrolltop: 40;
-    --z-nav: 55;
-    --z-drawer: 80;
-  }
-
-  :focus-visible {
-    outline: 2px solid var(--accent-saffron);
-    outline-offset: 2px;
-    border-radius: 9999px;
+    --bg: #FBFBFA;
+    --text: #1C1C1C;
+    --muted: #6B6B6B;
+    --border: #E7E7E5;
+    --accent: #D96A32;
   }
 
   html {
     color-scheme: light;
-    background-color: #FCFCFC;
+    background-color: #FBFBFA;
     scroll-behavior: smooth;
-    scroll-padding-top: 5rem;
-    overscroll-behavior-y: none;
-    font-family: 'Satoshi', 'Inter Tight', system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
-    overflow-x: clip;
-    -webkit-tap-highlight-color: transparent;
+    font-family: 'Inter Tight', system-ui, -apple-system, sans-serif;
   }
 
   body {
-    background-color: #FCFCFC;
-    color: var(--text-primary);
-    text-rendering: optimizeLegibility;
+    background-color: #FBFBFA;
+    color: #1C1C1C;
+    line-height: 1.5;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
-    touch-action: manipulation;
-    overflow-x: clip;
-    @apply bg-[#FCFCFC] text-[#1F1F1F] font-sans antialiased;
   }
 
-  h1, h2, h3, h4, h5, h6 {
-    @apply font-display tracking-tight text-[#1F1F1F];
-  }
-}
-
-@layer components {
-  /* ── Sarvam Clean Navbar ── */
-  .navbar-sarvam {
-    background: rgba(252, 252, 252, 0.88);
-    backdrop-filter: blur(16px);
-    -webkit-backdrop-filter: blur(16px);
-    border-bottom: 1px solid rgba(31, 31, 31, 0.06);
-    transition: background 250ms ease, border-color 250ms ease, box-shadow 250ms ease;
-  }
-  .navbar-sarvam-scrolled {
-    background: rgba(255, 255, 255, 0.96);
-    border-bottom-color: rgba(31, 31, 31, 0.09);
-    box-shadow: 0 4px 20px -2px rgba(0, 0, 0, 0.03);
-  }
-
-  /* ── Sarvam Product Card Style ── */
-  .card-sarvam {
-    background: #FFFFFF;
-    border: 1px solid rgba(31, 31, 31, 0.08);
-    border-radius: 20px;
-    box-shadow: 0 1px 3px rgba(0, 0, 0, 0.02), 0 8px 24px -4px rgba(0, 0, 0, 0.03);
-    transition: transform 220ms cubic-bezier(0.2, 0, 0, 1), border-color 220ms ease, box-shadow 220ms ease;
-  }
-  .card-sarvam:hover {
-    border-color: rgba(233, 108, 47, 0.3);
-    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.03), 0 16px 36px -6px rgba(233, 108, 47, 0.08);
-  }
-
-  /* ── Sarvam Pill Buttons ── */
-  .btn-sarvam-primary {
-    @apply inline-flex items-center justify-center gap-2 rounded-full font-sans font-medium text-sm text-white;
-    background: #E96C2F;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.3), 0 4px 14px rgba(233, 108, 47, 0.25);
-    transition: all 180ms cubic-bezier(0.2, 0, 0, 1);
-  }
-  .btn-sarvam-primary:hover {
-    background: #D3551C;
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.35), 0 6px 20px rgba(233, 108, 47, 0.35);
-    transform: translateY(-1px);
-  }
-  .btn-sarvam-primary:active { transform: scale(0.97); }
-
-  .btn-sarvam-secondary {
-    @apply inline-flex items-center justify-center gap-2 rounded-full font-sans font-medium text-sm text-[#1F1F1F];
-    background: #F5F5F5;
-    border: 1px solid rgba(31, 31, 31, 0.08);
-    box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.8);
-    transition: all 180ms cubic-bezier(0.2, 0, 0, 1);
-  }
-  .btn-sarvam-secondary:hover {
-    background: #FFFFFF;
-    border-color: rgba(31, 31, 31, 0.16);
-    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
-  }
-  .btn-sarvam-secondary:active { transform: scale(0.97); }
-
-  /* Legacy button compatibility aliases */
-  .btn-primary {
-    @apply btn-sarvam-primary;
-  }
-  .btn-ghost {
-    @apply btn-sarvam-secondary;
-  }
-
-  /* ── Sarvam Generous Section Rhythm ── */
-  .section-pad {
-    padding-top: clamp(72px, 10vw, 140px);
-    padding-bottom: clamp(72px, 10vw, 140px);
-    width: 88%;
-    max-width: 1200px;
-    margin-left: auto;
-    margin-right: auto;
-  }
-
-  @screen md {
-    .section-pad {
-      width: 83.333333%; /* 10/12 */
-    }
-  }
-
-  /* ── Section Eyebrow & Titles ── */
-  .section-eyebrow {
-    @apply inline-flex items-center gap-2 rounded-full border border-saffron-200/80 bg-saffron-50 px-3.5 py-1 text-xs font-mono font-medium tracking-wide text-saffron-700 mb-4;
-  }
-  .section-title {
-    @apply font-display text-3xl sm:text-4xl md:text-5xl font-normal tracking-[-0.02em] text-[#1F1F1F] mb-3;
-  }
-  .section-rule {
-    @apply h-px mb-12 sm:mb-16;
-    background: linear-gradient(90deg, rgba(233, 108, 47, 0.25), rgba(106, 136, 226, 0.2), rgba(0, 0, 0, 0.04));
+  h1, h2, h3 {
+    font-family: 'Fraunces', Georgia, serif;
+    font-weight: 400;
   }
 }
 
 @layer utilities {
-  .no-scrollbar::-webkit-scrollbar { display: none; }
-  .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  .link-underline {
+    position: relative;
+  }
+  .link-underline::after {
+    content: '';
+    position: absolute;
+    bottom: -1px;
+    left: 0;
+    width: 0;
+    height: 1px;
+    background-color: #D96A32;
+    transition: width 200ms ease;
+  }
+  .link-underline:hover::after {
+    width: 100%;
+  }
+}
 
-  .text-balance { text-wrap: balance; }
-  .text-pretty { text-wrap: pretty; }
-  .tnum { font-variant-numeric: tabular-nums; }
+@keyframes drawMotif {
+  0% {
+    stroke-dashoffset: 300;
+    opacity: 0.2;
+  }
+  30% {
+    opacity: 0.8;
+  }
+  100% {
+    stroke-dashoffset: 0;
+    opacity: 0.8;
+  }
+}
 
-  /* Z-index utilities */
-  .z-scrolltop { z-index: var(--z-scrolltop); }
-  .z-nav { z-index: var(--z-nav); }
+@keyframes heroFadeUp {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
 
-  /* Safe area */
-  .safe-top    { padding-top:    env(safe-area-inset-top,    0px); }
-  .safe-bottom { padding-bottom: env(safe-area-inset-bottom, 0px); }
+.hero-fade-1 {
+  animation: heroFadeUp 500ms cubic-bezier(0.22, 1, 0.36, 1) 0ms forwards;
+}
+.hero-fade-2 {
+  animation: heroFadeUp 500ms cubic-bezier(0.22, 1, 0.36, 1) 60ms forwards;
+}
+.hero-fade-3 {
+  animation: heroFadeUp 500ms cubic-bezier(0.22, 1, 0.36, 1) 120ms forwards;
+}
+.hero-fade-4 {
+  animation: heroFadeUp 500ms cubic-bezier(0.22, 1, 0.36, 1) 180ms forwards;
+}
+.hero-fade-tile {
+  animation: heroFadeUp 600ms cubic-bezier(0.22, 1, 0.36, 1) 100ms forwards;
+}
 
-  /* Touch target */
-  .touch-target { min-height: 44px; min-width: 44px; }
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: scale(0.96);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.animate-draw-motif {
+  stroke-dasharray: 300;
+  stroke-dashoffset: 0;
+  animation: drawMotif 1.2s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+.animate-fade-in {
+  animation: fadeIn 250ms ease forwards;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
+  html {
+    scroll-behavior: auto;
+  }
   *, *::before, *::after {
-    animation-duration: 0.01ms !important;
+    animation-duration: 0.001s !important;
     animation-iteration-count: 1 !important;
-    transition-duration: 0.01ms !important;
+    transition-duration: 0.001s !important;
+    transform: none !important;
+  }
+  .animate-draw-motif {
+    animation: none !important;
+    stroke-dashoffset: 0 !important;
   }
 }

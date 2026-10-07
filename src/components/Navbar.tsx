@@ -1,69 +1,18 @@
-import { useEffect, useState, memo, useCallback } from "react";
-import { motion, AnimatePresence } from "framer-motion";
-import { ArrowUpRight, Menu, X } from "lucide-react";
-import data from "../data/data.tsx";
-import { useScrollTo } from "../hooks/useScrollTo";
-import { useActiveSection } from "../hooks/activeSection";
-import { MandalaMotif } from "./IndiaMotifs";
+import { useState, useEffect, memo } from "react";
+import { Menu, X } from "lucide-react";
 
-const NAV_LINKS = [
+const NAV_ITEMS = [
+  { id: "work", label: "Work" },
   { id: "about", label: "About" },
-  { id: "projects", label: "Work" },
-  { id: "experience", label: "Experience" },
-  { id: "india-roots", label: "Roots" },
-  { id: "skills", label: "Skills" },
-  { id: "certifications", label: "Credentials" },
   { id: "contact", label: "Contact" },
-];
-
-const ALL_SECTION_IDS = [
-  "home",
-  "about",
-  "projects",
-  "experience",
-  "india-roots",
-  "skills",
-  "certifications",
-  "contact",
+  { id: "resume", label: "Resume", href: "/resume/Priyansu.pdf", external: true },
 ];
 
 const Navbar = () => {
-  const [scrolled, setScrolled] = useState(false);
-  const [activeId, setActiveId] = useActiveSection(ALL_SECTION_IDS);
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const scrollTo = useScrollTo();
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => {
-      setScrolled(window.scrollY > 20);
-    };
-    window.addEventListener("scroll", onScroll, { passive: true });
-    onScroll();
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
-
-  useEffect(() => {
-    const onResize = () => {
-      if (window.innerWidth >= 1024) {
-        setMobileMenuOpen(false);
-      }
-    };
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, []);
-
-  useEffect(() => {
-    const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && mobileMenuOpen) {
-        setMobileMenuOpen(false);
-      }
-    };
-    window.addEventListener("keydown", handleKeyDown);
-    return () => window.removeEventListener("keydown", handleKeyDown);
-  }, [mobileMenuOpen]);
-
-  useEffect(() => {
-    if (mobileMenuOpen) {
+    if (mobileOpen) {
       document.body.style.overflow = "hidden";
     } else {
       document.body.style.overflow = "";
@@ -71,150 +20,98 @@ const Navbar = () => {
     return () => {
       document.body.style.overflow = "";
     };
-  }, [mobileMenuOpen]);
+  }, [mobileOpen]);
 
-  const handleNavClick = useCallback(
-    (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
-      e.preventDefault();
-      scrollTo(id);
-      setActiveId(id);
-      setMobileMenuOpen(false);
-    },
-    [scrollTo, setActiveId]
-  );
+  const handleScroll = (id: string) => {
+    setMobileOpen(false);
+    const el = document.getElementById(id);
+    if (el) {
+      const offset = el.getBoundingClientRect().top + window.scrollY - 80;
+      window.scrollTo({ top: offset, behavior: "smooth" });
+    }
+  };
 
   return (
-    <>
-      <header
-        className={`sticky top-0 z-nav w-full transition-all duration-300 ${
-          scrolled ? "navbar-sarvam-scrolled" : "navbar-sarvam"
-        }`}
-      >
-        <div className="w-[88%] md:w-10/12 2xl:max-w-[1280px] mx-auto py-3.5 flex items-center justify-between">
-          {/* Brand Wordmark Left: Contemporary wide font with mandala badge */}
-          <a
-            href="#home"
-            onClick={(e) => handleNavClick(e, "home")}
-            className="flex items-center gap-2.5 group cursor-pointer"
-            aria-label="Priyansu Pattanaik — Home"
-          >
-            <span className="flex items-center justify-center w-8 h-8 rounded-full bg-saffron-50 border border-saffron-200/80 text-saffron-600 transition-transform duration-300 group-hover:rotate-45">
-              <MandalaMotif size={20} className="w-5 h-5" />
-            </span>
-            <div className="flex flex-col">
-              <span className="font-sans font-semibold tracking-[-0.02em] text-[15px] sm:text-[16px] text-[#1F1F1F] group-hover:text-saffron-600 transition-colors">
-                Priyansu Pattanaik
-              </span>
-              <span className="text-[10px] font-mono text-[#767676] tracking-wider uppercase -mt-0.5">
-                India · Systems
-              </span>
-            </div>
-          </a>
+    <header className="sticky top-0 z-50 w-full bg-[#FBFBFA]/90 backdrop-blur-md border-b border-[#E7E7E5]">
+      <div className="max-w-[1080px] mx-auto px-6 sm:px-8 py-4 flex items-center justify-between">
+        {/* Left: "Priyansu Pattanaik" in body font, medium weight. No logo badge. */}
+        <a
+          href="#"
+          onClick={(e) => {
+            e.preventDefault();
+            window.scrollTo({ top: 0, behavior: "smooth" });
+          }}
+          className="text-[16px] font-medium text-[#1C1C1C] hover:text-[#D96A32] transition-colors"
+        >
+          Priyansu Pattanaik
+        </a>
 
-          {/* Desktop Nav Links (Center / Right) */}
-          <nav
-            aria-label="Main navigation"
-            className="hidden lg:flex items-center gap-1 xl:gap-2 text-[14px] font-sans"
-          >
-            {NAV_LINKS.map(({ id, label }) => {
-              const isActive = activeId === id;
-              return (
-                <a
-                  key={id}
-                  href={`#${id}`}
-                  onClick={(e) => handleNavClick(e, id)}
-                  className={`px-3 py-1.5 rounded-full transition-colors duration-150 ${
-                    isActive
-                      ? "text-[#1F1F1F] font-semibold bg-[#F0F0F0]"
-                      : "text-[#4A4A4A] hover:text-[#1F1F1F] hover:bg-[#F5F5F5]"
-                  }`}
-                >
-                  {label}
-                </a>
-              );
-            })}
-          </nav>
+        {/* Right: Work, Experience, About, Contact, Resume */}
+        <nav className="hidden sm:flex items-center gap-6 text-sm text-[#6B6B6B]">
+          {NAV_ITEMS.map((item) =>
+            item.external ? (
+              <a
+                key={item.id}
+                href={item.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="hover:text-[#1C1C1C] transition-colors link-underline"
+              >
+                {item.label}
+              </a>
+            ) : (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => handleScroll(item.id)}
+                className="hover:text-[#1C1C1C] transition-colors cursor-pointer link-underline"
+              >
+                {item.label}
+              </button>
+            )
+          )}
+        </nav>
 
-          {/* Right Action: Sarvam style pill Resume CTA */}
-          <div className="hidden lg:flex items-center gap-3">
-            <a
-              href={data.personalInfo.resumeUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="btn-sarvam-secondary text-xs px-4 py-2"
-            >
-              <span>Resume</span>
-              <ArrowUpRight size={13} className="text-saffron-500" />
-            </a>
-            <a
-              href={`mailto:${data.personalInfo.email}`}
-              className="btn-sarvam-primary text-xs px-4 py-2"
-            >
-              <span>Get in touch</span>
-            </a>
-          </div>
+        {/* Mobile menu toggle */}
+        <button
+          type="button"
+          onClick={() => setMobileOpen(!mobileOpen)}
+          className="sm:hidden p-1.5 text-[#1C1C1C] hover:text-[#D96A32] transition-colors"
+          aria-label={mobileOpen ? "Close menu" : "Open menu"}
+        >
+          {mobileOpen ? <X size={20} /> : <Menu size={20} />}
+        </button>
+      </div>
 
-          {/* Mobile Menu Button */}
-          <button
-            type="button"
-            onClick={() => setMobileMenuOpen((prev) => !prev)}
-            className="lg:hidden p-2 -mr-2 text-[#4A4A4A] hover:text-[#1F1F1F] transition-colors rounded-full hover:bg-[#F5F5F5]"
-            aria-label={mobileMenuOpen ? "Close navigation" : "Open navigation"}
-            aria-expanded={mobileMenuOpen}
-          >
-            {mobileMenuOpen ? <X size={20} /> : <Menu size={20} />}
-          </button>
+      {/* Mobile menu dropdown */}
+      {mobileOpen && (
+        <div className="sm:hidden fixed inset-x-0 top-[57px] bg-[#FBFBFA] border-b border-[#E7E7E5] px-6 py-6 shadow-md flex flex-col gap-4 text-base">
+          {NAV_ITEMS.map((item) =>
+            item.external ? (
+              <a
+                key={item.id}
+                href={item.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setMobileOpen(false)}
+                className="py-1 text-[#1C1C1C] hover:text-[#D96A32] transition-colors"
+              >
+                {item.label}
+              </a>
+            ) : (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => handleScroll(item.id)}
+                className="py-1 text-left text-[#1C1C1C] hover:text-[#D96A32] transition-colors cursor-pointer"
+              >
+                {item.label}
+              </button>
+            )
+          )}
         </div>
-      </header>
-
-      {/* Sparse Mobile Menu Overlay */}
-      <AnimatePresence>
-        {mobileMenuOpen && (
-          <motion.div
-            initial={{ opacity: 0, y: -10 }}
-            animate={{ opacity: 1, y: 0 }}
-            exit={{ opacity: 0, y: -10 }}
-            transition={{ duration: 0.18 }}
-            className="fixed inset-x-0 top-[61px] z-[60] bg-white/95 backdrop-blur-xl border-b border-[#1F1F1F]/10 px-6 py-6 lg:hidden shadow-lg"
-          >
-            <div className="flex flex-col gap-3 font-sans text-sm">
-              {NAV_LINKS.map(({ id, label }) => (
-                <a
-                  key={id}
-                  href={`#${id}`}
-                  onClick={(e) => handleNavClick(e, id)}
-                  className={`py-2 px-3 rounded-lg transition-colors ${
-                    activeId === id
-                      ? "text-saffron-600 font-semibold bg-saffron-50"
-                      : "text-[#4A4A4A] hover:text-[#1F1F1F] hover:bg-[#F5F5F5]"
-                  }`}
-                >
-                  {label}
-                </a>
-              ))}
-              <div className="pt-4 border-t border-[#1F1F1F]/10 flex flex-col gap-2.5">
-                <a
-                  href={data.personalInfo.resumeUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="btn-sarvam-secondary w-full py-2.5 text-xs font-mono justify-center"
-                >
-                  <span>View Resume</span>
-                  <ArrowUpRight size={13} className="text-saffron-500" />
-                </a>
-                <a
-                  href={`mailto:${data.personalInfo.email}`}
-                  className="btn-sarvam-primary w-full py-2.5 text-xs font-mono justify-center"
-                  onClick={() => setMobileMenuOpen(false)}
-                >
-                  <span>Connect directly</span>
-                </a>
-              </div>
-            </div>
-          </motion.div>
-        )}
-      </AnimatePresence>
-    </>
+      )}
+    </header>
   );
 };
 
