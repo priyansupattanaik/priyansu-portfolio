@@ -8,10 +8,10 @@ interface LayoutProps {
 
 const Layout: React.FC<LayoutProps> = ({ children }) => {
   return (
-    <div className="min-h-[100dvh] bg-black text-[#F5F5F7] font-sans relative flex flex-col selection:bg-[#0A84FF]/30 selection:text-white">
+    <div className="min-h-[100dvh] bg-[#FCFCFC] text-[#1F1F1F] font-sans relative flex flex-col selection:bg-saffron-100 selection:text-saffron-900">
       <a
         href="#main"
-        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[200] focus:px-4 focus:py-2 focus:bg-[#0A84FF] focus:text-white focus:rounded-full focus:text-sm font-mono"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[200] focus:px-4 focus:py-2 focus:bg-saffron-500 focus:text-white focus:rounded-full focus:text-sm font-mono shadow-md"
       >
         Skip to content
       </a>

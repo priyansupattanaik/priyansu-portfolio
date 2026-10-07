@@ -1,37 +1,16 @@
 import { memo, useState, FormEvent } from "react";
-import { motion, type Variants } from "framer-motion";
 import {
-  Github, Linkedin, Mail, Twitter, Instagram, Youtube,
-  Facebook, Globe, Gitlab, ExternalLink, Link as LinkIcon, ChevronUp,
-  Copy, Check, Send, Loader2, AlertCircle,
+  ChevronUp,
+  Copy,
+  Check,
+  Send,
+  Loader2,
+  AlertCircle,
+  ExternalLink,
 } from "lucide-react";
 import { toast } from "sonner";
 import { usePortfolio } from "../hooks/usePortfolio";
-
-const socialItem: Variants = {
-  hidden: { y: 8, opacity: 0 },
-  visible: { y: 0, opacity: 1, transition: { type: "spring", bounce: 0, duration: 0.42 } },
-};
-
-const socialContainer: Variants = {
-  hidden: { opacity: 0 },
-  visible: { opacity: 1, transition: { staggerChildren: 0.05, delayChildren: 0.1 } },
-};
-
-const getIcon = (name: string) => {
-  const n = name?.toLowerCase() || "";
-  if (n.includes("github")) return <Github size={18} strokeWidth={1.5} />;
-  if (n.includes("linkedin")) return <Linkedin size={18} strokeWidth={1.5} />;
-  if (n.includes("twitter") || n.includes("x")) return <Twitter size={18} strokeWidth={1.5} />;
-  if (n.includes("mail") || n.includes("email")) return <Mail size={18} strokeWidth={1.5} />;
-  if (n.includes("instagram")) return <Instagram size={18} strokeWidth={1.5} />;
-  if (n.includes("youtube")) return <Youtube size={18} strokeWidth={1.5} />;
-  if (n.includes("facebook")) return <Facebook size={18} strokeWidth={1.5} />;
-  if (n.includes("gitlab")) return <Gitlab size={18} strokeWidth={1.5} />;
-  if (n.includes("medium")) return <LinkIcon size={18} strokeWidth={1.5} />;
-  if (n.includes("web") || n.includes("site")) return <Globe size={18} strokeWidth={1.5} />;
-  return <ExternalLink size={18} strokeWidth={1.5} />;
-};
+import { MandalaMotif, ToranaArchMotif } from "./IndiaMotifs";
 
 const Footer = () => {
   const { data } = usePortfolio();
@@ -132,38 +111,50 @@ const Footer = () => {
   };
 
   return (
-    <footer id="contact" className="relative overflow-hidden bg-black border-t border-white/[0.08]">
-      <div className="relative z-10 max-w-[1040px] mx-auto px-5 sm:px-8 pt-24 sm:pt-32 pb-12 flex flex-col items-center">
-        {/* Apple Heading */}
-        <motion.div
-          data-scroll-target
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-60px" }}
-          transition={{ type: "spring", bounce: 0, duration: 0.5 }}
-          className="text-center mb-10 sm:mb-14"
-        >
-          <span className="section-eyebrow">Connect</span>
-          <h2 id="contact-title" className="section-title text-center text-4xl sm:text-5xl md:text-6xl tracking-tight">
-            Let's build something.
+    <footer
+      id="contact"
+      className="relative overflow-hidden bg-gradient-to-b from-[#FCFCFC] via-[#F8F8F8] to-[#F0F0F0] border-t border-stone-200/80"
+    >
+      {/* Soft warm radial glow behind footer */}
+      <div
+        className="absolute bottom-0 left-1/2 -translate-x-1/2 w-[900px] h-[350px] rounded-full pointer-events-none blur-[140px] opacity-30"
+        style={{
+          background:
+            "radial-gradient(circle, rgba(233, 108, 47, 0.25) 0%, rgba(106, 136, 226, 0.15) 50%, transparent 80%)",
+        }}
+        aria-hidden="true"
+      />
+
+      <div className="relative z-10 w-[88%] md:w-10/12 2xl:max-w-[1280px] mx-auto pt-20 sm:pt-28 pb-12 flex flex-col items-center">
+        {/* Editorial Heading */}
+        <div data-scroll-target className="text-center mb-10 sm:mb-14 max-w-2xl">
+          <span className="section-eyebrow">
+            <ToranaArchMotif size={14} className="w-3.5 h-3.5 text-saffron-600" />
+            <span>Connect &amp; Collaborate</span>
+          </span>
+          <h2 id="contact-title" className="font-display text-4xl sm:text-5xl md:text-6xl font-normal text-[#1F1F1F] tracking-tight">
+            Let's build something lasting<span className="text-saffron-500">.</span>
           </h2>
+          <p className="mt-4 text-base sm:text-lg text-[#4A4A4A] leading-relaxed">
+            Available for full-time engineering roles, high-scale web platforms, and distributed systems architecture.
+          </p>
 
           {emailAddress && (
             <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
               <a
                 href={`mailto:${emailAddress}`}
-                className="font-mono text-sm sm:text-base text-[#A1A1A6] hover:text-[#0A84FF] transition-colors border-b border-transparent hover:border-[#0A84FF]/50 pb-0.5"
+                className="font-mono text-sm sm:text-base text-stone-700 hover:text-saffron-700 transition-colors border-b border-stone-300 hover:border-saffron-500 pb-0.5"
               >
                 {emailAddress}
               </a>
               <button
                 type="button"
                 onClick={handleCopyEmail}
-                className="btn-ghost inline-flex items-center gap-1.5 px-3 py-1.5 text-xs font-mono text-[#A1A1A6] hover:text-white"
+                className="btn-sarvam-secondary px-3 py-1 text-xs font-mono inline-flex items-center gap-1.5"
                 aria-label="Copy email address"
               >
                 {copied ? (
-                  <Check size={13} className="text-emerald-400" />
+                  <Check size={13} className="text-emerald-600" />
                 ) : (
                   <Copy size={13} />
                 )}
@@ -171,44 +162,41 @@ const Footer = () => {
               </button>
             </div>
           )}
-        </motion.div>
+        </div>
 
-        {/* Apple Minimalist Contact Card (28px radius, hairline border) */}
-        <motion.div
-          initial={{ opacity: 0, y: 16 }}
-          whileInView={{ opacity: 1, y: 0 }}
-          viewport={{ once: true, margin: "-50px" }}
-          transition={{ type: "spring", bounce: 0, duration: 0.5 }}
-          className="w-full max-w-lg mx-auto mb-16 sm:mb-20"
-        >
-          <div className="card-dark p-6 sm:p-8">
-            <div className="flex items-center gap-2 mb-6 pb-4 border-b border-white/[0.08]">
-              <span className="flex h-7 w-7 items-center justify-center rounded-full bg-white/[0.04] text-[#0A84FF] border border-white/[0.08]">
-                <Send size={13} />
+        {/* Contact Form Card */}
+        <div className="w-full max-w-lg mx-auto mb-16 sm:mb-20">
+          <div className="card-sarvam p-7 sm:p-9 bg-white shadow-md shadow-stone-200/50">
+            <div className="flex items-center gap-2.5 mb-6 pb-4 border-b border-stone-100">
+              <span className="flex h-8 w-8 items-center justify-center rounded-full bg-saffron-50 text-saffron-600 border border-saffron-200">
+                <Send size={14} />
               </span>
-              <h3 className="font-display font-semibold text-base sm:text-lg text-[#F5F5F7] tracking-tight">
-                Send a direct message
+              <h3 className="font-display font-normal text-lg sm:text-xl text-[#1F1F1F] tracking-tight">
+                Send a direct dispatch
               </h3>
             </div>
 
             <form onSubmit={handleFormSubmit} className="space-y-4" noValidate>
               <div>
-                <label htmlFor="contact-name" className="block text-xs font-mono uppercase tracking-wider text-[#A1A1A6] mb-1.5">
-                  Your Name <span className="text-[#0A84FF]">*</span>
+                <label
+                  htmlFor="contact-name"
+                  className="block text-xs font-mono uppercase tracking-wider text-stone-600 mb-1.5 font-medium"
+                >
+                  Your Name <span className="text-saffron-600">*</span>
                 </label>
                 <input
                   id="contact-name"
                   type="text"
                   value={formData.name}
                   onChange={(e) => handleInputChange("name", e.target.value)}
-                  placeholder="Your name"
+                  placeholder="e.g. Priya Sharma"
                   disabled={isSubmitting}
-                  className={`min-h-11 w-full rounded-2xl border bg-black/60 px-4 py-2.5 text-sm text-[#F5F5F7] placeholder:text-[#6E6E73] focus:outline-none focus:border-[#0A84FF]/60 transition-colors ${
-                    errors.name ? "border-red-500/80" : "border-white/[0.08]"
+                  className={`min-h-11 w-full rounded-xl border bg-[#FDFDFD] px-4 py-2.5 text-sm text-[#1F1F1F] placeholder:text-stone-400 focus:outline-none focus:border-saffron-500 focus:ring-2 focus:ring-saffron-100 transition-colors ${
+                    errors.name ? "border-red-500/80" : "border-stone-200"
                   }`}
                 />
                 {errors.name && (
-                  <p className="mt-1 text-[11px] font-mono text-red-400 flex items-center gap-1">
+                  <p className="mt-1 text-[11px] font-mono text-red-600 flex items-center gap-1">
                     <AlertCircle size={11} />
                     <span>{errors.name}</span>
                   </p>
@@ -216,22 +204,25 @@ const Footer = () => {
               </div>
 
               <div>
-                <label htmlFor="contact-email" className="block text-xs font-mono uppercase tracking-wider text-[#A1A1A6] mb-1.5">
-                  Email Address <span className="text-[#0A84FF]">*</span>
+                <label
+                  htmlFor="contact-email"
+                  className="block text-xs font-mono uppercase tracking-wider text-stone-600 mb-1.5 font-medium"
+                >
+                  Email Address <span className="text-saffron-600">*</span>
                 </label>
                 <input
                   id="contact-email"
                   type="email"
                   value={formData.email}
                   onChange={(e) => handleInputChange("email", e.target.value)}
-                  placeholder="you@email.com"
+                  placeholder="priya@company.com"
                   disabled={isSubmitting}
-                  className={`min-h-11 w-full rounded-2xl border bg-black/60 px-4 py-2.5 text-sm text-[#F5F5F7] placeholder:text-[#6E6E73] focus:outline-none focus:border-[#0A84FF]/60 transition-colors ${
-                    errors.email ? "border-red-500/80" : "border-white/[0.08]"
+                  className={`min-h-11 w-full rounded-xl border bg-[#FDFDFD] px-4 py-2.5 text-sm text-[#1F1F1F] placeholder:text-stone-400 focus:outline-none focus:border-saffron-500 focus:ring-2 focus:ring-saffron-100 transition-colors ${
+                    errors.email ? "border-red-500/80" : "border-stone-200"
                   }`}
                 />
                 {errors.email && (
-                  <p className="mt-1 text-[11px] font-mono text-red-400 flex items-center gap-1">
+                  <p className="mt-1 text-[11px] font-mono text-red-600 flex items-center gap-1">
                     <AlertCircle size={11} />
                     <span>{errors.email}</span>
                   </p>
@@ -239,22 +230,25 @@ const Footer = () => {
               </div>
 
               <div>
-                <label htmlFor="contact-message" className="block text-xs font-mono uppercase tracking-wider text-[#A1A1A6] mb-1.5">
-                  Message <span className="text-[#0A84FF]">*</span>
+                <label
+                  htmlFor="contact-message"
+                  className="block text-xs font-mono uppercase tracking-wider text-stone-600 mb-1.5 font-medium"
+                >
+                  Message <span className="text-saffron-600">*</span>
                 </label>
                 <textarea
                   id="contact-message"
                   rows={4}
                   value={formData.message}
                   onChange={(e) => handleInputChange("message", e.target.value)}
-                  placeholder="Write your note"
+                  placeholder="Tell me about your project, team, or role..."
                   disabled={isSubmitting}
-                  className={`min-h-28 w-full rounded-2xl border bg-black/60 px-4 py-2.5 text-sm text-[#F5F5F7] placeholder:text-[#6E6E73] focus:outline-none focus:border-[#0A84FF]/60 resize-none transition-colors ${
-                    errors.message ? "border-red-500/80" : "border-white/[0.08]"
+                  className={`min-h-28 w-full rounded-xl border bg-[#FDFDFD] px-4 py-2.5 text-sm text-[#1F1F1F] placeholder:text-stone-400 focus:outline-none focus:border-saffron-500 focus:ring-2 focus:ring-saffron-100 resize-none transition-colors ${
+                    errors.message ? "border-red-500/80" : "border-stone-200"
                   }`}
                 />
                 {errors.message && (
-                  <p className="mt-1 text-[11px] font-mono text-red-400 flex items-center gap-1">
+                  <p className="mt-1 text-[11px] font-mono text-red-600 flex items-center gap-1">
                     <AlertCircle size={11} />
                     <span>{errors.message}</span>
                   </p>
@@ -265,71 +259,66 @@ const Footer = () => {
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="btn-primary w-full py-3 px-6 text-xs font-mono uppercase tracking-wider flex items-center justify-center gap-2 disabled:opacity-50"
+                  className="btn-sarvam-primary w-full py-3.5 px-6 text-xs font-mono uppercase tracking-wider flex items-center justify-center gap-2 shadow-sm disabled:opacity-50"
                 >
                   {isSubmitting ? (
                     <>
                       <Loader2 size={14} className="animate-spin" />
-                      <span>Sending…</span>
+                      <span>Transmitting…</span>
                     </>
                   ) : (
                     <>
-                      <span>Send Message</span>
-                      <Send size={12} />
+                      <span>Transmit Message</span>
+                      <Send size={13} />
                     </>
                   )}
                 </button>
               </div>
             </form>
           </div>
-        </motion.div>
+        </div>
 
-        {/* Social Pill Icons */}
-        <motion.div
-          variants={socialContainer}
-          initial="hidden"
-          whileInView="visible"
-          viewport={{ once: true, margin: "-50px" }}
-          className="flex flex-wrap justify-center gap-2.5 mb-16 sm:mb-20"
-        >
-          {data.socialLinks.map((link, i) => {
+        {/* Quiet Social Links Row */}
+        <div className="flex flex-wrap justify-center gap-3 mb-16 sm:mb-20">
+          {data.socialLinks.map((link) => {
             const isMailto = link.url?.startsWith("mailto:");
             return (
-              <motion.a
-                key={link.id || i}
+              <a
+                key={link.id}
                 href={link.url}
                 target={isMailto ? undefined : "_blank"}
                 rel={isMailto ? undefined : "noopener noreferrer"}
-                variants={socialItem}
-                whileHover={{ scale: 1.05 }}
-                whileTap={{ scale: 0.95 }}
-                className="flex items-center justify-center w-11 h-11 rounded-full border border-white/[0.08] bg-[#0A0A0B] hover:border-white/[0.2] hover:bg-white/[0.04] text-[#A1A1A6] hover:text-[#F5F5F7] transition-all"
+                className="flex items-center gap-2 px-4 py-2 rounded-full border border-stone-200 bg-white text-xs font-mono text-stone-700 hover:text-saffron-700 hover:border-saffron-300 hover:bg-saffron-50/50 transition-all shadow-2xs"
                 aria-label={link.name}
               >
-                <span>{link.icon || getIcon(link.id || link.name)}</span>
-              </motion.a>
+                <span>{link.name}</span>
+                <ExternalLink size={12} className="opacity-60" />
+              </a>
             );
           })}
-        </motion.div>
+        </div>
 
-        {/* Apple Minimalist Footer Rail */}
-        <div className="w-full flex flex-col sm:flex-row items-center justify-between gap-4 pt-6 border-t border-white/[0.08]">
-          <div className="flex items-center gap-3">
-            <span className="font-display text-sm font-semibold text-[#F5F5F7]">
-              {data.personalInfo.name.split(" ")[0]}<span className="text-[#0A84FF]">.</span>
+        {/* Sarvam Light Footer Rail */}
+        <div className="w-full flex flex-col sm:flex-row items-center justify-between gap-4 pt-6 border-t border-stone-200 text-xs font-mono text-stone-500">
+          <div className="flex items-center gap-2.5">
+            <MandalaMotif size={20} className="w-5 h-5 text-saffron-600" />
+            <span className="font-sans font-semibold text-[#1F1F1F]">
+              Priyansu Pattanaik
             </span>
-            <span className="text-[11px] font-mono text-[#6E6E73]">
-              &copy; {new Date().getFullYear()} Priyansu Pattanaik. All rights reserved.
-            </span>
+            <span className="text-stone-300">·</span>
+            <span>&copy; {new Date().getFullYear()} Crafted from India.</span>
           </div>
 
-          <button
-            onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
-            className="btn-ghost px-4 py-2 text-[11px] font-mono text-[#A1A1A6] hover:text-white flex items-center gap-2"
-          >
-            <span>Back to top</span>
-            <ChevronUp size={13} strokeWidth={1.5} />
-          </button>
+          <div className="flex items-center gap-4">
+            <span className="font-serif italic text-stone-400">ଜୟ ଜଗନ୍ନାଥ · ଧନ୍ୟବାଦ</span>
+            <button
+              onClick={() => window.scrollTo({ top: 0, behavior: "smooth" })}
+              className="btn-sarvam-secondary px-3 py-1.5 text-xs text-stone-600 hover:text-[#1F1F1F] flex items-center gap-1.5"
+            >
+              <span>Back to top</span>
+              <ChevronUp size={13} strokeWidth={1.5} />
+            </button>
+          </div>
         </div>
       </div>
     </footer>

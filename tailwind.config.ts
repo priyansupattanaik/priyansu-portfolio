@@ -19,12 +19,80 @@ export default {
     },
     extend: {
       fontFamily: {
-        sans: ['Geist', '-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"SF Pro Text"', '"Helvetica Neue"', 'sans-serif'],
-        display: ['Geist', '-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', '"SF Pro Text"', '"Helvetica Neue"', 'sans-serif'],
-        brand: ['Geist', '-apple-system', 'BlinkMacSystemFont', '"SF Pro Display"', 'sans-serif'],
-        mono: ['"Geist Mono"', 'ui-monospace', 'SFMono-Regular', 'Menlo', 'Monaco', 'Consolas', 'monospace'],
+        sans: [
+          '"Satoshi"',
+          '"Inter Tight"',
+          'system-ui',
+          '-apple-system',
+          'BlinkMacSystemFont',
+          'sans-serif',
+        ],
+        display: [
+          '"Fraunces"',
+          '"Instrument Serif"',
+          'Georgia',
+          'serif',
+        ],
+        body: [
+          '"Satoshi"',
+          '"Inter Tight"',
+          'system-ui',
+          'sans-serif',
+        ],
+        mono: [
+          '"IBM Plex Mono"',
+          '"JetBrains Mono"',
+          'ui-monospace',
+          'SFMono-Regular',
+          'monospace',
+        ],
       },
       colors: {
+        // Sarvam-inspired Light Surfaces
+        sf: {
+          DEFAULT: "#FCFCFC",
+          secondary: "#F5F5F5",
+          tertiary: "#EFEFEF",
+          card: "#FFFFFF",
+        },
+        // Sarvam-inspired Typography
+        tx: {
+          DEFAULT: "#1F1F1F",
+          secondary: "#4A4A4A",
+          tertiary: "#767676",
+          muted: "#9E9E9E",
+        },
+        // Warm Terracotta / Saffron Palette
+        saffron: {
+          50: "#FEF7F3",
+          100: "#FEEDE6",
+          200: "#FCD6C5",
+          300: "#F8B598",
+          400: "#F38858",
+          500: "#E96C2F",
+          600: "#D3551C",
+          700: "#AF4014",
+          800: "#8D3414",
+          900: "#732C14",
+        },
+        // Cool Indigo / Periwinkle Palette
+        indigoAccent: {
+          50: "#F4F7FF",
+          100: "#E8EFFC",
+          200: "#D5E2FA",
+          300: "#A7C0F1",
+          400: "#84A4EA",
+          500: "#6A88E2",
+          600: "#506BC7",
+          700: "#3F53A6",
+        },
+        // Subtle India-land Moss Green
+        moss: {
+          50: "#F5F9F0",
+          100: "#F2F8EB",
+          500: "#83C040",
+          700: "#5E932A",
+        },
         border: "hsl(var(--border))",
         input: "hsl(var(--input))",
         ring: "hsl(var(--ring))",
@@ -58,52 +126,30 @@ export default {
           DEFAULT: "hsl(var(--card))",
           foreground: "hsl(var(--card-foreground))",
         },
-        // MAP BLUE TO ACCENT FOR PLAYGROUND SUPPORT
-        blue: {
-          50: "hsl(var(--accent) / 0.1)",
-          100: "hsl(var(--accent) / 0.2)",
-          200: "hsl(var(--accent) / 0.3)",
-          300: "hsl(var(--accent) / 0.5)",
-          400: "hsl(var(--accent) / 0.8)",
-          500: "hsl(var(--accent))", // Main shade
-          600: "hsl(var(--accent))",
-          700: "hsl(var(--accent) / 0.8)",
-          800: "hsl(var(--accent) / 0.6)",
-          900: "hsl(var(--accent) / 0.4)",
-          950: "hsl(var(--accent) / 0.2)",
-        },
       },
-      // USE CSS VARIABLES FOR RADIUS
       borderRadius: {
         lg: "var(--radius)",
         md: "calc(var(--radius) - 2px)",
         sm: "calc(var(--radius) - 4px)",
-      },
-      transitionDuration: {
-        glass: "200ms",
-      },
-      transitionTimingFunction: {
-        glass: "cubic-bezier(0.25, 0.1, 0.25, 1)",
-        "ease-out-expo": "cubic-bezier(0.32, 0.72, 0, 1)",
-      },
-      boxShadow: {
-        glass: "var(--glass-shadow)",
-        "glass-hover": "var(--glass-shadow-hover)",
-        "glass-glow": "var(--glass-glow)",
       },
       keyframes: {
         progress: {
           from: { transform: "scaleX(0)" },
           to: { transform: "scaleX(1)" },
         },
-        'orb-pulse': {
-          '0%, 100%': { opacity: '0.4', transform: 'scale(1)' },
-          '50%': { opacity: '0.7', transform: 'scale(1.08)' },
+        'glow-breathe': {
+          '0%, 100%': { transform: 'scale(1) translate(0px, 0px)', opacity: '0.75' },
+          '50%': { transform: 'scale(1.08) translate(15px, -10px)', opacity: '0.95' },
+        },
+        'gentle-spin': {
+          '0%': { transform: 'rotate(0deg)' },
+          '100%': { transform: 'rotate(360deg)' },
         },
       },
       animation: {
         progress: "progress 1.5s cubic-bezier(0.25, 0.1, 0.25, 1) infinite",
-        'orb-pulse': 'orb-pulse 6s ease-in-out infinite',
+        'glow-breathe': 'glow-breathe 9s ease-in-out infinite alternate',
+        'gentle-spin': 'gentle-spin 60s linear infinite',
       },
     },
   },

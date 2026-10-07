@@ -1,8 +1,9 @@
 import { memo, useState } from "react";
 import { motion, type Variants } from "framer-motion";
-import { Copy, Check } from "lucide-react";
+import { Copy, Check, MapPin } from "lucide-react";
 import { toast } from "sonner";
 import { usePortfolio } from "../hooks/usePortfolio";
+import { ToranaArchMotif, MandalaMotif } from "./IndiaMotifs";
 
 const fadeUp: Variants = {
   hidden: { opacity: 0, y: 16 },
@@ -50,49 +51,69 @@ const About = () => {
         variants={container}
         initial="hidden"
         whileInView="show"
-        viewport={{ once: true, margin: "-80px" }}
+        viewport={{ once: true, margin: "-60px" }}
       >
         {/* Section header */}
-        <motion.div variants={fadeUp} className="mb-14 sm:mb-16">
-          <span className="section-eyebrow">Overview</span>
-          <h2 className="section-title">Engineering Reliable Systems with Intention.</h2>
+        <motion.div variants={fadeUp} className="mb-12 sm:mb-16">
+          <span className="section-eyebrow">
+            <ToranaArchMotif size={14} className="w-3.5 h-3.5 text-saffron-600" />
+            <span>Perspective &amp; Roots</span>
+          </span>
+          <h2 className="section-title">Rooted in India, Built for Global Reliability.</h2>
           <div className="section-rule" />
         </motion.div>
 
-        {/* Apple 2-Column Split: Editorial Typography + Precision Frame */}
-        <div className="grid grid-cols-1 lg:grid-cols-[1fr_380px] gap-12 lg:gap-16 items-start">
-          {/* Left: Apple Editorial Paragraphs + Highlights */}
-          <div className="space-y-8">
+        {/* Editorial Two-Column: Editorial Narrative + India Photography / Motif Panel */}
+        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-start">
+          {/* Left: Editorial Content (7 cols) */}
+          <div className="lg:col-span-7 space-y-6">
             <motion.p
               variants={fadeUp}
-              className="text-[clamp(1.125rem,2vw,1.375rem)] leading-[1.5] text-[#F5F5F7] font-normal tracking-tight"
+              className="font-display text-2xl sm:text-3xl text-[#1F1F1F] font-normal leading-snug tracking-tight"
             >
-              Priyansu is a Full Stack Developer & Systems Engineer focused on production web applications, distributed architectures, developer tooling, and clean UI engineering. He cares about reliable systems, clean APIs, and interfaces that stay out of the way.
+              Building software that withstands real constraints: fluctuating connectivity, high concurrency, and varied user needs.
             </motion.p>
 
+            <motion.p
+              variants={fadeUp}
+              className="text-base sm:text-lg leading-relaxed text-[#4A4A4A] font-normal"
+            >
+              I am a Full Stack Developer &amp; Systems Engineer completing advanced computing studies at <strong className="text-[#1F1F1F] font-semibold">CDAC Mumbai</strong> after graduating in Electronics &amp; Telecommunication in Odisha. My approach blends systematic backend engineering (FastAPI, PostgreSQL, microservices) with clean, accessible interfaces.
+            </motion.p>
+
+            <motion.p
+              variants={fadeUp}
+              className="text-base sm:text-lg leading-relaxed text-[#4A4A4A] font-normal"
+            >
+              Having engineered production features during my tenure at Indoplus — including attendance pipelines, HRMS dashboards, and recruitment engines deployed on AWS — I understand the rigor needed to move code from architecture diagrams to dependable production services.
+            </motion.p>
+
+            {/* Quiet info card with soft India warmth */}
             <motion.div
               variants={fadeUp}
-              className="p-6 rounded-[24px] bg-[#0A0A0B] border border-white/[0.08] space-y-3"
+              className="p-6 rounded-2xl bg-[#F5F5F5] border border-stone-200/80 space-y-3"
             >
-              <span className="text-[11px] font-mono uppercase tracking-[0.2em] text-[#0A84FF]">
-                Availability & Location
-              </span>
-              <p className="text-sm leading-relaxed text-[#A1A1A6]">
-                Based in Bhubaneswar & Mumbai, India. Available for Full Stack Development roles, systems engineering, and web architecture.
+              <div className="flex items-center gap-2 text-xs font-mono font-medium uppercase tracking-wider text-saffron-700">
+                <MapPin size={14} className="text-saffron-600" />
+                <span>Base of Operations &amp; Reach</span>
+              </div>
+              <p className="text-sm leading-relaxed text-[#4A4A4A]">
+                Based between Bhubaneswar (Odisha) &amp; Mumbai (Maharashtra), open to full-time engineering roles, distributed systems challenges, and full-stack architecture opportunities worldwide.
               </p>
             </motion.div>
 
             {/* Quick credentials attribution & direct copy email */}
-            <motion.div variants={fadeUp} className="pt-2 flex flex-wrap items-center gap-3 text-xs font-mono text-[#6E6E73]">
-              <span className="text-[#F5F5F7] font-medium">{data.personalInfo.name}</span>
-              <span>·</span>
-              <span className="text-[#A1A1A6]">Full Stack Developer</span>
+            <motion.div
+              variants={fadeUp}
+              className="pt-2 flex flex-wrap items-center gap-3 text-xs font-mono text-[#767676]"
+            >
+              <span className="text-[#1F1F1F] font-medium">{data.personalInfo.name}</span>
               <span>·</span>
               <a
                 href="https://github.com/priyansupattanaik"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[#A1A1A6] hover:text-[#0A84FF] transition-colors"
+                className="hover:text-saffron-600 transition-colors"
               >
                 GitHub
               </a>
@@ -101,7 +122,7 @@ const About = () => {
                 href="https://linkedin.com/in/priyansupattanaik"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[#A1A1A6] hover:text-[#0A84FF] transition-colors"
+                className="hover:text-saffron-600 transition-colors"
               >
                 LinkedIn
               </a>
@@ -110,7 +131,7 @@ const About = () => {
                 href="https://medium.com/@priyansupattanaik"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="text-[#A1A1A6] hover:text-[#0A84FF] transition-colors"
+                className="hover:text-saffron-600 transition-colors"
               >
                 Medium
               </a>
@@ -118,23 +139,24 @@ const About = () => {
               <button
                 type="button"
                 onClick={handleCopyEmail}
-                className="inline-flex items-center gap-1 text-[#A1A1A6] hover:text-[#0A84FF] transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1 hover:text-saffron-600 transition-colors cursor-pointer"
                 aria-label="Copy email to clipboard"
               >
-                {copied ? <Check size={11} className="text-emerald-400" /> : <Copy size={11} />}
+                {copied ? <Check size={11} className="text-emerald-600" /> : <Copy size={11} />}
                 <span>{copied ? "Copied" : "Copy email"}</span>
               </button>
             </motion.div>
           </div>
 
-          {/* Right: Apple squircle portrait frame */}
-          <motion.div variants={fadeUp} className="mx-auto w-full max-w-sm lg:max-w-none">
-            <div className="relative rounded-[28px] overflow-hidden border border-white/[0.08] bg-[#0A0A0B] aspect-[4/5] shadow-2xl">
+          {/* Right: Dual Editorial Frame (Portrait + Odisha Heritage Anchor) (5 cols) */}
+          <motion.div variants={fadeUp} className="lg:col-span-5 space-y-5">
+            {/* Priyansu Portrait with Warm Minimalist Framing */}
+            <div className="relative rounded-2xl overflow-hidden border border-stone-200 bg-white shadow-sm aspect-[4/4.5] group">
               <img
                 src={data.personalInfo.profileImage || "/profile-image/me.JPG"}
                 alt={data.personalInfo.name}
-                width={420}
-                height={525}
+                width={480}
+                height={540}
                 decoding="async"
                 loading="eager"
                 onError={(e) => {
@@ -147,12 +169,26 @@ const About = () => {
                     img.src = "/profile-image/me.png";
                   }
                 }}
-                className="h-full w-full object-cover transition-transform duration-700 hover:scale-105"
+                className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-102"
               />
-              {/* Subtle glass gradient vignette */}
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/90 via-black/40 to-transparent p-6 pt-16">
-                <p className="font-display text-base font-semibold text-[#F5F5F7]">{data.personalInfo.name}</p>
-                <p className="mt-0.5 text-xs font-mono text-[#A1A1A6]">{data.personalInfo.title}</p>
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/75 via-black/30 to-transparent p-5 text-white">
+                <p className="font-display text-base font-normal">{data.personalInfo.name}</p>
+                <p className="text-xs font-mono text-stone-200">{data.personalInfo.title} · CDAC Mumbai</p>
+              </div>
+            </div>
+
+            {/* Small Architectural Anchor Frame with Mandala */}
+            <div className="rounded-2xl border border-stone-200/90 bg-[#F5F5F5] p-5 flex items-center gap-4">
+              <div className="w-12 h-12 rounded-xl bg-white border border-stone-200 flex items-center justify-center shrink-0 text-saffron-600">
+                <MandalaMotif size={28} className="w-7 h-7" />
+              </div>
+              <div>
+                <p className="text-xs font-mono font-medium uppercase tracking-wider text-saffron-700">
+                  Engineering Philosophy
+                </p>
+                <p className="text-xs text-[#4A4A4A] mt-0.5 leading-relaxed">
+                  Clean interfaces, explicit contracts, and calm reliability over superficial trends.
+                </p>
               </div>
             </div>
           </motion.div>

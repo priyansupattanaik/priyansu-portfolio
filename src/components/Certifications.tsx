@@ -1,6 +1,7 @@
 import { memo } from "react";
 import { ArrowUpRight } from "lucide-react";
 import { usePortfolio } from "../hooks/usePortfolio";
+import { ToranaArchMotif } from "./IndiaMotifs";
 
 const Certifications = () => {
   const { data } = usePortfolio();
@@ -12,22 +13,25 @@ const Certifications = () => {
     <section id="certifications" className="section-pad w-full">
       <div className="w-full">
         {/* Editorial Section Header */}
-        <div className="mb-14 sm:mb-20">
-          <span className="section-eyebrow">Credentials</span>
+        <div className="mb-12 sm:mb-16">
+          <span className="section-eyebrow">
+            <ToranaArchMotif size={14} className="w-3.5 h-3.5 text-saffron-600" />
+            <span>Credentials</span>
+          </span>
           <h2 className="section-title">Certifications.</h2>
           <div className="section-rule" />
         </div>
 
-        {/* Plain 2-column list (NO 3D Paper, NO stage) */}
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-6">
+        {/* Plain 2-column list (DELETE ThreeDPaper / 3D stage entirely) */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-4">
           {certifications.map((cert, idx) => (
             <div
               key={cert.id || idx}
-              className="py-4 border-b border-white/[0.08] flex items-baseline justify-between gap-4"
+              className="py-4 border-b border-stone-200/80 flex items-baseline justify-between gap-4 group"
             >
               <div className="min-w-0">
                 <div className="flex items-center gap-2">
-                  <h3 className="text-sm sm:text-base font-medium text-[#F5F5F7] tracking-tight truncate">
+                  <h3 className="text-sm sm:text-base font-normal text-[#1F1F1F] tracking-tight truncate group-hover:text-saffron-700 transition-colors">
                     {cert.title}
                   </h3>
                   {cert.verificationUrl && (
@@ -35,7 +39,7 @@ const Certifications = () => {
                       href={cert.verificationUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="shrink-0 text-[#A1A1A6] hover:text-[#0A84FF] transition-colors"
+                      className="shrink-0 text-stone-400 hover:text-saffron-600 transition-colors"
                       title="Verify credential"
                       aria-label={`Verify ${cert.title}`}
                     >
@@ -43,12 +47,12 @@ const Certifications = () => {
                     </a>
                   )}
                 </div>
-                <p className="text-xs text-[#A1A1A6] font-mono mt-1">
+                <p className="text-xs text-[#767676] font-mono mt-1">
                   {cert.issuer}
                 </p>
               </div>
 
-              <span className="text-xs font-mono text-[#6E6E73] shrink-0">
+              <span className="text-xs font-mono text-stone-400 shrink-0">
                 {cert.date}
               </span>
             </div>
