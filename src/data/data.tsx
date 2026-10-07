@@ -106,10 +106,10 @@ const data = {
   sections: [
     { id: "home", title: "Home" },
     { id: "about", title: "About Me" },
-    { id: "skills", title: "Skills" },
     { id: "projects", title: "Projects" },
     { id: "experience", title: "Experience" },
     { id: "education", title: "Education" },
+    { id: "skills", title: "Skills" },
     { id: "certifications", title: "Certifications" },
     { id: "contact", title: "Contact", label: "Contact" },
   ],

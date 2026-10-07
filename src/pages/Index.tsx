@@ -23,10 +23,10 @@ const Index = () => (
     <Home />
     <Suspense fallback={<SectionLoader />}>
       <About />
-      <Skills />
       <Projects />
       <Experience />
       <Education />
+      <Skills />
       <Certifications />
       <Footer />
     </Suspense>
