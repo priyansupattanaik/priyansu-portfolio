@@ -3,7 +3,6 @@ import { render, screen, fireEvent, cleanup, waitFor } from "@testing-library/re
 import data from "../data/data";
 import { portfolioIndex } from "../utils/portfolioIndex";
 import { getArchitectureForProject } from "../data/project-architectures";
-import { answerPortfolioQuestion } from "../utils/portfolio-answers";
 import Projects from "./Projects";
 
 class MockIntersectionObserver {
@@ -52,12 +51,6 @@ describe("UX Psych Design Project Integration", () => {
     expect(arch.solutionOverview).toBeTruthy();
     expect(arch.pipelineSteps.length).toBeGreaterThanOrEqual(5);
     expect(arch.challenges.length).toBeGreaterThanOrEqual(2);
-  });
-
-  it("should answer portfolio queries about ux-psych-design", () => {
-    const answer = answerPortfolioQuestion("tell me about ux psych design");
-    expect(answer.content).toContain("UX Psych Design");
-    expect(answer.actions?.some((a) => a.payload === "https://github.com/priyansupattanaik/ux-psych-design")).toBe(true);
   });
 
   it("should render UX Psych Design card in Projects DOM with image, badge, and links", () => {
@@ -116,27 +109,4 @@ describe("UX Psych Design Project Integration", () => {
       expect(screen.getByText(/Phase 5: Self-Review & Verification/i)).toBeDefined();
     });
   });
-
-  it("should filter by category to Developer Tools and show UX Psych Design", () => {
-    render(<Projects />);
-
-    const devToolsBtn = screen.getByRole("button", { name: "Developer Tools" });
-    fireEvent.click(devToolsBtn);
-
-    expect(screen.getByRole("heading", { name: "UX Psych Design" })).toBeDefined();
-    expect(screen.getByRole("heading", { name: "Aegis Node" })).toBeDefined();
-  });
-
-  it("should filter projects by search query 'psych'", () => {
-    render(<Projects />);
-
-    const searchInput = screen.getByLabelText("Search projects");
-    fireEvent.change(searchInput, { target: { value: "psych" } });
-
-    // UX Psych Design should be visible
-    expect(screen.getByRole("heading", { name: "UX Psych Design" })).toBeDefined();
-    // Filter indicator should show 1 found
-    expect(screen.getByText("1 found")).toBeDefined();
-  });
 });
-

@@ -26,7 +26,7 @@ export const FLAGSHIP_ARCHITECTURES: Record<string, ProjectArchitectureSpec> = {
     problemStatement:
       "Job seekers encounter high friction and fragmented workflows when preparing for roles. Traditional tools split resume parsing, ATS audit scoring, interview coaching, and skill roadmapping into isolated paid services with zero cross-context memory.",
     solutionOverview:
-      "An end-to-end multi-agent career orchestration platform built with CrewAI and FastAPI. It orchestrates specialized autonomous agents (ATS Auditor, Mock Interviewer, Roadmap Architect, Job Matcher) that collaborate over a shared memory substrate with real-time feedback loops.",
+      "An end-to-end full-stack career orchestration platform built with Python, FastAPI, and React. It orchestrates specialized processing modules (ATS Auditor, Mock Interviewer, Roadmap Architect, Job Matcher) collaborating over a unified relational datastore with real-time feedback loops.",
     pipelineSteps: [
       {
         step: "01",
@@ -42,14 +42,14 @@ export const FLAGSHIP_ARCHITECTURES: Record<string, ProjectArchitectureSpec> = {
       },
       {
         step: "03",
-        title: "CrewAI Multi-Agent Pipeline",
-        description: "Four autonomous agents execute in an orchestrated topology: ATS Auditor benchmarks against job criteria, Mock Interviewer simulates technical rounds, and Roadmap Architect generates customized learning milestones.",
-        tech: "CrewAI · LangChain · LLMs",
+        title: "Orchestrated Processing Pipeline",
+        description: "Four specialized processing services execute in an orchestrated topology: ATS Auditor benchmarks against job criteria, Mock Interviewer simulates technical rounds, and Roadmap Architect generates customized learning milestones.",
+        tech: "Python · FastAPI · Services",
       },
       {
         step: "04",
         title: "Pydantic Schema Validation",
-        description: "Validates all structured outputs against strict Pydantic schemas, enforcing type-safe JSON contracts and eliminating malformed LLM responses.",
+        description: "Validates all structured outputs against strict Pydantic schemas, enforcing type-safe JSON contracts and eliminating malformed responses.",
         tech: "Pydantic · FastAPI",
       },
       {
@@ -61,23 +61,23 @@ export const FLAGSHIP_ARCHITECTURES: Record<string, ProjectArchitectureSpec> = {
     ],
     challenges: [
       {
-        challenge: "Multi-Agent Coordination Latency",
-        tradeoff: "Running the four agents one after another made each turn slow.",
+        challenge: "Microservice Coordination Latency",
+        tradeoff: "Running the four services sequentially made each turn slow.",
         resolution: "Independent tasks, including ATS scoring and roadmap generation, run concurrently with Python asyncio.gather.",
       },
       {
-        challenge: "Prompt Drift & Evaluation Hallucination",
-        tradeoff: "LLMs tended to hallucinate non-existent job criteria during ATS scoring without explicit rubrics.",
-        resolution: "Introduced localized few-shot scoring rubrics and validated all scoring attributes through deterministic Pydantic schema validation.",
+        challenge: "Evaluation Rubric Consistency",
+        tradeoff: "Unconstrained scoring rubrics led to high scoring variance across resume revisions.",
+        resolution: "Introduced standardized scoring rubrics and validated all scoring attributes through deterministic Pydantic schema validation.",
       },
     ],
     benchmarks: [],
   },
-  "Vision Guard AI": {
+  "Vision Guard": {
     problemStatement:
       "Enterprise CCTV installations produce petabytes of footage daily. Manual forensic incident searching is slow, costly, and error-prone, while conventional motion alerts create high volumes of false alarms from weather or lighting changes.",
     solutionOverview:
-      "A high-throughput Video RAG system combining real-time frame sampling, YOLOv8 object tracking, multimodal vector embeddings, and Qwen2.5-VL visual verification for instant natural-language timestamp queries.",
+      "A high-throughput video indexing and search system combining real-time frame sampling, object tracking, visual embeddings, and multimodal verification for instant timestamp queries.",
     pipelineSteps: [
       {
         step: "01",
@@ -94,41 +94,41 @@ export const FLAGSHIP_ARCHITECTURES: Record<string, ProjectArchitectureSpec> = {
       {
         step: "03",
         title: "Object Tracking & Detection",
-        description: "Detects humans, vehicles, and specified objects with YOLOv8, calculating temporal trajectories and bounding box locations.",
-        tech: "YOLOv8 · DeepSORT",
+        description: "Detects humans, vehicles, and specified objects, calculating temporal trajectories and bounding box locations.",
+        tech: "Computer Vision · DeepSORT",
       },
       {
         step: "04",
-        title: "Multimodal HNSW Indexing",
-        description: "Embeds frame visual features into a vector database with Hierarchical Navigable Small World (HNSW) indexing for sub-millisecond retrieval.",
-        tech: "Vector Database · HNSW",
+        title: "Vector Feature Indexing",
+        description: "Embeds frame visual features into an indexed database with Hierarchical Navigable Small World (HNSW) indexing for sub-millisecond retrieval.",
+        tech: "Vector Index · HNSW",
       },
       {
         step: "05",
-        title: "VLM Visual Confirmation",
-        description: "Verifies candidate timestamp video clips with Qwen2.5-VL multimodal AI to confirm natural-language query alignment before returning results.",
-        tech: "Qwen2.5-VL · FastAPI",
+        title: "Verification & Timestamping",
+        description: "Verifies candidate timestamp video clips with visual verification algorithms before returning results.",
+        tech: "Python · FastAPI",
       },
     ],
     challenges: [
       {
-        challenge: "GPU Memory Saturation on Continuous Video",
-        tradeoff: "Running continuous 30fps object detection on high-resolution CCTV feeds caused rapid GPU Out-Of-Memory crashes.",
-        resolution: "An SSIM frame pre-filter skips identical background frames before the heavier detection step.",
+        challenge: "System Memory Saturation on Continuous Video",
+        tradeoff: "Running continuous 30fps object processing on high-resolution CCTV feeds caused rapid buffer exhaustion.",
+        resolution: "An SSIM frame pre-filter skips identical background frames before the heavier processing step.",
       },
       {
-        challenge: "Semantic Drift in Broad Language Queries",
-        tradeoff: "Vague user queries ('person looking around') produced false-positive embedding matches.",
-        resolution: "Constructed a 2-stage verification pipeline: fast approximate nearest-neighbor retrieval followed by deep Qwen2.5-VL visual verification on top-k candidate clips.",
+        challenge: "Precision Drift in Broad Search Queries",
+        tradeoff: "Vague search terms produced false-positive indexing matches.",
+        resolution: "Constructed a 2-stage verification pipeline: fast approximate nearest-neighbor retrieval followed by secondary clip verification.",
       },
     ],
     benchmarks: [],
   },
   "Prompt LAB": {
     problemStatement:
-      "Developers using AI coding companions lose hours writing incomplete, vague prompts that lack project context, type definitions, or relevant interfaces, resulting in hallucinated syntax and iterative frustration.",
+      "Developers using developer companions lose hours writing incomplete, vague instructions that lack project context, type definitions, or relevant interfaces, resulting in invalid syntax and iterative frustration.",
     solutionOverview:
-      "An intelligent IDE prompt optimization companion that analyzes active workspace ASTs, imports, and cursor context to rewrite vague instructions into high-precision, context-dense prompts for NVIDIA Nemotron and local LLMs.",
+      "An intelligent IDE context optimization companion that analyzes active workspace ASTs, imports, and cursor context to generate high-precision, context-dense specifications and templates.",
     pipelineSteps: [
       {
         step: "01",
@@ -145,14 +145,14 @@ export const FLAGSHIP_ARCHITECTURES: Record<string, ProjectArchitectureSpec> = {
       {
         step: "03",
         title: "Context-Dense Constraint Injection",
-        description: "Injects strict TypeScript / Python type contracts, project styling rules, and negative constraints to prevent common LLM pitfalls.",
-        tech: "Prompt Engineering · Jinja2",
+        description: "Injects strict TypeScript / Python type contracts, project styling rules, and deterministic constraints.",
+        tech: "AST Analysis · Jinja2",
       },
       {
         step: "04",
-        title: "Nemotron / Local LLM Optimization",
-        description: "Runs optimization passes through NVIDIA Nemotron or local Ollama instances using structured chain-of-thought refinement.",
-        tech: "NVIDIA Nemotron · Ollama",
+        title: "Template & Spec Optimization",
+        description: "Runs optimization passes through structured AST rule engines and local transformation filters.",
+        tech: "Python · Jinja2 · Parsers",
       },
       {
         step: "05",
@@ -164,22 +164,22 @@ export const FLAGSHIP_ARCHITECTURES: Record<string, ProjectArchitectureSpec> = {
     challenges: [
       {
         challenge: "Context Window Overflow from Large Codebases",
-        tradeoff: "Injecting entire files quickly exceeded token limits and caused slow LLM responses.",
+        tradeoff: "Injecting entire files quickly exceeded processing limits and caused slow responses.",
         resolution: "Implemented selective AST tree slicing, including only direct interface contracts, active function definitions, and caller hierarchy.",
       },
       {
         challenge: "Enterprise Code Privacy",
-        tradeoff: "Developers working on closed-source codebases cannot transmit proprietary IP to cloud LLMs.",
-        resolution: "The optimizer can run against a local Ollama or llama.cpp model, or against NVIDIA NIM.",
+        tradeoff: "Developers working on closed-source codebases cannot transmit proprietary IP over external networks.",
+        resolution: "The optimizer runs locally with zero external network transmission.",
       },
     ],
     benchmarks: [],
   },
   "Aegis Node": {
     problemStatement:
-      "Autonomous coding agents (GitHub Copilot, Cursor, Devin) operate with automated bash privileges and frequently attempt to install hallucinated, malicious, or typosquatted npm dependencies during package acquisition loops.",
+      "Automated package installation loops in modern workflows frequently encounter malicious, compromised, or typosquatted npm dependencies during package acquisition.",
     solutionOverview:
-      "A Windows security middleware CLI that wraps and intercepts npm install commands, routing every package through a three-layer security pipeline (local blocklist cache, cloud heuristic typosquat detection, and AI hallucination checks) before safe execution.",
+      "A Windows security middleware CLI that wraps and intercepts npm install commands, routing every package through a three-layer security pipeline (local blocklist cache, cloud heuristic typosquat detection, and registry integrity checks) before safe execution.",
     pipelineSteps: [
       {
         step: "01",
@@ -201,14 +201,14 @@ export const FLAGSHIP_ARCHITECTURES: Record<string, ProjectArchitectureSpec> = {
       },
       {
         step: "04",
-        title: "Layer 3: Hallucination Verification",
-        description: "Queries the npm registry to verify actual package existence, intercepting phantom packages generated by LLM hallucinations.",
+        title: "Layer 3: Integrity Verification",
+        description: "Queries the npm registry to verify actual package existence, checksums, and publish history.",
         tech: "NPM Registry API · Fast Fallback",
       },
       {
         step: "05",
-        title: "Execution or LLM Diagnostic Error",
-        description: "Transparently proxies approved commands to npm or halts execution with machine-readable error diagnostics guiding AI agents to valid alternatives.",
+        title: "Execution or Diagnostic Error",
+        description: "Transparently proxies approved commands to npm or halts execution with machine-readable error diagnostics guiding developers to valid alternatives.",
         tech: "Process Spawn · JSON IPC",
       },
     ],
@@ -219,24 +219,24 @@ export const FLAGSHIP_ARCHITECTURES: Record<string, ProjectArchitectureSpec> = {
         resolution: "Verified packages stay in a local cache so repeated lookups do not wait on the network.",
       },
       {
-        challenge: "Agent Retry Loops on Blocked Packages",
-        tradeoff: "When a package is blocked, AI coding agents often repeat the same command indefinitely.",
-        resolution: "Formatted CLI error outputs in structured JSON with explicit reasoning and suggested alternative package names, enabling agents to self-correct in one step.",
+        challenge: "Automated Retry Loops on Blocked Packages",
+        tradeoff: "When a package is blocked, automated scripts often repeat the same command indefinitely.",
+        resolution: "Formatted CLI error outputs in structured JSON with explicit reasoning and suggested alternative package names, enabling scripts to self-correct in one step.",
       },
     ],
     benchmarks: [],
   },
   "UX Psych Design": {
     problemStatement:
-      "AI coding agents frequently generate superficial, generic UI code that violates core UX heuristics, exhibits low accessibility compliance, hallucinates non-existent libraries or statistics, and lacks structured decision logging.",
+      "Rapidly built modern user interfaces frequently violate core UX heuristics, exhibit low accessibility compliance, and lack structured decision logging.",
     solutionOverview:
-      "A psychologically-grounded UI/UX design framework and agent skill implementing a rigorous 5-phase engineering workflow (Discover, Flow, Tokens, Build, Review), 30 cognitive psychology laws, zero-hallucination contracts, and automated WCAG 2.2 AA accessibility validation.",
+      "A psychologically-grounded UI/UX design framework implementing a rigorous 5-phase engineering workflow (Discover, Flow, Tokens, Build, Review), 30 cognitive psychology laws, and automated WCAG 2.2 AA accessibility validation.",
     pipelineSteps: [
       {
         step: "01",
         title: "Phase 1: Discovery & Scoping",
         description: "Enforces single-batch requirement probing or explicit assumption mapping before pixel generation to prevent scope drift.",
-        tech: "Prompt Protocol · Assumption Ledger",
+        tech: "Specification Protocol · Assumption Ledger",
       },
       {
         step: "02",
@@ -265,14 +265,14 @@ export const FLAGSHIP_ARCHITECTURES: Record<string, ProjectArchitectureSpec> = {
     ],
     challenges: [
       {
-        challenge: "Agent Hallucination of UI Frameworks & Metrics",
-        tradeoff: "Agents tend to invent arbitrary statistics, fake user research, or non-existent npm packages when justifying design choices.",
-        resolution: "Enforced strict zero-hallucination contracts in the prompt protocol, forbidding unverified claims and requiring explicit traceability to established psychological laws.",
+        challenge: "Unverified Framework Assumptions",
+        tradeoff: "Interfaces frequently lack empirical UX justification for arbitrary layouts or metrics.",
+        resolution: "Enforced strict verification contracts requiring explicit traceability to established psychological laws and cognitive models.",
       },
       {
         challenge: "Premature Code Generation",
-        tradeoff: "LLM agents reflexively rush to write JSX/CSS without analyzing user context, information hierarchy, or edge states.",
-        resolution: "Architected gated workflow phases requiring explicit discovery checkpoints and state matrices before any component generation.",
+        tradeoff: "Developers often rush to write JSX/CSS without analyzing information hierarchy or edge states.",
+        resolution: "Architected gated workflow phases requiring explicit discovery checkpoints and state matrices before any component implementation.",
       },
     ],
     benchmarks: [],

@@ -4,13 +4,13 @@ import { Clock, MapPin, ArrowUpRight } from "lucide-react";
 import { usePortfolio } from "../hooks/usePortfolio";
 
 const fadeUp: Variants = {
-  hidden: { opacity: 0, y: 10 },
-  show: { opacity: 1, y: 0, transition: { type: "spring", bounce: 0, duration: 0.42 } },
+  hidden: { opacity: 0, y: 16 },
+  show: { opacity: 1, y: 0, transition: { type: "spring", bounce: 0, duration: 0.5 } },
 };
 
 const container: Variants = {
   hidden: {},
-  show: { transition: { staggerChildren: 0.045 } },
+  show: { transition: { staggerChildren: 0.08 } },
 };
 
 const Experience = () => {
@@ -26,49 +26,39 @@ const Experience = () => {
         viewport={{ once: true, margin: "-80px" }}
       >
         {/* Header */}
-        <motion.div variants={fadeUp} className="mb-14">
-          <h2 className="section-title">Experience</h2>
+        <motion.div variants={fadeUp} className="mb-12 sm:mb-16">
+          <span className="section-eyebrow">Career</span>
+          <h2 className="section-title">Industry Impact & Engineering Experience.</h2>
           <div className="section-rule" />
         </motion.div>
 
-        {/* Experience cards */}
+        {/* Experience Timeline Rows */}
         <div className="space-y-6">
           {data.experience.map((exp) => (
             <motion.div
               key={exp.id}
               variants={fadeUp}
-              className="group relative card-dark overflow-hidden p-6 sm:p-10 transition-all duration-300 shadow-xl hover:shadow-2xl hover:border-primary/40"
+              className="card-dark p-6 sm:p-10 transition-all duration-300 relative overflow-hidden"
             >
-              {/* Gold left accent border */}
-              <div
-                className="absolute inset-y-0 left-0 w-[3px] bg-primary opacity-60 group-hover:opacity-100 transition-opacity duration-300"
-                style={{ boxShadow: "2px 0 16px hsl(var(--primary) / 0.3)" }}
-              />
-
-              {/* Subtle gold orb watermark */}
-              <div
-                className="absolute -top-12 -right-12 w-48 h-48 rounded-full pointer-events-none opacity-0 group-hover:opacity-100 transition-opacity duration-700"
-                style={{ background: "radial-gradient(circle, hsl(var(--primary) / 0.07) 0%, transparent 70%)" }}
-              />
-
+              {/* Subtle top inner hairline highlight */}
               <div className="relative z-10">
                 {/* Header row */}
-                <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-8">
+                <div className="flex flex-col sm:flex-row sm:items-start sm:justify-between gap-4 mb-6">
                   <div>
-                    <h3 className="font-display text-xl sm:text-2xl md:text-3xl font-bold text-foreground group-hover:text-primary transition-colors duration-300">
+                    <h3 className="font-display text-xl sm:text-2xl font-semibold text-[#F5F5F7] tracking-tight">
                       {exp.title}
                     </h3>
-                    <p className="mt-1.5 text-muted-foreground font-medium">
-                      <span className="text-primary">@</span> {exp.company}
+                    <p className="mt-1 text-sm font-medium text-[#A1A1A6]">
+                      <span className="text-[#0A84FF]">@</span> {exp.company}
                     </p>
                   </div>
                   <div className="flex flex-row sm:flex-col flex-wrap sm:items-end gap-2 shrink-0">
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-primary/20 bg-primary/10 px-3 py-1 text-[10px] font-mono uppercase tracking-widest text-primary">
-                      <Clock size={9} strokeWidth={1.5} />
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1 text-[10px] font-mono uppercase tracking-widest text-[#0A84FF]">
+                      <Clock size={10} strokeWidth={1.5} />
                       {exp.duration}
                     </span>
-                    <span className="inline-flex items-center gap-1.5 rounded-full border border-border bg-card px-3 py-1 text-[10px] font-mono uppercase tracking-widest text-muted-foreground">
-                      <MapPin size={9} strokeWidth={1.5} />
+                    <span className="inline-flex items-center gap-1.5 rounded-full border border-white/[0.08] bg-white/[0.03] px-3 py-1 text-[10px] font-mono uppercase tracking-widest text-[#6E6E73]">
+                      <MapPin size={10} strokeWidth={1.5} />
                       {exp.location}
                     </span>
                   </div>
@@ -77,8 +67,8 @@ const Experience = () => {
                 {/* Bullet points */}
                 <ul className="space-y-3 mb-8">
                   {exp.description.map((item, i) => (
-                    <li key={i} className="flex items-start gap-3 text-sm text-muted-foreground leading-relaxed">
-                      <span className="mt-[3px] text-primary text-xs shrink-0">→</span>
+                    <li key={i} className="flex items-start gap-3 text-sm text-[#A1A1A6] leading-relaxed">
+                      <span className="mt-[6px] h-1.5 w-1.5 rounded-full bg-[#0A84FF] shrink-0" />
                       <span>{item}</span>
                     </li>
                   ))}
@@ -90,12 +80,10 @@ const Experience = () => {
                     href={exp.website}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="group/btn btn-ghost inline-flex items-center gap-2 px-5 py-2.5 text-[11px] font-mono uppercase tracking-[0.1em]"
+                    className="btn-ghost inline-flex items-center gap-2 px-5 py-2.5 text-xs font-mono uppercase tracking-wider"
                   >
-                    Visit Website
-                    <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary/10 transition-transform duration-300 group-hover/btn:translate-x-0.5 group-hover/btn:-translate-y-0.5">
-                      <ArrowUpRight size={12} className="text-primary" />
-                    </span>
+                    <span>Visit Company</span>
+                    <ArrowUpRight size={13} className="text-[#0A84FF]" />
                   </a>
                 )}
               </div>

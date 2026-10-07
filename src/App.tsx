@@ -4,7 +4,6 @@ import { settle } from "./lib/motion";
 import { Routes, Route, BrowserRouter, useLocation } from "react-router-dom";
 import { Toaster } from "./components/ui/sonner";
 import Loader from "./components/ui/Loader";
-import AIChatWidget from "./components/AIChatWidget";
 
 const Index = lazy(() => import("./pages/Index"));
 const NotFound = lazy(() => import("./pages/NotFound"));
@@ -47,7 +46,6 @@ const AppRoutes = () => (
         <Route path="*" element={<NotFound />} />
       </Routes>
     </Suspense>
-    <AIChatWidget />
   </>
 );
 

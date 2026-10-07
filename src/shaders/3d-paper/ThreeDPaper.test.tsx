@@ -21,16 +21,16 @@ describe("ThreeDPaper Component", () => {
         variant="certificate"
         certificateData={{
           id: "cert-001",
-          title: "Introduction to Generative AI",
-          issuer: "Google Cloud",
+          title: "The Complete Full-Stack Web Development Bootcamp",
+          issuer: "Udemy",
         }}
       />
     );
 
     const iframe = container.querySelector("iframe");
     expect(iframe).toBeDefined();
-    expect(iframe?.getAttribute("srcdoc")).toContain("Introduction to Generative AI");
-    expect(iframe?.getAttribute("srcdoc")).toContain("Google Cloud");
+    expect(iframe?.getAttribute("srcdoc")).toContain("The Complete Full-Stack Web Development Bootcamp");
+    expect(iframe?.getAttribute("srcdoc")).toContain("Udemy");
   });
 
   it("does NOT change srcDoc when certificateData updates (prevents iframe reloads)", () => {
@@ -39,8 +39,8 @@ describe("ThreeDPaper Component", () => {
         variant="certificate"
         certificateData={{
           id: "cert-001",
-          title: "Introduction to Generative AI",
-          issuer: "Google Cloud",
+          title: "The Complete Full-Stack Web Development Bootcamp",
+          issuer: "Udemy",
         }}
       />
     );
@@ -54,7 +54,7 @@ describe("ThreeDPaper Component", () => {
         variant="certificate"
         certificateData={{
           id: "cert-002",
-          title: "AWS Certified Machine Learning",
+          title: "AWS Certified Cloud Practitioner",
           issuer: "Amazon Web Services",
         }}
       />
@@ -72,8 +72,8 @@ describe("ThreeDPaper Component", () => {
         variant="certificate"
         certificateData={{
           id: "cert-001",
-          title: "Introduction to Generative AI",
-          issuer: "Google Cloud",
+          title: "The Complete Full-Stack Web Development Bootcamp",
+          issuer: "Udemy",
         }}
       />
     );
@@ -89,8 +89,8 @@ describe("ThreeDPaper Component", () => {
     // Trigger update
     const newCert = {
       id: "cert-002",
-      title: "TensorFlow Developer Certificate",
-      issuer: "DeepLearning.AI",
+      title: "Full Stack Developer Internship",
+      issuer: "Indoplus Pvt. Ltd.",
     };
 
     rerender(
@@ -111,15 +111,15 @@ describe("ThreeDPaper Component", () => {
       <ThreeDPaper
         variant="certificate"
         certificateData={{
-          id: "cert-015",
-          title: "Introduction to Generative AI",
-          issuer: "Google Cloud",
-          imageUrl: "/certifications/rendered/Gen_AI_Google_Cloud_2024.webp",
+          id: "cert-011",
+          title: "The Complete Full-Stack Web Development Bootcamp",
+          issuer: "Udemy",
+          imageUrl: "/certifications/rendered/Full_Stack_WebDev_Udemy_2025.webp",
         }}
       />
     );
 
     const iframe = container.querySelector("iframe");
-    expect(iframe?.getAttribute("srcdoc")).toContain("/certifications/rendered/Gen_AI_Google_Cloud_2024.webp");
+    expect(iframe?.getAttribute("srcdoc")).toContain("/certifications/rendered/Full_Stack_WebDev_Udemy_2025.webp");
   });
 });

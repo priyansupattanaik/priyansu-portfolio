@@ -1,7 +1,5 @@
 import React, { ReactNode } from "react";
 import Navbar from "./Navbar";
-import MobileBottomNav from "./MobileBottomNav";
-import ThreeDBackground from "./ui/ThreeDBackground";
 import ScrollToTopBtn from "./ScrollToTop";
 
 interface LayoutProps {
@@ -10,18 +8,17 @@ interface LayoutProps {
 
 const Layout: React.FC<LayoutProps> = ({ children }) => {
   return (
-    <div className="min-h-[100dvh] bg-background text-foreground font-sans relative flex flex-col">
-      <a href="#main" className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[200] focus:px-4 focus:py-2 focus:bg-primary focus:text-primary-foreground focus:rounded-full focus:text-sm">
+    <div className="min-h-[100dvh] bg-black text-[#F5F5F7] font-sans relative flex flex-col selection:bg-[#0A84FF]/30 selection:text-white">
+      <a
+        href="#main"
+        className="sr-only focus:not-sr-only focus:fixed focus:top-4 focus:left-4 focus:z-[200] focus:px-4 focus:py-2 focus:bg-[#0A84FF] focus:text-white focus:rounded-full focus:text-sm font-mono"
+      >
         Skip to content
       </a>
-      <div className="grain-overlay" aria-hidden="true" />
-      <ThreeDBackground />
       <Navbar />
-      {/* pb-20 on mobile creates clearance for the fixed bottom nav */}
-      <main id="main" className="relative isolate flex-grow w-full overflow-x-clip flow-root pb-24 lg:pb-0">
+      <main id="main" className="relative isolate flex-grow w-full overflow-x-clip flow-root">
         {children}
       </main>
-      <MobileBottomNav />
       <ScrollToTopBtn />
     </div>
   );

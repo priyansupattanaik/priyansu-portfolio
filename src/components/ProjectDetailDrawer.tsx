@@ -16,7 +16,7 @@ import { getArchitectureForProject } from "../data/project-architectures";
 
 const architectureDiagram: Record<string, string> = {
   "Career Copilot": "/architecture/career-copilot.dataflow.html",
-  "Vision Guard AI": "/architecture/vision-guard.dataflow.html",
+  "Vision Guard": "/architecture/vision-guard.dataflow.html",
   "Prompt LAB": "/architecture/prompt-lab.dataflow.html",
   "Aegis Node": "/architecture/aegis-node.dataflow.html",
 };
@@ -87,29 +87,29 @@ const ProjectDetailDrawer: React.FC<ProjectDetailDrawerProps> = ({ project, isOp
             exit={{ opacity: 0 }}
             transition={{ duration: 0.3 }}
             onClick={onClose}
-            className="fixed inset-0 bg-black/60 backdrop-blur-md transition-opacity"
+            className="fixed inset-0 bg-black/75 backdrop-blur-md transition-opacity"
             aria-hidden="true"
           />
 
-          {/* Right Slide-Over Obsidian Drawer */}
+          {/* Right Slide-Over Apple Minimalist Sheet */}
           <motion.div
             initial={{ x: "100%" }}
             animate={{ x: 0 }}
             exit={{ x: "100%" }}
             transition={{ type: "spring", damping: 30, stiffness: 280 }}
-            className="relative z-10 w-full max-w-2xl sm:max-w-3xl h-full bg-card/95 backdrop-blur-3xl border-l border-border/80 shadow-2xl shadow-black/80 flex flex-col overflow-hidden text-foreground"
+            className="relative z-10 w-full max-w-2xl sm:max-w-3xl h-full bg-[#0A0A0B]/95 backdrop-blur-3xl border-l border-white/[0.08] shadow-2xl shadow-black/80 flex flex-col overflow-hidden text-[#F5F5F7]"
           >
             {/* Drawer Header */}
-            <div className="flex items-center justify-between px-6 py-5 border-b border-border/70 bg-card/60 backdrop-blur-md">
+            <div className="flex items-center justify-between px-6 py-5 border-b border-white/[0.08] bg-[#0A0A0B]/80 backdrop-blur-md">
               <div className="flex items-center gap-3">
-                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary/15 border border-primary/30 text-primary">
+                <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-white/[0.04] border border-white/[0.08] text-[#0A84FF]">
                   <Workflow size={18} />
                 </span>
                 <div>
-                  <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-primary">
-                    Deep Dive Architecture
+                  <span className="text-[10px] font-mono uppercase tracking-[0.2em] text-[#0A84FF]">
+                    System Architecture
                   </span>
-                  <h2 id="drawer-title" className="text-xl sm:text-2xl font-display font-bold text-foreground">
+                  <h2 id="drawer-title" className="text-xl sm:text-2xl font-display font-semibold text-[#F5F5F7] tracking-tight">
                     {project.name}
                   </h2>
                 </div>
@@ -118,7 +118,7 @@ const ProjectDetailDrawer: React.FC<ProjectDetailDrawerProps> = ({ project, isOp
               <button
                 type="button"
                 onClick={onClose}
-                className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-white/5 hover:bg-white/10 text-muted-foreground hover:text-foreground transition-colors"
+                className="flex h-9 w-9 items-center justify-center rounded-full border border-white/[0.08] bg-white/[0.04] hover:bg-white/[0.08] text-[#A1A1A6] hover:text-white transition-colors"
                 aria-label="Close project details drawer"
               >
                 <X size={18} />
@@ -126,7 +126,7 @@ const ProjectDetailDrawer: React.FC<ProjectDetailDrawerProps> = ({ project, isOp
             </div>
 
             {/* Tab Navigation Pill Bar */}
-            <div className="px-6 pt-3 pb-2 border-b border-border/50 bg-card/30 flex items-center gap-2 overflow-x-auto no-scrollbar">
+            <div className="px-6 pt-3 pb-2.5 border-b border-white/[0.08] bg-[#0A0A0B]/40 flex items-center gap-2 overflow-x-auto no-scrollbar">
               {tabs.map((tab) => {
                 const isActive = activeTab === tab.id;
                 return (
@@ -136,14 +136,14 @@ const ProjectDetailDrawer: React.FC<ProjectDetailDrawerProps> = ({ project, isOp
                     onClick={() => setActiveTab(tab.id)}
                     className={`relative flex items-center gap-1.5 px-3.5 py-1.5 rounded-full text-xs font-mono uppercase tracking-wider transition-all duration-200 shrink-0 ${
                       isActive
-                        ? "text-primary font-semibold"
-                        : "text-muted-foreground hover:text-foreground hover:bg-white/5"
+                        ? "text-white font-semibold"
+                        : "text-[#A1A1A6] hover:text-[#F5F5F7] hover:bg-white/[0.04]"
                     }`}
                   >
                     {isActive && (
                       <motion.span
                         layoutId="activeDrawerTab"
-                        className="absolute inset-0 rounded-full bg-primary/15 border border-primary/30 shadow-[0_0_12px_hsl(var(--primary)/0.2)] -z-10"
+                        className="absolute inset-0 rounded-full bg-white/[0.1] border border-white/[0.12] -z-10"
                         transition={{ type: "spring", stiffness: 400, damping: 30 }}
                       />
                     )}

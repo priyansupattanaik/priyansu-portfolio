@@ -33,8 +33,3 @@
   X-Frame-Options: SAMEORIGIN
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
-
-# Serverless function: default edge cache window
-/.netlify/functions/*
-  Vary: Origin, Accept-Encoding
-  X-Content-Type-Options: nosniff

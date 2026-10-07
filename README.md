@@ -1,41 +1,25 @@
-# Priyansu Pattanaik Portfolio — AI Engineer
+# Priyansu Pattanaik Portfolio — Full Stack Developer & Systems Engineer
 
-React 18 + Vite 5 + Tailwind 3 portfolio with a serverless portfolio assistant.
+Dark-only, Apple-inspired, ultra-minimal portfolio built with **React 18 + Vite 5 + TypeScript + Tailwind CSS** (deploy-ready for Vercel and Netlify).
+
+## Core Architecture & Design Philosophy
+- **Dark Mode Only:** True black `#000000` base with Apple-night surfaces (`#0A0A0B`), hairline borders `rgba(255, 255, 255, 0.08)`, and single system-blue accent (`#0A84FF`).
+- **Typography:** Geist Display & Sans paired with Geist Mono for technical labels and meta data.
+- **Interactivity:**
+  - Live `Asia/Kolkata` time and metrics meta row.
+  - Deep-dive architecture slide-over drawer with 5-phase execution pipelines.
+  - Interactive 3D paper certificate stage.
+  - Monochrome calm GitHub contribution activity graph.
 
 ## Quick start
 
 ```bash
 npm install
-cp .env.example .env   # fill server-side keys locally only
 npm run dev            # http://127.0.0.1:8080
-npm test
-npm run build
+npm run typecheck      # Type validation
+npm test               # Run Vitest suite
+npm run build          # Production build
 ```
-
-## Env (server-only, Netlify Dashboard)
-
-```
-NVIDIA_API_KEY=
-NVIDIA_MODEL=nvidia/llama-3.1-nemotron-ultra-253b-v1
-APP_URL=https://priyansupattanaik.netlify.app/
-```
-
-Never use `VITE_*` for secrets. `.env` is gitignored. Rotate keys if ever exposed.
-
-## AI chat
-
-Frontend `POST /.netlify/functions/chat` with `{messages:[{role:"user"|"assistant",content}]}`.
-Server prepends system prompt, validates (max 24 msgs, 8k chars, 100KB body), rate-limits 10/min/IP, CORS same-origin + `APP_URL`, uses NVIDIA NIM as LLM provider.
-
-## Security notes
-
-- CSP in `index.html` (no `unsafe-eval`, tight `connect-src`/`img-src`).
-- No client `system` role accepted.
-- Chat history capped at 100 msgs in `localStorage`.
-
-## Edit content
-
-All site content lives in `src/data/data.tsx` (single source of truth — no database).
 
 1. Edit Personal info / Skills / Projects / Experience / Certifications / Social links / LinkedIn badge in `src/data/data.tsx`.
 2. Profile photo: replace `public/profile-image/me.JPG` with the new photo (same filename, JPG).

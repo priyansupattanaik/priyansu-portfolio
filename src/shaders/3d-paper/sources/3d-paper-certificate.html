@@ -45,7 +45,7 @@ body{
 
 </style>
 
-<div id="bg"><h1>AI &amp; ML</h1></div>
+<div id="bg"><h1>CREDENTIALS</h1></div>
 
 <div id="dof"></div>
 <canvas id="gl"></canvas>
@@ -58,7 +58,7 @@ body{
 window.__pendingCert = null;
 if (window.__INITIAL_CERT__ && window.__INITIAL_CERT__.title) {
   try {
-    var initWm = (window.__INITIAL_CERT__.watermark || window.__INITIAL_CERT__.title.split(' ')[0] || 'AI & ML').toUpperCase();
+    var initWm = (window.__INITIAL_CERT__.watermark || window.__INITIAL_CERT__.title.split(' ')[0] || 'CREDENTIALS').toUpperCase();
     var bgH1 = document.querySelector('#bg h1');
     if (bgH1) bgH1.textContent = initWm;
   } catch(e) {}
@@ -265,7 +265,7 @@ function drawOld(ctx, certData){
   track(ctx,'FOR DEMONSTRATING PROFICIENCY & MASTERY IN',600,828,7,true);
 
   // Dynamic Certificate Title sizing & wrapping
-  const certTitle = cert.title || 'Artificial Intelligence & Machine Learning';
+  const certTitle = cert.title || 'Full Stack & Systems Engineering';
   const titleLen = certTitle.length;
   const titleSize = titleLen > 65 ? 42 : (titleLen > 42 ? 50 : 58);
   ctx.fillStyle=INK;
@@ -275,7 +275,7 @@ function drawOld(ctx, certData){
   // Recognition endorsement
   ctx.fillStyle=MUTED_INK;
   ctx.font='italic 600 27px "EB Garamond", Georgia, serif';
-  wrapMid(ctx,'In recognition of technical rigor, verified project implementations, and demonstrated competence in modern software engineering and artificial intelligence systems.', afterTitleY + 40, 880, 36);
+  wrapMid(ctx,'In recognition of technical rigor, verified project implementations, and demonstrated competence in modern software engineering and systems design.', afterTitleY + 40, 880, 36);
 
   // Date and Credential ID
   const d = cert.date ? new Date(cert.date) : new Date();

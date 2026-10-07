@@ -18,7 +18,7 @@ You have two ways to showcase any project you push to GitHub:
 4. Save changes. The sync engine will automatically:
    - Use your repository name as the title.
    - Use your repository description.
-   - Infer the category (AI & Machine Learning, Developer Tools, Web Development, etc.) from topics and technologies.
+   - Infer the category (Developer Tools, Web Development, Game Development, etc.) from topics and technologies.
    - Grab the first screenshot/image in your `README.md` (or the GitHub social preview).
    - Use the repository homepage as the live link (if set).
    - Collect tech tags from repo topics and languages.
@@ -30,12 +30,12 @@ If you want to customize the project image, category, live URL, or tech tags, ad
 
 ```markdown
 <!-- portfolio-showcase
-name: Career Copilot AI
-category: AI & Machine Learning
-description: AI career platform with resume parsing, ATS scoring, and CrewAI multi-agent workflows.
+name: Career Copilot
+category: Web Development
+description: Full-stack career platform with resume parsing, applicant tracking, and prep workflows.
 image: https://raw.githubusercontent.com/priyansupattanaik/career-copilot/main/docs/preview.png
 liveUrl: https://careercopilotai.vercel.app/
-technologies: Python, FastAPI, React, CrewAI, LLMs
+technologies: Python, FastAPI, React, Tailwind CSS
 -->
 ```
 
@@ -43,7 +43,7 @@ technologies: Python, FastAPI, React, CrewAI, LLMs
 | Field | Description | Default / Fallback |
 | :--- | :--- | :--- |
 | `name` | Display title for the card | Formatted repository name (e.g. `career-copilot` ➔ `Career Copilot`) |
-| `category` | Project category tab | Smart-inferred: *"AI & Machine Learning"*, *"Developer Tools"*, *"Web Development"*, *"Game Development"*, *"Frontend UI (Hackathon)"* |
+| `category` | Project category tab | Smart-inferred: *"Developer Tools"*, *"Web Development"*, *"Game Development"*, *"Frontend UI (Hackathon)"* |
 | `description` | 2–3 line summary | Repository description or first paragraph of `README.md` |
 | `image` | Direct image URL for the card | First image found in `README.md`, or GitHub's OpenGraph social banner |
 | `liveUrl` | Live demo / deployment link | Repository homepage URL set in repo sidebar |
@@ -103,4 +103,4 @@ jobs:
 ---
 
 ## 🛡️ Flagship Projects Protection
-Your hand-crafted flagship projects (Career Copilot, Vision Guard AI, Prompt LAB, Aegis Node, etc.) in `src/data/data.tsx` are protected. If a synced repository has the same URL or title as an existing flagship project, your custom high-detail flagship entry will be preserved.
+Your hand-crafted flagship projects (Career Copilot, Vision Guard, Prompt LAB, Aegis Node, etc.) in `src/data/data.tsx` are protected. If a synced repository has the same URL or title as an existing flagship project, your custom high-detail flagship entry will be preserved.

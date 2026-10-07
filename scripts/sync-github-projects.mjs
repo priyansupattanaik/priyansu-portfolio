@@ -12,7 +12,7 @@
  * 2. README.md marker or comment:
  *    <!-- portfolio-showcase
  *    name: Project Name (optional, defaults to repo name or H1)
- *    category: AI & Machine Learning (optional, inferred from tech/topics)
+ *    category: Web Development (optional, inferred from tech/topics)
  *    description: Custom description (optional, defaults to repo description)
  *    image: https://... (optional, defaults to first README image or GitHub OpenGraph)
  *    liveUrl: https://... (optional, defaults to repo homepage)
@@ -41,10 +41,6 @@ if (GITHUB_TOKEN) {
 }
 
 const CATEGORY_RULES = [
-  {
-    category: "AI & Machine Learning",
-    keywords: ["ai", "ml", "machine-learning", "machine learning", "llm", "rag", "yolo", "opencv", "deep learning", "vision", "nlp", "crewai", "langchain", "gemini", "openai", "agent"],
-  },
   {
     category: "Developer Tools",
     keywords: ["cli", "tool", "devtools", "security", "npm", "middleware", "extension", "ide", "debugger", "compiler", "linter"],

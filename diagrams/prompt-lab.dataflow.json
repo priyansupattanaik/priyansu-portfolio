@@ -18,7 +18,7 @@
     { "id": "ast", "type": "backend", "label": "AST Scope Extraction", "stage": 0, "row": 0, "width": 150, "height": 72 },
     { "id": "intent", "type": "backend", "label": "Intent Classification", "stage": 1, "row": 1, "width": 150, "height": 72 },
     { "id": "inject", "type": "backend", "label": "Constraint Injection", "stage": 2, "row": 0, "width": 180, "height": 72 },
-    { "id": "nemotron", "type": "cloud", "label": "Nemotron or Local LLM", "stage": 3, "row": 1, "width": 176, "height": 72 },
+    { "id": "nemotron", "type": "backend", "label": "Spec Optimization Engine", "stage": 3, "row": 1, "width": 176, "height": 72 },
     { "id": "insert", "type": "frontend", "label": "One-Click Insertion", "stage": 4, "row": 0, "width": 188, "height": 72 }
   ],
   "flows": [

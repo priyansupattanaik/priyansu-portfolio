@@ -11,11 +11,11 @@
 | Field | Value |
 |-------|-------|
 | **Name** | Priyansu Pattanaik |
-| **Title** | AI Engineer |
+| **Title** | Full Stack Developer |
 | **Email** | priyansupattanaikwork@gmail.com |
 | **Resume** | `/resume/Priyansu.pdf` |
 | **Profile Image** | `/profile-image/me.JPG` |
-| **Bio** | I'm Priyansu Pattanaik, an AI Engineer building LLM-powered products, RAG systems, and multi-agent AI experiences. |
+| **Bio** | I'm Priyansu Pattanaik, a Full Stack Developer & Systems Engineer building scalable web applications, distributed systems, and developer tooling. |
 
 ### Section Title Aliases
 - Projects → `PROJECTS`
@@ -47,7 +47,7 @@
 - **Responsibilities:**
   - Built an internal HRMS for employee management, attendance tracking, salary allocation, reports, dashboards, authentication, and RBAC using React, Node.js, and SQL
   - Developed MyJob, a React Native recruitment app with a React/Node.js web dashboard and SQL backend for recruiters and job seekers
-  - Added OpenAI-based chatbot and job-description parsing features to support recruitment workflows
+  - Engineered candidate evaluation and job-description parsing pipelines to streamline recruitment workflows
   - Deployed production components on AWS
 
 ---
@@ -57,11 +57,8 @@
 ### Languages
 Python, JavaScript, TypeScript, Java
 
-### AI & GenAI
-LLMs, RAG, Embeddings, LangChain, LangGraph, CrewAI, AI Agents, Multi-Agent Systems, Hugging Face Transformers, Prompt Engineering
-
-### ML & Computer Vision
-Machine Learning, Deep Learning, NLP, Computer Vision, PyTorch, TensorFlow, OpenCV, Scikit-learn
+### Architecture & Systems
+Microservices, Event-Driven, Distributed Systems, System Design
 
 ### Data
 SQL, PySpark, Pandas, NumPy, EDA, Feature Engineering
@@ -70,7 +67,7 @@ SQL, PySpark, Pandas, NumPy, EDA, Feature Engineering
 FastAPI, Flask, Node.js, REST APIs
 
 ### Databases
-PostgreSQL, MySQL, MongoDB, ChromaDB, Vector Databases
+PostgreSQL, MySQL, MongoDB, Redis
 
 ### Frontend
 React, Next.js, React Native, Tailwind CSS
@@ -83,100 +80,96 @@ Git, Docker, AWS, Linux, Postman, GitHub Actions
 ## 🚀 Projects
 
 ### 1. Career Copilot
-- **Category:** AI & Machine Learning
-- **Description:** AI career platform for resume parsing, ATS analysis, interview practice, learning recommendations, and job matching.
-- **Technologies:** Python, FastAPI, Firebase, React, CrewAI, LLMs, Multi-Agent AI
+- **Category:** Web Development
+- **Description:** Full-stack career management platform for resume parsing, applicant tracking, mock interview prep, and customized learning milestones.
+- **Technologies:** Python, FastAPI, Firebase, React, Tailwind CSS, WebSockets
 
-### 2. UX Psych Design
+### 2. QuickDesk
+- **Category:** Web Development
+- **Description:** Helpdesk platform with automated ticket triaging, contextual search indexing, and real-time status updates.
+- **Technologies:** React, FastAPI, PostgreSQL, SQLAlchemy, Tailwind CSS
+
+### 3. UX Psych Design
 - **Category:** Developer Tools
-- **Description:** Psychologically-correct UI/UX design and build skill for AI coding agents — grounded in 30 cognitive and behavioral psychology laws, strict 5-phase workflow, zero-hallucination contracts, and WCAG 2.2 AA compliance.
+- **Description:** Psychologically-correct UI/UX design framework and specification system grounded in 30 cognitive and behavioral psychology laws, strict 5-phase workflow, design token architecture, and WCAG 2.2 AA compliance.
 - **Code URL:** https://github.com/priyansupattanaik/ux-psych-design
 - **Image:** `/project-image/ux-psych-design.jpg`
-- **Technologies:** AI Agents, Agent Skills, Cognitive Psychology, UI/UX Design, Design Systems, WCAG 2.2 AA, TypeScript
+- **Technologies:** Cognitive Psychology, UI/UX Design, Design Systems, WCAG 2.2 AA, TypeScript
 
-### 3. Vision Guard AI
-- **Category:** AI & Machine Learning
-- **Description:** Video RAG system for CCTV search using natural-language queries and exact timestamp retrieval.
-- **Technologies:** Python, YOLO, Vector DB, Video RAG, Gradio
+### 4. Vision Guard
+- **Category:** Developer Tools
+- **Description:** High-throughput surveillance video indexing system featuring frame ingestion, perceptual SSIM deduplication, object tracking, and exact timestamp retrieval via FastAPI.
+- **Technologies:** Python, OpenCV, FastAPI, Vector Search, Gradio
 
-### 4. Prompt LAB
-- **Category:** AI & Machine Learning
-- **Description:** IDE companion that rewrites vague instructions into precise, context-aware prompts for AI coding assistants.
-- **Technologies:** Python, PostgreSQL, SQLAlchemy, Jinja2, Generative AI, Prompt Engineering, LLM APIs
+### 5. Prompt LAB
+- **Category:** Developer Tools
+- **Description:** IDE developer companion that analyzes workspace ASTs, imports, and buffer scope with a context → analyzer → optimizer → validator flow, local history, and template generation.
+- **Technologies:** Python, PostgreSQL, SQLAlchemy, Jinja2, Tree-Sitter, VS Code API
 
+### 6. Aegis Node
+- **Category:** Developer Tools
+- **Description:** Windows security middleware CLI that intercepts, analyzes, and blocks malicious or typosquatted npm packages — with a three-layer defense pipeline.
+- **Technologies:** TypeScript, Node.js, CLI, Security, npm
 
-### 1. AI-Powered Resume Scanner
-- **Category:** AI & Machine Learning
-- **Description:** Upload your resume to ResuScanner for a quick ATS score. Get insights on how well your resume stacks up and tips to make it shine.
+### 7. Resume Scanner
+- **Category:** Web Development
+- **Description:** Upload your resume to analyze structure, keywords, formatting, and readability metrics.
 - **Live URL:** https://resuscanner.netlify.app
 - **Image:** `/project-image/resuscanner.png`
-- **Technologies:** Python, Streamlit, NLP
+- **Technologies:** Python, Streamlit, Text Analysis
 
-### 2. AI Chat Bot (Aura AI)
-- **Category:** AI & Machine Learning
-- **Description:** Aura AI is a smart and friendly chatbot built with the Gemini API.
-- **Image:** `/project-image/auraai-project.jpeg`
-- **Technologies:** React, TypeScript, Tailwind CSS, Google Gemini API
-
-### 3. AI Tool Box
-- **Category:** AI & Machine Learning
-- **Description:** Discover and explore the most powerful AI tools to enhance your workflow.
-- **Live URL:** https://aitoolsbox.netlify.app/
-- **Image:** `/project-image/aitoolbox-project.png`
-- **Technologies:** React, Gemini API, NLP, SEO Optimization
-
-### 4. Peer Drop
+### 8. Peer Drop
 - **Category:** Web Development
 - **Description:** A futuristic, offline-first P2P file-sharing web app.
 - **Live URL:** https://peer-drop.netlify.app/
 - **Image:** `/project-image/peerdrop-project.png`
 - **Technologies:** Web RTC, PeerJS, Web Bluetooth API, WebSocket
 
-### 5. Vitamin Deficiency Detection
-- **Category:** AI & Machine Learning
-- **Description:** Engineered a system to detect vitamin deficiencies using ML and image processing.
+### 9. Vitamin Deficiency Detection
+- **Category:** Web Development
+- **Description:** Image analysis pipeline to detect visual patterns and indicators from photographic samples.
 - **Image:** `/project-image/vitamin-project.webp`
-- **Technologies:** Python, OpenCV, Deep Learning, Machine Learning
+- **Technologies:** Python, OpenCV, NumPy, Data Processing
 
-### 6. Meteor Drift
+### 10. Meteor Drift
 - **Category:** Game Development
 - **Description:** Control a rocket with hand gestures to dodge meteors and navigate space.
 - **Live URL:** https://meteordrift.netlify.app/
 - **Image:** `/project-image/meteordrift-project.jpg`
 - **Technologies:** TypeScript, OpenCV, JavaScript
 
-### 7. Arcade Game
+### 11. Arcade Game
 - **Category:** Game Development
 - **Description:** Retro Pong game built with HTML, CSS, and JavaScript.
 - **Live URL:** https://thepandorabox.netlify.app/
 - **Image:** `/project-image/arcade-project.jpeg`
 - **Technologies:** HTML, CSS, JavaScript
 
-### 8. 🎶 Vinyl Vibes — A Retro Music Player
+### 12. 🎶 Vinyl Vibes — A Retro Music Player
 - **Category:** Frontend UI (Hackathon)
 - **Description:** A vintage-themed interactive music player with smooth UX.
 - **Live URL:** https://vintage-vibes.vercel.app/
 - **Image:** `/project-image/vintagevibes-project.png`
-- **Technologies:** Generative AI
+- **Technologies:** React, Tailwind CSS, Web Audio API
 
-### 9. 🗞️ NeoPress — A Retro-Themed News Website
+### 13. 🗞️ NeoPress — A Retro-Themed News Website
 - **Category:** Frontend UI (Hackathon)
 - **Description:** A vintage-inspired, fully functional digital news platform with retro editorial flair.
 - **Live URL:** https://neopress-gray.vercel.app/
 - **Image:** `/project-image/neopress-project.png`
-- **Technologies:** Generative AI
+- **Technologies:** React, Tailwind CSS, CSS Grid
 
-### 10. 🎮 RetroTasker — A Retro-Themed To-Do App
+### 14. 🎮 RetroTasker — A Retro-Themed To-Do App
 - **Category:** Frontend UI (Hackathon)
 - **Description:** Stylish to-do list app inspired by 1980s personal computing aesthetics.
 - **Live URL:** https://tasker-seven-jade.vercel.app/
 - **Image:** `/project-image/retrotasker-project.png`
-- **Technologies:** Generative AI
+- **Technologies:** React, TypeScript, Tailwind CSS
 ---
 
 ## 🎓 Education
 
-### 1. Post Graduate Certificate Program in Artificial Intelligence (PGCP-AI)
+### 1. Post Graduate Certificate Program in Advanced Computing (PGCP)
 - **School:** Centre for Development of Advanced Computing (CDAC)
 - **Location:** Mumbai, India
 - **Duration:** Feb 2026 – Aug 2026
@@ -231,12 +224,11 @@ Git, Docker, AWS, Linux, Postman, GitHub Actions
 | **Styling** | Tailwind CSS 3 + CSS variables |
 | **Fonts** | Plus Jakarta Sans (sans), Urbanist (display), Cormorant Garamond (brand) via Google Fonts `<link>` |
 | **Animations** | Framer Motion |
-| **Backend** | None (Static Data) + Netlify Function `chat.js` for AI |
-| **AI Chat** | Serverless fetch to NVIDIA NIM (no client SDK, server-owned system prompt, 10/min/IP rate limit) |
+| **Backend** | Static site |
 | **State** | Static `usePortfolio` + TanStack React Query (GitHub stats only) |
 | **Routing** | React Router DOM v6 (`/` + 404) |
 | **PWA** | vite-plugin-pwa (Workbox, fonts cached) |
-| **Deployment** | Netlify (`public/_redirects` SPA fallback) |
+| **Deployment** | Netlify (`public/_redirects` SPA fallback) / Vercel |
 
 ### File Structure
 ```
@@ -265,7 +257,6 @@ priyansu-portfolio/
 │   │   ├── Layout.tsx          ← Page layout wrapper
 │   │   ├── ScrollToTop.tsx     ← Scroll-to-top button
 │   │   ├── ThemeToggle.tsx     ← Dark/light mode switch
-│   │   ├── AIChatWidget.tsx    ← AI chat overlay (maxLength 2000, reduced-motion aware)
 │   │   ├── theme-provider.tsx  ← Theme context
 │   │   └── ui/                 ← UI primitives
 │   │       ├── Switch.tsx
@@ -280,16 +271,10 @@ priyansu-portfolio/
 │   ├── hooks/
 │   │   ├── usePortfolio.tsx    ← Static data loading
 │   │   └── useScrollTo.ts     ← Smooth scroll utility
-│   ├── context/
-│   │   └── AIContext.tsx       ← AI chat context (no client system prompt, capped storage)
 │   ├── data/
-│   │   ├── data.tsx            ← Portfolio data (source of truth for contact links)
-│   │   └── ai-knowledge.md     ← Offline fallback knowledge (emails must match data.tsx)
+│   │   └── data.tsx            ← Portfolio data (source of truth for contact links)
 │   └── lib/
 │       └── utils.ts            ← cn() utility
-├── netlify/
-│   └── functions/
-│       └── chat.js             ← Serverless AI chat endpoint (system prompt server-side, rate-limited, CORS)
 ```
 ├── vite.config.ts
 ├── tailwind.config.ts
