@@ -219,7 +219,7 @@ const ProjectDetailDrawer: React.FC<ProjectDetailDrawerProps> = ({ project, isOp
                           </span>
                           <div className="min-w-0">
                             <h4 className="text-sm font-semibold text-[#1F1F1F] mb-1">
-                              {step.title || (step as any).name}
+                              {step.title}
                             </h4>
                             <p className="text-xs text-[#555] leading-relaxed">
                               {step.description}
@@ -252,11 +252,11 @@ const ProjectDetailDrawer: React.FC<ProjectDetailDrawerProps> = ({ project, isOp
                         <div key={idx} className="p-5 rounded-2xl bg-white border border-stone-200 space-y-2">
                           <h4 className="text-sm font-semibold text-[#1F1F1F] flex items-center gap-2">
                             <span className="h-1.5 w-1.5 rounded-full bg-saffron-500" />
-                            {c.challenge || (c as any).title}
+                            {c.challenge}
                           </h4>
                           <p className="text-xs text-stone-600 leading-relaxed pl-3.5">
                             <strong className="text-stone-800">Challenge: </strong>
-                            {c.tradeoff || (c as any).description}
+                            {c.tradeoff}
                           </p>
                           {c.resolution && (
                             <p className="text-xs text-saffron-900 bg-saffron-50/70 p-2.5 rounded-lg border border-saffron-100 mt-2">
