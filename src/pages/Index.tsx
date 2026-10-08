@@ -1,27 +1,39 @@
-import { lazy, Suspense } from "react";
 import Layout from "../components/Layout";
-import Hero from "../components/Hero";
-
-const Work = lazy(() => import("../components/Work"));
-const Experience = lazy(() => import("../components/Experience"));
-const About = lazy(() => import("../components/About"));
-const Footer = lazy(() => import("../components/Footer"));
-
-const SectionLoader = () => (
-  <div className="py-12 flex justify-center">
-    <div className="h-0.5 w-16 bg-[#E7E7E5]" />
-  </div>
-);
+import Separator from "../components/layout/Separator";
+import Profile from "../components/sections/Profile";
+import Social from "../components/sections/Social";
+import Overview from "../components/sections/Overview";
+import About from "../components/sections/About";
+import GitHubActivity from "../components/sections/GitHubActivity";
+import Projects from "../components/sections/Projects";
+import More from "../components/sections/More";
+import Stack from "../components/sections/Stack";
+import Experience from "../components/sections/Experience";
+import Education from "../components/sections/Education";
+import Certifications from "../components/sections/Certifications";
+import Contact from "../components/sections/Contact";
 
 const Index = () => (
   <Layout>
-    <Hero />
-    <Suspense fallback={<SectionLoader />}>
-      <Work />
-      <Experience />
-      <About />
-      <Footer />
-    </Suspense>
+    <Profile />
+    <Social />
+    <Overview />
+    <Separator />
+    <About />
+    <Separator />
+    <GitHubActivity />
+    <Separator />
+    <Projects />
+    <More />
+    <Separator />
+    <Stack />
+    <Separator />
+    <Experience />
+    <Education />
+    <Separator />
+    <Certifications />
+    <Separator />
+    <Contact />
   </Layout>
 );
 

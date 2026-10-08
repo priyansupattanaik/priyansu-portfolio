@@ -1,7 +1,7 @@
 import type { Config } from "tailwindcss";
 
 export default {
-  darkMode: "media",
+  darkMode: "class",
   content: [
     "./index.html",
     "./src/**/*.{ts,tsx}",
@@ -9,32 +9,19 @@ export default {
   theme: {
     extend: {
       fontFamily: {
-        sans: [
-          '"Inter Tight"',
-          'system-ui',
-          '-apple-system',
-          'BlinkMacSystemFont',
-          'sans-serif',
-        ],
-        display: [
-          '"Fraunces"',
-          'Georgia',
-          'serif',
-        ],
-        mono: [
-          '"IBM Plex Mono"',
-          'ui-monospace',
-          'monospace',
-        ],
+        sans: ['"Hanken Grotesk Variable"', "system-ui", "sans-serif"],
+        display: ['"Inter Tight Variable"', "system-ui", "sans-serif"],
+        mono: ['"Geist Mono Variable"', "ui-monospace", "monospace"],
       },
       colors: {
-        page: "#FBFBFA",
-        tx: {
-          DEFAULT: "#1C1C1C",
-          muted: "#6B6B6B",
-        },
-        border: "#E7E7E5",
-        accent: "#D96A32",
+        bg: "var(--bg)",
+        fg: "var(--fg)",
+        border: "var(--border)",
+        accent: "var(--accent)",
+        muted: "var(--muted)",
+      },
+      maxWidth: {
+        container: "960px",
       },
     },
   },

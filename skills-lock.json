@@ -42,6 +42,12 @@
       "sourceType": "github",
       "skillPath": "SKILL.md",
       "computedHash": "8e1c8512eb32b85f97063b764e6c8a77560833ca49cf847518bda2ea29b972ab"
+    },
+    "logo-design": {
+      "source": "kaankiziltug/logo-design-skill",
+      "sourceType": "github",
+      "skillPath": "skills/logo-design/SKILL.md",
+      "computedHash": "e78ba6a5cf33757f2fdadd0426fa6c235c607b8c9dbbb9123fe5395651d97d4b"
     }
   }
 }

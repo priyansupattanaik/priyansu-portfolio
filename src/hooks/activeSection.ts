@@ -25,6 +25,52 @@ export function pickActiveSection(ids: readonly string[]): string {
   return current;
 }
 
+export function useObservedSection(ids: readonly string[]) {
+  const [activeId, setActiveId] = useState(ids[0] ?? "");
+
+  useEffect(() => {
+    const elements = ids
+      .map((id) => document.getElementById(id))
+      .filter((el): el is HTMLElement => Boolean(el));
+    if (elements.length === 0) return;
+    const ratios = new Map<string, number>();
+    const pick = () => {
+      let best = ids[0] ?? "";
+      let bestRatio = -1;
+      for (const id of ids) {
+        const ratio = ratios.get(id) ?? 0;
+        if (ratio > bestRatio) {
+          bestRatio = ratio;
+          best = id;
+        }
+      }
+      const atBottom =
+        window.scrollY > 80 &&
+        window.innerHeight + window.scrollY >= document.documentElement.scrollHeight - 2;
+      if (atBottom && ids.includes("contact")) best = "contact";
+      setActiveId((prev) => (prev === best ? prev : best));
+    };
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          ratios.set((entry.target as HTMLElement).id, entry.isIntersecting ? entry.intersectionRatio : 0);
+        }
+        pick();
+      },
+      { rootMargin: "-56px 0px -55% 0px", threshold: [0, 0.1, 0.25, 0.5, 1] },
+    );
+    elements.forEach((el) => observer.observe(el));
+    window.addEventListener("scroll", pick, { passive: true });
+    pick();
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("scroll", pick);
+    };
+  }, [ids]);
+
+  return activeId;
+}
+
 export function useActiveSection(ids: readonly string[]) {
   const [activeId, setActiveId] = useState(ids[0] ?? "");
 
