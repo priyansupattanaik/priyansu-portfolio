@@ -1,15 +1,17 @@
-import { createRoot } from "react-dom/client";
-import App from "./App.tsx";
-import "@fontsource-variable/inter-tight";
-import "@fontsource-variable/hanken-grotesk";
-import "@fontsource-variable/geist-mono";
-import "./index.css";
-import { registerSW } from "virtual:pwa-register";
+import { StrictMode } from 'react';
+import { createRoot } from 'react-dom/client';
+import '@fontsource/figtree/400.css';
+import '@fontsource/figtree/500.css';
+import '@fontsource/figtree/600.css';
+import '@fontsource/figtree/700.css';
+import '@fontsource/jetbrains-mono/400.css';
+import '@fontsource/jetbrains-mono/500.css';
+import '@fontsource/jetbrains-mono/600.css';
+import './styles/global.css';
+import App from './App';
 
-registerSW({
-  immediate: true,
-});
-
-createRoot(document.getElementById("root")!).render(
-  <App />
+createRoot(document.getElementById('root')!).render(
+  <StrictMode>
+    <App />
+  </StrictMode>,
 );

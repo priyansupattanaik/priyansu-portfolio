@@ -1,50 +1,30 @@
 <!doctype html>
 <html lang="en">
   <head>
-    <script>
-      try {
-        var t = localStorage.getItem("theme");
-        var dark = t === "dark" || (t !== "light" && matchMedia("(prefers-color-scheme: dark)").matches);
-        if (dark) document.documentElement.classList.add("dark");
-      } catch (e) {}
-    </script>
     <meta charset="UTF-8" />
-    <link rel="icon" href="/favicon.ico" sizes="48x48" />
-    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-    <link rel="manifest" href="/site.webmanifest" />
-
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, maximum-scale=5.0" />
-    <meta name="theme-color" content="#FCFCFC" media="(prefers-color-scheme: light)" />
-    <meta name="theme-color" content="#0B0D0E" media="(prefers-color-scheme: dark)" />
-    <meta name="color-scheme" content="light dark" />
-    <meta
-      name="description"
-      content="Priyansu Pattanaik, AI Engineer. LLM, RAG and computer-vision systems built with Python, FastAPI and React."
-    />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Priyansu Pattanaik | AI Engineer</title>
+    <meta name="description" content="I build LLM and computer-vision systems: retrieval-augmented generation, video search, and agent tooling, shipped with Python, FastAPI and React." />
+    <meta name="author" content="Priyansu Pattanaik" />
+    <meta name="robots" content="index, follow" />
+    <meta name="theme-color" content="#0b0d0e" />
     <link rel="canonical" href="https://priyansupattanaik.vercel.app/" />
+    <link rel="icon" href="/favicon.ico" sizes="any" />
+    <link rel="apple-touch-icon" href="/pwa-192x192.png" />
+    <link rel="manifest" href="/site.webmanifest" />
     <meta property="og:type" content="website" />
-    <meta property="og:title" content="Priyansu Pattanaik | AI Engineer" />
-    <meta property="og:description" content="Priyansu Pattanaik, AI Engineer. LLM, RAG and computer-vision systems built with Python, FastAPI and React." />
     <meta property="og:url" content="https://priyansupattanaik.vercel.app/" />
+    <meta property="og:site_name" content="Priyansu Pattanaik" />
+    <meta property="og:title" content="Priyansu Pattanaik | AI Engineer" />
+    <meta property="og:description" content="I build LLM and computer-vision systems: retrieval-augmented generation, video search, and agent tooling, shipped with Python, FastAPI and React." />
+    <meta property="og:image" content="https://priyansupattanaik.vercel.app/pwa-512x512.png" />
+    <meta property="og:image:width" content="512" />
+    <meta property="og:image:height" content="512" />
+    <meta property="og:image:alt" content="Priyansu Pattanaik" />
     <meta name="twitter:card" content="summary" />
     <meta name="twitter:title" content="Priyansu Pattanaik | AI Engineer" />
-    <meta name="twitter:description" content="Priyansu Pattanaik, AI Engineer. LLM, RAG and computer-vision systems built with Python, FastAPI and React." />
-
-    <meta
-      http-equiv="Content-Security-Policy"
-      content="
-      default-src 'self';
-      script-src 'self' 'unsafe-inline' 'unsafe-eval';
-      style-src 'self' 'unsafe-inline';
-      font-src 'self' data:;
-      img-src 'self' data: blob: https://cdn.jsdelivr.net;
-      connect-src 'self';
-      upgrade-insecure-requests;
-    "
-    />
-
-    <title>Priyansu Pattanaik | AI Engineer</title>
+    <meta name="twitter:description" content="I build LLM and computer-vision systems: retrieval-augmented generation, video search, and agent tooling, shipped with Python, FastAPI and React." />
+    <meta name="twitter:image" content="https://priyansupattanaik.vercel.app/pwa-512x512.png" />
   </head>
   <body>
     <div id="root"></div>

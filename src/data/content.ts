@@ -1,7 +1,25 @@
 // Single source of truth for all page content.
 // Components render from this file only.
 
-export const FEATURED_PROJECTS = [
+export type FeaturedProject = {
+  id: string;
+  name: string;
+  summary: string;
+  bullets: readonly string[];
+  stack: string;
+  image: string | null;
+  imageWidth?: number;
+  imageHeight?: number;
+  imageAlt?: string;
+  links: {
+    live?: string;
+    code?: string;
+    architecture?: string;
+  };
+  icon?: string;
+};
+
+export const FEATURED_PROJECTS: readonly FeaturedProject[] = [
   {
     id: "visionguard",
     name: "VisionGuard",
@@ -100,7 +118,18 @@ export const FEATURED_PROJECTS = [
   },
 ] as const;
 
-export const MORE_PROJECTS = [
+export type MoreProject = {
+  id: string;
+  name: string;
+  description: string;
+  stack: string;
+  links?: {
+    live?: string;
+    code?: string;
+  };
+};
+
+export const MORE_PROJECTS: readonly MoreProject[] = [
   {
     id: "resume-scanner",
     name: "Resume Scanner",
@@ -261,3 +290,76 @@ export const NAV = [
   { id: "about", label: "About" },
   { id: "contact", label: "Contact" },
 ] as const;
+
+// ---------------------------------------------------------------------------
+// manixh-style rebuild additions
+// ---------------------------------------------------------------------------
+export const HERO = {
+  handle: '@priyansupattanaik',
+  location: 'India',
+  siteUrl: 'https://priyansupattanaik.vercel.app',
+  githubUser: 'priyansupattanaik',
+  githubHandle: '@priyansupattanaik',
+  linkedinHandle: 'in/priyansupattanaik',
+} as const;
+
+// Phrases highlighted (white, 600) inside the three hero bio lines:
+// line 1 = PROFILE.tagline, line 2 = ABOUT.paragraphs[0], line 3 = ABOUT.paragraphs[1].
+export const BIO_HIGHLIGHTS: readonly [string, string, string] = [
+  'LLM and computer-vision systems',
+  'retrieval, LLM applications and computer vision',
+  "C-DAC's PG Certificate in Advanced Computing",
+];
+
+export const CERTIFICATIONS_SUMMARY = '4 certifications · Google Cloud, LinkedIn Learning';
+
+export type TimelineItem = {
+  id: string;
+  company: string;
+  role: string;
+  dates: string;
+  location: string;
+  monogram: string;
+  url?: string;
+  bullets: string[];
+};
+
+export const TIMELINE_EXPERIENCE: TimelineItem[] = [
+  {
+    id: 'indoplus',
+    company: 'Indoplus',
+    role: 'Full Stack Developer Intern',
+    dates: 'Aug 2024 – Apr 2025',
+    location: 'Bhubaneswar',
+    monogram: 'IN',
+    bullets: [EXPERIENCE[0].bullets[0], EXPERIENCE[0].bullets[1]],
+  },
+];
+
+export const TIMELINE_EDUCATION: TimelineItem[] = [
+  {
+    id: 'cdac',
+    company: 'C-DAC Mumbai',
+    role: 'PGCP · Advanced Computing',
+    dates: 'Feb 2026 – Aug 2026',
+    location: 'Mumbai',
+    monogram: 'CD',
+    bullets: [],
+  },
+  {
+    id: 'trident',
+    company: 'Trident Academy of Technology',
+    role: 'B.Tech · ETC',
+    dates: '2021 – 2025',
+    location: 'Bhubaneswar',
+    monogram: 'TA',
+    bullets: [],
+  },
+];
+
+// Skills marquee rows: row 1 = LLM & RAG + Computer vision + Backend, row 2 = Frontend + Tools.
+export const SKILL_ROWS: { top: string[]; bottom: string[] } = {
+  top: SKILLS.slice(0, 3).flatMap((g) => [...g.items]),
+  bottom: SKILLS.slice(3, 5).flatMap((g) => [...g.items]),
+};
+

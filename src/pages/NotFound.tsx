@@ -1,22 +1,33 @@
-import { Link } from "react-router-dom";
+import { Link } from 'react-router-dom';
+import { HiArrowLeft, HiHome } from 'react-icons/hi';
+import './NotFound.css';
 
-const NotFound = () => (
-  <main id="main">
-    <section className="rail screen-line-top screen-line-bottom" style={{ padding: 16 }}>
-      <span className="rail-y" aria-hidden="true" />
-      <p className="t-eyebrow">404</p>
-      <h1 className="t-title">This page does not exist</h1>
-      <p className="t-body">The link you followed is broken or the page was moved.</p>
-      <div className="contact-actions" style={{ marginTop: 16 }}>
-        <Link className="btn btn-primary" to="/">
-          Return home
-        </Link>
-        <Link className="btn btn-secondary" to="/#projects">
-          View work
-        </Link>
+export default function NotFound() {
+  return (
+    <div className="page-not-found">
+      <div className="floating-elements">
+        {[0, 1, 2, 3].map((i) => (
+          <div key={i} className="floating-element" />
+        ))}
       </div>
-    </section>
-  </main>
-);
-
-export default NotFound;
+      <div className="error-container">
+        <div className="error-code">404</div>
+        <div className="error-message">
+          <h1>Page Not Found</h1>
+          <p>The page you&apos;re looking for doesn&apos;t exist or has been moved.</p>
+          <p className="error-description">Don&apos;t worry, it happens to the best of us. Let&apos;s get you back on track.</p>
+        </div>
+        <div className="error-actions">
+          <Link to="/" className="action-btn primary">
+            <HiHome className="btn-icon" />
+            Go Home
+          </Link>
+          <button type="button" className="action-btn secondary" onClick={() => window.history.back()}>
+            <HiArrowLeft className="btn-icon" />
+            Go Back
+          </button>
+        </div>
+      </div>
+    </div>
+  );
+}

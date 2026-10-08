@@ -1,0 +1,22 @@
+.calendar-container{max-width:700px;margin:20px auto;padding:20px 18px;background:transparent;border:1.5px dashed #444;font-family:Figtree,sans-serif;overflow-x:auto;box-sizing:border-box;width:100%}
+.calendar-container:hover{border:1.5px dashed #888888}
+.calendar-container ::-webkit-scrollbar{display:none}
+.calendar-container *{scrollbar-width:none;-ms-overflow-style:none}
+.calendar-container .react-activity-calendar{overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-ms-overflow-style:none}
+.calendar-container .react-activity-calendar::-webkit-scrollbar{display:none}
+@media(max-width:700px){
+  .calendar-container{padding:16px 25px}
+}
+@media(max-width:400px){
+  .calendar-container{margin:12px auto;padding:12px 20px}
+}
+@media(max-width:360px){
+  .calendar-container{margin:10px auto;padding:10px 20px}
+}
+@media(max-width:354px){
+  .calendar-container{margin:8px 0;padding:8px 20px}
+}
+rect[data-date]{transition:fill .2s ease,stroke .2s ease}
+rect[data-date]:hover{stroke-width:2px;cursor:pointer}
+/* --- rebuild additions --- */
+.calendar-tooltip{position:fixed;transform:translate(-50%,-100%);background:#383838;color:#fff;padding:8px 12px;border-radius:6px;font-size:12px;font-family:Figtree,sans-serif;box-shadow:0 2px 8px rgba(161,161,161,.3);white-space:nowrap;pointer-events:none;z-index:1100}
