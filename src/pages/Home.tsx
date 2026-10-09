@@ -9,7 +9,6 @@ import Footer from '../components/Footer';
 import { TIMELINE_EDUCATION, TIMELINE_EXPERIENCE } from '../data/content';
 
 const GitHubCalendar = lazy(() => import('../components/GitHubCalendar'));
-const AnalyticsSection = lazy(() => import('../components/AnalyticsSection'));
 
 export default function Home() {
   return (
@@ -24,9 +23,6 @@ export default function Home() {
       </Timeline>
       <ProjectsSection />
       <CertificationsTeaser />
-      <Suspense fallback={null}>
-        <AnalyticsSection />
-      </Suspense>
       <ConnectCard />
       <Footer />
     </div>

@@ -77,6 +77,5 @@ body{font-family:Figtree,-apple-system,BlinkMacSystemFont,Segoe UI,Roboto,Oxygen
 @media (prefers-reduced-motion: reduce){
   .marquee,.marquee.reverse{animation:none!important}
   .heart,.exp-status-dot,.availability-dot,.loading-trace-flow{animation:none!important}
-  .analytics-skeleton-line,.analytics-skeleton-block,.analytics-skeleton-bar{animation:none!important}
   .page-not-found:before,.error-container,.error-code,.error-message h1,.error-message p,.error-description,.error-actions,.floating-element{animation:none!important}
 }

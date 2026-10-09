@@ -9,7 +9,6 @@ const LINKS: { label: string; to: string; end?: boolean }[] = [
   { label: 'Projects', to: '/projects' },
   { label: 'Certifications', to: '/certifications' },
   { label: 'Resume', to: '/resume' },
-  { label: 'Analytics', to: '/analytics' },
 ];
 
 export default function Navbar() {
