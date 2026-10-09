@@ -6,14 +6,11 @@ import fallback from '../data/contributions.json';
 import { HERO } from '../data/content';
 import './Header.css';
 
-// Translucent celestial theme so stars and meteors remain visible through the activity squares
-const THEME = [
-  'rgba(255, 255, 255, 0.05)',
-  'rgba(56, 189, 248, 0.28)',
-  'rgba(56, 189, 248, 0.55)',
-  'rgba(56, 189, 248, 0.82)',
-  '#7dd3fc',
-];
+// Standard 5-level hex color palette matching cosmic blue and GitHub's levels
+const THEME = ['#161b22', '#0e3a5a', '#1565a0', '#38bdf8', '#7dd3fc'];
+const STAR_COLORS = ['#FFFFFF', '#E0F2FE', '#C7D2FE', '#FEF08A'];
+const METEOR_SPEED: [number, number] = [14, 22];
+const METEOR_LENGTH: [number, number] = [110, 200];
 
 const DATE_FMT = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 
@@ -80,19 +77,18 @@ export default function Header() {
 
   return (
     <header className="portfolio-header" aria-label="Portfolio header with activity and availability">
-      {/* 1. Rectangle with ShootingStars as bottom layer, and GitHub streaks directly on top */}
+      {/* 1. Rectangle: ShootingStars is the bottom layer canvas, with GitHub streaks directly on top */}
       <div className="header-shooting-stars-frame">
         <ShootingStars
           className="header-shooting-stars-canvas"
-          childrenClassName="w-full h-full flex flex-col justify-center"
           background="#08090b"
           starCount={120}
-          starColors={['#FFFFFF', '#E0F2FE', '#C7D2FE', '#FEF08A']}
+          starColors={STAR_COLORS}
           trailColor="#38BDF8"
           headColor="#FFFFFF"
           interval={1800}
-          speed={[14, 22]}
-          trailLength={[110, 200]}
+          speed={METEOR_SPEED}
+          trailLength={METEOR_LENGTH}
           nebula={true}
           showEmbers={true}
           clickToSpawn={true}

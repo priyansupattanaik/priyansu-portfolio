@@ -1,11 +1,10 @@
 "use client";
 
 import React, { useEffect, useRef, useState, useId, useCallback } from "react";
-import { motion, type HTMLMotionProps } from "framer-motion";
 import { cn } from "../../lib/utils";
 
 export interface ShootingStarsProps
-  extends Omit<HTMLMotionProps<"div">, "children" | "ref"> {
+  extends Omit<React.HTMLAttributes<HTMLDivElement>, "children"> {
   /** Optional container class names */
   className?: string;
   /** Optional class names for children wrapper */
@@ -132,7 +131,6 @@ export const ShootingStars: React.FC<ShootingStarsProps> = ({
   const mouseRef = useRef({ x: 0, y: 0, targetX: 0, targetY: 0 });
   const rafId = useRef<number | null>(null);
   const lastSpawnRef = useRef<number>(0);
-  const [isReady, setIsReady] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const autoId = useId().replace(/[^a-zA-Z0-9-_]/g, "");
 
@@ -286,7 +284,6 @@ export const ShootingStars: React.FC<ShootingStarsProps> = ({
       meteorsRef.current = [];
       embersRef.current = [];
       lastSpawnRef.current = performance.now();
-      setIsReady(true);
     };
 
     const rect = container.getBoundingClientRect();
@@ -666,12 +663,9 @@ export const ShootingStars: React.FC<ShootingStarsProps> = ({
   };
 
   return (
-    <motion.div
+    <div
       ref={containerRef}
-      initial={{ opacity: 0 }}
-      animate={{ opacity: isReady ? 1 : 0 }}
-      transition={{ duration: 0.8, ease: "easeOut" }}
-      className={cn("relative h-full w-full overflow-hidden isolate", className)}
+      className={cn("relative w-full overflow-hidden isolate", className)}
       style={{
         background,
         ...style,
@@ -698,11 +692,11 @@ export const ShootingStars: React.FC<ShootingStarsProps> = ({
       />
 
       {children && (
-        <div className={cn("relative z-10 h-full w-full", childrenClassName ?? "flex items-center justify-center")}>
+        <div className={cn("relative z-10 w-full", childrenClassName)}>
           {children}
         </div>
       )}
-    </motion.div>
+    </div>
   );
 };
 
