@@ -8,6 +8,8 @@ export interface ShootingStarsProps
   extends Omit<HTMLMotionProps<"div">, "children" | "ref"> {
   /** Optional container class names */
   className?: string;
+  /** Optional class names for children wrapper */
+  childrenClassName?: string;
   /** Foreground content rendered above the starry sky */
   children?: React.ReactNode;
   /** Deep space background color or CSS gradient. Default: "#020617" */
@@ -99,6 +101,7 @@ interface Meteor {
 
 export const ShootingStars: React.FC<ShootingStarsProps> = ({
   className,
+  childrenClassName,
   children,
   background = "#020617",
   starCount = 120,
@@ -695,7 +698,7 @@ export const ShootingStars: React.FC<ShootingStarsProps> = ({
       />
 
       {children && (
-        <div className="relative z-10 h-full w-full flex items-center justify-center">
+        <div className={cn("relative z-10 h-full w-full", childrenClassName ?? "flex items-center justify-center")}>
           {children}
         </div>
       )}

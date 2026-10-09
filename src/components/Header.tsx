@@ -6,7 +6,15 @@ import fallback from '../data/contributions.json';
 import { HERO } from '../data/content';
 import './Header.css';
 
-const THEME = ['#1f242c', '#1e3a5f', '#1d5a8c', '#38bdf8', '#7dd3fc'];
+// Translucent celestial theme so stars and meteors remain visible through the activity squares
+const THEME = [
+  'rgba(255, 255, 255, 0.05)',
+  'rgba(56, 189, 248, 0.28)',
+  'rgba(56, 189, 248, 0.55)',
+  'rgba(56, 189, 248, 0.82)',
+  '#7dd3fc',
+];
+
 const DATE_FMT = new Intl.DateTimeFormat('en-US', { month: 'short', day: 'numeric', year: 'numeric', timeZone: 'UTC' });
 
 type Tip = { x: number; y: number; text: string } | null;
@@ -57,7 +65,7 @@ export default function Header() {
         }
       })
       .catch(() => {
-        // keep fallback
+        // preserve bundled fallback
       });
     return () => ctrl.abort();
   }, []);
@@ -71,97 +79,82 @@ export default function Header() {
   const stats = useMemo(() => computeStats(data), [data]);
 
   return (
-    <header className="portfolio-header" aria-label="Portfolio header and highlights">
-      {/* 1. Above: GitHub streaks heatmap */}
-      <div className="header-streaks-card">
-        <div className="header-streaks-topbar">
-          <div className="header-streaks-title-wrap">
-            <FaGithub className="header-streaks-icon" aria-hidden="true" />
-            <span className="header-streaks-title">GitHub Streaks &amp; Activity Heatmap</span>
-          </div>
-          <div className="header-streaks-stats">
-            <span className="header-streak-badge">
-              <FaFire aria-hidden="true" />
-              <span>{stats.longest}d max streak</span>
-            </span>
-            <span>{stats.total.toLocaleString('en-US')} commits this year</span>
-          </div>
-        </div>
-
-        <div className="header-streaks-heatmap">
-          <ActivityCalendar
-            data={data}
-            colorScheme="dark"
-            theme={{ light: THEME, dark: THEME }}
-            blockSize={11}
-            blockMargin={3}
-            blockRadius={2}
-            fontSize={12}
-            style={{ color: '#fff' }}
-            labels={{ totalCount: '{{count}} contributions in the last year' }}
-            renderBlock={(block, activity) =>
-              cloneElement(block, {
-                onMouseEnter: (e: MouseEvent<SVGRectElement>) => {
-                  const r = e.currentTarget.getBoundingClientRect();
-                  const noun = activity.count === 1 ? 'contribution' : 'contributions';
-                  setTip({
-                    x: r.left + r.width / 2,
-                    y: r.top - 6,
-                    text: `${activity.count} ${noun} on ${DATE_FMT.format(new Date(`${activity.date}T00:00:00Z`))}`,
-                  });
-                },
-                onMouseLeave: () => setTip(null),
-              })
-            }
-          />
-        </div>
-
-        {tip && (
-          <div className="header-streaks-tooltip" style={{ left: tip.x, top: tip.y }}>
-            {tip.text}
-          </div>
-        )}
-      </div>
-
-      {/* 2. Middle: EasyUI Shooting Stars Component */}
-      <div className="header-shooting-stars-card">
+    <header className="portfolio-header" aria-label="Portfolio header with activity and availability">
+      {/* 1. Rectangle with ShootingStars as bottom layer, and GitHub streaks directly on top */}
+      <div className="header-shooting-stars-frame">
         <ShootingStars
           className="header-shooting-stars-canvas"
+          childrenClassName="w-full h-full flex flex-col justify-center"
           background="#08090b"
-          starCount={110}
+          starCount={120}
           starColors={['#FFFFFF', '#E0F2FE', '#C7D2FE', '#FEF08A']}
           trailColor="#38BDF8"
           headColor="#FFFFFF"
-          interval={1900}
+          interval={1800}
           speed={[14, 22]}
-          trailLength={[100, 190]}
+          trailLength={[110, 200]}
           nebula={true}
           showEmbers={true}
           clickToSpawn={true}
           parallax={true}
         >
-          <div className="header-shooting-stars-overlay">
-            <div className="header-shooting-stars-pill">
-              <span className="header-shooting-stars-sparkle" aria-hidden="true">✦</span>
-              <span className="header-shooting-stars-label">Click anywhere to launch shooting stars</span>
+          <div className="header-streaks-overlay">
+            <div className="header-streaks-topbar">
+              <div className="header-streaks-title-wrap">
+                <FaGithub className="header-streaks-icon" aria-hidden="true" />
+                <span className="header-streaks-title">GitHub Streaks &amp; Activity</span>
+              </div>
+              <div className="header-streaks-stats">
+                <span className="header-streak-badge">
+                  <FaFire aria-hidden="true" />
+                  <span>{stats.longest}d max streak</span>
+                </span>
+                <span>{stats.total.toLocaleString('en-US')} commits this year</span>
+              </div>
             </div>
-            <span className="header-shooting-stars-sublabel">Surajmaurya1 / easyui · shooting-stars</span>
+
+            <div className="header-streaks-heatmap">
+              <ActivityCalendar
+                data={data}
+                colorScheme="dark"
+                theme={{ light: THEME, dark: THEME }}
+                blockSize={11}
+                blockMargin={3}
+                blockRadius={2}
+                fontSize={12}
+                style={{ color: '#fff' }}
+                labels={{ totalCount: '{{count}} contributions in the last year' }}
+                renderBlock={(block, activity) =>
+                  cloneElement(block, {
+                    onMouseEnter: (e: MouseEvent<SVGRectElement>) => {
+                      const r = e.currentTarget.getBoundingClientRect();
+                      const noun = activity.count === 1 ? 'contribution' : 'contributions';
+                      setTip({
+                        x: r.left + r.width / 2,
+                        y: r.top - 6,
+                        text: `${activity.count} ${noun} on ${DATE_FMT.format(new Date(`${activity.date}T00:00:00Z`))}`,
+                      });
+                    },
+                    onMouseLeave: () => setTip(null),
+                  })
+                }
+              />
+            </div>
           </div>
         </ShootingStars>
       </div>
 
-      {/* 3. Below: In Sarvam style font */}
-      <div className="header-sarvam-container">
-        <div className="header-sarvam-badge">
-          <span className="header-sarvam-dot" aria-hidden="true" />
-          <span>Status · Immediate Availability</span>
+      {tip && (
+        <div className="header-streaks-tooltip" style={{ left: tip.x, top: tip.y }}>
+          {tip.text}
         </div>
-        <h2 className="header-sarvam-text">
-          Open for <span className="header-sarvam-accent">full time</span> and <span className="header-sarvam-accent">free lance</span> work
-        </h2>
-        <p className="header-sarvam-sub">
-          Full Stack Systems · AI Engineering · Distributed Architectures
-        </p>
+      )}
+
+      {/* 2. Below that shooting stars rectangle: in small write Open to work in Sarvam style font */}
+      <div className="header-open-to-work">
+        <span className="header-open-dot" aria-hidden="true" />
+        <span className="header-open-text">Open to work</span>
+        <span className="header-open-sub">— Full-time &amp; Freelance</span>
       </div>
     </header>
   );
