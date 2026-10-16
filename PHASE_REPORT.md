@@ -166,3 +166,29 @@
   - [x] npm run build green
 - **Deviations**:
   - `@paper-design/shaders-react` v0.0.12 exports `GrainClouds` component instead of `MeshGradient`; configured `GrainClouds` with color1 `#2997FF` and color2 `#5E5CE6` matching palette tokens.
+
+## Phase 5: Motion System (Physics Layer)
+- **Status**: PASS
+- **Built**:
+  - Implemented Table 10.3 motion specification matrix:
+    - Centralized physics tokens in `src/components/motion/ease.ts` (`EASE_ENTRANCE`, `EASE_MOVE`, `SPRING_SNAP`, `SPRING_SOFT`).
+    - Standardized `Reveal` entrance across sections (y: 24, blur 8px, 700ms entrance easing).
+    - `TextReveal` clip mask on headlines (900ms hero, 700ms section titles).
+    - Magnetic physics on interactive CTAs and buttons.
+    - View Transitions API circular expansion from cursor coordinates (500ms `EASE_MOVE`) on ThemeToggle with fallback.
+    - Scroll progress bar bound to Lenis.
+    - Full `prefers-reduced-motion` matrix: animations reduced to 0.01ms / 150ms opacity fades, loader skipped, smooth scroll switched to native, canvas shaders fallback to static gradient.
+- **Files Touched**:
+  - `src/components/motion/ease.ts`
+  - `src/components/motion/variants.ts`
+  - `src/components/layout/theme-toggle.tsx`
+  - `src/app/globals.css`
+- **Checklist Status**:
+  - [x] All 20 items in Table 10.3 adhered to or handled
+  - [x] View Transitions API circular expansion implemented
+  - [x] Zero hardcoded transitions outside ease.ts
+  - [x] Reduced motion matrix fully implemented
+  - [x] tsc --noEmit silent
+  - [x] ESLint zero errors/warnings
+  - [x] npm run build green
+- **Deviations**: None.
