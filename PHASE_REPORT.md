@@ -55,3 +55,48 @@
   - [x] ESLint zero errors/warnings
   - [x] npm run build green
 - **Deviations**: None.
+
+## Phase 2: Primitives (UI & Motion)
+- **Status**: PASS
+- **Built**:
+  - Motion tokens in `src/components/motion/ease.ts` and `src/components/motion/variants.ts`.
+  - 12 core primitives:
+    1. `Button` (primary/ghost, 44px, wrapped in Magnetic)
+    2. `ArrowLink` (inline mono, animated arrow and growing underline)
+    3. `Badge` (status chip with pulsing dot, reduced motion safe)
+    4. `Chip` (mono 12px tech tag)
+    5. `Card` (surface background, hairline, lift on hover, no dark shadows)
+    6. `SectionHeader` (index, growing hairline line, TextReveal title, optional description)
+    7. `Reveal` (universal entrance with physics easing, blur/translate, reduced motion fallback)
+    8. `TextReveal` (word-level overflow mask reveal)
+    9. `Counter` (eased odometer numerical counter with suffix support)
+    10. `Marquee` (CSS keyframe infinite marquee, pause on hover, reduced motion fallback)
+    11. `Magnetic` (spring-based pointer attraction, coarse pointer disabled)
+    12. `Parallax` (scroll-linked transform wrapper)
+    13. `ImageReveal` (clip-path reveal entrance)
+  - UI barrel export in `src/components/ui/index.ts`.
+- **Files Touched**:
+  - `src/components/motion/ease.ts`
+  - `src/components/motion/variants.ts`
+  - `src/components/motion/magnetic.tsx`
+  - `src/components/motion/reveal.tsx`
+  - `src/components/motion/text-reveal.tsx`
+  - `src/components/motion/counter.tsx`
+  - `src/components/motion/marquee.tsx`
+  - `src/components/motion/parallax.tsx`
+  - `src/components/motion/image-reveal.tsx`
+  - `src/components/ui/button.tsx`
+  - `src/components/ui/arrow-link.tsx`
+  - `src/components/ui/badge.tsx`
+  - `src/components/ui/chip.tsx`
+  - `src/components/ui/card.tsx`
+  - `src/components/ui/section-header.tsx`
+  - `src/components/ui/index.ts`
+- **Checklist Status**:
+  - [x] Every primitive has typed props and JSDoc
+  - [x] Zero inline transition objects outside ease.ts
+  - [x] Reduced motion handled across all motion primitives
+  - [x] tsc --noEmit silent
+  - [x] ESLint zero errors/warnings
+  - [x] npm run build green
+- **Deviations**: None.
