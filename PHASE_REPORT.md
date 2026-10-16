@@ -128,3 +128,41 @@
   - [x] ESLint zero errors/warnings
   - [x] npm run build green
 - **Deviations**: None.
+
+## Phase 4: Sections & Layout Assembly
+- **Status**: PASS
+- **Built**:
+  - `Hero` (9.1): L1 lazy `HeroShader` (dynamic `ssr: false`), L2 grain, L3 vignette, availability badge, TextReveal h1, role line, Currently one-liner, primary/ghost CTAs with Magnetic, socials row, and bottom meta bar with live Asia/Kolkata clock and animated scroll indicator.
+  - `Work` (9.2): 7:5 alternating editorial grid, 16:10 aspect ratio with `ImageReveal` clip-path, hover scale and shine sweep, custom cursor "View" label, 3-stat metric counters per project, stack chips, and external demo/repo links.
+  - `Experience` (9.3): Sticky 4:8 dossier layout, role title, quantified bullet points, 3-counter stats row, and tech chips.
+  - `GitHubActivity` (9.4): Total annual contribution counter, active repos, language share, client-fetched heatmap with 6h localStorage cache, 4-step accent color-mix, interactive date tooltips, and horizontal scroll on mobile.
+  - `Stack` (9.5): Chanhdai lined grid across Languages, Frameworks, Tools, and Design with inline brand SVGs and subtle hover highlights.
+  - `Highlights` (9.8): 3-column quiet accreditation cards for C-DAC, B.Tech, and Generative AI certifications.
+  - `Contact` (9.9): Display title, instant copy email button with 2s checkmark morph, resume download CTA, socials row, and Dijkstra footer blockquote.
+  - `Footer` (9.10): Copyright, "Built with intent" stack declaration, social icons, transparency meta row (build SHA, next version, host, local time), and back-to-top button.
+  - Assembled all sections cleanly in `src/app/page.tsx`.
+- **Files Touched**:
+  - `src/components/sections/hero-shader.tsx`
+  - `src/components/sections/hero.tsx`
+  - `src/components/sections/work.tsx`
+  - `src/components/sections/experience.tsx`
+  - `src/components/sections/github-activity.tsx`
+  - `src/components/sections/stack.tsx`
+  - `src/components/sections/highlights.tsx`
+  - `src/components/sections/contact.tsx`
+  - `src/components/layout/footer.tsx`
+  - `src/components/icons/brand-icons.tsx`
+  - `src/components/icons/index.tsx`
+  - `src/app/page.tsx`
+- **Checklist Status**:
+  - [x] All 8 sections top-to-bottom assembled
+  - [x] Testimonials & Writing omitted per manifest rules
+  - [x] Alternating 7:5 layout on work cards
+  - [x] Sticky 4:8 dossier on experience
+  - [x] Chanhdai lined grid on toolbox
+  - [x] Client heatmap with fallback
+  - [x] tsc --noEmit silent
+  - [x] ESLint zero errors/warnings
+  - [x] npm run build green
+- **Deviations**:
+  - `@paper-design/shaders-react` v0.0.12 exports `GrainClouds` component instead of `MeshGradient`; configured `GrainClouds` with color1 `#2997FF` and color2 `#5E5CE6` matching palette tokens.

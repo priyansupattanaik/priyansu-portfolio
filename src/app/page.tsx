@@ -1,17 +1,24 @@
 import React from "react";
-import { MANIFEST } from "@/data/content";
+import { Hero } from "@/components/sections/hero";
+import { Work } from "@/components/sections/work";
+import { Experience } from "@/components/sections/experience";
+import { GitHubActivity } from "@/components/sections/github-activity";
+import { Stack } from "@/components/sections/stack";
+import { Highlights } from "@/components/sections/highlights";
+import { Contact } from "@/components/sections/contact";
+import { Footer } from "@/components/layout/footer";
 
 export default function Home() {
   return (
-    <main id="main" className="min-h-screen px-6 py-24">
-      <div className="mx-auto max-w-5xl">
-        <h1 className="font-mono text-3xl font-semibold tracking-tight">
-          {MANIFEST.profile.name}
-        </h1>
-        <p className="mt-4 text-[var(--text-muted)]">
-          {MANIFEST.profile.tagline}
-        </p>
-      </div>
+    <main id="main" className="relative min-h-screen">
+      <Hero />
+      <Work />
+      <Experience />
+      <GitHubActivity />
+      <Stack />
+      <Highlights />
+      <Contact />
+      <Footer />
     </main>
   );
 }
