@@ -1,12 +1,15 @@
 "use client";
 
 import React, { useEffect, useState } from "react";
+import { useTheme } from "next-themes";
 import { GrainClouds } from "@paper-design/shaders-react";
 
 export default function HeroShader() {
+  const { resolvedTheme } = useTheme();
   const [mounted, setMounted] = useState(false);
   const [hasError, setHasError] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
+  const isDark = resolvedTheme !== "light";
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -55,8 +58,8 @@ export default function HeroShader() {
       className="pointer-events-none absolute inset-0 z-0 overflow-hidden opacity-50 [mask-image:radial-gradient(75%_75%_at_50%_30%,black,transparent)]"
     >
       <GrainClouds
-        color1="#2997FF"
-        color2="#5E5CE6"
+        color1={isDark ? "#2997FF" : "#0071E3"}
+        color2={isDark ? "#5E5CE6" : "#4338CA"}
         noiseScale={0.6}
         noiseSpeed={0.12}
         grainAmount={0.05}

@@ -25,21 +25,21 @@ export function Counter({
 }: CounterProps) {
   const ref = useRef<HTMLSpanElement>(null);
   const isInView = useInView(ref, { once: true, margin: "-40px" });
-  const [displayValue, setDisplayValue] = useState(0);
+  const isDecimal = !Number.isInteger(value);
+  const [displayValue, setDisplayValue] = useState<number | string>(isDecimal ? (0).toFixed(1) : 0);
 
   useEffect(() => {
     if (!isInView) return;
 
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (prefersReducedMotion) {
-      setDisplayValue(value);
+      setDisplayValue(isDecimal ? value.toFixed(1) : value);
       return;
     }
 
     const start = 0;
     const startTime = performance.now();
     const durationMs = duration * 1000;
-    const isDecimal = !Number.isInteger(value);
 
     const update = (now: number) => {
       const elapsed = now - startTime;
@@ -49,7 +49,7 @@ export function Counter({
       const current = start + (value - start) * eased;
 
       if (isDecimal) {
-        setDisplayValue(parseFloat(current.toFixed(1)));
+        setDisplayValue(current.toFixed(1));
       } else {
         setDisplayValue(Math.round(current));
       }
@@ -57,12 +57,12 @@ export function Counter({
       if (progress < 1) {
         requestAnimationFrame(update);
       } else {
-        setDisplayValue(value);
+        setDisplayValue(isDecimal ? value.toFixed(1) : value);
       }
     };
 
     requestAnimationFrame(update);
-  }, [isInView, value, duration]);
+  }, [isInView, value, duration, isDecimal]);
 
   return (
     <span ref={ref} className={cn("inline-flex items-baseline font-mono font-medium tracking-tight", className)}>

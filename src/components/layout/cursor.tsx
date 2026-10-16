@@ -8,6 +8,16 @@ export function Cursor() {
   const [isVisible, setIsVisible] = useState(false);
   const [cursorText, setCursorText] = useState("");
   const [isHovered, setIsHovered] = useState(false);
+  const [enabled, setEnabled] = useState(false);
+
+  const coords = useRef({
+    mouseX: -100,
+    mouseY: -100,
+    dotX: -100,
+    dotY: -100,
+    ringX: -100,
+    ringY: -100,
+  });
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -15,18 +25,14 @@ export function Cursor() {
     const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     if (isCoarse || prefersReducedMotion) return;
 
-    let mouseX = -100;
-    let mouseY = -100;
-    let dotX = -100;
-    let dotY = -100;
-    let ringX = -100;
-    let ringY = -100;
+    setEnabled(true);
+
     let rafId: number;
 
     const onMouseMove = (e: MouseEvent) => {
-      mouseX = e.clientX;
-      mouseY = e.clientY;
-      if (!isVisible) setIsVisible(true);
+      coords.current.mouseX = e.clientX;
+      coords.current.mouseY = e.clientY;
+      setIsVisible(true);
 
       const target = e.target as HTMLElement | null;
       if (target) {
@@ -47,17 +53,17 @@ export function Cursor() {
     };
 
     const render = () => {
-      // Lerp
-      dotX += (mouseX - dotX) * 0.35;
-      dotY += (mouseY - dotY) * 0.35;
-      ringX += (mouseX - ringX) * 0.16;
-      ringY += (mouseY - ringY) * 0.16;
+      const c = coords.current;
+      c.dotX += (c.mouseX - c.dotX) * 0.35;
+      c.dotY += (c.mouseY - c.dotY) * 0.35;
+      c.ringX += (c.mouseX - c.ringX) * 0.16;
+      c.ringY += (c.mouseY - c.ringY) * 0.16;
 
       if (dotRef.current) {
-        dotRef.current.style.transform = `translate3d(${dotX - 4}px, ${dotY - 4}px, 0)`;
+        dotRef.current.style.transform = `translate3d(${c.dotX - 4}px, ${c.dotY - 4}px, 0)`;
       }
       if (ringRef.current) {
-        ringRef.current.style.transform = `translate3d(${ringX - 16}px, ${ringY - 16}px, 0)`;
+        ringRef.current.style.transform = `translate3d(${c.ringX - 16}px, ${c.ringY - 16}px, 0)`;
       }
 
       rafId = requestAnimationFrame(render);
@@ -72,23 +78,26 @@ export function Cursor() {
       document.removeEventListener("mouseleave", onMouseLeave);
       cancelAnimationFrame(rafId);
     };
-  }, [isVisible]);
+  }, []);
 
-  if (!isVisible) return null;
+  if (!enabled) return null;
 
   return (
-    <>
+    <div
+      aria-hidden="true"
+      className={`pointer-events-none transition-opacity duration-200 ${
+        isVisible ? "opacity-100" : "opacity-0"
+      }`}
+    >
       {/* 8px Dot */}
       <div
         ref={dotRef}
-        aria-hidden="true"
-        className="pointer-events-none fixed top-0 left-0 z-[100] h-2 w-2 rounded-full bg-[var(--text)] mix-blend-difference"
+        className="fixed top-0 left-0 z-[100] h-2 w-2 rounded-full bg-[var(--text)] mix-blend-difference"
       />
       {/* 32px Ring */}
       <div
         ref={ringRef}
-        aria-hidden="true"
-        className={`pointer-events-none fixed top-0 left-0 z-[100] flex items-center justify-center rounded-full transition-[width,height,border-color,background-color] duration-200 ${
+        className={`fixed top-0 left-0 z-[100] flex items-center justify-center rounded-full transition-[width,height,border-color,background-color] duration-200 ${
           cursorText
             ? "h-[72px] w-[72px] -ml-[20px] -mt-[20px] bg-[var(--accent)] text-[var(--accent-ink)] font-mono text-[11px] font-medium"
             : isHovered
@@ -98,6 +107,6 @@ export function Cursor() {
       >
         {cursorText && <span>{cursorText}</span>}
       </div>
-    </>
+    </div>
   );
 }

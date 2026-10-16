@@ -29,14 +29,13 @@ export function ScrollProgress() {
     };
   }, [lenis]);
 
-  if (progress < 0.05) return null;
-
   return (
     <div
       aria-hidden="true"
-      className="fixed top-0 left-0 right-0 z-[85] h-[2px] bg-[var(--accent)] origin-left transition-transform duration-75"
+      className="fixed top-0 left-0 right-0 z-[85] h-[2px] bg-[var(--accent)] origin-left transition-opacity duration-200"
       style={{
         transform: `scaleX(${progress})`,
+        opacity: progress < 0.02 ? 0 : 1,
       }}
     />
   );

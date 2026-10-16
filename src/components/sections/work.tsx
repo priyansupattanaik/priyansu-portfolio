@@ -48,7 +48,7 @@ export function Work() {
                       aria-label={`View ${project.name}`}
                     >
                       <ImageReveal>
-                        <div className="relative aspect-[16/10] w-full overflow-hidden">
+                        <div className="relative h-full w-full overflow-hidden">
                           <Image
                             src={project.image}
                             alt={`${project.name} preview`}

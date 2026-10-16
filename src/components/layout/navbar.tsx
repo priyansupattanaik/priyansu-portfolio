@@ -12,6 +12,7 @@ import { Command, Menu, X } from "lucide-react";
 const NAV_LINKS = [
   { label: "Work", anchor: "#work" },
   { label: "Experience", anchor: "#experience" },
+  { label: "Open Source", anchor: "#github" },
   { label: "Toolbox", anchor: "#stack" },
   { label: "Contact", anchor: "#contact" },
 ];
@@ -19,25 +20,33 @@ const NAV_LINKS = [
 export function Navbar() {
   const { scrollTo } = useLenisContext();
   const [scrolled, setScrolled] = useState(false);
-  const [activeTab, setActiveTab] = useState("#work");
+  const [activeTab, setActiveTab] = useState("");
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   useEffect(() => {
     const onScroll = () => {
-      setScrolled(window.scrollY > 24);
+      const scrollY = window.scrollY;
+      setScrolled(scrollY > 24);
+
+      if (scrollY < 200) {
+        setActiveTab("");
+        return;
+      }
 
       // Simple intersection tracker
       const sections = NAV_LINKS.map((link) => link.anchor.slice(1));
+      let current = "";
       for (let i = sections.length - 1; i >= 0; i--) {
         const el = document.getElementById(sections[i]);
         if (el) {
           const rect = el.getBoundingClientRect();
           if (rect.top <= 160) {
-            setActiveTab(`#${sections[i]}`);
+            current = `#${sections[i]}`;
             break;
           }
         }
       }
+      setActiveTab(current);
     };
 
     window.addEventListener("scroll", onScroll, { passive: true });

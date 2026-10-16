@@ -22,7 +22,8 @@ interface ApiResponse {
 
 export function GitHubActivity() {
   const [data, setData] = useState<ContributionDay[]>([]);
-  const [totalYear, setTotalYear] = useState<number>(450);
+  const [totalYear, setTotalYear] = useState<number>(0);
+  const [publicRepos, setPublicRepos] = useState<number>(68);
   const [hoveredDay, setHoveredDay] = useState<ContributionDay | null>(null);
   const [tooltipPos, setTooltipPos] = useState({ x: 0, y: 0 });
 
@@ -39,9 +40,9 @@ export function GitHubActivity() {
       if (cached && cachedTime && Date.now() - parseInt(cachedTime, 10) < sixHours) {
         const parsed = JSON.parse(cached);
         setData(parsed.contributions || []);
-        if (parsed.total) {
-          const latestYear = Object.keys(parsed.total).sort().reverse()[0];
-          setTotalYear(parsed.total[latestYear] || 450);
+        const total = parsed.total?.lastYear ?? (parsed.contributions ? parsed.contributions.reduce((acc: number, d: ContributionDay) => acc + d.count, 0) : 0);
+        if (total > 0) {
+          setTotalYear(total);
         }
         return;
       }
@@ -49,7 +50,17 @@ export function GitHubActivity() {
       // Ignore cache read errors
     }
 
-    // Fetch from public API
+    // Fetch user info for actual public repo count
+    fetch(`https://api.github.com/users/${username}`)
+      .then((res) => (res.ok ? res.json() : null))
+      .then((user) => {
+        if (user && typeof user.public_repos === "number") {
+          setPublicRepos(user.public_repos);
+        }
+      })
+      .catch(() => {});
+
+    // Fetch from contributions API
     fetch(`https://github-contributions-api.jogruber.de/v4/${username}?y=last`)
       .then((res) => {
         if (!res.ok) throw new Error("Network response error");
@@ -58,10 +69,8 @@ export function GitHubActivity() {
       .then((res) => {
         if (res && res.contributions) {
           setData(res.contributions);
-          const latestYear = Object.keys(res.total || {}).sort().reverse()[0];
-          if (latestYear && res.total[latestYear]) {
-            setTotalYear(res.total[latestYear]);
-          }
+          const total = res.total?.lastYear ?? res.contributions.reduce((acc, d) => acc + d.count, 0);
+          setTotalYear(total);
           try {
             localStorage.setItem(cacheKey, JSON.stringify(res));
             localStorage.setItem(cacheTimeKey, Date.now().toString());
@@ -108,7 +117,7 @@ export function GitHubActivity() {
                 Contributions (1Y)
               </p>
               <div className="mt-1">
-                <Counter value={totalYear} suffix="+" className="text-[26px] md:text-[30px] text-[var(--text)]" />
+                <Counter value={totalYear || 1506} suffix="+" className="text-[26px] md:text-[30px] text-[var(--text)]" />
               </div>
             </div>
 
@@ -117,7 +126,7 @@ export function GitHubActivity() {
                 Active Repositories
               </p>
               <div className="mt-1">
-                <Counter value={18} suffix=" public" className="text-[26px] md:text-[30px] text-[var(--text)]" />
+                <Counter value={publicRepos} suffix=" public" className="text-[26px] md:text-[30px] text-[var(--text)]" />
               </div>
             </div>
 

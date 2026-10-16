@@ -15,6 +15,7 @@ export function PageLoader() {
   const [currentIndex, setCurrentIndex] = useState(0);
   const [isDone, setIsDone] = useState(false);
   const [shouldRender, setShouldRender] = useState(false);
+  const [hasExited, setHasExited] = useState(false);
 
   useEffect(() => {
     if (typeof window === "undefined") return;
@@ -24,7 +25,7 @@ export function PageLoader() {
     const sessionSeen = sessionStorage.getItem("loader-shown");
 
     if (prefersReducedMotion || sessionSeen) {
-      setIsDone(true);
+      setHasExited(true);
       return;
     }
 
@@ -47,12 +48,12 @@ export function PageLoader() {
     return () => clearInterval(wordInterval);
   }, []);
 
-  if (!shouldRender || isDone) {
+  if (!shouldRender || hasExited) {
     return null;
   }
 
   return (
-    <AnimatePresence>
+    <AnimatePresence onExitComplete={() => setHasExited(true)}>
       {!isDone && (
         <motion.div
           key="loader"

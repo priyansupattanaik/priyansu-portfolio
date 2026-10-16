@@ -43,7 +43,7 @@ export function Footer() {
         {/* Row 2: Metadata (chanhdai transparency pattern) */}
         <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--hairline)] pt-6 font-mono text-[11px] text-[var(--text-faint)]">
           <div className="flex flex-wrap items-center gap-3">
-            <span>build ad7940a</span>
+            <span>build {process.env.NEXT_PUBLIC_VERCEL_GIT_COMMIT_SHA?.slice(0, 7) || "v1.0.0"}</span>
             <span>·</span>
             <span>next@15.2.4</span>
             <span>·</span>

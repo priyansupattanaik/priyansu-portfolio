@@ -29,7 +29,7 @@ export function ImageReveal({
   }, []);
 
   if (reducedMotion) {
-    return <div className={className}>{children}</div>;
+    return <div className={cn("h-full w-full", className)}>{children}</div>;
   }
 
   return (
@@ -42,7 +42,7 @@ export function ImageReveal({
         ease: EASE_ENTRANCE,
         delay,
       }}
-      className={cn("overflow-hidden", className)}
+      className={cn("h-full w-full overflow-hidden", className)}
     >
       {children}
     </motion.div>

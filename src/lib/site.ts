@@ -3,7 +3,7 @@ export const SITE = {
     { label: "Work", href: "#work" },
     { label: "Experience", href: "#experience" },
     { label: "Open Source", href: "#github" },
-    { label: "Stack", href: "#stack" },
+    { label: "Toolbox", href: "#stack" },
     { label: "Contact", href: "#contact" },
   ],
   ui: {

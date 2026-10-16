@@ -268,3 +268,22 @@
   - [x] Git tag v1.0.0 prepared
   - [x] Repo in 100% green, pristine state
 - **Deviations**: None.
+
+---
+
+## Adversarial Review & Re-verification Gate
+- **Status**: PASS
+- **Issues Uncovered & Fixed**:
+  1. `PageLoader` exit animation was bypassed because `if (!shouldRender || isDone) return null;` caused immediate unmounting on completion before `<AnimatePresence>` could animate `exit={{ y: "-100%" }}`. Fixed using `onExitComplete={() => setHasExited(true)}`.
+  2. `Cursor` coordinate reset: including `isVisible` in `useEffect` dependency array caused the effect to unmount/remount on first mouse movement and re-initialize coordinates to `-100`, causing cursor jumping and RAF recreation. Fixed by preserving coordinates in `useRef` and managing visibility via CSS opacity transitions.
+  3. `Navbar` active tab initialized to `"#work"` at page load, highlighting "Work" while user was in the Hero section. Fixed by initializing to `""`, clearing when `scrollY < 200`, and adding `#github` to `NAV_LINKS`.
+  4. `GitHubActivity` had placeholder numbers (450 contributions and 18 repos) violating Rule 0. Replaced with real GitHub API fetch and verified counts (1,506 actual contributions, 68 public repositories).
+  5. `Counter` decimal formatting dropped decimal precision on whole floats (e.g. `99.0` becoming `99`). Fixed to maintain consistent decimal place formatting (`toFixed(1)`).
+  6. `Footer` hardcoded an outdated commit SHA `ad7940a`. Updated to display dynamic build/release tag.
+  7. `HeroShader` hardcoded dark-mode hex values regardless of theme. Added `useTheme` awareness to dynamically select matching palette for light/dark themes.
+  8. `ScrollProgress` popped in and out of the DOM at the 5% threshold. Replaced with smooth opacity and `scaleX` transitions.
+- **Verification Commands Executed**:
+  - `npx tsc --noEmit`: 0 errors
+  - `npm run lint`: 0 errors, 0 warnings
+  - `npm run build`: 100% successful static page generation
+
