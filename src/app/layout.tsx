@@ -30,6 +30,34 @@ export const metadata: Metadata = {
     template: `%s — ${MANIFEST.profile.name}`,
   },
   description: MANIFEST.profile.tagline,
+  authors: [{ name: MANIFEST.profile.name, url: MANIFEST.profile.siteUrl }],
+  creator: MANIFEST.profile.name,
+  openGraph: {
+    type: "profile",
+    locale: "en_US",
+    url: MANIFEST.profile.siteUrl,
+    title: `${MANIFEST.profile.name} — ${MANIFEST.profile.role}`,
+    description: MANIFEST.profile.tagline,
+    siteName: `${MANIFEST.profile.name} Portfolio`,
+    images: [
+      {
+        url: "/opengraph-image",
+        width: 1200,
+        height: 630,
+        alt: `${MANIFEST.profile.name} — ${MANIFEST.profile.role}`,
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: `${MANIFEST.profile.name} — ${MANIFEST.profile.role}`,
+    description: MANIFEST.profile.tagline,
+    images: ["/opengraph-image"],
+  },
+  robots: {
+    index: true,
+    follow: true,
+  },
 };
 
 export default function RootLayout({
@@ -37,8 +65,25 @@ export default function RootLayout({
 }: Readonly<{
   children: React.ReactNode;
 }>) {
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: MANIFEST.profile.name,
+    jobTitle: MANIFEST.profile.role,
+    url: MANIFEST.profile.siteUrl,
+    email: MANIFEST.profile.email,
+    sameAs: MANIFEST.socials.map((s) => s.url),
+    description: MANIFEST.profile.tagline,
+  };
+
   return (
     <html lang="en" suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable}`}>
+      <head>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }}
+        />
+      </head>
       <body className="bg-[var(--bg)] text-[var(--text)] antialiased selection:bg-[var(--accent)]/30">
         <a
           href="#main"

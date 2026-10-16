@@ -42,14 +42,18 @@ export function Footer() {
 
         {/* Row 2: Metadata (chanhdai transparency pattern) */}
         <div className="flex flex-wrap items-center justify-between gap-4 border-t border-[var(--hairline)] pt-6 font-mono text-[11px] text-[var(--text-faint)]">
-          <div className="flex items-center gap-3">
-            <span>build eebb27d</span>
+          <div className="flex flex-wrap items-center gap-3">
+            <span>build ad7940a</span>
             <span>·</span>
             <span>next@15.2.4</span>
             <span>·</span>
             <span>Deployed on Vercel</span>
             <span>·</span>
             <span>{localTime ? `${localTime} IST` : "Asia/Kolkata"}</span>
+            <span>·</span>
+            <a href="/llms.txt" target="_blank" className="hover:text-[var(--text)] underline decoration-[var(--hairline-strong)]">
+              llms.txt
+            </a>
           </div>
 
           {/* Row 3: Back to top */}

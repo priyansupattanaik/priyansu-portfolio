@@ -142,7 +142,10 @@ export function GitHubActivity() {
           </div>
 
           {/* Heatmap grid */}
-          <div className="mt-8 relative">
+          <div className="mt-8 relative" role="region" aria-label="GitHub Contributions Heatmap">
+            <span className="sr-only">
+              {totalYear} total contributions on GitHub in the past year
+            </span>
             <div className="overflow-x-auto pb-4 pt-2">
               <div
                 className="grid grid-rows-7 grid-flow-col gap-1.5 min-w-[680px]"

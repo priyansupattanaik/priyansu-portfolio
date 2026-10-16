@@ -55,8 +55,7 @@ export function Hero() {
               <Badge status="Live">{MANIFEST.profile.availability}</Badge>
             </div>
 
-            {/* Headline H1 with TextReveal */}
-            <h1 className="sr-only">{MANIFEST.profile.name} — {MANIFEST.profile.role}</h1>
+            {/* Headline H1 with TextReveal (single authoritative h1) */}
             <TextReveal
               text={MANIFEST.profile.name}
               as="h1"

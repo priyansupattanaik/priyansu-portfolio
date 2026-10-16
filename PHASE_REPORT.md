@@ -192,3 +192,38 @@
   - [x] ESLint zero errors/warnings
   - [x] npm run build green
 - **Deviations**: None.
+
+## Phase 6: Content Injection, SEO & Discoverability
+- **Status**: PASS
+- **Built**:
+  - `src/app/sitemap.ts`: Dynamic sitemap generated with priority and frequency.
+  - `src/app/robots.ts`: Crawling rules allowing root and referencing sitemap.xml.
+  - `src/app/manifest.ts`: PWA/Webmanifest with standalone display, dark theme, and icon.
+  - `src/app/icon.svg`: High-resolution 32x32 SVG favicon with rounded square surface and PP monogram in accent.
+  - `src/app/opengraph-image.tsx`: Dynamic Edge OG card rendered via ImageResponse with PP mark, name display, role, accent underline, and metadata footer.
+  - JSON-LD `Person` schema injected into document `<head>`.
+  - `public/llms.txt`: Structured plain-text resume for AI agent discoverability (chanhdai pattern) + `public/index.md` mirror.
+  - Comprehensive accessibility pass: single `<h1>` enforced, landmarks verified (`main`, `header`, `footer`, `nav`), `aria-modal="true"` on palette, heatmap region labeled with visually-hidden totals, decorative layers set to `aria-hidden="true"` and `pointer-events-none`.
+- **Files Touched**:
+  - `src/app/sitemap.ts`
+  - `src/app/robots.ts`
+  - `src/app/manifest.ts`
+  - `src/app/icon.svg`
+  - `src/app/opengraph-image.tsx`
+  - `src/app/layout.tsx`
+  - `src/components/layout/footer.tsx`
+  - `src/components/sections/hero.tsx`
+  - `src/components/sections/github-activity.tsx`
+  - `src/components/layout/command-palette.tsx`
+  - `public/llms.txt`
+  - `public/index.md`
+- **Checklist Status**:
+  - [x] Content transcribed verbatim from manifest
+  - [x] Sitemap, robots, manifest, icon.svg, opengraph-image generated
+  - [x] JSON-LD Person schema in head
+  - [x] public/llms.txt and public/index.md shipped
+  - [x] Accessibility pass complete (landmarks, single h1, aria attributes)
+  - [x] tsc --noEmit silent
+  - [x] ESLint zero errors/warnings
+  - [x] npm run build green
+- **Deviations**: None.
