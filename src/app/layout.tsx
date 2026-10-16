@@ -6,6 +6,8 @@ import { Cursor } from "@/components/layout/cursor";
 import { PageLoader } from "@/components/layout/page-loader";
 import { CommandPalette } from "@/components/layout/command-palette";
 import { Grain } from "@/components/layout/grain";
+import { Navbar } from "@/components/layout/navbar";
+import { ScrollProgress } from "@/components/layout/scroll-progress";
 import { MANIFEST } from "@/data/content";
 import "./globals.css";
 
@@ -51,10 +53,12 @@ export default function RootLayout({
           disableTransitionOnChange
         >
           <LenisProvider>
+            <ScrollProgress />
             <Cursor />
             <PageLoader />
             <CommandPalette />
             <Grain />
+            <Navbar />
             {children}
           </LenisProvider>
         </ThemeProvider>

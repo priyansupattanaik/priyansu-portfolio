@@ -100,3 +100,31 @@
   - [x] ESLint zero errors/warnings
   - [x] npm run build green
 - **Deviations**: None.
+
+## Phase 3: Chrome (Layout & Navigation)
+- **Status**: PASS
+- **Built**:
+  - `Navbar` (fixed 64px, container aligned, initials wordmark, layoutId active indicator pill, ThemeToggle, ⌘K trigger, desktop resume link, and full-screen mobile drawer with staggered entrance).
+  - `CommandPalette` (powered by cmdk, ⌘K/Ctrl+K// keyboard triggers, navigation anchors, actions: theme toggle, copy email with 2s checkmark morph, download resume, socials, focus-trapped, Lenis scroll lock).
+  - `Cursor` (mix-blend-difference 8px dot + 32px lerped ring with rAF, hover scale, [data-cursor-label="View"] morph to 72px disc, disabled on coarse pointers and reduced motion).
+  - `ScrollProgress` (top 2px accent progress bar bound to Lenis scroll progress, hidden until 5%).
+  - `PageLoader` (cycling multilingual greetings: hello → नमस्ते → bonjour → こんにちは → ciao, sessionStorage session-once, skipped on reduced motion).
+  - `ThemeToggle` (sun/moon crossfade 250ms).
+- **Files Touched**:
+  - `src/components/layout/navbar.tsx`
+  - `src/components/layout/scroll-progress.tsx`
+  - `src/components/layout/command-palette.tsx`
+  - `src/components/layout/cursor.tsx`
+  - `src/components/layout/page-loader.tsx`
+  - `src/components/layout/theme-toggle.tsx`
+  - `src/app/layout.tsx`
+- **Checklist Status**:
+  - [x] Keyboard navigation reaches all chrome features
+  - [x] Command palette filters, selects, and closes on Esc
+  - [x] Cursor uses pointer-events-none and never blocks clicks
+  - [x] Zero hydration warnings
+  - [x] First-load JS stays at 103 kB
+  - [x] tsc --noEmit silent
+  - [x] ESLint zero errors/warnings
+  - [x] npm run build green
+- **Deviations**: None.
