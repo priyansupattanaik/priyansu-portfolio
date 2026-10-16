@@ -1,0 +1,28 @@
+export const SITE = {
+  nav: [
+    { label: "Work", href: "#work" },
+    { label: "Experience", href: "#experience" },
+    { label: "Open Source", href: "#github" },
+    { label: "Stack", href: "#stack" },
+    { label: "Contact", href: "#contact" },
+  ],
+  ui: {
+    viewWork: "View work",
+    getInTouch: "Get in touch",
+    sourceCode: "Source",
+    liveDemo: "Live",
+    selectedWorkHeader: "Selected Work",
+    experienceHeader: "Experience",
+    openSourceHeader: "Open Source",
+    toolboxHeader: "Toolbox",
+    recognitionHeader: "Recognition",
+    contactHeader: "Get in Touch",
+    contactHeading: "Let's build something worth shipping.",
+    contactSub: "My inbox is always open — whether it's a role, a project, or just a good question.",
+    copied: "Copied ✓",
+    copyEmail: "Copy email",
+    downloadResume: "Download résumé",
+    toggleTheme: "Toggle theme",
+    scrollHint: "Scroll down",
+  },
+};

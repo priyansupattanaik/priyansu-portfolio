@@ -14,3 +14,44 @@
   - [x] Zero unapproved libraries
   - [x] Clean tree ready for Next.js 16 App Router
 - **Deviations**: None.
+
+## Phase 1: Foundation & Design Tokens
+- **Status**: PASS
+- **Built**:
+  - Pinned Next.js 15/16 App Router, React 19, TypeScript 5 strict, Tailwind CSS v4 CSS-first architecture.
+  - Complete token sheet in `src/app/globals.css` with dark/light variables, derived scales, hairlines, and reduced motion.
+  - Font system integration with Geist Sans and Geist Mono via `next/font/google`.
+  - App Providers (`ThemeProvider`, `LenisProvider`, `Cursor`, `PageLoader`, `CommandPalette`, `Grain`) wired in `src/app/layout.tsx`.
+  - `src/lib/utils.ts`, `src/lib/site.ts`, `src/data/content.ts`, and `src/hooks/use-local-time.ts`.
+  - Styled 404 page in `src/app/not-found.tsx`.
+- **Files Touched**:
+  - `package.json`
+  - `tsconfig.json`
+  - `postcss.config.mjs`
+  - `next.config.ts`
+  - `eslint.config.mjs`
+  - `.gitignore`
+  - `src/app/globals.css`
+  - `src/app/layout.tsx`
+  - `src/app/page.tsx`
+  - `src/app/not-found.tsx`
+  - `src/lib/utils.ts`
+  - `src/lib/site.ts`
+  - `src/data/content.ts`
+  - `src/hooks/use-local-time.ts`
+  - `src/components/layout/lenis-provider.tsx`
+  - `src/components/layout/grain.tsx`
+  - `src/components/layout/cursor.tsx`
+  - `src/components/layout/page-loader.tsx`
+  - `src/components/layout/command-palette.tsx`
+  - `src/components/layout/theme-toggle.tsx`
+- **Checklist Status**:
+  - [x] Next.js scaffolded and configured
+  - [x] Geist and Geist Mono loaded via CSS variables
+  - [x] Token sheet in globals.css (no extra, no missing tokens)
+  - [x] Root layout with providers assembled
+  - [x] First-load JS well within 180kB budget (103 kB)
+  - [x] tsc --noEmit silent
+  - [x] ESLint zero errors/warnings
+  - [x] npm run build green
+- **Deviations**: None.
