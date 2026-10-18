@@ -1,72 +1,41 @@
-"use client";
+'use client';
 
-import React, { useRef, useState, useEffect } from "react";
-import { motion } from "motion/react";
-import { SPRING_SNAP } from "./ease";
+import { useCallback, useRef, type ReactNode } from 'react';
 
-interface MagneticProps {
-  children: React.ReactNode;
-  strength?: number;
-  maxDistance?: number;
+import { cn } from '@/lib/utils';
+
+import { readTokenPx } from './read-token';
+import { usePointerTarget } from './use-pointer-target';
+
+type MagneticProps = {
+  children: ReactNode;
   className?: string;
-}
+};
 
-/**
- * Magnetic component that translates slightly toward cursor on proximity.
- * Disabled for coarse pointers (touch) and reduced motion.
- */
-export function Magnetic({
-  children,
-  strength = 0.35,
-  maxDistance = 12,
-  className = "",
-}: MagneticProps) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [position, setPosition] = useState({ x: 0, y: 0 });
-  const [enabled, setEnabled] = useState(true);
+/** Pulls its child toward the pointer, at most `--distance-enter`. */
+export function Magnetic({ children, className }: Readonly<MagneticProps>) {
+  const ref = useRef<HTMLSpanElement>(null);
 
-  useEffect(() => {
-    if (typeof window === "undefined") return;
-    const isCoarse = window.matchMedia("(pointer: coarse)").matches;
-    const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (isCoarse || prefersReducedMotion) {
-      setEnabled(false);
-    }
+  const onMove = useCallback((event: PointerEvent, node: HTMLElement) => {
+    const max = readTokenPx('--distance-enter');
+    if (!max) return;
+    const rect = node.getBoundingClientRect();
+    const dx = (event.clientX - (rect.left + rect.width / 2)) / max;
+    const dy = (event.clientY - (rect.top + rect.height / 2)) / max;
+    node.style.setProperty('--mag-x', String(Math.max(-1, Math.min(1, dx))));
+    node.style.setProperty('--mag-y', String(Math.max(-1, Math.min(1, dy))));
   }, []);
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!enabled || !ref.current) return;
-    const { left, top, width, height } = ref.current.getBoundingClientRect();
-    const centerX = left + width / 2;
-    const centerY = top + height / 2;
+  const onLeave = useCallback((node: HTMLElement) => {
+    node.style.setProperty('--mag-x', '0');
+    node.style.setProperty('--mag-y', '0');
+  }, []);
 
-    const deltaX = (e.clientX - centerX) * strength;
-    const deltaY = (e.clientY - centerY) * strength;
-
-    const clampedX = Math.max(-maxDistance, Math.min(maxDistance, deltaX));
-    const clampedY = Math.max(-maxDistance, Math.min(maxDistance, deltaY));
-
-    setPosition({ x: clampedX, y: clampedY });
-  };
-
-  const handleMouseLeave = () => {
-    setPosition({ x: 0, y: 0 });
-  };
-
-  if (!enabled) {
-    return <div className={className}>{children}</div>;
-  }
+  usePointerTarget(ref, onMove, onLeave);
 
   return (
-    <motion.div
-      ref={ref}
-      onMouseMove={handleMouseMove}
-      onMouseLeave={handleMouseLeave}
-      animate={{ x: position.x, y: position.y }}
-      transition={SPRING_SNAP}
-      className={className}
-    >
+    <span ref={ref} className={cn('magnetic', className)}>
       {children}
-    </motion.div>
+    </span>
   );
 }

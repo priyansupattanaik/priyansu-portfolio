@@ -1,12 +1,10 @@
-import { MetadataRoute } from "next";
-import { MANIFEST } from "@/data/content";
+import type { MetadataRoute } from 'next';
+
+import { siteConfig } from '@/content/site';
 
 export default function robots(): MetadataRoute.Robots {
   return {
-    rules: {
-      userAgent: "*",
-      allow: "/",
-    },
-    sitemap: `${MANIFEST.profile.siteUrl}/sitemap.xml`,
+    rules: { userAgent: '*', allow: '/' },
+    sitemap: `${siteConfig.url}/sitemap.xml`,
   };
 }

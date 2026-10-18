@@ -1,13 +1,12 @@
-import { MetadataRoute } from "next";
-import { MANIFEST } from "@/data/content";
+import type { MetadataRoute } from 'next';
+
+import { siteConfig } from '@/content/site';
 
 export default function sitemap(): MetadataRoute.Sitemap {
   return [
     {
-      url: MANIFEST.profile.siteUrl,
+      url: `${siteConfig.url}/`,
       lastModified: new Date(),
-      changeFrequency: "monthly",
-      priority: 1,
     },
   ];
 }

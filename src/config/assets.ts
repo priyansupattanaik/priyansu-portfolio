@@ -1,0 +1,15 @@
+export const profileAssets = {
+  avatar: '/avatar.png',
+  indoplusLogo: '/indoplus-logo.png',
+  cdacLogo: '/cdac-logo.png',
+  tridentLogo: '/trident-logo.png',
+  oasisLogo: '/oasis-logo.png',
+  acmegradeLogo: '/acmegrade-logo.png',
+  sunbeamLogo: '/sunbeam-logo.png',
+  careerCopilotLight: '/career-copilot-light.svg',
+  careerCopilotDark: '/career-copilot-dark.svg',
+  visionGuardLight: '/vision-guard-light.svg',
+  visionGuardDark: '/vision-guard-dark.svg',
+  promptLabLight: '/promptlab-light.svg',
+  promptLabDark: '/promptlab-dark.svg',
+} as const;

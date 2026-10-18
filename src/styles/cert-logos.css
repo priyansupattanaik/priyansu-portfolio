@@ -1,0 +1,28 @@
+/* Brand hex values copied from Simple Icons 15.22.0.
+   LinkedIn stays on .social-logo (13.21.0, #0A66C2).
+   Amazon Web Services stays on .skill-logo (13.21.0, #232F3E). */
+.cert-logo[data-logo='googlecloud'] {
+  color: #4285f4;
+}
+
+.cert-logo[data-logo='udemy'] {
+  color: #a435f0;
+}
+
+.cert-logo[data-logo='accenture'] {
+  color: #a100ff;
+}
+
+.cert-logo[data-logo='redbull'] {
+  color: #db0a40;
+}
+
+.cert-logo[data-logo='greatlearning'] {
+  color: #0e39a9;
+  color: oklch(from #0e39a9 clamp(var(--logo-floor, 0), l, 1) c h);
+}
+
+/* Full-color rasters include dark ink. A white plate keeps that ink visible on dark surfaces. */
+.icon-tile.cert-raster-tile {
+  background-color: #ffffff;
+}

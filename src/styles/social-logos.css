@@ -1,0 +1,32 @@
+/* Brand hex values copied from Simple Icons.
+   GitHub is 15.22.0 #181717. LinkedIn is 13.21.0 #0A66C2; later releases no longer publish it.
+   X, Medium, and Wellfound are 15.22.0 #000000. The Medium path matches through 11.15.0, same hex. */
+.social-logo[data-logo='github'] {
+  color: #181717;
+}
+
+.dark .social-logo[data-logo='github'] {
+  color: var(--foreground);
+}
+
+.social-logo[data-logo='linkedin'] {
+  color: #0a66c2;
+}
+
+.social-logo[data-logo='x'] {
+  color: #000000;
+}
+
+.social-logo[data-logo='medium'] {
+  color: #000000;
+}
+
+.social-logo[data-logo='wellfound'] {
+  color: #000000;
+}
+
+.dark .social-logo[data-logo='x'],
+.dark .social-logo[data-logo='medium'],
+.dark .social-logo[data-logo='wellfound'] {
+  color: var(--foreground);
+}

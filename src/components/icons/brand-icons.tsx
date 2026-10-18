@@ -1,102 +1,165 @@
-import React from "react";
+import { designTokens } from '@/config/design-tokens';
+import { cn } from '@/lib/utils';
 
-export function IconGitHub({ className = "h-4 w-4" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
-      <path fillRule="evenodd" clipRule="evenodd" d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0112 6.844c.85.004 1.705.115 2.504.337 1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0022 12.017C22 6.484 17.522 2 12 2z" />
-    </svg>
-  );
-}
+const BORDER_WIDTH_PX = 1;
 
-export function IconLinkedIn({ className = "h-4 w-4" }: { className?: string }) {
+export function PixelLogoMark({ className }: Readonly<{ className?: string }>) {
   return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
-      <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
-    </svg>
-  );
-}
-
-export function IconPython({ className = "h-4 w-4" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
-      <path d="M11.927 2C6.907 2 7.22 4.182 7.22 4.182l.006 2.27H12v.682H5.13s-3.13-.356-3.13 4.606c0 4.963 2.73 4.793 2.73 4.793h1.63v-2.3c0-2.64 2.197-2.585 2.197-2.585h4.636s2.14.034 2.14-2.14V4.182S15.82 2 11.927 2zm-2.072 1.417c.43 0 .782.35.782.78 0 .432-.352.783-.782.783a.781.781 0 01-.782-.782c0-.43.351-.781.782-.781zm2.218 18.583c5.02 0 4.707-2.182 4.707-2.182l-.006-2.27H12v-.682h6.87s3.13.356 3.13-4.606c0-4.963-2.73-4.793-2.73-4.793h-1.63v2.3c0 2.64-2.197 2.585-2.197 2.585H10.81s-2.14-.034-2.14 2.14v4.832S8.18 22 12.073 22zm2.072-1.417a.782.782 0 01-.782-.781c0-.432.352-.783.782-.783.43 0 .782.35.782.782 0 .432-.351.782-.782.782z" />
-    </svg>
-  );
-}
-
-export function IconTypeScript({ className = "h-4 w-4" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
-      <path d="M1.5 0h21A1.5 1.5 0 0124 1.5v21a1.5 1.5 0 01-1.5 1.5h-21A1.5 1.5 0 010 22.5v-21A1.5 1.5 0 011.5 0zm10.73 14.66v-2.04H7.95V7.47h6.63v5.15h-2.35zm3.62 4.54c.77.34 1.7.53 2.76.53 3.03 0 4.79-1.5 4.79-4.04 0-2.3-1.39-3.32-3.41-4.2-1.4-.6-2.02-1.07-2.02-1.9 0-.82.68-1.4 1.83-1.4 1.03 0 1.95.34 2.53.75l.95-1.97c-.77-.48-1.92-.81-3.38-.81-2.92 0-4.63 1.56-4.63 3.93 0 2.22 1.45 3.32 3.52 4.18 1.4.6 1.91 1.15 1.91 1.95 0 .86-.77 1.5-2.06 1.5-1.28 0-2.4-.48-3.08-1l-.8 2.07z" />
-    </svg>
-  );
-}
-
-export function IconJavaScript({ className = "h-4 w-4" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
-      <path d="M0 0h24v24H0V0zm22.034 18.276c-.175-1.095-.888-2.015-3.003-2.873-.736-.345-1.554-.621-1.554-1.287 0-.575.46-.92 1.242-.92.759 0 1.38.391 1.794.989l1.794-1.15c-.69-1.173-1.84-1.748-3.565-1.748-2.254 0-3.795 1.357-3.795 3.266 0 1.886 1.357 2.806 3.105 3.542.828.368 1.633.713 1.633 1.426 0 .69-.644 1.127-1.541 1.127-1.15 0-1.84-.621-2.346-1.472l-1.863 1.15c.759 1.495 2.047 2.277 4.186 2.277 2.576 0 4.186-1.38 4.186-3.322l-.02-1.035zM12.023 21.655h2.668V11.4h-2.668v7.268c0 1.38-.552 1.84-1.541 1.84-.368 0-.805-.092-1.058-.23v2.093c.368.184.943.276 1.61.276 1.449 0 2.185-.713 2.185-2.208v-.992l-1.196-1.792z" />
-    </svg>
-  );
-}
-
-export function IconNextJs({ className = "h-4 w-4" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
-      <path d="M12 0a12 12 0 1 0 12 12A12.014 12.014 0 0 0 12 0zm5.666 17.652L10.875 8.9v7.917H9.25V7.185h1.771l7.153 9.317a10.375 10.375 0 0 1-2.508 1.15zM14.75 7.185h1.625v4.542l-1.625-2.115z" />
-    </svg>
-  );
-}
-
-export function IconReact({ className = "h-4 w-4" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
-      <circle cx="12" cy="12" r="2" />
-      <g stroke="currentColor" strokeWidth="1.2" fill="none">
-        <ellipse cx="12" cy="12" rx="10" ry="4.5" />
-        <ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(60 12 12)" />
-        <ellipse cx="12" cy="12" rx="10" ry="4.5" transform="rotate(120 12 12)" />
+    <svg
+      viewBox="-1 -1 13 9"
+      fill="currentColor"
+      aria-hidden="true"
+      className={className}
+    >
+      <g>
+        <rect x="0" y="0" width="0.92" height="0.92" />
+        <rect x="1" y="0" width="0.92" height="0.92" />
+        <rect x="2" y="0" width="0.92" height="0.92" />
+        <rect x="3" y="0" width="0.92" height="0.92" />
+        <rect x="0" y="1" width="0.92" height="0.92" />
+        <rect x="4" y="1" width="0.92" height="0.92" />
+        <rect x="0" y="2" width="0.92" height="0.92" />
+        <rect x="4" y="2" width="0.92" height="0.92" />
+        <rect x="0" y="3" width="0.92" height="0.92" />
+        <rect x="1" y="3" width="0.92" height="0.92" />
+        <rect x="2" y="3" width="0.92" height="0.92" />
+        <rect x="3" y="3" width="0.92" height="0.92" />
+        <rect x="0" y="4" width="0.92" height="0.92" />
+        <rect x="0" y="5" width="0.92" height="0.92" />
+        <rect x="0" y="6" width="0.92" height="0.92" />
+        <rect x="6" y="0" width="0.92" height="0.92" />
+        <rect x="7" y="0" width="0.92" height="0.92" />
+        <rect x="8" y="0" width="0.92" height="0.92" />
+        <rect x="9" y="0" width="0.92" height="0.92" />
+        <rect x="6" y="1" width="0.92" height="0.92" />
+        <rect x="10" y="1" width="0.92" height="0.92" />
+        <rect x="6" y="2" width="0.92" height="0.92" />
+        <rect x="10" y="2" width="0.92" height="0.92" />
+        <rect x="6" y="3" width="0.92" height="0.92" />
+        <rect x="7" y="3" width="0.92" height="0.92" />
+        <rect x="8" y="3" width="0.92" height="0.92" />
+        <rect x="9" y="3" width="0.92" height="0.92" />
+        <rect x="6" y="4" width="0.92" height="0.92" />
+        <rect x="6" y="5" width="0.92" height="0.92" />
+        <rect x="6" y="6" width="0.92" height="0.92" />
       </g>
     </svg>
   );
 }
 
-export function IconFastAPI({ className = "h-4 w-4" }: { className?: string }) {
+type GlyphMarkProps = {
+  fontSize?: number;
+};
+
+export function GlyphMark(_props: Readonly<GlyphMarkProps>) {
   return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
-      <path d="M12 0C5.373 0 0 5.373 0 12s5.373 12 12 12 12-5.373 12-12S18.627 0 12 0zm-.922 18.065V12.98H8.38l4.542-9.045v5.085h2.698l-4.542 9.045z" />
+    <div
+      style={{
+        width: '100%',
+        height: '100%',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        background: designTokens.light.background,
+        color: designTokens.light.foreground,
+        border: `${BORDER_WIDTH_PX}px solid ${designTokens.light.border}`,
+        padding: 24,
+      }}
+    >
+      <PixelLogoMark />
+    </div>
+  );
+}
+
+const GITHUB_PATH =
+  'M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.531 1.032 1.531 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.56 9.56 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2z';
+
+const LINKEDIN_PATH =
+  'M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452z';
+
+const X_PATH =
+  'M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z';
+
+const MEDIUM_PATH =
+  'M13.54 12a6.8 6.8 0 0 1-6.77 6.82A6.8 6.8 0 0 1 0 12a6.8 6.8 0 0 1 6.77-6.82A6.8 6.8 0 0 1 13.54 12zM20.96 12c0 3.54-1.51 6.42-3.38 6.42-1.87 0-3.39-2.88-3.39-6.42s1.52-6.42 3.39-6.42 3.38 2.88 3.38 6.42M24 12c0 3.17-.53 5.75-1.19 5.75-.66 0-1.19-2.58-1.19-5.75s.53-5.75 1.19-5.75C23.47 6.25 24 8.83 24 12z';
+
+const WELLFOUND_PATH =
+  'M23.998 8.128c.063-1.379-1.612-2.376-2.795-1.664-1.23.598-1.322 2.52-.156 3.234 1.2.862 2.995-.09 2.951-1.57zm0 7.748c.063-1.38-1.612-2.377-2.795-1.665-1.23.598-1.322 2.52-.156 3.234 1.2.863 2.995-.09 2.951-1.57zm-20.5 1.762L0 6.364h3.257l2.066 8.106 2.245-8.106h3.267l2.244 8.106 2.065-8.106h3.257l-3.54 11.274H11.39c-.73-2.713-1.46-5.426-2.188-8.14l-2.233 8.14H3.5z';
+
+type BrandIconProps = {
+  path: string;
+  className?: string;
+  logo?: string;
+};
+
+function BrandIcon({ path, className, logo }: Readonly<BrandIconProps>) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      aria-hidden="true"
+      focusable="false"
+      data-logo={logo}
+      className={cn('size-4', logo !== undefined && 'social-logo', className)}
+    >
+      <path fill="currentColor" d={path} />
     </svg>
   );
 }
 
-export function IconDocker({ className = "h-4 w-4" }: { className?: string }) {
+type SocialIconProps = {
+  className?: string;
+  colored?: boolean;
+};
+
+export function GitHubIcon({ className, colored = false }: Readonly<SocialIconProps>) {
+  return <BrandIcon path={GITHUB_PATH} className={className} logo={colored ? 'github' : undefined} />;
+}
+
+export function LinkedInIcon({ className, colored = false }: Readonly<SocialIconProps>) {
+  return <BrandIcon path={LINKEDIN_PATH} className={className} logo={colored ? 'linkedin' : undefined} />;
+}
+
+export function XIcon({ className, colored = false }: Readonly<SocialIconProps>) {
+  return <BrandIcon path={X_PATH} className={className} logo={colored ? 'x' : undefined} />;
+}
+
+export function MediumIcon({ className, colored = false }: Readonly<SocialIconProps>) {
+  return <BrandIcon path={MEDIUM_PATH} className={className} logo={colored ? 'medium' : undefined} />;
+}
+
+export function WellfoundIcon({ className, colored = false }: Readonly<SocialIconProps>) {
+  return <BrandIcon path={WELLFOUND_PATH} className={className} logo={colored ? 'wellfound' : undefined} />;
+}
+
+export function AppleIcon({ className }: Readonly<{ className?: string }>) {
   return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
-      <path d="M13.983 11.078h2.119a.186.186 0 00.186-.185V9.006a.186.186 0 00-.186-.186h-2.119a.185.185 0 00-.185.185v1.888c0 .102.083.185.185.185m-2.954-5.43h2.118a.186.186 0 00.186-.186V3.574a.186.186 0 00-.186-.185h-2.118a.185.185 0 00-.185.185v1.888c0 .102.082.186.185.186m0 2.716h2.118a.187.187 0 00.186-.186V6.29a.186.186 0 00-.186-.185h-2.118a.185.185 0 00-.185.185v1.887c0 .102.082.186.185.186m-2.93 0h2.12a.186.186 0 00.184-.186V6.29a.185.185 0 00-.185-.185H8.1a.185.185 0 00-.185.185v1.887c0 .102.083.186.185.186m-2.964 0h2.119a.186.186 0 00.185-.186V6.29a.185.185 0 00-.185-.185H5.136a.186.186 0 00-.186.185v1.887c0 .102.084.186.186.186m5.894 2.714h2.118a.186.186 0 00.186-.185V9.006a.186.186 0 00-.186-.186h-2.118a.185.185 0 00-.185.185v1.888c0 .102.082.185.185.185m-2.93 0h2.12a.185.185 0 00.184-.185V9.006a.185.185 0 00-.184-.186H8.1a.185.185 0 00-.185.185v1.888c0 .102.083.185.185.185m-2.964 0h2.119a.185.185 0 00.185-.185V9.006a.185.185 0 00-.185-.186H5.136a.186.186 0 00-.186.185v1.888c0 .102.084.185.186.185m-2.928 0h2.12a.185.185 0 00.185-.185V9.006a.185.185 0 00-.185-.186H2.208a.185.185 0 00-.184.185v1.888c0 .102.082.185.184.185M23.95 11.23c-.415-.658-1.428-.973-2.31-.838-.168.026-.33.08-.485.158-.29.146-.532.378-.71.666-.318-.088-.65-.138-.997-.138-1.077 0-2.072.483-2.735 1.258a6.564 6.564 0 00-3.32-1.01H1.05a1.05 1.05 0 00-1.05 1.05c0 5.438 3.99 9.877 9.176 10.36 1.026.096 2.08.096 3.106 0 4.743-.44 8.65-4.134 9.38-8.878.58-.164 1.348-.737 1.638-1.57.12-.34.116-.763-.05-1.098" />
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" className={cn('size-4', className)}>
+      <path fill="currentColor" d="M12.152 6.896c-.948 0-2.415-1.078-3.96-1.04-2.04.027-3.91 1.183-4.961 3.014-2.117 3.675-.546 9.103 1.519 12.09 1.013 1.454 2.208 3.09 3.792 3.039 1.52-.065 2.09-.987 3.935-.987 1.831 0 2.35.987 3.96.948 1.637-.026 2.676-1.48 3.676-2.948 1.156-1.688 1.636-3.325 1.662-3.415-.039-.013-3.182-1.221-3.22-4.857-.026-3.04 2.48-4.494 2.597-4.559-1.429-2.09-3.623-2.324-4.39-2.376-2-.156-3.675 1.09-4.61 1.09zM15.53 3.83c.843-1.012 1.4-2.427 1.245-3.83-1.207.052-2.662.805-3.532 1.818-.78.896-1.454 2.338-1.273 3.714 1.338.104 2.715-.688 3.559-1.701" />
     </svg>
   );
 }
 
-export function IconGit({ className = "h-4 w-4" }: { className?: string }) {
+export function GmailIcon({ className }: Readonly<{ className?: string }>) {
   return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
-      <path d="M21.62 10.38L13.62 2.38a1.53 1.53 0 00-2.17 0L9.27 4.56l2.74 2.74a1.83 1.83 0 012.31 2.33l2.64 2.64a1.83 1.83 0 011.83 3.08 1.83 1.83 0 01-2.5-2.5l-2.48-2.48v-4.8l-2.43 2.43a1.83 1.83 0 01.48 1.21 1.84 1.84 0 01-1.84 1.84 1.84 1.84 0 01-1.84-1.84 1.84 1.84 0 011.21-.48l2.42-2.42-2.72-2.72L2.38 10.38a1.53 1.53 0 000 2.17l8 8a1.53 1.53 0 002.17 0l8.07-8a1.53 1.53 0 000-2.17z" />
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false" className={cn('size-4', className)}>
+      <path
+        fill="#EA4335"
+        d="M24 5.457v13.909c0 .904-.732 1.636-1.636 1.636h-3.819V11.73L24 5.457Z"
+      />
+      <path
+        fill="#4285F4"
+        d="M0 5.457v13.909c0 .904.732 1.636 1.636 1.636h3.819V11.73L0 5.457Z"
+      />
+      <path
+        fill="#FBBC05"
+        d="m18.545 4.638-6.545 4.91-6.545-4.91L3.927 3.493C2.31 2.278 0 3.434 0 5.457l12 9 12-9c0-2.023-2.31-3.179-3.927-1.964l-1.528 1.145Z"
+      />
+      <path
+        fill="#34A853"
+        d="M12 16.64 5.455 11.73V21h13.09V11.73L12 16.64Z"
+      />
     </svg>
   );
 }
 
-export function IconFigma({ className = "h-4 w-4" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
-      <path d="M8.5 0C6.015 0 4 2.015 4 4.5S6.015 9 8.5 9H13V0H8.5zM15.5 0H13v9h2.5c2.485 0 4.5-2.015 4.5-4.5S17.985 0 15.5 0zM4 13.5C4 11.015 6.015 9 8.5 9H13v9H8.5A4.5 4.5 0 014 13.5zM15.5 9H13v9h2.5c2.485 0 4.5-2.015 4.5-4.5S17.985 9 15.5 9zM4 19.5C4 17.015 6.015 15 8.5 15H13v4.5A4.5 4.5 0 018.5 24C6.015 24 4 21.985 4 19.5z" />
-    </svg>
-  );
-}
 
-export function IconTailwind({ className = "h-4 w-4" }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" className={className} aria-hidden="true">
-      <path d="M12.001 4.8c-3.2 0-5.2 1.6-6 4.8 1.2-1.6 2.6-2.2 4.2-1.8.913.228 1.565.89 2.288 1.624C13.666 10.618 15.027 12 18.001 12c3.2 0 5.2-1.6 6-4.8-1.2 1.6-2.6 2.2-4.2 1.8-.913-.228-1.565-.89-2.288-1.624C16.337 6.182 14.976 4.8 12.001 4.8zm-6 7.2c-3.2 0-5.2 1.6-6 4.8 1.2-1.6 2.6-2.2 4.2-1.8.913.228 1.565.89 2.288 1.624 1.177 1.194 2.538 2.576 5.512 2.576 3.2 0 5.2-1.6 6-4.8-1.2 1.6-2.6 2.2-4.2 1.8-.913-.228-1.565-.89-2.288-1.624C10.337 13.382 8.976 12 6.001 12z" />
-    </svg>
-  );
-}

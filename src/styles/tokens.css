@@ -1,0 +1,107 @@
+:root {
+  --background: oklch(1 0 0);
+  --surface: oklch(0.985 0.002 264);
+  --surface-2: oklch(0.967 0.003 264);
+  --line: oklch(0.94 0.004 264);
+  --border: oklch(0.905 0.006 264);
+  --border-strong: oklch(0.85 0.008 264);
+  --foreground: oklch(0.18 0.008 264);
+  --muted-foreground: oklch(0.46 0.014 264);
+  --subtle-foreground: oklch(0.54 0.014 264);
+  --accent: oklch(0.53 0.19 258);
+  --accent-hover: oklch(0.46 0.17 258);
+  --accent-foreground: oklch(1 0 0);
+  --status-completed: oklch(0.52 0.22 25);
+  --cover-1: oklch(1 0 0);
+  --cover-2: oklch(0.965 0.012 255);
+  --cover-3: oklch(0.91 0.035 255);
+  --cover-4: oklch(0.8 0.08 255);
+  --selection: color-mix(in oklab, var(--accent) 24%, transparent);
+  --shadow-overlay: 0 16px 48px -12px oklch(0.18 0.008 264 / 0.18), 0 4px 12px -4px oklch(0.18 0.008 264 / 0.08);
+
+  --container-page: 48rem;
+  --page-gutter: 0.5rem;
+  --panel-padding: 1rem;
+  --header-height: 3.5rem;
+  --separator-height: 2rem;
+  --cover-height: 8rem;
+  --cover-height-lg: 10rem;
+  --cover-card-height-lg: 8rem;
+  --music-card-width-lg: 20rem;
+  --clock-card-size-lg: 8rem;
+  --availability-card-width-lg: 14rem;
+  --label-col: 11rem;
+  --measure: 65ch;
+  --dialog-width: 35rem;
+  --dialog-offset-top: 20vh;
+
+  --duration-fast: 120ms;
+  --duration-base: 200ms;
+  --duration-fade: 160ms;
+  --duration-exit: 120ms;
+  --duration-overlay: 400ms;
+  --duration-reveal: 400ms;
+  --duration-enter: 480ms;
+  --duration-cover: 600ms;
+  --duration-pulse: 2000ms;
+  --duration-card: 360ms;
+  --duration-drift: 1200ms;
+  --stagger-hero: 60ms;
+  --stagger-list: 40ms;
+  --stagger-card: 45ms;
+  --distance-enter: 0.5rem;
+  --distance-card: 0.25rem;
+  --tilt-max: 4deg;
+  --tilt-perspective: 40rem;
+  --parallax-travel: calc(var(--distance-enter) * 2);
+  --cursor-size: calc(var(--distance-enter) * 12);
+  --blur-enter: 6px;
+  --scale-banner: 1.06;
+  --scale-avatar-from: 0.85;
+  --scale-overlay: 0.98;
+  --scale-press: 0.98;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in: cubic-bezier(0.4, 0, 1, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: var(--ease-out);
+}
+
+@property --tilt-x {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@property --tilt-y {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+@supports (transition-timing-function: linear(0, 1)) {
+  :root {
+    /* Damped spring sampled to linear(): stiffness 400, damping 32, mass 1 (zeta 0.8, settles ~400ms, ~1.5% overshoot) */
+    --ease-spring: linear(0 0%, 0.047 4.2%, 0.156 8.3%, 0.293 12.5%, 0.434 16.7%, 0.565 20.8%, 0.679 25%, 0.773 29.2%, 0.848 33.3%, 0.905 37.5%, 0.946 41.7%, 0.975 45.8%, 0.994 50%, 1.006 54.2%, 1.012 58.3%, 1.015 62.5%, 1.015 66.7%, 1.014 70.8%, 1.012 75%, 1.010 79.2%, 1.008 83.3%, 1.006 87.5%, 1.004 91.7%, 1.003 95.8%, 1 100%);
+  }
+}
+
+.dark {
+  --background: oklch(0 0 0);
+  --surface: oklch(0.12 0.005 264);
+  --surface-2: oklch(0.16 0.006 264);
+  --line: oklch(0.2 0.006 264);
+  --border: oklch(0.25 0.007 264);
+  --border-strong: oklch(0.34 0.008 264);
+  --foreground: oklch(0.97 0.003 264);
+  --muted-foreground: oklch(0.735 0.012 264);
+  --subtle-foreground: oklch(0.64 0.012 264);
+  --accent: oklch(0.72 0.14 250);
+  --accent-hover: oklch(0.78 0.1 250);
+  --accent-foreground: oklch(0 0 0);
+  --status-completed: oklch(0.72 0.18 25);
+  --cover-1: oklch(0 0 0);
+  --cover-2: oklch(0.18 0.04 255);
+  --cover-3: oklch(0.28 0.09 255);
+  --cover-4: oklch(0.48 0.15 255);
+  --shadow-overlay: 0 16px 48px -12px oklch(0 0 0 / 0.8), 0 0 0 1px oklch(1 0 0 / 0.08);
+}

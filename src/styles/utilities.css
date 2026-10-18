@@ -1,0 +1,248 @@
+/* Hairline rails and touch helpers ported from chanhdai.com (ncdai). */
+
+@utility screen-line-top {
+  position: relative;
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -100vw;
+    width: 200vw;
+    height: 1px;
+    background: var(--line);
+    z-index: -1;
+  }
+}
+
+@utility screen-line-bottom {
+  position: relative;
+  &::after {
+    content: "";
+    position: absolute;
+    bottom: 0;
+    left: -100vw;
+    width: 200vw;
+    height: 1px;
+    background: var(--line);
+    z-index: -1;
+  }
+}
+
+@utility stripe-separator {
+  position: relative;
+  height: var(--separator-height);
+  &::before {
+    content: "";
+    position: absolute;
+    top: 0;
+    left: -100vw;
+    width: 200vw;
+    height: 100%;
+    z-index: -1;
+    background-image: repeating-linear-gradient(
+      315deg,
+      var(--line) 0,
+      var(--line) 1px,
+      transparent 0,
+      transparent 50%
+    );
+    background-size: 10px 10px;
+  }
+}
+
+@utility header-bar {
+  align-items: center;
+}
+
+@utility extend-touch-target {
+  @media (pointer: coarse) {
+    position: relative;
+    &::after {
+      content: "";
+      position: absolute;
+      inset: -0.5rem;
+    }
+  }
+}
+
+@utility link-underline {
+  text-decoration-line: underline;
+  text-decoration-color: var(--border-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+  transition:
+    text-decoration-color var(--duration-fast) var(--ease-out),
+    color var(--duration-fast) var(--ease-out);
+  &:hover {
+    text-decoration-color: currentColor;
+    color: var(--foreground);
+  }
+}
+
+.cover-fallback {
+  background: radial-gradient(
+    120% 140% at 85% 0%,
+    var(--cover-4) 0%,
+    var(--cover-3) 30%,
+    var(--cover-2) 60%,
+    var(--cover-1) 100%
+  );
+}
+
+.cover-mask {
+  mask-image: linear-gradient(to bottom, #000 40%, transparent);
+}
+
+.cover-dot-grid {
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(
+    circle,
+    color-mix(in oklab, var(--foreground) 20%, transparent) 1px,
+    transparent 1px
+  );
+  background-size: 16px 16px;
+  background-position: 8px 8px;
+  mask-image: radial-gradient(
+    ellipse 85% 90% at var(--mouse-x, 80%) var(--mouse-y, 45%),
+    #000 35%,
+    color-mix(in oklab, #000 30%, transparent) 70%,
+    transparent 100%
+  );
+  pointer-events: none;
+  opacity: 0.85;
+}
+
+.cover-card-spotlight {
+  background: radial-gradient(
+    circle 120px at var(--card-x, 50%) var(--card-y, 50%),
+    color-mix(in oklab, var(--accent) 12%, transparent),
+    transparent 70%
+  );
+}
+
+.cover-tools {
+  left: 50%;
+  top: 50%;
+  width: max-content;
+  max-width: calc(100% - 1rem);
+  transform: translate(-50%, -50%);
+}
+
+@media (min-width: 56rem) {
+  .cover-tools-wide {
+    max-width: none;
+  }
+
+  .cover-tools-wide .music-widget {
+    width: var(--music-card-width-lg);
+    height: var(--cover-card-height-lg);
+    gap: 1rem;
+    padding: 1rem;
+  }
+
+  .cover-tools-wide .music-artwork {
+    width: 6rem;
+    height: 6rem;
+  }
+
+  .cover-tools-wide .clock-widget {
+    width: var(--clock-card-size-lg);
+    height: var(--clock-card-size-lg);
+    padding: 0.5rem;
+  }
+
+  .cover-tools-wide .availability-widget {
+    width: var(--availability-card-width-lg);
+    height: var(--cover-card-height-lg);
+    padding: 0.75rem 1rem;
+  }
+}
+
+.connect-item {
+  position: relative;
+}
+
+.quote-card {
+  isolation: isolate;
+}
+
+.quote-card-line {
+  position: absolute;
+  left: 0;
+  width: 100%;
+  height: 1px;
+  background: var(--border);
+  opacity: 0.6;
+}
+
+.quote-card-line-top {
+  top: 0;
+}
+
+.quote-card-line-bottom {
+  bottom: 0;
+}
+
+.quote-card-rule {
+  display: inline-block;
+  width: 2.5rem;
+  height: 1px;
+  background: var(--border-strong);
+}
+
+
+.link-row:focus-visible {
+  outline-offset: -2px;
+}
+
+.kbd-mod-mac {
+  display: none;
+}
+
+.os-mac .kbd-mod-mac {
+  display: inline-flex;
+}
+
+.os-mac .kbd-mod-other {
+  display: none;
+}
+
+[cmdk-group-heading] {
+  padding: 0.5rem;
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  line-height: 1rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--subtle-foreground);
+}
+
+[cmdk-input] {
+  outline: none;
+}
+
+[cmdk-input]:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+}
+
+.layer-overlay {
+  z-index: 60;
+}
+
+.skip-link:focus {
+  z-index: 70;
+}
+
+@utility skills-columns {
+  grid-template-columns: var(--label-col) 1fr;
+}
+
+@utility no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

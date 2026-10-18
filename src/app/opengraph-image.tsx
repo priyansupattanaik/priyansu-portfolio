@@ -1,128 +1,77 @@
-import { ImageResponse } from "next/og";
-import { MANIFEST } from "@/data/content";
+import { ImageResponse } from 'next/og';
 
-export const runtime = "edge";
-export const alt = `${MANIFEST.profile.name} — ${MANIFEST.profile.role}`;
-export const size = {
-  width: 1200,
-  height: 630,
-};
-export const contentType = "image/png";
+import { designTokens } from '@/config/design-tokens';
+import { siteConfig } from '@/content/site';
 
-export default async function Image() {
+const WIDTH_PX = 1200;
+const HEIGHT_PX = 630;
+const PADDING_PX = 64;
+const FRAME_INSET_PX = 32;
+const NAME_SIZE_PX = 72;
+const ROLE_SIZE_PX = 28;
+const HOST_SIZE_PX = 24;
+const NAME_TRACKING = '-0.03em';
+const STACK_GAP_PX = 16;
+const BORDER_WIDTH_PX = 1;
+const NAME_WEIGHT = 500;
+
+export const alt = siteConfig.title;
+export const size = { width: WIDTH_PX, height: HEIGHT_PX };
+export const contentType = 'image/png';
+
+export default function OpenGraphImage() {
+  const host = new URL(siteConfig.url).host;
+
   return new ImageResponse(
     (
       <div
         style={{
-          height: "100%",
-          width: "100%",
-          display: "flex",
-          flexDirection: "column",
-          alignItems: "flex-start",
-          justifyContent: "space-between",
-          backgroundColor: "#050505",
-          padding: "80px",
-          fontFamily: "system-ui, sans-serif",
+          width: '100%',
+          height: '100%',
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'space-between',
+          background: designTokens.dark.background,
+          color: designTokens.dark.foreground,
+          padding: PADDING_PX,
         }}
       >
-        {/* Top bar with Initials Badge */}
         <div
           style={{
-            display: "flex",
-            alignItems: "center",
-            gap: "16px",
+            display: 'flex',
+            flexDirection: 'column',
+            justifyContent: 'center',
+            flexGrow: 1,
+            border: `${BORDER_WIDTH_PX}px solid ${designTokens.dark.line}`,
+            padding: FRAME_INSET_PX,
           }}
         >
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              width: "56px",
-              height: "56px",
-              borderRadius: "14px",
-              backgroundColor: "#0A0A0A",
-              border: "1px solid rgba(255, 255, 255, 0.16)",
-              color: "#2997FF",
-              fontSize: "24px",
-              fontWeight: 600,
-              fontFamily: "monospace",
-            }}
-          >
-            {MANIFEST.profile.initials}
+          <div style={{ fontSize: NAME_SIZE_PX, letterSpacing: NAME_TRACKING, fontWeight: NAME_WEIGHT }}>
+            {siteConfig.name}
           </div>
           <div
             style={{
-              color: "rgba(245, 245, 247, 0.60)",
-              fontSize: "20px",
-              fontFamily: "monospace",
+              marginTop: STACK_GAP_PX,
+              fontSize: ROLE_SIZE_PX,
+              color: designTokens.dark.muted,
+              fontFamily: 'monospace',
             }}
           >
-            {MANIFEST.profile.initials.toLowerCase()}.dev
+            {siteConfig.role}
           </div>
         </div>
-
-        {/* Middle Main Info */}
         <div
           style={{
-            display: "flex",
-            flexDirection: "column",
-            gap: "20px",
+            marginTop: STACK_GAP_PX,
+            fontSize: HOST_SIZE_PX,
+            color: designTokens.dark.muted,
+            fontFamily: 'monospace',
           }}
         >
-          <div
-            style={{
-              fontSize: "64px",
-              fontWeight: 600,
-              color: "#F5F5F7",
-              letterSpacing: "-0.03em",
-              display: "flex",
-              flexDirection: "column",
-            }}
-          >
-            <span>{MANIFEST.profile.name}</span>
-            <div
-              style={{
-                height: "4px",
-                width: "140px",
-                backgroundColor: "#2997FF",
-                marginTop: "16px",
-                borderRadius: "2px",
-              }}
-            />
-          </div>
-          <div
-            style={{
-              fontSize: "28px",
-              color: "rgba(245, 245, 247, 0.80)",
-              fontWeight: 400,
-            }}
-          >
-            {MANIFEST.profile.role} · Retrieval, Video Search & Agent Tooling
-          </div>
-        </div>
-
-        {/* Bottom Metadata bar */}
-        <div
-          style={{
-            display: "flex",
-            alignItems: "center",
-            justifyContent: "space-between",
-            width: "100%",
-            borderTop: "1px solid rgba(255, 255, 255, 0.12)",
-            paddingTop: "28px",
-            color: "rgba(245, 245, 247, 0.45)",
-            fontSize: "18px",
-            fontFamily: "monospace",
-          }}
-        >
-          <div>{MANIFEST.profile.location}</div>
-          <div>{MANIFEST.profile.availability}</div>
+          {host}
         </div>
       </div>
     ),
-    {
-      ...size,
-    }
+    { ...size },
   );
 }

@@ -1,40 +1,58 @@
-import React from "react";
-import { ArrowUpRight } from "lucide-react";
-import { Magnetic } from "@/components/motion/magnetic";
-import { cn } from "@/lib/utils";
+import type { ComponentProps, ReactNode } from 'react';
 
-export interface ButtonProps extends React.ButtonHTMLAttributes<HTMLButtonElement> {
-  variant?: "primary" | "ghost";
-  iconRight?: boolean;
-  children: React.ReactNode;
+import { Magnetic } from '@/components/motion/magnetic';
+import { cn } from '@/lib/utils';
+
+const VARIANT_CLASS = {
+  primary:
+    'h-10 px-4 gap-2 rounded-md bg-foreground text-background text-meta font-medium hover:bg-foreground/90',
+  secondary:
+    'h-10 px-4 gap-2 rounded-md border border-border bg-background text-foreground text-meta font-medium hover:border-border-strong hover:bg-surface-2',
+  ghost:
+    'rounded-md text-muted-foreground extend-touch-target hover:bg-surface-2 hover:text-foreground',
+} as const;
+
+const SIZE_CLASS = {
+  md: 'inline-flex items-center justify-center',
+  icon: 'inline-flex size-8 items-center justify-center p-0',
+} as const;
+
+const INTERACTION_CLASS =
+  'transition-[color,background-color,border-color,transform] duration-(--duration-fast) ease-(--ease-out) active:scale-(--scale-press) disabled:pointer-events-none disabled:opacity-50 aria-disabled:pointer-events-none aria-disabled:opacity-50';
+
+type Variant = keyof typeof VARIANT_CLASS;
+type Size = keyof typeof SIZE_CLASS;
+
+type ButtonStyleProps = {
+  variant?: Variant;
+  size?: Size;
+  className?: string;
+};
+
+/** Shared button classes. Variant names are complete strings so Tailwind can see them. */
+export function buttonVariants({
+  variant = 'primary',
+  size = 'md',
+  className,
+}: ButtonStyleProps = {}): string {
+  return cn(VARIANT_CLASS[variant], SIZE_CLASS[size], INTERACTION_CLASS, className);
 }
 
-/**
- * Standard studio button primitive.
- * Height 44px, px-6, radius-md (14px), 15px font, weight 500.
- * Always wrapped with Magnetic interaction.
- */
-export function Button({
-  variant = "primary",
-  iconRight = false,
-  className,
-  children,
-  ...props
-}: ButtonProps) {
-  const baseStyles =
-    "inline-flex h-11 items-center justify-center gap-2 px-6 rounded-[var(--radius-md)] text-[15px] font-medium transition-all duration-200 cursor-pointer select-none disabled:opacity-50 disabled:pointer-events-none";
+type ButtonProps = ButtonStyleProps & ComponentProps<'button'> & { href?: undefined };
+type LinkButtonProps = ButtonStyleProps & ComponentProps<'a'> & { href: string };
 
-  const variantStyles =
-    variant === "primary"
-      ? "bg-[var(--accent)] text-[var(--accent-ink)] hover:bg-[var(--accent-hover)] active:scale-[0.97]"
-      : "border border-[var(--hairline)] text-[var(--text)] hover:bg-[var(--surface-2)] hover:border-[var(--hairline-strong)] active:scale-[0.97]";
+export function Button(props: ButtonProps | LinkButtonProps) {
+  const { variant = 'primary', size = 'md', className, ...rest } = props;
+  const classes = buttonVariants({ variant, size, className });
 
-  return (
-    <Magnetic>
-      <button className={cn(baseStyles, variantStyles, className)} {...props}>
-        <span>{children}</span>
-        {iconRight && <ArrowUpRight className="h-4 w-4 shrink-0" />}
-      </button>
-    </Magnetic>
-  );
+  let control: ReactNode;
+  if ('href' in rest && typeof rest.href === 'string') {
+    control = <a className={classes} {...rest} />;
+  } else {
+    const buttonProps = rest as ComponentProps<'button'>;
+    control = <button className={classes} {...buttonProps} />;
+  }
+
+  if (variant === 'primary') return <Magnetic>{control}</Magnetic>;
+  return control;
 }
