@@ -15,7 +15,7 @@ export function CopyButton() {
     } catch {
       setStatus("failed");
     }
-    window.setTimeout(() => setStatus("idle"), tokenMs("--dur-1200"));
+    window.setTimeout(() => setStatus("idle"), tokenMs("--dur-240"));
   }
 
   return (

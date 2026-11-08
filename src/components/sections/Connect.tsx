@@ -7,6 +7,8 @@ import { Brand } from "@/components/connect/Brand";
 import { Arrow } from "@/components/connect/glyphs";
 import { ProfileCard } from "@/components/connect/ProfileCard";
 import { useHoverCard } from "@/components/connect/useHoverCard";
+import { Stagger } from "@/components/motion/Stagger";
+import { SectionHeading } from "@/components/motion/SectionHeading";
 import { SectionTab } from "@/components/ui/SectionTab";
 
 export function Connect() {
@@ -18,12 +20,12 @@ export function Connect() {
     <section id="connect" className="section band">
       <div className="wrap">
         <SectionTab tone="cobalt">07 / CONNECT</SectionTab>
-        <h2 className="section-title">Connect</h2>
-        <div className="connect-grid">
+        <SectionHeading>Connect</SectionHeading>
+        <Stagger className="connect-grid" axis="x">
           {socials.map((item) => {
             const body = (
               <>
-                <span className="lift-s" aria-hidden="true" />
+                <span className="lift-s" data-shadow="" aria-hidden="true" />
                 <span className="lift-f connect-face">
                   <span className="mark-tile"><Brand id={item.mark} /></span>
                   <span className="connect-name">{item.name}</span>
@@ -59,7 +61,7 @@ export function Connect() {
               </a>
             );
           })}
-        </div>
+        </Stagger>
       </div>
       {mounted && cards.length
         ? createPortal(

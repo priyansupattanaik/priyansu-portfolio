@@ -3,6 +3,8 @@ import { projects } from "@/content/projects";
 import { CoverCopilot } from "@/components/covers/CoverCopilot";
 import { CoverPromptLab } from "@/components/covers/CoverPromptLab";
 import { CoverVision } from "@/components/covers/CoverVision";
+import { CoverScrub } from "@/components/motion/CoverScrub";
+import { Scrub } from "@/components/motion/Scrub";
 import { Link } from "@/components/ui/Link";
 
 const covers = { copilot: CoverCopilot, vision: CoverVision, prompt: CoverPromptLab };
@@ -13,8 +15,9 @@ export function CaseStudy({ project }: { project: Project }) {
   return (
     <main id="main-content" tabIndex={-1} className="section page-top band">
       <div className="wrap study-stack">
+        <Scrub>
         <article className="lift" data-sh="6" data-r="16">
-          <span className="lift-s" aria-hidden="true" />
+          <span className="lift-s" data-shadow="" aria-hidden="true" />
           <div className="lift-f card-face">
             <header className="card-bar" data-tone={project.tone}>
               <span className="numeral">{project.numeral}</span>
@@ -25,16 +28,18 @@ export function CaseStudy({ project }: { project: Project }) {
             </div>
           </div>
         </article>
+        </Scrub>
         <div className="study">
           <div className="study-media">
             <div className="sticky">
-              <Cover />
+              <CoverScrub><Cover /></CoverScrub>
             </div>
           </div>
           <div className="study-copy">
             {project.scenes.map((scene) => (
-              <article className="lift" data-sh="6" data-r="16" key={scene.label}>
-                <span className="lift-s" aria-hidden="true" />
+              <Scrub key={scene.label}>
+              <article className="lift" data-sh="6" data-r="16">
+                <span className="lift-s" data-shadow="" aria-hidden="true" />
                 <div className="lift-f card-face scene">
                   <p className="scene-label">{scene.label}</p>
                   {scene.label === "Links" ? (
@@ -48,17 +53,20 @@ export function CaseStudy({ project }: { project: Project }) {
                   ))}
                 </div>
               </article>
+              </Scrub>
             ))}
           </div>
         </div>
         {next ? (
+          <Scrub>
           <a className="lift next-project" data-sh="6" data-r="16" href={`/work/${next.slug}`}>
-            <span className="lift-s" aria-hidden="true" />
+            <span className="lift-s" data-shadow="" aria-hidden="true" />
             <span className="lift-f card-face scene">
               <span className="scene-label">Next project</span>
               <span className="display-sm">{next.name}</span>
             </span>
           </a>
+          </Scrub>
         ) : null}
       </div>
     </main>

@@ -28,7 +28,7 @@ export function Lift({
   const classNames = `lift ${className}`.trim();
   const body = (
     <>
-      <span className="lift-s" aria-hidden="true" />
+      <span className="lift-s" data-shadow="" aria-hidden="true" />
       <span className="lift-f">{children}</span>
     </>
   );

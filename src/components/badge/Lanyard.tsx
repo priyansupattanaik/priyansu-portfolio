@@ -9,7 +9,7 @@ export function Lanyard() {
   useEffect(() => {
     let frame = 0;
     const draw = () => {
-      const hero = document.getElementById("hero");
+      const hero = document.getElementById("hero-sticky") || document.getElementById("hero");
       const slot = document.getElementById("badge-slot");
       const path = ref.current;
       if (!hero || !slot || !path || document.hidden) return false;

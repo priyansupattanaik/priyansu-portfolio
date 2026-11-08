@@ -1,11 +1,12 @@
 import { profile } from "@/content/profile";
 import { socials } from "@/content/socials";
+import { Reveal } from "@/components/motion/Reveal";
 
 export function Footer() {
   const links = socials.filter((item) => item.id === "github" || item.id === "linkedin" || item.id === "email");
   return (
     <footer className="footer band">
-      <div className="wrap footer-row">
+      <Reveal className="wrap footer-row">
         <p>Copyright {profile.name}</p>
         <nav aria-label="Footer">
           {links.map((item) =>
@@ -16,7 +17,7 @@ export function Footer() {
             ) : null,
           )}
         </nav>
-      </div>
+      </Reveal>
     </footer>
   );
 }

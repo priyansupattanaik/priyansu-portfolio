@@ -147,7 +147,12 @@ if(reduce){draw(21.5)}
 else{
   var acc=0,last=performance.now(),playing=true;
   (function loop(now){if(playing){acc+=now-last;draw((acc/1000)%LOOP)}last=now;requestAnimationFrame(loop)})(last);
-  window.addEventListener("message",function(e){if(e.data==="pl-pause")playing=false;if(e.data==="pl-play")playing=true});
+  var scrubbing=false;
+  window.addEventListener("message",function(e){
+    if(e.data&&e.data.type==="cover-scrub"){scrubbing=true;playing=false;draw(Math.max(0,Math.min(LOOP-0.05,e.data.s*(LOOP-0.05))));return}
+    if(e.data==="pl-pause")playing=false;
+    if(e.data==="pl-play"&&!scrubbing)playing=true;
+  });
 }
 </script>
 </body>

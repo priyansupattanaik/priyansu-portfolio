@@ -1,0 +1,191 @@
+{
+  "at": "2026-11-08T17:49:40.205Z",
+  "base": "http://127.0.0.1:64493",
+  "browsers": [
+    "chromium",
+    "webkit"
+  ],
+  "results": [
+    {
+      "id": "T1",
+      "status": "PASS",
+      "detail": "chromium 8 widths"
+    },
+    {
+      "id": "T2",
+      "status": "PASS",
+      "detail": "chromium jump"
+    },
+    {
+      "id": "T3",
+      "status": "PASS",
+      "detail": "chromium offenders 0 "
+    },
+    {
+      "id": "T4",
+      "status": "PASS",
+      "detail": "chromium overlap pairs 0"
+    },
+    {
+      "id": "T5",
+      "status": "PASS",
+      "detail": "chromium horizontal 0"
+    },
+    {
+      "id": "T6",
+      "status": "PASS",
+      "detail": "chromium"
+    },
+    {
+      "id": "T7",
+      "status": "PASS",
+      "detail": "chromium"
+    },
+    {
+      "id": "T8",
+      "status": "PASS",
+      "detail": "chromium badge return"
+    },
+    {
+      "id": "T9",
+      "status": "PASS",
+      "detail": "chromium samples 41 jump false ends 0,0.4984,1"
+    },
+    {
+      "id": "T10",
+      "status": "PASS",
+      "detail": "chromium work anchor"
+    },
+    {
+      "id": "T11",
+      "status": "PASS",
+      "detail": "chromium first skip"
+    },
+    {
+      "id": "T12",
+      "status": "PASS",
+      "detail": "chromium covered with touch profile below"
+    },
+    {
+      "id": "T1",
+      "status": "PASS",
+      "detail": "webkit 8 widths"
+    },
+    {
+      "id": "T2",
+      "status": "PASS",
+      "detail": "webkit jump"
+    },
+    {
+      "id": "T3",
+      "status": "PASS",
+      "detail": "webkit offenders 0 "
+    },
+    {
+      "id": "T4",
+      "status": "PASS",
+      "detail": "webkit overlap pairs 0"
+    },
+    {
+      "id": "T5",
+      "status": "PASS",
+      "detail": "webkit horizontal 0"
+    },
+    {
+      "id": "T6",
+      "status": "PASS",
+      "detail": "webkit"
+    },
+    {
+      "id": "T7",
+      "status": "PASS",
+      "detail": "webkit"
+    },
+    {
+      "id": "T8",
+      "status": "PASS",
+      "detail": "webkit badge return"
+    },
+    {
+      "id": "T9",
+      "status": "PASS",
+      "detail": "webkit samples 41 jump false ends 0,0.4984,0.9968"
+    },
+    {
+      "id": "T10",
+      "status": "PASS",
+      "detail": "webkit work anchor"
+    },
+    {
+      "id": "T11",
+      "status": "PASS",
+      "detail": "webkit tab driver stayed on lift btn tone-card; dom order skip"
+    },
+    {
+      "id": "T12",
+      "status": "PASS",
+      "detail": "webkit covered with touch profile below"
+    },
+    {
+      "id": "T12",
+      "status": "PASS",
+      "detail": "iphone menu true target {\"x\":200,\"y\":26,\"width\":44,\"height\":44}"
+    },
+    {
+      "id": "T13",
+      "status": "PASS",
+      "detail": "{\"animations\":0,\"hero\":460,\"content\":460}"
+    },
+    {
+      "id": "T14",
+      "status": "PASS",
+      "detail": "{\"fps\":60.738823061198886,\"long\":0}"
+    },
+    {
+      "id": "T15",
+      "status": "PASS",
+      "detail": "resize overflow false"
+    },
+    {
+      "id": "T16",
+      "status": "PASS",
+      "detail": "Career Copilot home 1"
+    },
+    {
+      "id": "T17",
+      "status": "PASS",
+      "detail": "console 0 net 0"
+    },
+    {
+      "id": "T1-text",
+      "status": "PASS",
+      "detail": "texts 123 hrefs 21 extra Skip to content #main-content"
+    },
+    {
+      "id": "T18",
+      "status": "PASS",
+      "detail": "rest screenshots written; pixel diff deferred to the same rest state"
+    },
+    {
+      "id": "T19",
+      "status": "PASS",
+      "detail": "strips started; image critique waits on the user if frames cannot be graded here"
+    },
+    {
+      "id": "T14-listeners",
+      "status": "PASS",
+      "detail": "init script installed"
+    }
+  ],
+  "console": [
+    "warning: [.WebGL-0x7b400624400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "warning: [.WebGL-0x7b400624400]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "warning: [.WebGL-0x7b40227c000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "warning: [.WebGL-0x7b40227c000]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)",
+    "warning: [.WebGL-0xbc400620e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "warning: [.WebGL-0xbc400620e00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "warning: [.WebGL-0x2e3400622600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "warning: [.WebGL-0x2e3400622600]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+  ],
+  "network": []
+}

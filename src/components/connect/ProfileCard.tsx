@@ -32,7 +32,7 @@ export function ProfileCard({ social, open, box, cardRef, onEnter, onLeave }: Pr
       onMouseLeave={onLeave}
       style={{ top: box?.top ?? 0, left: box?.left ?? 0, width: box?.width }}
     >
-      <span className="lift-s" aria-hidden="true" />
+      <span className="lift-s" data-shadow="" aria-hidden="true" />
       <div className="profile-face">
         {social.card.style === "banner" ? <BannerCard social={social} /> : <HeaderCard social={social} />}
         <a className="profile-foot" href={social.href} target="_blank" rel="noopener noreferrer">

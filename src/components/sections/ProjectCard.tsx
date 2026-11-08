@@ -2,6 +2,7 @@ import type { Project } from "@/content/projects";
 import { CoverCopilot } from "@/components/covers/CoverCopilot";
 import { CoverPromptLab } from "@/components/covers/CoverPromptLab";
 import { CoverVision } from "@/components/covers/CoverVision";
+import { CoverScrub } from "@/components/motion/CoverScrub";
 import { Link } from "@/components/ui/Link";
 
 const covers = {
@@ -14,7 +15,7 @@ export function ProjectCard({ project, wide = false }: { project: Project; wide?
   const Cover = covers[project.cover];
   return (
     <article className={`lift project ${wide ? "project-wide" : ""}`} data-sh="6" data-r="16">
-      <span className="lift-s" aria-hidden="true" />
+      <span className="lift-s" data-shadow="" aria-hidden="true" />
       <div className="lift-f card-face">
         <header className="card-bar" data-tone={project.tone}>
           <span className="numeral">{project.numeral}</span>
@@ -28,14 +29,14 @@ export function ProjectCard({ project, wide = false }: { project: Project; wide?
         </header>
         <div className={wide ? "project-body wide-body" : "project-body"}>
           <div className="project-copy">
-            {wide ? null : <Cover />}
+            {wide ? null : <CoverScrub><Cover /></CoverScrub>}
             <p className="caption">{project.caption}</p>
             <div className="link-row">
               {project.repo ? <Link href={project.repo}>Repo</Link> : null}
               {project.live ? <Link href={project.live}>Live</Link> : null}
             </div>
           </div>
-          {wide ? <Cover /> : null}
+          {wide ? <CoverScrub><Cover /></CoverScrub> : null}
         </div>
       </div>
     </article>

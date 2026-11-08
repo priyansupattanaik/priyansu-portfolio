@@ -35,15 +35,14 @@ type Props = {
   className?: string;
   /** Floor grid under the logo. Default false for clean navbar integration. */
   grid?: boolean;
-  /** Mouse-wheel zoom. Off by default so it never hijacks page scroll. */
-  zoomable?: boolean;
+
   label?: string;
 };
 
 export function PixelLogo3D({
   className,
   grid = false,
-  zoomable = false,
+
   label = "Priyansu Pattanaik pixel logo",
 }: Props) {
   const hostRef = useRef<HTMLDivElement>(null);
@@ -251,13 +250,16 @@ export function PixelLogo3D({
       ty = ((e.clientY - r.top) / r.height - 0.5) * 2;
       ndc.set(tx, -ty);
     }
+    let wake = () => {};
     const onDown = (e: PointerEvent) => {
+      wake();
       dragging = true;
       moved = 0;
       velX = velY = 0;
       last = { x: e.clientX, y: e.clientY };
     };
     const onMove = (e: PointerEvent) => {
+      wake();
       setNdc(e);
       hover = true;
       if (!dragging) return;
@@ -304,18 +306,12 @@ export function PixelLogo3D({
       zoomT = 1;
       setScatter(false);
     };
-    const onWheel = (e: WheelEvent) => {
-      e.preventDefault();
-      zoomT = Math.min(1.7, Math.max(0.5, zoomT * (1 + e.deltaY * 0.001)));
-    };
     canvas.addEventListener("pointerdown", onDown);
     canvas.addEventListener("pointermove", onMove);
     canvas.addEventListener("pointerup", onUp);
     canvas.addEventListener("pointercancel", onUp);
     canvas.addEventListener("pointerleave", onLeave);
     canvas.addEventListener("dblclick", onDbl);
-    if (zoomable) canvas.addEventListener("wheel", onWheel, { passive: false });
-
     const ro = new ResizeObserver(() => {
       if (!host) return;
       const w = Math.max(1, host.clientWidth);
@@ -330,13 +326,15 @@ export function PixelLogo3D({
     let onScreen = true;
     const io = new IntersectionObserver(([entry]) => {
       onScreen = entry.isIntersecting;
+      if (onScreen) wake();
     });
     io.observe(host);
 
     let raf = 0;
     const tick = (now: number) => {
-      raf = requestAnimationFrame(tick);
+      raf = 0;
       if (!onScreen || document.hidden) return;
+      raf = requestAnimationFrame(tick);
       const t = now / 1000;
       if (!dragging) {
         rotY += velY;
@@ -383,6 +381,14 @@ export function PixelLogo3D({
         dust.rotation.x = ty * 0.02;
       }
       renderer.render(scene, camera);
+      const drifting = dragging || hover || scattered || Math.abs(velX) > 0.001 || Math.abs(velY) > 0.001;
+      if (!drifting && !reduce) {
+        cancelAnimationFrame(raf);
+        raf = 0;
+      }
+    };
+    wake = () => {
+      if (!raf) raf = requestAnimationFrame(tick);
     };
     raf = requestAnimationFrame(tick);
 
@@ -398,7 +404,6 @@ export function PixelLogo3D({
       canvas.removeEventListener("pointercancel", onUp);
       canvas.removeEventListener("pointerleave", onLeave);
       canvas.removeEventListener("dblclick", onDbl);
-      canvas.removeEventListener("wheel", onWheel);
       if (gridObj) {
         gridObj.geometry.dispose();
         (gridObj.material as THREE.Material).dispose();
@@ -415,7 +420,7 @@ export function PixelLogo3D({
       canvas.remove();
       if (fallback) fallback.style.display = "";
     };
-  }, [grid, zoomable]);
+  }, [grid]);
 
   return (
     <div

@@ -1,5 +1,6 @@
 import { experience } from "@/content/experience";
-import { Reveal } from "@/components/motion/Reveal";
+import { Scrub } from "@/components/motion/Scrub";
+import { SectionHeading } from "@/components/motion/SectionHeading";
 import { Card } from "@/components/ui/Card";
 import { SectionTab } from "@/components/ui/SectionTab";
 
@@ -8,8 +9,8 @@ export function Experience() {
     <section id="experience" className="section band">
       <div className="wrap">
         <SectionTab tone="cobalt">03 / EXPERIENCE</SectionTab>
-        <h2 className="section-title">Experience</h2>
-        <Reveal>
+        <SectionHeading>Experience</SectionHeading>
+        <Scrub>
           <Card
             header={
               <header className="card-bar" data-tone="cobalt">
@@ -23,7 +24,7 @@ export function Experience() {
               <p className="done">Completed</p>
             </div>
           </Card>
-        </Reveal>
+        </Scrub>
       </div>
     </section>
   );

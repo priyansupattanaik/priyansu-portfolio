@@ -6,7 +6,7 @@ export default function NotFound() {
     <main id="main-content" tabIndex={-1} className="missing band">
       <div className="wrap">
         <article className="lift" data-sh="6" data-r="16">
-          <span className="lift-s" aria-hidden="true" />
+          <span className="lift-s" data-shadow="" aria-hidden="true" />
           <div className="lift-f card-face scene">
             <p className="scene-label">404</p>
             <h1 className="section-title">Page missing</h1>

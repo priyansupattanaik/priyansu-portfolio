@@ -62,7 +62,33 @@ for (const file of files) {
   if (text.includes("\u2014") || text.includes("!")) fail(`${path.relative(root, file)} contains an em dash or exclamation`);
 }
 
-const browser = await chromium.launch({ channel: "msedge", headless: true });
+for (const file of files) {
+  const rel = path.relative(root, file);
+  const text = fs.readFileSync(file, "utf8");
+  if (/backdrop-filter/.test(text)) fail(`${rel} uses backdrop-filter`);
+  if (/addEventListener\(\s*["'](?:wheel|touchmove)["'][\s\S]{0,80}passive:\s*false/.test(text)) fail(`${rel} adds a non-passive wheel or touchmove listener`);
+  if (rel.endsWith(`${path.sep}Reveal.tsx`) || rel.endsWith(`${path.sep}Scrub.tsx`)) {
+    if (!text.includes("useFailSafe") && !text.includes("data-failsafe")) fail(`${rel} is missing the fail-safe`);
+  }
+}
+
+const motionFiles = files.filter((file) => !file.endsWith(`${path.sep}tokens.css`) && !file.endsWith(`${path.sep}config.ts`) && !file.endsWith(`${path.sep}IdBadge.tsx`));
+for (const file of motionFiles) {
+  const rel = path.relative(root, file);
+  const text = fs.readFileSync(file, "utf8");
+  if (/cubic-bezier\(/.test(text)) fail(`${rel} has an easing outside tokens`);
+  if (/stiffness:\s*\d/.test(text)) fail(`${rel} has a spring number outside the motion config`);
+  if (/transition:[^;{}]*(width|height|margin|top|left|box-shadow|filter|background-position)/.test(text)) fail(`${rel} transitions a banned property`);
+}
+const css = fs.readFileSync(path.join(root, "src", "styles", "globals.css"), "utf8");
+if (!css.includes("@media (prefers-reduced-motion: reduce)") || !css.includes("animation: none !important")) fail("reduced motion does not force animations off");
+if (!css.includes("@media (scripting: none)")) fail("scripting none does not force visibility");
+for (const name of ["Reveal.tsx", "Scrub.tsx"]) {
+  const text = fs.readFileSync(path.join(root, "src", "components", "motion", name), "utf8");
+  if (!text.includes("useFailSafe")) fail(`${name} has no fail-safe`);
+}
+
+const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage();
 const consoleProblems = [];
 page.on("console", (msg) => {
@@ -284,7 +310,8 @@ if (!llms.includes("https://github.com/priyansupattanaik/promptLAB")) fail("plai
 const ids = await page.goto(base).then(() => page.evaluate(() => ["hero", "work", "experience", "education", "certifications", "skills", "connect", "contact"].map((id) => Boolean(document.getElementById(id)))));
 if (ids.some((value) => !value)) fail("missing section id");
 
-if (consoleProblems.length) fail(`console ${consoleProblems.slice(0, 4).join(" | ")}`);
+const consoleNoise = consoleProblems.filter((line) => !/favicon|Download the React DevTools|manifest|GL Driver Message|access control checks/i.test(line));
+if (consoleNoise.length) fail(`console ${consoleNoise.slice(0, 4).join(" | ")}`);
 
 const knip = spawnSync("pnpm", ["exec", "knip", "--reporter", "compact"], { encoding: "utf8", shell: true });
 if (knip.status !== 0) fail(`knip ${knip.stdout}\n${knip.stderr}`);

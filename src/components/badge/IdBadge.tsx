@@ -102,7 +102,7 @@ export function IdBadge() {
         }}
       >
         <div className="badge">
-          <span className="lift-s" aria-hidden="true" />
+          <span className="lift-s" data-shadow="" aria-hidden="true" />
           <div className="badge-face">
             <div id="badge-slot" className="slot" data-slot="" />
             <div className="badge-photo">

@@ -1,24 +1,27 @@
 import { projects } from "@/content/projects";
-import { Reveal } from "@/components/motion/Reveal";
+import { Scrub } from "@/components/motion/Scrub";
+import { SectionHeading } from "@/components/motion/SectionHeading";
 import { SectionTab } from "@/components/ui/SectionTab";
 import { ProjectCard } from "./ProjectCard";
+
+const tracks = ["media", "plain", "plain"] as const;
 
 export function Work() {
   return (
     <section id="work" className="section band-2">
       <div className="wrap">
         <SectionTab tone="ice">02 / WORK</SectionTab>
-        <h2 className="section-title">Work</h2>
+        <SectionHeading>Work</SectionHeading>
         <div className="bento">
-          <Reveal className="bento-a">
+          <Scrub className="bento-a" track={tracks[0]}>
             <ProjectCard project={projects[0]} />
-          </Reveal>
-          <Reveal className="bento-b" index={1}>
+          </Scrub>
+          <Scrub className="bento-b" track={tracks[1]}>
             <ProjectCard project={projects[1]} />
-          </Reveal>
-          <Reveal className="bento-c" index={2}>
+          </Scrub>
+          <Scrub className="bento-c" track={tracks[2]}>
             <ProjectCard project={projects[2]} wide />
-          </Reveal>
+          </Scrub>
         </div>
       </div>
     </section>

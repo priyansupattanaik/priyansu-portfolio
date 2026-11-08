@@ -2,40 +2,36 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { LayoutGroup, motion, scroll, useScroll, useSpring, useTransform } from "motion/react";
 import { profile } from "@/content/profile";
 import { navItems } from "@/lib/sections";
+import { MagicIndicator } from "@/components/motion/MagicIndicator";
+import { springs } from "@/components/motion/config";
+import { useReduce } from "@/components/motion/gate";
 import { PixelLogo3D } from "@/components/ui/PixelLogo3D";
 
 export function Nav() {
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState("");
-  const [hidden, setHidden] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
+  const reduce = useReduce();
+  const { scrollY } = useScroll();
+  const scale = useSpring(useTransform(scrollY, [0, 8], [1, 0.94]), springs.ui);
 
   useEffect(() => {
     const nodes = navItems
       .map((item) => document.getElementById(item.id))
       .filter((node): node is HTMLElement => Boolean(node));
-    const io = new IntersectionObserver(
-      (entries) => {
-        const visible = entries.filter((entry) => entry.isIntersecting).sort((a, b) => b.intersectionRatio - a.intersectionRatio)[0];
-        if (visible?.target.id) setActive(visible.target.id);
-      },
-      { rootMargin: "-30% 0px -55% 0px", threshold: [0.1, 0.25] },
-    );
-    nodes.forEach((node) => io.observe(node));
-    return () => io.disconnect();
-  }, []);
-
-  useEffect(() => {
-    let previous = window.scrollY;
-    const update = () => {
-      const current = window.scrollY;
-      setHidden(current > 120 && current > previous);
-      previous = current;
-    };
-    window.addEventListener("scroll", update, { passive: true });
-    return () => window.removeEventListener("scroll", update);
+    return scroll(() => {
+      const line = window.innerHeight * 0.35;
+      let current = "";
+      for (const node of nodes) {
+        const heading = node.querySelector("h1, h2");
+        const top = (heading ?? node).getBoundingClientRect().top;
+        if (top <= line) current = node.id;
+      }
+      setActive(current);
+    });
   }, []);
 
   useEffect(() => {
@@ -69,22 +65,25 @@ export function Nav() {
   }, [open]);
 
   return (
-    <header className="nav-root" data-hidden={hidden && !open}>
+    <motion.header className="nav-root" style={reduce ? undefined : { scale, transformOrigin: "top center" }}>
       <div className="lift nav-pill" data-sh="4" data-r="pill">
-        <span className="lift-s" aria-hidden="true" />
+        <span className="lift-s" data-shadow="" aria-hidden="true" />
         <div className="lift-f nav-face">
           <Link className="nav-brand" href="/#hero" aria-label="Priyansu Pattanaik, home">
             <PixelLogo3D className="nav-mark" />
           </Link>
+          <LayoutGroup>
           <nav className="nav-links" aria-label="Sections">
             {navItems.map((item) => (
               <a key={item.id} className="nav-link" href={item.href} data-active={active === item.id ? "true" : "false"} aria-current={active === item.id ? "true" : undefined}>
                 {item.label}
+                {active === item.id ? <MagicIndicator /> : null}
               </a>
             ))}
           </nav>
+          </LayoutGroup>
           <a className="lift nav-email" data-sh="4" data-r="pill" href={`mailto:${profile.email}`}>
-            <span className="lift-s" aria-hidden="true" />
+            <span className="lift-s" data-shadow="" aria-hidden="true" />
             <span className="lift-f btn-label tone-cobalt">Email me</span>
           </a>
           <button ref={menuButton} className="nav-menu" type="button" aria-controls="mobile-nav" aria-expanded={open} aria-label={open ? "Close menu" : "Open menu"} onClick={() => setOpen((value) => !value)}>
@@ -94,7 +93,7 @@ export function Nav() {
         </div>
       </div>
       {open ? (
-        <div id="mobile-nav" className="nav-panel" role="dialog" aria-modal="true" aria-label="Mobile navigation">
+        <div id="mobile-nav" className="nav-panel" data-open="true" role="dialog" aria-modal="true" aria-label="Mobile navigation">
           <button className="nav-close" type="button" onClick={() => setOpen(false)}>Close</button>
           {navItems.map((item) => (
             <a key={item.id} className="nav-row" href={item.href} onClick={() => setOpen(false)}>{item.label}</a>
@@ -102,6 +101,6 @@ export function Nav() {
           <a className="nav-row" href={`mailto:${profile.email}`} onClick={() => setOpen(false)}>Email me</a>
         </div>
       ) : null}
-    </header>
+    </motion.header>
   );
 }

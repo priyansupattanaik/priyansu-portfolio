@@ -1,6 +1,7 @@
 import { skillGroups } from "@/content/skills";
 import { skillLogos } from "@/lib/skillLogos";
-import { Reveal } from "@/components/motion/Reveal";
+import { Scrub } from "@/components/motion/Scrub";
+import { SectionHeading } from "@/components/motion/SectionHeading";
 import { SectionTab } from "@/components/ui/SectionTab";
 import { SkillChip } from "@/components/ui/SkillChip";
 import { SkillTile } from "@/components/ui/SkillTile";
@@ -10,15 +11,15 @@ export function Skills() {
     <section id="skills" className="section band-2">
       <div className="wrap">
         <SectionTab tone="lilac">06 / SKILLS</SectionTab>
-        <h2 className="section-title">Skills</h2>
+        <SectionHeading>Skills</SectionHeading>
         <div className="split skill-grid">
-          {skillGroups.map((group, index) => {
+          {skillGroups.map((group) => {
             const logos = group.items.filter((name) => skillLogos[name]);
             const chips = group.items.filter((name) => !skillLogos[name]);
             return (
-              <Reveal key={group.id} index={index % 2}>
+              <Scrub key={group.id} track="skills">
                 <article className="lift card" data-sh="6" data-r="16" data-skill-group={group.title}>
-                  <span className="lift-s" aria-hidden="true" />
+                  <span className="lift-s" data-shadow="" aria-hidden="true" />
                   <div className="lift-f card-face">
                     <header className="card-bar" data-tone={group.tone}>
                       <span className="numeral">{group.id}</span>
@@ -34,7 +35,7 @@ export function Skills() {
                     </div>
                   </div>
                 </article>
-              </Reveal>
+              </Scrub>
             );
           })}
         </div>

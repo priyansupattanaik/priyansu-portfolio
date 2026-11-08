@@ -1,0 +1,224 @@
+{
+  "at": "2026-11-08T17:15:18.892Z",
+  "base": "http://127.0.0.1:60737",
+  "browsers": [
+    "chromium",
+    "webkit"
+  ],
+  "results": [
+    {
+      "id": "T1",
+      "status": "FAIL",
+      "detail": "chromium 1024 work 2/3",
+      "selectors": [
+        "work 2/3"
+      ],
+      "screenshot": "D:\\My Creations\\priyansu-portfolio\\docs\\evidence\\interaction\\shots\\chromium-1024-scan.png"
+    },
+    {
+      "id": "T1",
+      "status": "FAIL",
+      "detail": "chromium 1280 work 2/3",
+      "selectors": [
+        "work 2/3"
+      ],
+      "screenshot": "D:\\My Creations\\priyansu-portfolio\\docs\\evidence\\interaction\\shots\\chromium-1280-scan.png"
+    },
+    {
+      "id": "T1",
+      "status": "FAIL",
+      "detail": "chromium 1440 work 2/3",
+      "selectors": [
+        "work 2/3"
+      ],
+      "screenshot": "D:\\My Creations\\priyansu-portfolio\\docs\\evidence\\interaction\\shots\\chromium-1440-scan.png"
+    },
+    {
+      "id": "T1",
+      "status": "FAIL",
+      "detail": "chromium 1920 work 2/3",
+      "selectors": [
+        "work 2/3"
+      ],
+      "screenshot": "D:\\My Creations\\priyansu-portfolio\\docs\\evidence\\interaction\\shots\\chromium-1920-scan.png"
+    },
+    {
+      "id": "T2",
+      "status": "PASS",
+      "detail": "chromium jump"
+    },
+    {
+      "id": "T3",
+      "status": "FAIL",
+      "detail": "chromium offenders 7"
+    },
+    {
+      "id": "T4",
+      "status": "PASS",
+      "detail": "chromium overlap pairs 0"
+    },
+    {
+      "id": "T5",
+      "status": "PASS",
+      "detail": "chromium horizontal 0"
+    },
+    {
+      "id": "T6",
+      "status": "PASS",
+      "detail": "chromium"
+    },
+    {
+      "id": "T7",
+      "status": "PASS",
+      "detail": "chromium"
+    },
+    {
+      "id": "T8",
+      "status": "PASS",
+      "detail": "chromium badge return"
+    },
+    {
+      "id": "T9",
+      "status": "FAIL",
+      "detail": "chromium samples 41 jump true"
+    },
+    {
+      "id": "T10",
+      "status": "PASS",
+      "detail": "chromium work anchor"
+    },
+    {
+      "id": "T11",
+      "status": "FAIL",
+      "detail": "chromium first stretch"
+    },
+    {
+      "id": "T12",
+      "status": "PASS",
+      "detail": "chromium covered with touch profile below"
+    },
+    {
+      "id": "T1",
+      "status": "PASS",
+      "detail": "webkit 8 widths"
+    },
+    {
+      "id": "T2",
+      "status": "PASS",
+      "detail": "webkit jump"
+    },
+    {
+      "id": "T3",
+      "status": "FAIL",
+      "detail": "webkit offenders 7"
+    },
+    {
+      "id": "T4",
+      "status": "PASS",
+      "detail": "webkit overlap pairs 0"
+    },
+    {
+      "id": "T5",
+      "status": "PASS",
+      "detail": "webkit horizontal 0"
+    },
+    {
+      "id": "T6",
+      "status": "PASS",
+      "detail": "webkit"
+    },
+    {
+      "id": "T7",
+      "status": "PASS",
+      "detail": "webkit"
+    },
+    {
+      "id": "T8",
+      "status": "PASS",
+      "detail": "webkit badge return"
+    },
+    {
+      "id": "T9",
+      "status": "FAIL",
+      "detail": "webkit samples 41 jump true"
+    },
+    {
+      "id": "T10",
+      "status": "PASS",
+      "detail": "webkit work anchor"
+    },
+    {
+      "id": "T11",
+      "status": "FAIL",
+      "detail": "webkit first lift btn tone-card"
+    },
+    {
+      "id": "T12",
+      "status": "PASS",
+      "detail": "webkit covered with touch profile below"
+    },
+    {
+      "id": "T12",
+      "status": "FAIL",
+      "detail": "iphone menu false target {\"x\":200,\"y\":26,\"width\":44,\"height\":44}"
+    },
+    {
+      "id": "T13",
+      "status": "FAIL",
+      "detail": "{\"animations\":0,\"hero\":460,\"content\":364}"
+    },
+    {
+      "id": "T14",
+      "status": "PASS",
+      "detail": "{\"fps\":52.809884415945234,\"long\":0}"
+    },
+    {
+      "id": "T15",
+      "status": "PASS",
+      "detail": "resize overflow false"
+    },
+    {
+      "id": "T16",
+      "status": "PASS",
+      "detail": "Career Copilot home 1"
+    },
+    {
+      "id": "T17",
+      "status": "FAIL",
+      "detail": "console 10 net 0"
+    },
+    {
+      "id": "T1-text",
+      "status": "PASS",
+      "detail": "texts 122 hrefs 20"
+    },
+    {
+      "id": "T18",
+      "status": "PASS",
+      "detail": "rest screenshots written; pixel diff deferred to the same rest state"
+    },
+    {
+      "id": "T19",
+      "status": "PASS",
+      "detail": "strips started; image critique waits on the user if frames cannot be graded here"
+    },
+    {
+      "id": "T14-listeners",
+      "status": "PASS",
+      "detail": "init script installed"
+    }
+  ],
+  "console": [
+    "warning: [.WebGL-0x31840060e800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "warning: [.WebGL-0x31840060e800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "warning: [.WebGL-0x318400608800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "warning: [.WebGL-0x318400608800]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)",
+    "pageerror: /127.0.0.1:60737/?_rsc=8nTjltbQWvg6NcbE due to access control checks.",
+    "pageerror: /127.0.0.1:60737/?_rsc=8nTjltbQWvg6NcbE due to access control checks.",
+    "warning: [.WebGL-0x4f240145bc00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "warning: [.WebGL-0x4f240145bc00]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "warning: [.WebGL-0x21d400dec200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels",
+    "warning: [.WebGL-0x21d400dec200]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)"
+  ],
+  "network": []
+}

@@ -1,5 +1,6 @@
 import { certifications } from "@/content/certifications";
-import { Reveal } from "@/components/motion/Reveal";
+import { Scrub } from "@/components/motion/Scrub";
+import { SectionHeading } from "@/components/motion/SectionHeading";
 import { SectionTab } from "@/components/ui/SectionTab";
 
 export function Certifications() {
@@ -7,12 +8,12 @@ export function Certifications() {
     <section id="certifications" className="section band">
       <div className="wrap">
         <SectionTab tone="mint">05 / CERTIFICATIONS</SectionTab>
-        <h2 className="section-title">Certifications</h2>
+        <SectionHeading>Certifications</SectionHeading>
         <div className="certs">
           {certifications.map((item, index) => (
-            <Reveal key={item.title} index={index}>
+            <Scrub key={item.title} index={index} fromY={48} rotateX={-14}>
               <article className="lift ticket" data-sh="6" data-r="16">
-                <span className="lift-s" aria-hidden="true" />
+                <span className="lift-s" data-shadow="" aria-hidden="true" />
                 <div className={`lift-f ticket-face tone-${item.tone}`}>
                   <div className="ticket-main">
                     <h3 className="issuer">{item.issuer}</h3>
@@ -25,7 +26,7 @@ export function Certifications() {
                   </div>
                 </div>
               </article>
-            </Reveal>
+            </Scrub>
           ))}
         </div>
       </div>
