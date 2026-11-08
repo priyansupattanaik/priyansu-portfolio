@@ -130,4 +130,10 @@ Five-step strips were not written. The rest images to open are `docs/screenshots
 
 ## Git
 
-Branch `revise/motion`. The snapshot under it is `dd42bd7` "snapshot before motion". The delivery commit is the latest on this branch after this report was saved. Nothing was pushed. `main` was not moved.
+```
+b74c530 Revise Card Desk with visible-by-default motion.
+dd42bd7 snapshot before motion
+2bd626e Replace the live site with the Card Desk portfolio.
+```
+
+Branch `revise/motion`. Nothing was pushed. `main` was not moved. Working tree was clean at `b74c530`.
