@@ -1,0 +1,10 @@
+{
+  "fails": [],
+  "notes": [
+    "words hero 16 home 265"
+  ],
+  "words": {
+    "home": 265,
+    "hero": 16
+  }
+}

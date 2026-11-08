@@ -1,53 +1,53 @@
-import type { ReactNode } from 'react';
-import { Geist, Geist_Mono } from 'next/font/google';
+import type { Metadata } from "next";
+import { Bricolage_Grotesque, Hanken_Grotesk, JetBrains_Mono } from "next/font/google";
+import { Footer } from "@/components/sections/Footer";
+import { Nav } from "@/components/sections/Nav";
+import { profile } from "@/content/profile";
+import "@/styles/globals.css";
 
-import { SiteFooter } from '@/components/layout/site-footer';
-import { SiteHeader } from '@/components/layout/site-header';
-import { SkipLink } from '@/components/layout/skip-link';
-import { CursorGlow } from '@/components/motion/cursor-glow';
-import { RevealObserver } from '@/components/motion/reveal-observer';
-import { ThemeScript } from '@/components/theme/theme-script';
-import { siteMetadata, siteViewport } from '@/lib/metadata';
-
-import './globals.css';
-
-const geistSans = Geist({
-  subsets: ['latin'],
-  display: 'swap',
-  variable: '--font-geist-sans',
-  preload: true,
+const display = Bricolage_Grotesque({
+  weight: "800",
+  subsets: ["latin"],
+  variable: "--font-display-face",
+  display: "swap",
 });
 
-const geistMono = Geist_Mono({
-  subsets: ['latin'],
-  display: 'swap',
-  variable: '--font-geist-mono',
-  preload: true,
+const body = Hanken_Grotesk({
+  weight: ["400", "600"],
+  subsets: ["latin"],
+  variable: "--font-body-face",
+  display: "swap",
 });
 
-export const metadata = siteMetadata;
-export const viewport = siteViewport;
+const mono = JetBrains_Mono({
+  weight: "400",
+  subsets: ["latin"],
+  variable: "--font-mono-face",
+  display: "swap",
+});
 
-type RootLayoutProps = {
-  children: ReactNode;
+export const metadata: Metadata = {
+  metadataBase: new URL(`https://${profile.domain}`),
+  title: "Priyansu Pattanaik | AI Engineer",
+  description: "Priyansu Pattanaik, AI Engineer.",
+  alternates: { canonical: "/" },
+  openGraph: {
+    title: "Priyansu Pattanaik | AI Engineer",
+    description: "Priyansu Pattanaik, AI Engineer.",
+    url: "/",
+    siteName: profile.name,
+    type: "website",
+  },
 };
 
-export default function RootLayout({ children }: Readonly<RootLayoutProps>) {
+export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" suppressHydrationWarning className={`${geistSans.variable} ${geistMono.variable}`}>
-      <head>
-        <ThemeScript />
-      </head>
-      <body className="min-h-dvh bg-background font-sans text-foreground">
-        <SkipLink />
-        <SiteHeader />
-        <main id="main" tabIndex={-1} className="portfolio-main focus:outline-none">
-          {children}
-        </main>
-        <SiteFooter />
-        <CursorGlow />
-        <RevealObserver />
-        <p id="live-status" role="status" aria-live="polite" className="sr-only" />
+    <html lang="en" className={`${display.variable} ${body.variable} ${mono.variable}`}>
+      <body>
+        <a className="skip sr-only" href="#main-content">Skip to content</a>
+        <Nav />
+        {children}
+        <Footer />
       </body>
     </html>
   );

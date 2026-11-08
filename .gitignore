@@ -1,14 +1,7 @@
-node_modules/
-.next/
-out/
-next-env.d.ts
-*.tsbuildinfo
-.env*.local
+node_modules
+.next
 .env
 .vercel
-.DS_Store
-npm-debug.log*
-# audit outputs are never committed
-lh-*.json
-lighthouse-*.json
-/reports/
+*.tsbuildinfo
+/.agents/
+/.grok/

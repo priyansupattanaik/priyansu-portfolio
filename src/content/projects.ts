@@ -1,59 +1,79 @@
-import { profileAssets } from '@/config/assets';
-import type { ProjectItem } from '@/types/content';
+export type Project = {
+  slug: string;
+  numeral: string;
+  name: string;
+  caption: string;
+  tone: "cobalt" | "ice" | "mint";
+  stack: string[];
+  repo: string | null;
+  live: string | null;
+  caseStudy: boolean;
+  cover: "copilot" | "vision" | "prompt";
+  scenes: { label: string; lines: string[] }[];
+};
 
-export const projects = [
+export const projects: Project[] = [
   {
-    name: 'Career Copilot',
-    status: 'Live',
-    subtitle: 'AI & Machine Learning',
-    logo: {
-      light: profileAssets.careerCopilotLight,
-      dark: profileAssets.careerCopilotDark,
-    },
-    description: [
-      'AI career platform for resume parsing, ATS analysis, interview practice, learning recommendations, and job matching — with authentication, database integration, file handling, deployment, and CrewAI multi-agent workflows.',
+    slug: "career-copilot",
+    numeral: "01",
+    name: "Career Copilot",
+    caption: "Helps a fresher check a resume, practice an interview, and look for a job.",
+    tone: "cobalt",
+    stack: ["Python", "FastAPI", "Firebase", "React", "CrewAI", "LLMs"],
+    repo: "https://github.com/priyansupattanaik/career-copilot",
+    live: "https://careercopilotai.vercel.app",
+    caseStudy: true,
+    cover: "copilot",
+    scenes: [
+      {
+        label: "What I built",
+        lines: [
+          "Check the resume text before it is scored.",
+          "Keep the exact words from the resume as proof.",
+          "Practice interviews, plan what to learn, and see job matches.",
+        ],
+      },
+      { label: "Links", lines: [] },
     ],
-    tech: ['Python', 'FastAPI', 'Firebase', 'React', 'CrewAI', 'LLMs', 'Multi-Agent AI'],
-    links: {
-      live: 'https://careercopilotai.vercel.app/',
-      github: 'https://github.com/priyansupattanaik/career-copilot',
-    },
   },
   {
-    name: 'Vision Guard AI',
-    subtitle: 'AI & Machine Learning',
-    logo: {
-      light: profileAssets.visionGuardLight,
-      dark: profileAssets.visionGuardDark,
-    },
-    description: [
-      'Video RAG system for CCTV search using natural-language queries and exact timestamp retrieval — frame ingestion, deduplication, YOLO detection, tracking, embeddings, ANN retrieval, and Qwen2.5-VL multimodal verification via FastAPI.',
+    slug: "vision-guard-ai",
+    numeral: "02",
+    name: "Vision Guard AI",
+    caption: "Find a saved moment in a video by describing it in everyday words.",
+    tone: "ice",
+    stack: ["Python", "YOLO", "vector database", "Gradio"],
+    repo: "https://github.com/priyansupattanaik/visionguard-VideoRAG",
+    live: null,
+    caseStudy: true,
+    cover: "vision",
+    scenes: [
+      {
+        label: "Problem",
+        lines: ["It will not claim something happened unless that moment was saved."],
+      },
+      {
+        label: "What I built",
+        lines: ["It looks through the video, saves each moment, and answers only from those saved moments."],
+      },
+      { label: "Links", lines: [] },
     ],
-    tech: ['Python', 'YOLO', 'Vector DB', 'Video RAG', 'Gradio', 'Qwen2.5-VL', 'FastAPI'],
-    links: {
-      github: 'https://github.com/priyansupattanaik/visionguard-VideoRAG',
-    },
   },
   {
-    name: 'Prompt LAB',
-    subtitle: 'AI & Machine Learning',
-    logo: {
-      light: profileAssets.promptLabLight,
-      dark: profileAssets.promptLabDark,
-    },
-    description: [
-      'IDE companion that rewrites vague instructions into precise, context-aware prompts using live IDE context — with a context → analyzer → optimizer → validator flow, local history, and NVIDIA Nemotron / local-LLM refinement.',
-    ],
-    tech: [
-      'Python',
-      'PostgreSQL',
-      'SQLAlchemy',
-      'Jinja2',
-      'Generative AI',
-      'Prompt Engineering',
-      'LLM APIs',
-      'NVIDIA Nemotron',
-    ],
-    links: {},
+    slug: "prompt-lab",
+    numeral: "03",
+    name: "Prompt LAB",
+    caption: "Turns a long request to an AI into a shorter one, so it costs less to run.",
+    tone: "mint",
+    stack: ["Python", "PostgreSQL", "SQLAlchemy", "Jinja2", "LLM APIs (NVIDIA Nemotron)"],
+    repo: "https://github.com/priyansupattanaik/promptLAB",
+    live: null,
+    caseStudy: false,
+    cover: "prompt",
+    scenes: [],
   },
-] as const satisfies readonly ProjectItem[];
+];
+
+export function projectBySlug(slug: string) {
+  return projects.find((item) => item.slug === slug);
+}

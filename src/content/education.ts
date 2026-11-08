@@ -1,16 +1,12 @@
-import type { EducationItem } from '@/types/content';
-
 export const education = [
   {
-    degree: 'Post Graduate Certificate Program in Artificial Intelligence (PGCP-AI)',
-    institution: 'Centre for Development of Advanced Computing (CDAC)',
-    period: 'Feb 2026 – Aug 2026',
-    location: 'Mumbai, India',
+    school: "CDAC Mumbai",
+    program: "PGCP-AI",
+    dates: "Feb 2026 to Aug 2026",
   },
   {
-    degree: 'B.Tech, Electronics & Telecommunication Engineering',
-    institution: 'Trident Academy of Technology',
-    period: '2021 – 2025',
-    location: 'Bhubaneswar, Odisha',
+    school: "Trident Academy of Technology",
+    program: "B.Tech in Electronics and Telecommunication",
+    dates: "2021 to 2025",
   },
-] as const satisfies readonly EducationItem[];
+] as const;

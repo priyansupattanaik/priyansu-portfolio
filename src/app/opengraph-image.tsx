@@ -1,74 +1,24 @@
-import { ImageResponse } from 'next/og';
+import { ImageResponse } from "next/og";
+import { markPath } from "@/lib/mark";
 
-import { designTokens } from '@/config/design-tokens';
-import { siteConfig } from '@/content/site';
-
-const WIDTH_PX = 1200;
-const HEIGHT_PX = 630;
-const PADDING_PX = 64;
-const FRAME_INSET_PX = 32;
-const NAME_SIZE_PX = 72;
-const ROLE_SIZE_PX = 28;
-const HOST_SIZE_PX = 24;
-const NAME_TRACKING = '-0.03em';
-const STACK_GAP_PX = 16;
-const BORDER_WIDTH_PX = 1;
-const NAME_WEIGHT = 500;
-
-export const alt = siteConfig.title;
-export const size = { width: WIDTH_PX, height: HEIGHT_PX };
-export const contentType = 'image/png';
+export const alt = "Priyansu Pattanaik, AI Engineer";
+export const size = { width: 1200, height: 630 };
+export const contentType = "image/png";
 
 export default function OpenGraphImage() {
-  const host = new URL(siteConfig.url).host;
-
   return new ImageResponse(
     (
-      <div
-        style={{
-          width: '100%',
-          height: '100%',
-          display: 'flex',
-          flexDirection: 'column',
-          justifyContent: 'space-between',
-          background: designTokens.dark.background,
-          color: designTokens.dark.foreground,
-          padding: PADDING_PX,
-        }}
-      >
-        <div
-          style={{
-            display: 'flex',
-            flexDirection: 'column',
-            justifyContent: 'center',
-            flexGrow: 1,
-            border: `${BORDER_WIDTH_PX}px solid ${designTokens.dark.line}`,
-            padding: FRAME_INSET_PX,
-          }}
-        >
-          <div style={{ fontSize: NAME_SIZE_PX, letterSpacing: NAME_TRACKING, fontWeight: NAME_WEIGHT }}>
-            {siteConfig.name}
+      <div style={{ width: "100%", height: "100%", background: "#E9EDF3", display: "flex", alignItems: "center", justifyContent: "center" }}>
+        <div style={{ display: "flex", width: 920, height: 420, background: "#FFFFFF", border: "2px solid #0B0D12", borderRadius: 24, padding: 48, alignItems: "center" }}>
+          <div style={{ width: 160, height: 160, background: "#2F4BFF", border: "2px solid #0B0D12", borderRadius: 16, display: "flex", alignItems: "center", justifyContent: "center" }}>
+            <svg width="96" height="96" viewBox="0 0 64 64">
+              <path fill="#FFFFFF" fillRule="evenodd" d={markPath} />
+            </svg>
           </div>
-          <div
-            style={{
-              marginTop: STACK_GAP_PX,
-              fontSize: ROLE_SIZE_PX,
-              color: designTokens.dark.muted,
-              fontFamily: 'monospace',
-            }}
-          >
-            {siteConfig.role}
+          <div style={{ display: "flex", flexDirection: "column", marginLeft: 48 }}>
+            <div style={{ fontSize: 72, fontWeight: 800, color: "#0B0D12", lineHeight: 1 }}>Priyansu Pattanaik</div>
+            <div style={{ fontSize: 32, color: "#FFFFFF", background: "#2F4BFF", border: "2px solid #0B0D12", borderRadius: 9999, padding: "8px 16px", marginTop: 24 }}>AI Engineer</div>
           </div>
-        </div>
-        <div
-          style={{
-            marginTop: STACK_GAP_PX,
-            fontSize: HOST_SIZE_PX,
-            color: designTokens.dark.muted,
-            fontFamily: 'monospace',
-          }}
-        >
-          {host}
         </div>
       </div>
     ),

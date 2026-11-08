@@ -1,8 +1,7 @@
-import nextConfig from 'eslint-config-next';
+import { defineConfig, globalIgnores } from "eslint/config";
+import nextVitals from "eslint-config-next/core-web-vitals";
 
-const config = [
-  { ignores: ['.agents/**', '.next/**', 'node_modules/**', 'docs/**', 'public/**', 'next-env.d.ts'] },
-  ...nextConfig,
-];
-
-export default config;
+export default defineConfig([
+  ...nextVitals,
+  globalIgnores([".agents/**", ".grok/**", "docs/**", ".next/**"]),
+]);

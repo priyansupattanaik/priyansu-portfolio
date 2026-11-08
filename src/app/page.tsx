@@ -1,35 +1,25 @@
-import { StripeSeparator } from '@/components/layout/stripe-separator';
-import { CertificationsSection } from '@/features/certifications/certifications-section';
-import { ContactSection } from '@/features/contact/contact-section';
-import { EducationSection } from '@/features/education/education-section';
-import { ExperienceSection } from '@/features/experience/experience-section';
-import { ProfileHeader } from '@/features/profile/profile-header';
-import { ProfileLinks } from '@/features/profile/profile-links';
-import { ProjectsSection } from '@/features/projects/projects-section';
-import { SkillsSection } from '@/features/skills/skills-section';
-import { buildJsonLd, serializeJsonLd } from '@/lib/json-ld';
+import { Certifications } from "@/components/sections/Certifications";
+import { Connect } from "@/components/sections/Connect";
+import { Contact } from "@/components/sections/Contact";
+import { Education } from "@/components/sections/Education";
+import { Experience } from "@/components/sections/Experience";
+import { Hero } from "@/components/sections/Hero";
+import { Skills } from "@/components/sections/Skills";
+import { Ticker } from "@/components/sections/Ticker";
+import { Work } from "@/components/sections/Work";
 
 export default function HomePage() {
-  const jsonLd = serializeJsonLd(buildJsonLd());
-
   return (
-    <>
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: jsonLd }} />
-      <ProfileHeader />
-      <StripeSeparator />
-      <ProfileLinks />
-      <StripeSeparator />
-      <ExperienceSection />
-      <StripeSeparator />
-      <ProjectsSection />
-      <StripeSeparator />
-      <SkillsSection />
-      <StripeSeparator />
-      <EducationSection />
-      <StripeSeparator />
-      <CertificationsSection />
-      <StripeSeparator />
-      <ContactSection />
-    </>
+    <main id="main-content" tabIndex={-1}>
+      <Hero />
+      <Ticker />
+      <Work />
+      <Experience />
+      <Education />
+      <Certifications />
+      <Skills />
+      <Connect />
+      <Contact />
+    </main>
   );
 }
