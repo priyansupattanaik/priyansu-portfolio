@@ -18,8 +18,9 @@ export function BannerCard({ social }: { social: Social }) {
             className="banner-img"
             src={card.cover}
             alt={card.bannerAlt || `${card.name}, ${social.name} profile banner`}
-            fill
-            sizes="360px"
+            width={360}
+            height={112}
+
             unoptimized
           />
         ) : (

@@ -4,7 +4,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { profile } from "@/content/profile";
 import { navItems } from "@/lib/sections";
-import { Monogram } from "@/components/ui/Monogram";
+import { PixelLogo3D } from "@/components/ui/PixelLogo3D";
 
 export function Nav() {
   const [open, setOpen] = useState(false);
@@ -74,7 +74,7 @@ export function Nav() {
         <span className="lift-s" aria-hidden="true" />
         <div className="lift-f nav-face">
           <Link className="nav-brand" href="/#hero" aria-label="Priyansu Pattanaik, home">
-            <Monogram className="nav-mark" />
+            <PixelLogo3D className="nav-mark" />
           </Link>
           <nav className="nav-links" aria-label="Sections">
             {navItems.map((item) => (

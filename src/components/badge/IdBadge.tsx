@@ -4,7 +4,7 @@ import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 
 import { useEffect, useRef, useSyncExternalStore } from "react";
 import { profile } from "@/content/profile";
 import { tokenNumber, tokenSeconds } from "@/components/motion/config";
-import { Monogram } from "@/components/ui/Monogram";
+import Image from "next/image";
 import { Barcode } from "./Barcode";
 
 type Limits = { x: number; y: number; stiff: number; damp: number; elastic: number; div: number; rot: number; sway: number; swaySec: number };
@@ -106,7 +106,15 @@ export function IdBadge() {
           <div className="badge-face">
             <div id="badge-slot" className="slot" data-slot="" />
             <div className="badge-photo">
-              <Monogram className="photo-mark" />
+              <Image
+                src="/badge-photo.jpg"
+                alt="Priyansu Pattanaik"
+                width={112}
+                height={136}
+                className="badge-id-photo"
+                priority
+                unoptimized
+              />
             </div>
             <div className="badge-meta">
               <p className="badge-name">{profile.name}</p>

@@ -112,8 +112,8 @@ button, a, input { font: inherit; }
 .nav-root[data-hidden="true"]:focus-within { transform: none; }
 .nav-pill { pointer-events: auto; max-width: calc(100% - var(--space-32)); }
 .nav-face { display: flex; align-items: center; gap: var(--space-8); padding: var(--space-8) var(--space-16); background: var(--card); }
-.nav-brand { display: flex; color: var(--ink); }
-.nav-mark { width: var(--space-32); height: var(--space-32); display: block; }
+.nav-brand { display: inline-flex; align-items: center; justify-content: center; width: var(--nav-logo-w); height: var(--nav-logo-h); color: var(--ink); flex: none; }
+.nav-mark { width: 100%; height: 100%; display: block; flex: none; }
 .nav-links, .nav-email { display: none; }
 .nav-links { align-items: center; gap: var(--space-4); }
 .nav-link { position: relative; display: inline-flex; align-items: center; min-height: var(--hit); padding-inline: var(--space-8); color: var(--ink); font-size: var(--text-small); font-weight: 600; text-decoration: none; }
@@ -149,7 +149,8 @@ body.menu-open { overflow: hidden; }
 .badge-face { position: relative; z-index: 1; height: 100%; border: var(--border) solid var(--ink); border-radius: inherit; background: var(--card); overflow: hidden; }
 .badge-drag { touch-action: pan-y; width: 100%; height: 100%; }
 .slot { position: absolute; z-index: 2; top: var(--space-24); left: 50%; width: var(--slot-w); height: var(--slot-h); border: var(--border) solid var(--ink); border-radius: var(--radius-pill); background: var(--paper); transform: translateX(-50%); }
-.badge-photo { height: var(--photo-span); display: grid; place-items: center; background: var(--cobalt); color: var(--white); border-bottom: var(--border) solid var(--ink); }
+.badge-photo { position: relative; height: var(--photo-span); display: flex; align-items: center; justify-content: center; padding-top: var(--space-20); background: var(--cobalt); color: var(--white); border-bottom: var(--border) solid var(--ink); }
+.badge-id-photo { width: var(--badge-photo-w-sm); height: var(--badge-photo-h-sm); object-fit: cover; border-radius: var(--radius-16); border: var(--border) solid var(--ink); background: var(--card); pointer-events: none; user-select: none; }
 .photo-mark { width: var(--photo-mark); height: var(--photo-mark); }
 .badge-meta { display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-16); }
 .badge-name { font-family: var(--font-mono), monospace; font-size: var(--text-mono); letter-spacing: var(--track-mono); text-transform: uppercase; }
@@ -228,7 +229,7 @@ body.menu-open { overflow: hidden; }
 .profile-face { position: relative; z-index: 1; background: var(--profile); color: var(--profile-text); border: var(--border) solid var(--ink); border-radius: inherit; overflow: auto; max-height: calc(100svh - var(--space-32)); }
 .profile-inner { display: flex; flex-direction: column; gap: var(--space-12); padding-bottom: var(--space-12); }
 .banner { position: relative; height: var(--banner-h); overflow: hidden; }
-.banner-img { object-fit: cover; object-position: center; }
+.banner-img { width: 100%; height: 100%; object-fit: cover; object-position: center; }
 .banner-fallback { position: absolute; inset: 0; background: var(--cobalt); }
 .platform-badge { position: absolute; z-index: 1; top: var(--space-8); right: var(--space-8); width: var(--platform-badge); height: var(--platform-badge); display: grid; place-items: center; border-radius: var(--radius-8); background: var(--profile-badge); border: var(--border-hair) solid var(--profile-line); color: var(--white); }
 .platform-badge .brand { width: var(--space-16); height: var(--space-16); }
@@ -308,6 +309,7 @@ body.menu-open { overflow: hidden; }
   .hero-copy { grid-column: 1 / 8; }
   .hero-badge-col { grid-column: 8 / 13; }
   .badge-drop { width: var(--badge-w); height: var(--badge-h); }
+  .badge-id-photo { width: var(--badge-photo-w); height: var(--badge-photo-h); }
   .bento, .study { grid-template-columns: repeat(12, 1fr); }
   .bento-a, .study-media { grid-column: span 7; }
   .bento-b, .study-copy { grid-column: span 5; }

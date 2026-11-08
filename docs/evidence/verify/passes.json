@@ -1,0 +1,11 @@
+{
+  "keys": "X (Twitter)",
+  "afterTab": "A",
+  "closed": "false",
+  "motion": {
+    "ticker": "none",
+    "draggable": false
+  },
+  "fps": 56,
+  "samples": 83
+}

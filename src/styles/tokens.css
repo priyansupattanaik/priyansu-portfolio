@@ -88,8 +88,14 @@
   --slot-w: 64px;
   --slot-h: 12px;
   --photo-mark: 80px;
+  --badge-photo-w: 112px;
+  --badge-photo-h: 136px;
+  --badge-photo-w-sm: 96px;
+  --badge-photo-h-sm: 116px;
   --barcode-h: 24px;
   --nav-top: 16px;
+  --nav-logo-w: 46px;
+  --nav-logo-h: 32px;
   --hero-min: 640px;
   --hit: 44px;
   --cover-bar: 16px;
