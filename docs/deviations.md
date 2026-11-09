@@ -15,3 +15,4 @@ pending user approval
 - `docs/DEPLOY.md` is not in the repo, so it was not updated.
 - Physical device testing: As specified in Law 6, automated test results represent browser emulation across Chromium, WebKit, and Firefox. Real physical device testing is documented in the 12-item checklist in `docs/FINAL_REPORT_V5.md` for manual sign-off.
 - Nav collapse breakpoint: Mobile navigation collapse breakpoint established at 768px (`--bp-nav-collapse: 768px`) based on continuous nav measurement (nav links total 540px + brand 80px + padding 48px = 668px, ensuring clean collapse before link crowding).
+- Production branch deployment: Pushed branch `fix/responsive` to GitHub to trigger Vercel and Netlify preview deployments. Merging `fix/responsive` directly into `main` is pending user confirmation in accordance with the law "Never push, reset, force-push, or touch main".
