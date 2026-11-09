@@ -1,7 +1,4 @@
-"use client";
-
 import { profile } from "@/content/profile";
-import { VelocityMarquee } from "@/components/motion/VelocityMarquee";
 
 const phrases = [profile.name, profile.title, profile.availability];
 
@@ -11,15 +8,17 @@ export function Ticker() {
   return (
     <div className="ticker-band">
       <p className="sr-only">Priyansu Pattanaik, AI Engineer, open to AI/ML engineer roles.</p>
-      <VelocityMarquee>
-        {track.map((item, index) =>
-          item ? (
-            <span key={`${item}-${index}`} className="ticker-item">{item}</span>
-          ) : (
-            <span key={`sq-${index}`} className="ticker-sq" />
-          ),
-        )}
-      </VelocityMarquee>
+      <div className="ticker">
+        <div className="ticker-track">
+          {track.map((item, index) =>
+            item ? (
+              <span key={`${item}-${index}`} className="ticker-item">{item}</span>
+            ) : (
+              <span key={`sq-${index}`} className="ticker-sq" aria-hidden="true" />
+            ),
+          )}
+        </div>
+      </div>
     </div>
   );
 }

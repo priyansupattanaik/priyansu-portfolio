@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Bricolage_Grotesque, Hanken_Grotesk, JetBrains_Mono } from "next/font/google";
-import { DotDrift } from "@/components/motion/DotDrift";
-import { PressableSpring } from "@/components/motion/PressableSpring";
+import { MotionRoot } from "@/components/motion/MotionRoot";
+import { RouteScroll } from "@/components/route/RouteScroll";
 import { Footer } from "@/components/sections/Footer";
 import { Nav } from "@/components/sections/Nav";
 import { profile } from "@/content/profile";
@@ -47,11 +47,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en" className={`${display.variable} ${body.variable} ${mono.variable}`}>
       <body>
         <noscript>
-          <style>{".reveal{opacity:1!important;transform:none!important;animation:none!important}"}</style>
+          <style>{"[data-motion]{opacity:1!important;transform:none!important;animation:none!important}"}</style>
         </noscript>
-        <a className="skip" href="#main-content">Skip to content</a>
-        <DotDrift />
-        <PressableSpring />
+        <a className="skip" href="#main">Skip to content</a>
+        <MotionRoot />
+        <RouteScroll />
         <Nav />
         {children}
         <Footer />

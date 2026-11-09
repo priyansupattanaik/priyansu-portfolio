@@ -2,41 +2,42 @@
 
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
-import { LayoutGroup, motion, scroll, useScroll, useSpring, useTransform } from "motion/react";
 import { profile } from "@/content/profile";
 import { navItems } from "@/lib/sections";
-import { MagicIndicator } from "@/components/motion/MagicIndicator";
-import { springs } from "@/components/motion/config";
-import { useReduce } from "@/components/motion/gate";
-import { PixelLogo3D } from "@/components/ui/PixelLogo3D";
+import { PixelLogo } from "@/components/ui/PixelLogo";
 
 export function Nav() {
   const [open, setOpen] = useState(false);
-  const [active, setActive] = useState("");
   const menuButton = useRef<HTMLButtonElement>(null);
-  const reduce = useReduce();
-  const { scrollY } = useScroll();
-  const scale = useSpring(useTransform(scrollY, [0, 8], [1, 0.94]), springs.ui);
-
-  useEffect(() => {
-    const nodes = navItems
-      .map((item) => document.getElementById(item.id))
-      .filter((node): node is HTMLElement => Boolean(node));
-    return scroll(() => {
-      const line = window.innerHeight * 0.35;
-      let current = "";
-      for (const node of nodes) {
-        const heading = node.querySelector("h1, h2");
-        const top = (heading ?? node).getBoundingClientRect().top;
-        if (top <= line) current = node.id;
-      }
-      setActive(current);
-    });
-  }, []);
+  const links = useRef<HTMLElement>(null);
 
   useEffect(() => {
     document.body.classList.toggle("menu-open", open);
   }, [open]);
+
+  useEffect(() => {
+    const nav = links.current;
+    if (!nav) return;
+    const place = () => {
+      const link = nav.querySelector<HTMLElement>('[data-active="true"]');
+      if (!link) {
+        nav.style.setProperty("--nav-w", "0");
+        return;
+      }
+      const nb = nav.getBoundingClientRect();
+      const lb = link.getBoundingClientRect();
+      nav.style.setProperty("--nav-x", `${lb.left - nb.left}px`);
+      nav.style.setProperty("--nav-w", `${lb.width}`);
+    };
+    place();
+    const observer = new MutationObserver(place);
+    nav.querySelectorAll("a").forEach((link) => observer.observe(link, { attributes: true, attributeFilter: ["data-active"] }));
+    window.addEventListener("resize", place);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", place);
+    };
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -65,23 +66,21 @@ export function Nav() {
   }, [open]);
 
   return (
-    <motion.header className="nav-root" style={reduce ? undefined : { scale, transformOrigin: "top center" }}>
+    <header className="nav-root">
       <div className="lift nav-pill" data-sh="4" data-r="pill">
         <span className="lift-s" data-shadow="" aria-hidden="true" />
         <div className="lift-f nav-face">
           <Link className="nav-brand" href="/#hero" aria-label="Priyansu Pattanaik, home">
-            <PixelLogo3D className="nav-mark" />
+            <PixelLogo className="nav-mark" />
           </Link>
-          <LayoutGroup>
-          <nav className="nav-links" aria-label="Sections">
+          <nav ref={links} className="nav-links" aria-label="Sections">
+            <span className="nav-indicator" aria-hidden="true" />
             {navItems.map((item) => (
-              <a key={item.id} className="nav-link" href={item.href} data-active={active === item.id ? "true" : "false"} aria-current={active === item.id ? "true" : undefined}>
+              <a key={item.id} className="nav-link" href={item.href} data-nav={item.id}>
                 {item.label}
-                {active === item.id ? <MagicIndicator /> : null}
               </a>
             ))}
           </nav>
-          </LayoutGroup>
           <a className="lift nav-email" data-sh="4" data-r="pill" href={`mailto:${profile.email}`}>
             <span className="lift-s" data-shadow="" aria-hidden="true" />
             <span className="lift-f btn-label tone-cobalt">Email me</span>
@@ -92,15 +91,13 @@ export function Nav() {
           </button>
         </div>
       </div>
-      {open ? (
-        <div id="mobile-nav" className="nav-panel" data-open="true" role="dialog" aria-modal="true" aria-label="Mobile navigation">
-          <button className="nav-close" type="button" onClick={() => setOpen(false)}>Close</button>
-          {navItems.map((item) => (
-            <a key={item.id} className="nav-row" href={item.href} onClick={() => setOpen(false)}>{item.label}</a>
-          ))}
-          <a className="nav-row" href={`mailto:${profile.email}`} onClick={() => setOpen(false)}>Email me</a>
-        </div>
-      ) : null}
-    </motion.header>
+      <div id="mobile-nav" className="nav-panel" data-open={open ? "true" : "false"} role="dialog" aria-modal="true" aria-label="Mobile navigation" inert={open ? undefined : true}>
+        <button className="nav-close" type="button" onClick={() => setOpen(false)}>Close</button>
+        {navItems.map((item) => (
+          <a key={item.id} className="nav-row" href={item.href} onClick={() => setOpen(false)}>{item.label}</a>
+        ))}
+        <a className="nav-row" href={`mailto:${profile.email}`} onClick={() => setOpen(false)}>Email me</a>
+      </div>
+    </header>
   );
 }

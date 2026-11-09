@@ -37,16 +37,19 @@ export function useHoverCard() {
     const vh = window.innerHeight;
     const width = Math.min(maxW, vw - side);
     const rect = row.getBoundingClientRect();
-    const maxH = Math.max(margin, vh - margin * 2);
+    const parent = row.parentElement?.getBoundingClientRect() ?? rect;
+    const nav = tokenNumber("--scroll-pad");
+    const minTop = Math.max(margin, nav);
+    const maxH = Math.max(margin, vh - minTop - margin);
     card.style.maxHeight = `${maxH}px`;
     const height = Math.min(card.offsetHeight, maxH);
     let top = rect.top - height - gap;
-    if (top < margin) top = rect.bottom + gap;
-    if (top + height > vh - margin - travel) top = Math.max(margin, Math.floor(vh - height - margin - travel - 1));
+    if (top < minTop) top = rect.bottom + gap;
+    if (top + height > vh - margin - travel) top = Math.max(minTop, Math.floor(vh - height - margin - travel - 1));
     const alignRight = vw >= (split || 768) && rect.left > vw / 2;
     let left = alignRight ? rect.right - width : rect.left;
-    left = Math.min(Math.max(margin, left), Math.floor(vw - width - margin - 1));
-    setBox({ top, left, width });
+    left = Math.min(Math.max(margin, left), Math.max(margin, vw - width - margin));
+    setBox({ top: top - parent.top, left: left - parent.left, width });
   }
 
   function clearTimers() {
@@ -61,7 +64,7 @@ export function useHoverCard() {
     openTimer.current = window.setTimeout(() => {
       place(id);
       setOpen(id);
-    }, tokenMs("--dur-120"));
+    }, tokenMs("--d-fast"));
   }
 
   function scheduleClose() {
@@ -69,7 +72,7 @@ export function useHoverCard() {
     closeTimer.current = window.setTimeout(() => {
       setOpen(null);
       setBox(null);
-    }, tokenMs("--dur-100"));
+    }, tokenMs("--d-fast"));
   }
 
   useEffect(() => {
@@ -95,11 +98,9 @@ export function useHoverCard() {
     };
     window.addEventListener("keydown", onKey);
     window.addEventListener("resize", onMove);
-    window.addEventListener("scroll", onMove, true);
     return () => {
       window.removeEventListener("keydown", onKey);
       window.removeEventListener("resize", onMove);
-      window.removeEventListener("scroll", onMove, true);
     };
   }, [open]);
 

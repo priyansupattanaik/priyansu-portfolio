@@ -1,10 +1,10 @@
 import { projects } from "@/content/projects";
-import { Scrub } from "@/components/motion/Scrub";
+import { Reveal } from "@/components/motion/Reveal";
 import { SectionHeading } from "@/components/motion/SectionHeading";
 import { SectionTab } from "@/components/ui/SectionTab";
 import { ProjectCard } from "./ProjectCard";
 
-const tracks = ["media", "plain", "plain"] as const;
+const columns = ["bento-a", "bento-b", "bento-c"];
 
 export function Work() {
   return (
@@ -13,15 +13,11 @@ export function Work() {
         <SectionTab tone="ice">02 / WORK</SectionTab>
         <SectionHeading>Work</SectionHeading>
         <div className="bento">
-          <Scrub className="bento-a" track={tracks[0]}>
-            <ProjectCard project={projects[0]} />
-          </Scrub>
-          <Scrub className="bento-b" track={tracks[1]}>
-            <ProjectCard project={projects[1]} />
-          </Scrub>
-          <Scrub className="bento-c" track={tracks[2]}>
-            <ProjectCard project={projects[2]} wide />
-          </Scrub>
+          {projects.map((project, index) => (
+            <Reveal key={project.slug} className={columns[index]} anim="pop" i={index} extrude bar>
+              <ProjectCard project={project} wide={index === 2} />
+            </Reveal>
+          ))}
         </div>
       </div>
     </section>

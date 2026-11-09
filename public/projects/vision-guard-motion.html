@@ -170,13 +170,11 @@ function draw(t){
 var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 if(reduce){draw(17.8)}
 else{
-  var acc=0,last=performance.now(),playing=true;
-  (function loop(now){if(playing){acc+=now-last;draw((acc/1000)%LOOP)}last=now;requestAnimationFrame(loop)})(last);
-  var scrubbing=false;
+  var acc=0,last=performance.now(),playing=false,raf=0;
+  function loop(now){if(!playing){raf=0;return;}acc+=now-last;last=now;draw((acc/1000)%LOOP);raf=requestAnimationFrame(loop);}
   window.addEventListener("message",function(e){
-    if(e.data&&e.data.type==="cover-scrub"){scrubbing=true;playing=false;draw(Math.max(0,Math.min(LOOP-0.05,e.data.s*(LOOP-0.05))));return}
-    if(e.data==="vg-pause")playing=false;
-    if(e.data==="vg-play"&&!scrubbing)playing=true;
+    if(e.data==="vg-pause"){playing=false;if(raf)cancelAnimationFrame(raf);raf=0;}
+    if(e.data==="vg-play"&&!playing){playing=true;last=performance.now();raf=requestAnimationFrame(loop);}
   });
 }
 </script>

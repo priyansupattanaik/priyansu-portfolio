@@ -67,9 +67,6 @@ for (const file of files) {
   const text = fs.readFileSync(file, "utf8");
   if (/backdrop-filter/.test(text)) fail(`${rel} uses backdrop-filter`);
   if (/addEventListener\(\s*["'](?:wheel|touchmove)["'][\s\S]{0,80}passive:\s*false/.test(text)) fail(`${rel} adds a non-passive wheel or touchmove listener`);
-  if (rel.endsWith(`${path.sep}Reveal.tsx`) || rel.endsWith(`${path.sep}Scrub.tsx`)) {
-    if (!text.includes("useFailSafe") && !text.includes("data-failsafe")) fail(`${rel} is missing the fail-safe`);
-  }
 }
 
 const motionFiles = files.filter((file) => !file.endsWith(`${path.sep}tokens.css`) && !file.endsWith(`${path.sep}config.ts`) && !file.endsWith(`${path.sep}IdBadge.tsx`));
@@ -83,9 +80,23 @@ for (const file of motionFiles) {
 const css = fs.readFileSync(path.join(root, "src", "styles", "globals.css"), "utf8");
 if (!css.includes("@media (prefers-reduced-motion: reduce)") || !css.includes("animation: none !important")) fail("reduced motion does not force animations off");
 if (!css.includes("@media (scripting: none)")) fail("scripting none does not force visibility");
-for (const name of ["Reveal.tsx", "Scrub.tsx"]) {
-  const text = fs.readFileSync(path.join(root, "src", "components", "motion", name), "utf8");
-  if (!text.includes("useFailSafe")) fail(`${name} has no fail-safe`);
+const motionRoot = fs.readFileSync(path.join(root, "src", "components", "motion", "MotionRoot.tsx"), "utf8");
+if (!motionRoot.includes('dataset.motion = "forced"') || !motionRoot.includes("2000") || !motionRoot.includes("3000")) fail("MotionRoot is missing the fail-safe");
+if ((motionRoot.match(/addEventListener\(\s*["']scroll["']/g) || []).length !== 1) fail("MotionRoot must own the only scroll listener");
+const listeners = files.map((file) => fs.readFileSync(file, "utf8")).join("\n");
+if ((listeners.match(/addEventListener\(\s*["']scroll["']/g) || []).length !== 1) fail("more than one scroll listener");
+for (const file of files) {
+  const rel = path.relative(root, file);
+  const text = fs.readFileSync(file, "utf8");
+  for (const match of text.match(/z-index:\s*[^;}]+/g) || []) {
+    if (match.includes("var(--z-") || match.includes("-1")) continue;
+    fail(`${rel} z-index outside the token scale: ${match.trim()}`);
+  }
+  if (/position:\s*fixed/.test(text) && !rel.endsWith("globals.css")) fail(`${rel} sets position fixed`);
+}
+if (!css.includes("--z-skip") || !css.includes(".nav-root { position: fixed") && !css.includes(".nav-root{position:fixed")) {
+  if (!/\.nav-root\s*\{[^}]*position:\s*fixed/.test(css)) fail("nav is not fixed");
+  if (!/\.skip\s*\{[^}]*position:\s*fixed/.test(css)) fail("skip link is not fixed");
 }
 
 const browser = await chromium.launch({ headless: true });

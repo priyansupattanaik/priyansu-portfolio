@@ -1,5 +1,5 @@
 import { education } from "@/content/education";
-import { Scrub } from "@/components/motion/Scrub";
+import { Reveal } from "@/components/motion/Reveal";
 import { SectionHeading } from "@/components/motion/SectionHeading";
 import { SectionTab } from "@/components/ui/SectionTab";
 
@@ -12,7 +12,7 @@ export function Education() {
         <ol className="edu-rail">
           {education.map((item, index) => (
             <li key={item.school} className="edu-stop">
-              <Scrub fromY={index === 0 ? 24 : 48}>
+              <Reveal anim="pop" i={index === 0 ? 0 : 2} extrude>
                 <article className="lift" data-sh="6" data-r="16">
                   <span className="lift-s" data-shadow="" aria-hidden="true" />
                   <div className="lift-f edu-card">
@@ -21,7 +21,7 @@ export function Education() {
                     <p>{item.program}</p>
                   </div>
                 </article>
-              </Scrub>
+              </Reveal>
             </li>
           ))}
         </ol>

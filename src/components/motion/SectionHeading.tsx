@@ -1,32 +1,23 @@
-"use client";
-
-import { useEffect, useRef, useState } from "react";
-import { failSafe } from "./config";
-import { motionReady } from "./gate";
+import type { CSSProperties } from "react";
 
 export function SectionHeading({ children }: { children: string }) {
-  const ref = useRef<HTMLHeadingElement>(null);
-  const [phase, setPhase] = useState<"rest" | "go" | "final">("rest");
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || !motionReady()) return;
-    if (el.getBoundingClientRect().top < window.innerHeight) return;
-    const io = new IntersectionObserver(([entry]) => {
-      if (entry?.isIntersecting) setPhase("go");
-    });
-    io.observe(el);
-    const finish = () => setPhase("final");
-    const timer = window.setTimeout(finish, failSafe.load);
-    return () => {
-      io.disconnect();
-      window.clearTimeout(timer);
-    };
-  }, []);
-
+  const words = children.split(" ");
   return (
-    <div className="title-mask">
-      <h2 ref={ref} className="section-title" data-rise={phase}>{children}</h2>
-    </div>
+    <h2 className="section-title" aria-label={children} data-nav-heading="">
+      {words.map((word, index) => (
+        <span className="word-mask" key={`${word}-${index}`}>
+          <span
+            className="word"
+            data-reveal=""
+            data-anim="word"
+            aria-hidden="true"
+            style={{ "--i": Math.min(index, 8) } as CSSProperties}
+          >
+            {word}
+            {index < words.length - 1 ? " " : ""}
+          </span>
+        </span>
+      ))}
+    </h2>
   );
 }

@@ -6,7 +6,7 @@ export function Footer() {
   const links = socials.filter((item) => item.id === "github" || item.id === "linkedin" || item.id === "email");
   return (
     <footer className="footer band">
-      <Reveal className="wrap footer-row">
+      <Reveal className="wrap footer-row" anim="fade">
         <p>Copyright {profile.name}</p>
         <nav aria-label="Footer">
           {links.map((item) =>

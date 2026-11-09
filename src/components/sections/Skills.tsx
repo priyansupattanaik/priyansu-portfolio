@@ -1,6 +1,7 @@
+import type { CSSProperties } from "react";
 import { skillGroups } from "@/content/skills";
 import { skillLogos } from "@/lib/skillLogos";
-import { Scrub } from "@/components/motion/Scrub";
+import { Reveal } from "@/components/motion/Reveal";
 import { SectionHeading } from "@/components/motion/SectionHeading";
 import { SectionTab } from "@/components/ui/SectionTab";
 import { SkillChip } from "@/components/ui/SkillChip";
@@ -13,11 +14,12 @@ export function Skills() {
         <SectionTab tone="lilac">06 / SKILLS</SectionTab>
         <SectionHeading>Skills</SectionHeading>
         <div className="split skill-grid">
-          {skillGroups.map((group) => {
+          {skillGroups.map((group, index) => {
             const logos = group.items.filter((name) => skillLogos[name]);
             const chips = group.items.filter((name) => !skillLogos[name]);
+            const names = [...logos, ...chips];
             return (
-              <Scrub key={group.id} track="skills">
+              <Reveal key={group.id} anim="pop" i={index} extrude bar tiles>
                 <article className="lift card" data-sh="6" data-r="16" data-skill-group={group.title}>
                   <span className="lift-s" data-shadow="" aria-hidden="true" />
                   <div className="lift-f card-face">
@@ -26,16 +28,15 @@ export function Skills() {
                       <h3 className="card-name">{group.title}</h3>
                     </header>
                     <div className="card-pad skill-body">
-                      {logos.map((name) => (
-                        <SkillTile key={name} name={name} tone={group.tone} />
-                      ))}
-                      {chips.map((name) => (
-                        <SkillChip key={name} name={name} tone={group.tone} />
+                      {names.map((name, tile) => (
+                        <div key={name} data-tile="" style={{ "--tile": Math.min(tile, 12) } as CSSProperties}>
+                          {skillLogos[name] ? <SkillTile name={name} tone={group.tone} /> : <SkillChip name={name} tone={group.tone} />}
+                        </div>
                       ))}
                     </div>
                   </div>
                 </article>
-              </Scrub>
+              </Reveal>
             );
           })}
         </div>

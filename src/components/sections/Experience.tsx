@@ -1,5 +1,5 @@
 import { experience } from "@/content/experience";
-import { Scrub } from "@/components/motion/Scrub";
+import { Reveal } from "@/components/motion/Reveal";
 import { SectionHeading } from "@/components/motion/SectionHeading";
 import { Card } from "@/components/ui/Card";
 import { SectionTab } from "@/components/ui/SectionTab";
@@ -10,7 +10,7 @@ export function Experience() {
       <div className="wrap">
         <SectionTab tone="cobalt">03 / EXPERIENCE</SectionTab>
         <SectionHeading>Experience</SectionHeading>
-        <Scrub>
+        <Reveal anim="pop" extrude bar>
           <Card
             header={
               <header className="card-bar" data-tone="cobalt">
@@ -21,10 +21,24 @@ export function Experience() {
             <div className="card-pad role-block">
               <h3 className="display-sm">{experience.org}</h3>
               <p>{experience.role}</p>
+              <ul className="notes">
+                {experience.items.map((item, index) => (
+                  <li key={item}>
+                    <Reveal anim="pop" i={index} extrude>
+                      <article className="lift note" data-sh="4" data-r="8">
+                        <span className="lift-s" data-shadow="" aria-hidden="true" />
+                        <div className="lift-f tile-face">
+                          <p className="note-text">{item}</p>
+                        </div>
+                      </article>
+                    </Reveal>
+                  </li>
+                ))}
+              </ul>
               <p className="done">Completed</p>
             </div>
           </Card>
-        </Scrub>
+        </Reveal>
       </div>
     </section>
   );

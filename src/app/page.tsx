@@ -10,7 +10,7 @@ import { Work } from "@/components/sections/Work";
 
 export default function HomePage() {
   return (
-    <main id="main-content" tabIndex={-1}>
+    <main id="main" tabIndex={-1}>
       <Hero />
       <Ticker />
       <Work />

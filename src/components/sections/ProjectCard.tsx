@@ -2,7 +2,6 @@ import type { Project } from "@/content/projects";
 import { CoverCopilot } from "@/components/covers/CoverCopilot";
 import { CoverPromptLab } from "@/components/covers/CoverPromptLab";
 import { CoverVision } from "@/components/covers/CoverVision";
-import { CoverScrub } from "@/components/motion/CoverScrub";
 import { Link } from "@/components/ui/Link";
 
 const covers = {
@@ -29,14 +28,14 @@ export function ProjectCard({ project, wide = false }: { project: Project; wide?
         </header>
         <div className={wide ? "project-body wide-body" : "project-body"}>
           <div className="project-copy">
-            {wide ? null : <CoverScrub><Cover /></CoverScrub>}
+            {wide ? null : <Cover />}
             <p className="caption">{project.caption}</p>
             <div className="link-row">
               {project.repo ? <Link href={project.repo}>Repo</Link> : null}
               {project.live ? <Link href={project.live}>Live</Link> : null}
             </div>
           </div>
-          {wide ? <CoverScrub><Cover /></CoverScrub> : null}
+          {wide ? <Cover /> : null}
         </div>
       </div>
     </article>

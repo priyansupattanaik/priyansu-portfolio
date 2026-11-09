@@ -1,21 +1,21 @@
 import { profile } from "@/content/profile";
 import { CopyButton } from "@/components/ui/CopyButton";
-import { Scrub } from "@/components/motion/Scrub";
+import { Reveal } from "@/components/motion/Reveal";
 
 export function Contact() {
   return (
     <section id="contact" className="section band-2">
       <div className="wrap">
-        <Scrub track="contact" fromScale={0.92}>
+        <Reveal anim="pop" extrude>
           <div className="lift contact-card" data-sh="8" data-r="24">
             <span className="lift-s" data-shadow="" aria-hidden="true" />
             <div className="lift-f contact-face">
-              <h2 className="hello">Say hello.</h2>
+              <h2 className="hello" data-reveal="" data-anim="rise" data-nav-heading="">Say hello.</h2>
               <a className="mail-link" href={`mailto:${profile.email}`}>{profile.email}</a>
               <CopyButton />
             </div>
           </div>
-        </Scrub>
+        </Reveal>
       </div>
     </section>
   );

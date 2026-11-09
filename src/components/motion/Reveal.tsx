@@ -1,51 +1,41 @@
-"use client";
+import type { CSSProperties, ReactNode } from "react";
 
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
-import { useFailSafe } from "./failsafe";
-import { motionReady } from "./gate";
-
-type Phase = "final" | "from" | "go";
+type Anim = "rise" | "pop" | "slide" | "fade" | "word";
 
 export function Reveal({
   children,
-  index = 0,
+  anim = "rise",
+  i = 0,
   className = "",
-  axis = "y",
+  extrude = false,
+  bar = false,
+  tiles = false,
+  notch = false,
+  speed,
 }: {
   children: ReactNode;
-  index?: number;
+  anim?: Anim;
+  i?: number;
   className?: string;
-  axis?: "x" | "y";
+  extrude?: boolean;
+  bar?: boolean;
+  tiles?: boolean;
+  notch?: boolean;
+  speed?: "ui";
 }) {
-  const ref = useRef<HTMLDivElement>(null);
-  const [phase, setPhase] = useState<Phase>("final");
-  const finish = useCallback(() => setPhase("final"), []);
-
-  useLayoutEffect(() => {
-    if (!motionReady()) return;
-    const el = ref.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    if (rect.top < window.innerHeight) return;
-    setPhase("from");
-  }, []);
-
-  useFailSafe(ref, finish);
-
-  useEffect(() => {
-    const el = ref.current;
-    if (!el || phase !== "from") return;
-    const io = new IntersectionObserver(([entry]) => {
-      if (entry?.isIntersecting) setPhase("go");
-    }, { rootMargin: "0px 0px -65% 0px", threshold: 0.01 });
-    io.observe(el);
-    return () => io.disconnect();
-  }, [phase]);
-
-  const style = { "--i": index } as CSSProperties;
-
+  const style = { "--i": Math.min(i, 8) } as CSSProperties;
   return (
-    <div ref={ref} className={`reveal ${className}`.trim()} data-reveal={phase} data-axis={axis} data-failsafe="" style={style}>
+    <div
+      className={className}
+      data-reveal=""
+      data-anim={anim}
+      data-speed={speed}
+      data-extrude={extrude ? "" : undefined}
+      data-bar={bar ? "" : undefined}
+      data-tiles={tiles ? "" : undefined}
+      data-notch={notch ? "" : undefined}
+      style={style}
+    >
       {children}
     </div>
   );

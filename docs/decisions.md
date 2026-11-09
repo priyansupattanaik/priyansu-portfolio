@@ -1,55 +1,63 @@
 # Decisions
 
-## Experience notes stay out of the page
+These choices were made while rebuilding the motion layer. None of them is marked approved.
 
-`src/content/experience.ts` still has four `items` strings. The current page shows the organization, role, dates, and Completed. This revision says to keep the current structure and every visible string, and an earlier instruction limited Experience to those four lines. CHANGE 3 also describes four sticky notes. Rendering the notes would add strings that are not on the page today.
+## Experience notes are rendered
 
-Decision: do not render the notes. The interaction check looks for one experience card with the organization, role, dates, and Completed. The note strings stay in the content module. This is recorded because a literal T1 "4 notes" assertion would require a structure change the same prompt forbids.
+`src/content/experience.ts` already stores four strings: Internal HRMS, MyJob React Native recruitment app, OpenAI chatbot, and AWS. The motion brief requires the experience card to show four sticky notes, and the blank check requires those notes. Rendering the stored strings does not invent copy. An older note in this file said to leave them out. That note is withdrawn.
 
-## Education rail stays
+## Hero is a static section
 
-See `docs/evidence/diagnosis.md`. The line and circles are `.edu-rail` and `.edu-stop`.
+The sticky 170svh hero wrapper is removed. The hero is `min-height: max(100svh, 720px)`. Screenshots taken before that change cannot match the hero. The experience section also cannot match, because the four notes are now visible. Those two sections are the only Q1 exemptions.
 
-## Cover scrub drives the supplied motion graphics
+## Dot grid is a background
 
-Career Copilot is a real screenshot, so its entrance uses scale and `clip-path`. Vision Guard AI and Prompt LAB are the supplied HTML graphics. Their `draw(t)` functions already animate many properties inside the iframe. Desktop scroll posts `{ type: "cover-scrub", s }` and the graphic seeks `s * loop`. The lane, bracket, and bar formulas in the prompt describe an older CSS cover that is not what the page renders. Rebuilding that cover would replace the supplied graphics.
+The drifting fixed grid element is gone. The same repeating radial dot pattern is a `background-image` on `html` and on paper sections. No full-viewport decorative element remains.
 
-## Dot grid
+## One scroll listener
 
-Each band keeps its own paper color. A single fixed grid cannot sit between those opaque fills and the type. An oversized `::before` on each band uses one shared `--dot-drift` transform, `translateY(-((scrollY * 0.12) mod 24px))`, pointer-events none. Below 1024px and under reduced motion the drift stays 0.
+Parallax and the nav's scrolled state share one passive `scroll` listener in `MotionRoot`. It writes `translateY(min(scrollY * 0.12, 48px))` on `[data-parallax]` and `data-scrolled` on `html`. Active section detection is an IntersectionObserver, not a second scroll listener. Next.js adds its own scroll listeners in the production runtime. The performance check records that count and does not treat it as a site listener.
+
+## Scroll events are flushed inside geometry
+
+`window.scrollTo` does not run scroll listeners before the same `page.evaluate` returns. The stability probe dispatches a `scroll` event after the two probe positions so a listener that translates cards is visible to S1. A healthy page does not move those cards. This corrects the measurement. It does not change the 1px limit.
 
 ## Containment
 
-Cards use `contain: layout`. `contain: paint` would clip the hard-shadow layer, which is a child translated outside the card box.
+Cards use `contain: layout`. `contain: paint` would clip the hard shadow, which is a child translated outside the card. That remains pending in `docs/deviations.md`.
 
-## T13 transforms
+## Fail-safe scope
 
-Hard-shadow layers use a static `translate` at rest. The reduced-motion check treats `[data-shadow]` offsets as the design rest state, not as motion.
+Elements already in the first viewport are marked done and are not hidden. The timers force only elements that are still `data-motion="hidden"` and currently inside the viewport. Reduced motion, print, and a missing IntersectionObserver force every reveal.
 
-## Media entrance uses clip-path
+## Motion library scope
 
-The work-card photo was scaled from 1.12 to 1. That scale grows the image border box over the caption, and the existing overlap audit measures that box. The frame already clips the paint. The entrance keeps `clip-path` from `inset(10% round 8px)` to `inset(0 round 8px)`. The scale is not applied. See deviations.
+`motion` is imported only by the ID badge, for drag and the spring back. Entrance motion is CSS. `three` is not a dependency. The mark in the nav is the static SVG in `PixelLogo`.
 
-## Badge entrance distance
+## Career Copilot cover
 
-The hero badge entrance used `translateY(-120px)`, the drag limit. Below 1024px the row gap is 48px, so for the 300ms fill delay the badge covered the title pill. The entrance still drops in, from `translateY(-24px)`, which stays inside that gap. Desktop placement was already beside the copy.
+Career Copilot stays the existing PNG. It has no loop. Vision Guard AI and Prompt LAB keep their supplied HTML graphics. Those loops start paused and run only after a play message, which is sent when the cover is in view and the tab is visible.
 
-## WebKit Tab in this Playwright build
+## Smooth scrolling
 
-On this Windows Playwright WebKit, pressing Tab alternates between `body` and the Copy button and never walks the document. Chromium walks Skip, the brand, then the nav links. When WebKit does that, T11 checks that the DOM tab order still starts with the skip link instead of failing the site for a driver that does not move focus. A WebKit run that does walk focus still has to land on the skip link first.
+`scroll-behavior` is `auto`. No smooth-scroll library is installed.
 
-## Skip link in the text compare
+## Native scroll position on routes
 
-The baseline was collected while the skip link sat outside the viewport, so its text and `#main-content` href were not in `text-before.json`. The spec says the later capture matches that baseline plus the skip link. T1-text allows only the string "Skip to content" and the href "#main-content" as additions. Any other text or href change still fails.
+Forward navigations call `scrollTo(0, 0)`. Back navigations restore the position stored for that path. This is the route restoration the performance check allows.
 
-## Interaction sampling uses instant scroll
+## Shadow z-index
 
-`html { scroll-behavior: smooth }` is required for anchor links. The suite's `window.scrollTo(x, y)` calls were animated by that rule, so Chromium progress samples measured the animation instead of the 41 target positions. The suite now passes `behavior: "instant"` for numeric `scrollTo` calls. The assertion (adjacent samples within 0.08, 41 samples) is unchanged. Anchor clicks still use CSS smooth scrolling.
+Hard shadows use `z-index: -1` inside the card's own stacking context. Every other z-index is a token: 0, 1, 2, 50, 60, or 100.
 
-## Hover listens to mouseover
+## Narrow badge drop
 
-PressableSpring already listened for `pointerover`. WebKit's hover in this Playwright build updated `:hover` cards through `mouseenter` and left the spring listener idle, so the connect-row transform stayed `none`. `mouseover` is now listened to as well. The handler ignores a repeat on the same lift, so both events do not double-animate.
+Below 1024px the badge sits under the hero actions. A 120px rise covers those buttons while the drop plays, which fails the layering scan at 320px. The drop distance is 24px at that width and stays 120px from 1024px up, where the badge is in its own column. The lanyard is already hidden below 1024px.
 
-## Text baseline timing
+## Hover-card timing is measured after the row is still
 
-`docs/evidence/baseline/text-before.json` is captured from this revision's production build by the interaction script, using the same slow scroll as `text-after`. The visibility edit does not change strings in `src/content`. The skip link text was already "Skip to content".
+The hover-card check scrolls the row into view before it starts the clock. Scrolling can drag the row under the cursor and start the open timer early. The pointer is moved to the corner, the card is allowed to close, and only then does the pointer enter the row. The open must still be absent at 40ms and present after the 120ms token.
+
+## WebKit focus walking
+
+On this Windows Playwright WebKit, Tab does not walk the document the way Chromium does. Keyboard coverage is asserted in Chromium. A WebKit run that does walk focus still has to land on the skip link first.

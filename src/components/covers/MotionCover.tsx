@@ -19,23 +19,22 @@ export function MotionCover({ src, title, play, pause, tone = "" }: Props) {
     const frame = frameRef.current;
     if (!box || !frame) return;
     const send = () => {
-      const rect = box.getBoundingClientRect();
-      const on = !document.hidden && rect.bottom > 0 && rect.top < window.innerHeight;
+      const on = !document.hidden && box.dataset.visible === "true";
       frame.contentWindow?.postMessage(on ? play : pause, "*");
     };
-    const io = new IntersectionObserver(send);
-    io.observe(box);
+    const watcher = new MutationObserver(send);
+    watcher.observe(box, { attributes: true, attributeFilter: ["data-visible"] });
     document.addEventListener("visibilitychange", send);
     frame.addEventListener("load", send);
     return () => {
-      io.disconnect();
+      watcher.disconnect();
       document.removeEventListener("visibilitychange", send);
       frame.removeEventListener("load", send);
     };
   }, [play, pause]);
 
   return (
-    <div className={`cover-frame cover-motion ${tone}`.trim()} ref={boxRef}>
+    <div className={`cover-frame cover-motion ${tone}`.trim()} data-cover="" ref={boxRef}>
       <iframe
         ref={frameRef}
         className="cover-motion-frame"

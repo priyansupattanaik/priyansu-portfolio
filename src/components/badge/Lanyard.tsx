@@ -8,44 +8,54 @@ export function Lanyard() {
 
   useEffect(() => {
     let frame = 0;
+    let running = true;
     const draw = () => {
-      const hero = document.getElementById("hero-sticky") || document.getElementById("hero");
+      const hero = document.getElementById("hero");
       const slot = document.getElementById("badge-slot");
       const path = ref.current;
-      if (!hero || !slot || !path || document.hidden) return false;
+      if (!hero || !slot || !path) return;
       const heroRect = hero.getBoundingClientRect();
-      const onScreen = heroRect.bottom > 0 && heroRect.top < window.innerHeight;
-      if (!onScreen) return false;
       const slotRect = slot.getBoundingClientRect();
       const x = slotRect.left + slotRect.width / 2 - heroRect.left;
       const y = slotRect.top + slotRect.height / 2 - heroRect.top;
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       const bend = tokenNumber("--space-24");
       const curve = tokenNumber("--curve");
-      const d = reduce ? `M ${x} 0 L ${x} ${y}` : `M ${x} 0 Q ${x + bend} ${y * curve} ${x} ${y}`;
-      path.setAttribute("d", d);
-      return true;
+      const straight = reduce || window.innerWidth < tokenNumber("--bp-desk");
+      path.setAttribute("d", straight ? `M ${x} 0 L ${x} ${y}` : `M ${x} 0 Q ${x + bend} ${y * curve} ${x} ${y}`);
     };
-    const loop = () => {
-      frame = 0;
-      if (draw()) frame = requestAnimationFrame(loop);
+    const tick = () => {
+      if (!running) return;
+      const hero = document.getElementById("hero");
+      if (!hero || hero.dataset.visible === "false" || document.hidden) {
+        frame = 0;
+        return;
+      }
+      draw();
+      frame = requestAnimationFrame(tick);
     };
     const wake = () => {
-      if (!frame) frame = requestAnimationFrame(loop);
+      if (!frame) frame = requestAnimationFrame(tick);
     };
-    wake();
-    window.addEventListener("scroll", wake, { passive: true });
+    const hero = document.getElementById("hero");
+    const watcher = new MutationObserver(wake);
+    if (hero) watcher.observe(hero, { attributes: true, attributeFilter: ["data-visible"] });
+    const resize = new ResizeObserver(wake);
+    if (hero) resize.observe(hero);
     document.addEventListener("visibilitychange", wake);
+    wake();
     return () => {
+      running = false;
       if (frame) cancelAnimationFrame(frame);
-      window.removeEventListener("scroll", wake);
+      watcher.disconnect();
+      resize.disconnect();
       document.removeEventListener("visibilitychange", wake);
     };
   }, []);
 
   return (
     <svg className="lanyard" data-lanyard="" aria-hidden="true">
-      <path ref={ref} />
+      <path ref={ref} pathLength={1} />
     </svg>
   );
 }
