@@ -10,7 +10,7 @@ export function Contact() {
           <div className="lift contact-card" data-sh="8" data-r="24">
             <span className="lift-s" data-shadow="" aria-hidden="true" />
             <div className="lift-f contact-face">
-              <h2 className="hello" data-reveal="" data-anim="rise" data-nav-heading="">Say hello.</h2>
+              <h2 className="hello" data-nav-heading="">Say hello.</h2>
               <a className="mail-link" href={`mailto:${profile.email}`}>{profile.email}</a>
               <CopyButton />
             </div>

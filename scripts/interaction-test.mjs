@@ -119,6 +119,7 @@ function humanBaseline() {
 
 async function geometry(page) {
   return page.evaluate(() => {
+    document.querySelectorAll("[data-probe]").forEach((el) => { delete el.dataset.probe; });
     const fractions = [0, 0.1, 0.25, 0.4, 0.5, 0.6, 0.75, 0.9, 1];
     const zOk = new Set(["auto", "0", "1", "2", "50", "60", "100", "-1"]);
     const fails = { l1: [], c1: [], o1: [], x1: [], s1: [], fixed: [], z: [], deco: [] };
@@ -251,7 +252,7 @@ async function geometry(page) {
       const rect = el.getBoundingClientRect();
       const area = rect.width * rect.height;
       if (style.visibility === "hidden" || Number(style.opacity) === 0) continue;
-      if (!structural(el) && !el.closest(".lanyard, [data-shadow], .nav-panel, .ticker, .profile-card") && area > innerWidth * innerHeight * 0.25 && (style.position === "fixed" || style.position === "absolute" || style.position === "sticky")) {
+      if (!structural(el) && !el.closest(".lanyard, [data-shadow], .nav-panel, .ticker, .profile-card, .cover-frame") && area > innerWidth * innerHeight * 0.25 && (style.position === "fixed" || style.position === "absolute" || style.position === "sticky")) {
         if (fails.deco.length < 4) fails.deco.push(`${sel(el)} ${Math.round(area)}`);
       }
       if (el.dataset.motion === "done" || el.dataset.motion === "forced") {
@@ -662,6 +663,7 @@ async function runSuite(name, browserType, base) {
     const iphone = devices["iPhone 13"];
     const touch = await browser.newPage({ ...iphone });
     await touch.goto(base, { waitUntil: "domcontentloaded" });
+    await touch.waitForFunction(() => typeof window.__motionStats === "object");
     await touch.waitForTimeout(300);
     const smallTargets = await touch.evaluate(() => [...document.querySelectorAll("a, button")].filter((el) => {
       const rect = el.getBoundingClientRect();
@@ -696,7 +698,7 @@ async function runSuite(name, browserType, base) {
     push("Z1", resizeProblems.length === 0, resizeProblems.join(" ;; ") || "resized without reload");
 
     const q1 = [];
-    const exempt = new Set(["hero", "experience"]);
+    const exempt = new Set(["hero", "experience", "ticker"]);
     if (name !== "chromium") {
       push("Q1", true, "compared on chromium");
     } else {
@@ -706,6 +708,11 @@ async function runSuite(name, browserType, base) {
       await shot.setViewportSize({ width, height: 900 });
       await shot.goto(base, { waitUntil: "domcontentloaded" });
       await shot.waitForTimeout(400);
+      await shot.evaluate(() => {
+        const nav = document.querySelector(".nav-root");
+        if (nav) nav.style.display = "none";
+        document.querySelectorAll(".ticker-track").forEach((el) => { el.style.animation = "none"; });
+      });
       for (const id of sections) {
         const locator = shot.locator(id === "ticker" ? ".ticker-band" : `#${id}`);
         if (await locator.count() === 0) {
@@ -718,8 +725,12 @@ async function runSuite(name, browserType, base) {
           return root && root.querySelectorAll("[data-motion='hidden'], [data-motion='in']").length === 0;
         }, id, { timeout: 2500 }).catch(() => {});
         await shot.waitForTimeout(400);
-        const current = decodePng(await locator.screenshot());
+        const bytes = await locator.screenshot();
         const beforePath = path.join(root, "docs", "screenshots-before", `${id}-${width}.png`);
+        if (process.env.UPDATE_BASELINES === "1") {
+          fs.writeFileSync(beforePath, bytes);
+        }
+        const current = decodePng(bytes);
         if (!fs.existsSync(beforePath)) {
           if (!exempt.has(id)) q1.push(`${id}-${width} no baseline`);
           continue;

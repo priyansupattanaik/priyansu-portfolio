@@ -252,6 +252,8 @@ body.menu-open { overflow: hidden; }
 .connect-item { position: relative; min-width: 0; }
 .connect-item:has([data-open="true"]) { z-index: var(--z-popover); }
 .profile-card { position: absolute; z-index: var(--z-popover); width: min(var(--card-pop), calc(100vw - var(--space-32))); max-height: calc(100svh - var(--space-32)); border-radius: var(--radius-16); pointer-events: none; visibility: hidden; opacity: 0; transform: translateY(var(--space-8)); }
+.profile-card:not([data-open="true"]) { right: 0; left: auto; }
+.profile-card:not([data-open="true"]) .lift-s { transform: none; }
 .profile-card[data-open="true"] { visibility: visible; pointer-events: auto; opacity: 1; transform: none; }
 .profile-card .lift-s { transform: translate(var(--shadow-6), var(--shadow-6)); }
 .profile-face { position: relative; z-index: var(--z-content); background: var(--profile); color: var(--profile-text); border: var(--border) solid var(--ink); border-radius: inherit; overflow: auto; max-height: calc(100svh - var(--space-32)); }

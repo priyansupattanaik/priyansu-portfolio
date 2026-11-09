@@ -37,19 +37,27 @@ export function useHoverCard() {
     const vh = window.innerHeight;
     const width = Math.min(maxW, vw - side);
     const rect = row.getBoundingClientRect();
-    const parent = row.parentElement?.getBoundingClientRect() ?? rect;
+    const parentEl = row.parentElement ?? row;
+    const parent = parentEl.getBoundingClientRect();
+    const pMatrix = new DOMMatrix(getComputedStyle(parentEl).transform);
+    const rLeft = rect.left - pMatrix.m41;
+    const rRight = rect.right - pMatrix.m41;
+    const rTop = rect.top - pMatrix.m42;
+    const rBottom = rect.bottom - pMatrix.m42;
+    const pLeft = parent.left - pMatrix.m41;
+    const pTop = parent.top - pMatrix.m42;
     const nav = tokenNumber("--scroll-pad");
     const minTop = Math.max(margin, nav);
     const maxH = Math.max(margin, vh - minTop - margin);
     card.style.maxHeight = `${maxH}px`;
     const height = Math.min(card.offsetHeight, maxH);
-    let top = rect.top - height - gap;
-    if (top < minTop) top = rect.bottom + gap;
+    let top = rTop - height - gap;
+    if (top < minTop) top = rBottom + gap;
     if (top + height > vh - margin - travel) top = Math.max(minTop, Math.floor(vh - height - margin - travel - 1));
-    const alignRight = vw >= (split || 768) && rect.left > vw / 2;
-    let left = alignRight ? rect.right - width : rect.left;
+    const alignRight = vw >= (split || 768) && rLeft > vw / 2;
+    let left = alignRight ? rRight - width : rLeft;
     left = Math.min(Math.max(margin, left), Math.max(margin, vw - width - margin));
-    setBox({ top: top - parent.top, left: left - parent.left, width });
+    setBox({ top: top - pTop, left: left - pLeft, width });
   }
 
   function clearTimers() {
