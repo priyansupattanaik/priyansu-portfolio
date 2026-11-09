@@ -1,11 +1,11 @@
 {
-  "at": "2026-11-09T07:47:12.838Z",
-  "base": "http://127.0.0.1:55279",
+  "at": "2026-11-09T07:48:01.942Z",
+  "base": "http://127.0.0.1:55329",
   "results": [
     {
       "id": "A1",
       "status": "PASS",
-      "detail": "chromium done 100.0% forced 0.0% distinct 38 sections 8 samples {\"work\":12,\"experience\":11,\"education\":11,\"certifications\":11,\"skills\":10,\"connect\":10,\"contact\":17} stats {\"hidden\":0,\"in\":0,\"done\":42,\"forced\":0}"
+      "detail": "chromium done 100.0% forced 0.0% distinct 35 sections 8 samples {\"work\":11,\"experience\":11,\"education\":10,\"certifications\":10,\"skills\":10,\"connect\":10,\"contact\":17} stats {\"hidden\":0,\"in\":0,\"done\":42,\"forced\":0}"
     },
     {
       "id": "L1",
@@ -45,7 +45,7 @@
     {
       "id": "H1",
       "status": "PASS",
-      "detail": "{\"changed\":true,\"fine\":true,\"before\":\"none|none\",\"mid\":\"none|matrix(1, 0, 0, 1, -2.09595, -2.09595)\",\"stuck\":[],\"open\":0,\"left\":0}"
+      "detail": "{\"changed\":true,\"fine\":true,\"before\":\"none|none\",\"mid\":\"none|matrix(1, 0, 0, 1, -2.04269, -2.04269)\",\"stuck\":[],\"open\":0,\"left\":0}"
     },
     {
       "id": "H2",
@@ -90,7 +90,7 @@
     {
       "id": "P1",
       "status": "PASS",
-      "detail": "{\"fps\":60,\"longFrames\":0,\"tasks\":0,\"listeners\":3,\"stacks\":[\"    at HTMLDocument.add [as addEventListener] (<anonymous>:13:43)     at ct (http://127.0.0.1:55279/_next/static/chunks/3o9urbjvrpr5r.js:1:176072)     at s9 (http://127.0.0.1:55279/_next/static/chunks/3o9urbjvrpr5r.js:1:175545)\",\"    at add (<anonymous>:13:43)     at http://127.0.0.1:55279/_next/static/chunks/2swnz_vngwj3t.js:1:12299     at iE (http://127.0.0.1:55279/_next/static/chunks/3o9urbjvrpr5r.js:1:114489)\",\"    at HTMLDivElement.add [as addEventListener] (<anonymous>:13:43)     at ct (http://127.0.0.1:55279/_next/static/chunks/3o9urbjvrpr5r.js:1:176072)     at s9 (http://127.0.0.1:55279/_next/static/chunks/3o9urbjvrpr5r.js:1:175545)\"],\"nonpassive\":[]}"
+      "detail": "{\"fps\":60,\"longFrames\":0,\"tasks\":0,\"listeners\":3,\"stacks\":[\"    at HTMLDocument.add [as addEventListener] (<anonymous>:13:43)     at ct (http://127.0.0.1:55329/_next/static/chunks/3o9urbjvrpr5r.js:1:176072)     at s9 (http://127.0.0.1:55329/_next/static/chunks/3o9urbjvrpr5r.js:1:175545)\",\"    at add (<anonymous>:13:43)     at http://127.0.0.1:55329/_next/static/chunks/2swnz_vngwj3t.js:1:12299     at iE (http://127.0.0.1:55329/_next/static/chunks/3o9urbjvrpr5r.js:1:114489)\",\"    at HTMLDivElement.add [as addEventListener] (<anonymous>:13:43)     at ct (http://127.0.0.1:55329/_next/static/chunks/3o9urbjvrpr5r.js:1:176072)     at s9 (http://127.0.0.1:55329/_next/static/chunks/3o9urbjvrpr5r.js:1:175545)\"],\"nonpassive\":[]}"
     },
     {
       "id": "G1",
@@ -100,7 +100,7 @@
     {
       "id": "A1",
       "status": "PASS",
-      "detail": "webkit done 95.2% forced 4.8% distinct 20 sections 8 samples {\"work\":10,\"experience\":11,\"education\":9,\"certifications\":9,\"skills\":5,\"connect\":7,\"contact\":16} stats {\"hidden\":0,\"in\":0,\"done\":40,\"forced\":2}"
+      "detail": "webkit done 100.0% forced 0.0% distinct 22 sections 8 samples {\"work\":9,\"experience\":9,\"education\":10,\"certifications\":8,\"skills\":6,\"connect\":8,\"contact\":17} stats {\"hidden\":0,\"in\":0,\"done\":42,\"forced\":0}"
     },
     {
       "id": "L1",
