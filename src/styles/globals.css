@@ -298,7 +298,7 @@ button, a, input { font: inherit; }
   display: flex;
   flex-direction: column;
   max-width: 100%;
-  margin: var(--space-16) 0;
+  margin: 0;
   font-family: var(--font-display), sans-serif;
   font-weight: 800;
   font-size: var(--text-hero);
@@ -307,7 +307,14 @@ button, a, input { font: inherit; }
   overflow-wrap: anywhere;
 }
 .hero-actions { display: flex; flex-wrap: wrap; gap: var(--space-12); }
-.hero-copy { position: relative; z-index: var(--z-content); min-width: 0; }
+.hero-copy {
+  position: relative;
+  z-index: var(--z-content);
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-16);
+}
 .hero-badge-col { position: relative; z-index: var(--z-raised); display: flex; justify-content: center; overflow-x: clip; }
 .line-mask { display: block; overflow: clip; }
 .hero-line { display: block; }
@@ -325,9 +332,9 @@ button, a, input { font: inherit; }
 .badge .lift-s { transform: translate(var(--shadow-8), var(--shadow-8)); }
 .badge-face { position: relative; z-index: var(--z-content); height: 100%; border: var(--border) solid var(--ink); border-radius: inherit; background: var(--card); overflow: hidden; }
 .badge-drag { touch-action: pan-y; width: 100%; height: 100%; }
-.slot { position: absolute; z-index: var(--z-raised); top: var(--space-24); left: 50%; width: var(--slot-w); height: var(--slot-h); border: var(--border) solid var(--ink); border-radius: var(--radius-pill); background: var(--paper); transform: translateX(-50%); }
-.badge-photo { position: relative; height: var(--photo-span); display: flex; align-items: center; justify-content: center; padding-top: var(--space-20); background: var(--cobalt); color: var(--white); border-bottom: var(--border) solid var(--ink); }
-.badge-id-photo { width: var(--badge-photo-w-sm); height: var(--badge-photo-h-sm); object-fit: cover; border-radius: var(--radius-16); border: var(--border) solid var(--ink); background: var(--card); pointer-events: none; user-select: none; }
+.slot { position: absolute; z-index: var(--z-raised); top: var(--space-16); left: 50%; width: var(--slot-w); height: var(--slot-h); border: var(--border) solid var(--ink); border-radius: var(--radius-pill); background: var(--paper); transform: translateX(-50%); }
+.badge-photo { position: relative; height: var(--photo-span); display: block; overflow: hidden; background: var(--cobalt); color: var(--white); border-bottom: var(--border) solid var(--ink); }
+.badge-id-photo { width: 100%; height: 100%; object-fit: cover; object-position: center 20%; display: block; pointer-events: none; user-select: none; }
 .photo-mark { width: var(--photo-mark); height: var(--photo-mark); }
 .badge-meta { display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-16); }
 .badge-name { font-family: var(--font-mono), monospace; font-size: var(--text-mono); letter-spacing: var(--track-mono); text-transform: uppercase; }
@@ -558,7 +565,6 @@ button, a, input { font: inherit; }
   .hero-copy { grid-column: 1 / 8; position: relative; z-index: var(--z-content); }
   .hero-badge-col { grid-column: 8 / 13; position: relative; z-index: var(--z-raised); }
   .badge-drop { width: var(--badge-w); height: var(--badge-h); }
-  .badge-id-photo { width: var(--badge-photo-w); height: var(--badge-photo-h); }
   .bento, .study { grid-template-columns: repeat(12, 1fr); }
   .bento-a { grid-column: span 7; }
   .bento-b { grid-column: span 5; }
@@ -585,7 +591,6 @@ button, a, input { font: inherit; }
   .ticket-stub { border-left: 0; border-top: var(--dash) dashed var(--ink); }
   .notch-b { left: auto; right: 0; bottom: auto; top: 0; transform: translate(50%, -50%); }
   .badge-drop { width: var(--badge-w-sm); height: var(--badge-h-sm); }
-  .badge-id-photo { width: var(--badge-photo-w-sm); height: var(--badge-photo-h-sm); }
 }
 
 @media (max-width: 1023px) {

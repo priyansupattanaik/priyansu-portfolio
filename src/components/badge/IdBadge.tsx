@@ -44,7 +44,7 @@ export function IdBadge() {
       y.set(0);
       document.querySelector("[data-badge]")?.removeAttribute("data-dragging");
 
-      const badgeW = dropRef.current?.offsetWidth || 240;
+      const badgeW = dropRef.current?.offsetWidth || 248;
       const vw = window.innerWidth;
       const calculated = Math.max(0, Math.min(80, (vw - badgeW) / 2 - 8));
       setDragX(calculated);
@@ -92,10 +92,10 @@ export function IdBadge() {
               <div id="badge-slot" className="slot" data-slot="" />
               <div className="badge-photo">
                 <Image
-                  src="/badge-photo.jpg"
-                  alt="Priyansu Pattanaik"
-                  width={112}
-                  height={136}
+                  src={profile.image}
+                  alt={profile.name}
+                  width={248}
+                  height={204}
                   className="badge-id-photo"
                   priority
                 />
