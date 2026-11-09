@@ -325,8 +325,15 @@ button, a, input { font: inherit; }
 .pill-wrap .pill { width: auto; }
 .title-pill .pill { font-family: var(--font-display), sans-serif; font-weight: 800; font-size: var(--text-display-sm); line-height: var(--leading-display); }
 .section-tab { display: inline-flex; width: fit-content; align-items: center; margin: 0; padding: var(--space-8) var(--space-16); border: var(--border) solid var(--ink); border-radius: var(--radius-pill); font-family: var(--font-mono), monospace; font-size: var(--text-mono); line-height: var(--leading-mono); letter-spacing: var(--track-mono); text-transform: uppercase; }
-.lanyard { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: var(--z-raised); }
-.lanyard path { fill: none; stroke: var(--ink); stroke-width: 2; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.lanyard { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: var(--z-raised); overflow: visible; }
+.lanyard path { fill: none; }
+.lanyard-strap { stroke: var(--ink); stroke-width: 14; stroke-linecap: square; stroke-linejoin: round; }
+.lanyard-ribbon { stroke: var(--cobalt); stroke-width: 8; stroke-linecap: square; stroke-linejoin: round; }
+.lanyard-stitch { stroke: rgba(255, 255, 255, 0.45); stroke-width: 1.5; stroke-dasharray: 6 4; }
+.lanyard-clip { pointer-events: none; }
+.clip-metal { fill: var(--paper-2); stroke: var(--ink); stroke-width: 2; }
+.clip-ring { fill: none; stroke: var(--ink); stroke-width: 2; }
+.clip-rivet { fill: var(--ink); }
 .badge-drop { width: var(--badge-w-sm); height: var(--badge-h-sm); }
 .badge { position: relative; width: 100%; height: 100%; border-radius: var(--radius-24); }
 .badge .lift-s { transform: translate(var(--shadow-8), var(--shadow-8)); }
@@ -413,8 +420,89 @@ button, a, input { font: inherit; }
 .note-index, .ticket-date, .skill-name { font-family: var(--font-mono), monospace; font-size: var(--text-mono); letter-spacing: var(--track-mono); text-transform: uppercase; }
 .note-text { font-weight: 600; }
 .issuer { font-size: var(--text-issuer); margin-bottom: var(--space-8); overflow-wrap: anywhere; }
-.bento > *, .split > *, .certs > *, .notes > *, .study > * { min-width: 0; }
-.bento > * > .project, .split > * > .lift, .certs > * > .ticket { min-height: 100%; }
+.bento > *, .split > *, .certs > *, .notes > *, .study > * {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+}
+.bento > * > .project, .split > * > .card, .certs > * > .ticket, .notes > * > .lift {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  height: 100%;
+  flex: 1 1 100%;
+}
+.project > .lift-f, .card > .lift-f, .ticket > .lift-f, .note > .lift-f {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 100%;
+  min-height: 100%;
+  height: 100%;
+}
+.card-face {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 100%;
+  height: 100%;
+}
+.project-body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+}
+.project-copy {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  gap: var(--gutter-sm);
+}
+.project-copy .link-row {
+  margin-top: auto;
+}
+.skill-body {
+  flex: 1 1 auto;
+  align-content: flex-start;
+}
+.tile-face {
+  flex: 1 1 auto;
+}
+.ticket-face {
+  display: flex;
+  flex: 1 1 100%;
+  min-height: var(--note-min);
+  height: 100%;
+}
+.ticket-main {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+.edu-stop {
+  display: flex;
+  flex-direction: column;
+}
+.edu-stop > * {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 100%;
+  height: 100%;
+}
+.edu-stop .lift {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 100%;
+  height: 100%;
+}
+.edu-stop .lift-f {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 100%;
+  height: 100%;
+}
+.edu-card {
+  flex: 1 1 auto;
+}
 
 .ticket {
   container-type: inline-size;
