@@ -790,7 +790,8 @@ async function runSuite(name, browserType, base) {
 
     await page.goto(`${base}/work/career-copilot`, { waitUntil: "domcontentloaded" });
     const study = await page.locator("h1").textContent();
-    await page.goBack();
+    await page.goBack({ waitUntil: "domcontentloaded" });
+    await page.waitForSelector("#work", { timeout: 3000 }).catch(() => {});
     const home = await page.locator("#work").count();
     push("G1", !!study && home === 1, `${study} home ${home}`);
   }

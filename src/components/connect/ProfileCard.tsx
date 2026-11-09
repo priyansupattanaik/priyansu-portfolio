@@ -34,7 +34,11 @@ export function ProfileCard({ social, open, box, cardRef, onEnter, onLeave }: Pr
     >
       <span className="lift-s" data-shadow="" aria-hidden="true" />
       <div className="profile-face">
-        {social.card.style === "banner" ? <BannerCard social={social} /> : <HeaderCard social={social} />}
+        {social.card.style === "banner" ? (
+          <BannerCard social={social} />
+        ) : (
+          <HeaderCard social={social} />
+        )}
         <a className="profile-foot" href={social.href} target="_blank" rel="noopener noreferrer">
           <span>{social.card.footer}</span>
           <Arrow />

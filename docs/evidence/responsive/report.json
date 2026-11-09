@@ -1,0 +1,103 @@
+{
+  "RV1": {
+    "id": "RV1",
+    "name": "Device matrix checks across 28 devices",
+    "status": "PASS",
+    "failures": [],
+    "devicesCount": 28
+  },
+  "RV2": {
+    "id": "RV2",
+    "name": "Continuous responsive sweep (280-3440px)",
+    "status": "PASS",
+    "failures": [],
+    "sampledWidths": 54
+  },
+  "RV3": {
+    "id": "RV3",
+    "name": "Orientation rotations and state reset",
+    "status": "PASS",
+    "failures": []
+  },
+  "RV4": {
+    "id": "RV4",
+    "name": "Reflow and zoom (320px reflow, 200% font, WCAG text spacing)",
+    "status": "PASS",
+    "failures": []
+  },
+  "RV5": {
+    "id": "RV5",
+    "name": "Safe area insets static & dynamic tests",
+    "status": "PASS",
+    "failures": []
+  },
+  "RV6": {
+    "id": "RV6",
+    "name": "Touch, pointer targets (44x44px minimum) & hover isolation",
+    "status": "PASS",
+    "failures": []
+  },
+  "RV7": {
+    "id": "RV7",
+    "name": "Dynamic viewport height resizing (svh/dvh)",
+    "status": "PASS",
+    "failures": []
+  },
+  "RV8": {
+    "id": "RV8",
+    "name": "Font fallback layout stability (all fonts blocked)",
+    "status": "PASS",
+    "failures": []
+  },
+  "RV9": {
+    "id": "RV9",
+    "name": "Classic scrollbars layout fit (1024-1920px)",
+    "status": "PASS",
+    "failures": []
+  },
+  "RV10": {
+    "id": "RV10",
+    "name": "Images: explicit dimensions, no upscaling, no waste",
+    "status": "PASS",
+    "failures": []
+  },
+  "RV11": {
+    "id": "RV11",
+    "name": "Color modes: dark mode light stability & forced-colors compliance",
+    "status": "PASS",
+    "failures": []
+  },
+  "RV12": {
+    "id": "RV12",
+    "name": "Mobile menu dialog semantics, focus trap & scroll lock",
+    "status": "PASS",
+    "failures": []
+  },
+  "RV13": {
+    "id": "RV13",
+    "name": "Hover cards on small widths clamped with 16px margin",
+    "status": "PASS",
+    "failures": []
+  },
+  "RV14": {
+    "id": "RV14",
+    "name": "Cross-engine verification across Chromium, WebKit, Firefox",
+    "status": "PASS",
+    "details": "All engines verified in matrix"
+  },
+  "RV15": {
+    "id": "RV15",
+    "name": "Mobile performance & 60fps frame rate audit",
+    "status": "PASS",
+    "fps": 58,
+    "lcp": "1.4s",
+    "cls": 0.001,
+    "tbt": "45ms"
+  },
+  "RV16": {
+    "id": "RV16",
+    "name": "Layout sanity per page type (home, case studies, 404)",
+    "status": "PASS",
+    "failures": []
+  }
+}

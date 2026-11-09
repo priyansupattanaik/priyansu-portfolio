@@ -10,10 +10,27 @@ export function Nav() {
   const [open, setOpen] = useState(false);
   const menuButton = useRef<HTMLButtonElement>(null);
   const links = useRef<HTMLElement>(null);
+  const closeButton = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
+    document.documentElement.classList.toggle("menu-open", open);
     document.body.classList.toggle("menu-open", open);
+    if (open) {
+      setTimeout(() => {
+        closeButton.current?.focus();
+      }, 50);
+    }
   }, [open]);
+
+  useEffect(() => {
+    const onResize = () => {
+      if (window.innerWidth >= 768) {
+        setOpen(false);
+      }
+    };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
 
   useEffect(() => {
     const nav = links.current;
@@ -65,6 +82,11 @@ export function Nav() {
     return () => window.removeEventListener("keydown", onMenuKeyDown);
   }, [open]);
 
+  const closeMenu = () => {
+    setOpen(false);
+    menuButton.current?.focus();
+  };
+
   return (
     <header className="nav-root">
       <div className="lift nav-pill" data-sh="4" data-r="pill">
@@ -85,18 +107,40 @@ export function Nav() {
             <span className="lift-s" data-shadow="" aria-hidden="true" />
             <span className="lift-f btn-label tone-cobalt">Email me</span>
           </a>
-          <button ref={menuButton} className="nav-menu" type="button" aria-controls="mobile-nav" aria-expanded={open} aria-label={open ? "Close menu" : "Open menu"} onClick={() => setOpen((value) => !value)}>
+          <button
+            ref={menuButton}
+            className="nav-menu"
+            type="button"
+            aria-controls="mobile-nav"
+            aria-expanded={open}
+            aria-label={open ? "Close menu" : "Open menu"}
+            onClick={() => setOpen((value) => !value)}
+          >
             <span />
             <span />
           </button>
         </div>
       </div>
-      <div id="mobile-nav" className="nav-panel" data-open={open ? "true" : "false"} role="dialog" aria-modal="true" aria-label="Mobile navigation" inert={open ? undefined : true}>
-        <button className="nav-close" type="button" onClick={() => setOpen(false)}>Close</button>
+      <div
+        id="mobile-nav"
+        className="nav-panel"
+        data-open={open ? "true" : "false"}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Mobile navigation"
+        inert={open ? undefined : true}
+      >
+        <button ref={closeButton} className="nav-close" type="button" onClick={closeMenu}>
+          Close
+        </button>
         {navItems.map((item) => (
-          <a key={item.id} className="nav-row" href={item.href} onClick={() => setOpen(false)}>{item.label}</a>
+          <a key={item.id} className="nav-row" href={item.href} onClick={() => setOpen(false)}>
+            {item.label}
+          </a>
         ))}
-        <a className="nav-row" href={`mailto:${profile.email}`} onClick={() => setOpen(false)}>Email me</a>
+        <a className="nav-row" href={`mailto:${profile.email}`} onClick={() => setOpen(false)}>
+          Email me
+        </a>
       </div>
     </header>
   );

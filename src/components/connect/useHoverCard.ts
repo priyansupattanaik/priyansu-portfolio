@@ -27,15 +27,13 @@ export function useHoverCard() {
     const row = rows.current[id];
     const card = cards.current[id];
     if (!row || !card) return;
-    const margin = tokenNumber("--space-16");
-    const gap = tokenNumber("--space-8");
-    const travel = tokenNumber("--space-8");
-    const side = tokenNumber("--space-32");
-    const maxW = tokenNumber("--card-pop");
-    const split = tokenNumber("--bp-split");
+    const margin = 16;
+    const gap = tokenNumber("--space-8") || 8;
+    const travel = tokenNumber("--space-8") || 8;
+    const maxW = 360; // 22.5rem
     const vw = window.innerWidth;
     const vh = window.innerHeight;
-    const width = Math.min(maxW, vw - side);
+    const width = Math.min(maxW, vw - margin * 2);
     const rect = row.getBoundingClientRect();
     const parentEl = row.parentElement ?? row;
     const parent = parentEl.getBoundingClientRect();
@@ -46,15 +44,14 @@ export function useHoverCard() {
     const rBottom = rect.bottom - pMatrix.m42;
     const pLeft = parent.left - pMatrix.m41;
     const pTop = parent.top - pMatrix.m42;
-    const nav = tokenNumber("--scroll-pad");
-    const minTop = Math.max(margin, nav);
-    const maxH = Math.max(margin, vh - minTop - margin);
+    const minTop = 16;
+    const maxH = Math.max(minTop, vh - minTop - margin);
     card.style.maxHeight = `${maxH}px`;
-    const height = Math.min(card.offsetHeight, maxH);
+    const height = Math.min(card.offsetHeight || 380, maxH);
     let top = rTop - height - gap;
     if (top < minTop) top = rBottom + gap;
-    if (top + height > vh - margin - travel) top = Math.max(minTop, Math.floor(vh - height - margin - travel - 1));
-    const alignRight = vw >= (split || 768) && rLeft > vw / 2;
+    if (top + height > vh - margin) top = Math.max(minTop, Math.floor(vh - height - margin - 2));
+    const alignRight = vw >= 768 && rLeft > vw / 2;
     let left = alignRight ? rRight - width : rLeft;
     left = Math.min(Math.max(margin, left), Math.max(margin, vw - width - margin));
     setBox({ top: top - pTop, left: left - pLeft, width });
@@ -66,22 +63,39 @@ export function useHoverCard() {
   }
 
   function scheduleOpen(id: string, source: "hover" | "focus" = "hover") {
-    if (!fine) return;
+    if (!fine && source === "hover") return;
+    if (source === "hover" && window.innerWidth < 1024) return;
     if (source === "focus" && skip.current === id) return;
     clearTimers();
     openTimer.current = window.setTimeout(() => {
       place(id);
       setOpen(id);
-    }, tokenMs("--d-fast"));
+    }, tokenMs("--d-fast") || 120);
   }
+
+  useEffect(() => {
+    if (open) {
+      place(open);
+    }
+  }, [open]);
 
   function scheduleClose() {
     clearTimers();
     closeTimer.current = window.setTimeout(() => {
       setOpen(null);
       setBox(null);
-    }, tokenMs("--d-fast"));
+    }, tokenMs("--d-fast") || 120);
   }
+
+  useEffect(() => {
+    const onResize = () => {
+      clearTimers();
+      setOpen(null);
+      setBox(null);
+    };
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, []);
 
   useEffect(() => {
     if (!open) return;
@@ -95,21 +109,8 @@ export function useHoverCard() {
       setBox(null);
       row?.focus();
     };
-    const onMove = () => {
-      const rect = rows.current[open]?.getBoundingClientRect();
-      if (!rect || rect.bottom <= 0 || rect.top >= window.innerHeight) {
-        setOpen(null);
-        setBox(null);
-        return;
-      }
-      place(open);
-    };
     window.addEventListener("keydown", onKey);
-    window.addEventListener("resize", onMove);
-    return () => {
-      window.removeEventListener("keydown", onKey);
-      window.removeEventListener("resize", onMove);
-    };
+    return () => window.removeEventListener("keydown", onKey);
   }, [open]);
 
   function onRowBlur(id: string, next: Node | null) {

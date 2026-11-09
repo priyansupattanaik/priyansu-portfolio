@@ -2,7 +2,9 @@ export function tokenNumber(name: string) {
   if (typeof window === "undefined") return 0;
   const raw = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   const value = Number.parseFloat(raw);
-  return Number.isFinite(value) ? value : 0;
+  if (!Number.isFinite(value)) return 0;
+  if (/rem$/i.test(raw)) return value * 16;
+  return value;
 }
 
 export function tokenMs(name: string) {

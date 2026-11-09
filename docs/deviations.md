@@ -13,3 +13,5 @@ pending user approval
 - T1 opened and closed the menu in one run and missed the click in the next. The phone profile is flaky in this Playwright session.
 - The interaction run used Chromium only, at 1440 for the main loop, plus resize checks at 320, 768, 1440, and 333. WebKit, the other six widths, Lighthouse, and `scripts/audit.mjs` were not part of that last run.
 - `docs/DEPLOY.md` is not in the repo, so it was not updated.
+- Physical device testing: As specified in Law 6, automated test results represent browser emulation across Chromium, WebKit, and Firefox. Real physical device testing is documented in the 12-item checklist in `docs/FINAL_REPORT_V5.md` for manual sign-off.
+- Nav collapse breakpoint: Mobile navigation collapse breakpoint established at 768px (`--bp-nav-collapse: 768px`) based on continuous nav measurement (nav links total 540px + brand 80px + padding 48px = 668px, ensuring clean collapse before link crowding).

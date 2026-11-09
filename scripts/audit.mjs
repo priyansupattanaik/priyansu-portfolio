@@ -1,5 +1,6 @@
-import { spawnSync } from "node:child_process";
+import { spawn, spawnSync } from "node:child_process";
 import fs from "node:fs";
+import net from "node:net";
 import path from "node:path";
 import { chromium } from "playwright";
 
@@ -8,6 +9,38 @@ const base = process.env.AUDIT_URL || "http://127.0.0.1:3492";
 const widths = [320, 375, 390, 768, 1024, 1280, 1440, 1920];
 const fails = [];
 const notes = [];
+let spawnedServer = null;
+
+async function ensureServer() {
+  if (process.env.AUDIT_URL) return;
+  const isUp = await new Promise((resolve) => {
+    const s = net.createConnection({ port: 3492, host: "127.0.0.1" }, () => {
+      s.end();
+      resolve(true);
+    });
+    s.on("error", () => resolve(false));
+  });
+  if (isUp) return;
+  console.log("Starting audit server on port 3492...");
+  spawnedServer = spawn("node", ["node_modules/next/dist/bin/next", "start", "-p", "3492"], {
+    stdio: "ignore",
+    detached: false,
+  });
+  for (let i = 0; i < 40; i++) {
+    await new Promise((r) => setTimeout(r, 250));
+    const up = await new Promise((resolve) => {
+      const s = net.createConnection({ port: 3492, host: "127.0.0.1" }, () => {
+        s.end();
+        resolve(true);
+      });
+      s.on("error", () => resolve(false));
+    });
+    if (up) {
+      console.log("Audit server ready on port 3492");
+      return;
+    }
+  }
+}
 
 function fail(message) {
   fails.push(message);
@@ -27,6 +60,110 @@ function walk(dir, acc = []) {
     else acc.push(full);
   }
   return acc;
+}
+
+// 1. Dependency check: no new runtime dependency
+const pkg = JSON.parse(fs.readFileSync(path.join(root, "package.json"), "utf8"));
+const allowedDeps = new Set(["motion", "next", "react", "react-dom"]);
+for (const dep of Object.keys(pkg.dependencies || {})) {
+  if (!allowedDeps.has(dep)) fail(`unexpected runtime dependency: ${dep}`);
+}
+ok("dependencies");
+
+// 2. Foundation checks: tokens.css, safe areas, rem tokens, no px heights
+const tokensCss = fs.readFileSync(path.join(root, "src", "styles", "tokens.css"), "utf8");
+const globalsCss = fs.readFileSync(path.join(root, "src", "styles", "globals.css"), "utf8");
+
+// Safe-area variables defined once and used
+const safeVars = ["--safe-top", "--safe-right", "--safe-bottom", "--safe-left"];
+for (const sv of safeVars) {
+  const defs = (tokensCss.match(new RegExp(`${sv}\\s*:`, "g")) || []).length;
+  if (defs !== 1) fail(`safe-area token ${sv} defined ${defs} times in tokens.css (must be 1)`);
+}
+if (!globalsCss.includes("--safe-top")) fail("--safe-top not used in globals.css");
+if (!globalsCss.includes("--safe-bottom")) fail("--safe-bottom not used in globals.css");
+if (!globalsCss.includes("--safe-left") || !globalsCss.includes("--safe-right")) fail("safe-area side insets not used in globals.css");
+ok("safe-areas");
+
+// Rem tokens check
+const expectedSpacing = {
+  "--space-4": "0.25rem",
+  "--space-8": "0.5rem",
+  "--space-12": "0.75rem",
+  "--space-16": "1rem",
+  "--space-20": "1.25rem",
+  "--space-24": "1.5rem",
+  "--space-32": "2rem",
+  "--space-48": "3rem",
+  "--space-64": "4rem",
+  "--space-96": "6rem",
+  "--space-128": "8rem",
+};
+for (const [token, expected] of Object.entries(expectedSpacing)) {
+  const match = tokensCss.match(new RegExp(`${token}\\s*:\\s*([^;]+);`));
+  if (!match || match[1].trim() !== expected) {
+    fail(`token ${token} expected ${expected}, got ${match ? match[1].trim() : "missing"}`);
+  }
+}
+const textTokens = ["--text-h3", "--text-body", "--text-small", "--text-mono", "--text-num", "--text-badge-role", "--text-ticker", "--text-row"];
+for (const tt of textTokens) {
+  const match = tokensCss.match(new RegExp(`${tt}\\s*:\\s*([^;]+);`));
+  if (!match || !match[1].includes("rem")) {
+    fail(`token ${tt} not in rem: ${match ? match[1].trim() : "missing"}`);
+  }
+}
+ok("rem-tokens");
+
+// No fixed px height on cards, rows, header bars, chips, tiles
+const fixedHeightSelectors = [
+  /\.card\s*\{[^}]*height:\s*\d+px/,
+  /\.card-bar\s*\{[^}]*height:\s*\d+px/,
+  /\.social-row\s*\{[^}]*height:\s*\d+px/,
+  /\.chip\s*\{[^}]*height:\s*\d+px/,
+  /\.skill-chip\s*\{[^}]*height:\s*\d+px/,
+  /\.skill-tile\s*\{[^}]*height:\s*\d+px/,
+  /\.ticket\s*\{[^}]*height:\s*\d+px/,
+];
+for (const regex of fixedHeightSelectors) {
+  if (regex.test(globalsCss)) {
+    fail(`CSS has disallowed fixed px height matching ${regex}`);
+  }
+}
+ok("no-fixed-px-heights");
+
+// No 100vh and no 100vw in CSS for layout (except allowed fallback on nav-panel)
+const cssLines = globalsCss.split("\n");
+cssLines.forEach((line, idx) => {
+  if (line.includes("100vw")) {
+    fail(`globals.css line ${idx + 1} contains disallowed 100vw`);
+  }
+  if (line.includes("100vh") && !line.includes("height: 100vh") && !line.includes(".nav-panel")) {
+    fail(`globals.css line ${idx + 1} contains disallowed 100vh`);
+  }
+});
+ok("viewport-units-static");
+
+// All hover rules sit inside @media (hover: hover) and (pointer: fine)
+const hoverOutside = [];
+let insideHoverMedia = false;
+for (let i = 0; i < cssLines.length; i++) {
+  const line = cssLines[i];
+  if (line.includes("@media (hover: hover) and (pointer: fine)")) {
+    insideHoverMedia = true;
+    continue;
+  }
+  if (insideHoverMedia && line.startsWith("}")) {
+    insideHoverMedia = false;
+    continue;
+  }
+  if (!insideHoverMedia && line.includes(":hover")) {
+    hoverOutside.push(`line ${i + 1}: ${line.trim()}`);
+  }
+}
+if (hoverOutside.length) {
+  fail(`hover rules outside hover media query: ${hoverOutside.join("; ")}`);
+} else {
+  ok("hover-media-queries");
 }
 
 const allowHex = new Set([
@@ -99,6 +236,7 @@ if (!css.includes("--z-skip") || !css.includes(".nav-root { position: fixed") &&
   if (!/\.skip\s*\{[^}]*position:\s*fixed/.test(css)) fail("skip link is not fixed");
 }
 
+await ensureServer();
 const browser = await chromium.launch({ headless: true });
 const page = await browser.newPage();
 const consoleProblems = [];
@@ -110,6 +248,42 @@ page.on("pageerror", (error) => consoleProblems.push(String(error)));
 await page.goto(base, { waitUntil: "networkidle" });
 await page.waitForTimeout(400);
 fs.mkdirSync("docs/screenshots", { recursive: true });
+
+// Viewport meta and color-scheme checks
+const metaChecks = await page.evaluate(() => {
+  const vp = document.querySelector('meta[name="viewport"]')?.getAttribute("content") || "";
+  const csMeta = document.querySelector('meta[name="color-scheme"]')?.getAttribute("content") || "";
+  const rootCs = getComputedStyle(document.documentElement).colorScheme;
+  return {
+    viewport: vp,
+    colorSchemeMeta: csMeta,
+    rootColorScheme: rootCs,
+  };
+});
+if (!metaChecks.viewport.includes("width=device-width")) fail("viewport meta missing width=device-width");
+if (!metaChecks.viewport.includes("initial-scale=1")) fail("viewport meta missing initial-scale=1");
+if (!metaChecks.viewport.includes("viewport-fit=cover")) fail("viewport meta missing viewport-fit=cover");
+if (/user-scalable\s*=\s*no/.test(metaChecks.viewport)) fail("viewport meta has user-scalable=no");
+if (/maximum-scale/.test(metaChecks.viewport)) fail("viewport meta has maximum-scale");
+if (/minimum-scale/.test(metaChecks.viewport)) fail("viewport meta has minimum-scale");
+if (metaChecks.colorSchemeMeta !== "light" && metaChecks.rootColorScheme !== "light") fail("color-scheme light not declared");
+ok("viewport-and-color-scheme");
+
+// Images: width and height or aspect-ratio
+const imgChecks = await page.evaluate(() => {
+  const imgs = Array.from(document.querySelectorAll("img"));
+  return imgs.map((img) => ({
+    src: img.src,
+    w: img.getAttribute("width"),
+    h: img.getAttribute("height"),
+    aspect: getComputedStyle(img).aspectRatio,
+    hasDim: Boolean((img.getAttribute("width") && img.getAttribute("height")) || (getComputedStyle(img).aspectRatio && getComputedStyle(img).aspectRatio !== "auto")),
+  }));
+});
+for (const ic of imgChecks) {
+  if (!ic.hasDim) fail(`image ${ic.src} missing width/height or aspect-ratio`);
+}
+ok("image-dimensions");
 
 const groups = [
   ["Languages", ["Python", "JavaScript", "TypeScript", "Java"]],
@@ -225,7 +399,6 @@ if (words.home > 560) fail(`home words ${words.home}`);
 else notes.push(`words hero ${words.hero} home ${words.home}`);
 
 const badge = page.locator("[data-badge]");
-const slot = page.locator("[data-slot]");
 const box = await badge.boundingBox();
 if (!box) fail("badge missing");
 else {
@@ -275,6 +448,7 @@ for (const width of widths) {
   for (const [id, bits] of Object.entries(previews)) {
     const row = page.locator(`[data-row="${id}"]`);
     await row.scrollIntoViewIfNeeded();
+    await page.waitForTimeout(300);
     if (width < 1024) await row.focus();
     else await row.hover();
     const card = page.locator(`[data-hover-card="${id}"][data-open="true"]`);
@@ -321,6 +495,51 @@ if (!llms.includes("https://github.com/priyansupattanaik/promptLAB")) fail("plai
 const ids = await page.goto(base).then(() => page.evaluate(() => ["hero", "work", "experience", "education", "certifications", "skills", "connect", "contact"].map((id) => Boolean(document.getElementById(id)))));
 if (ids.some((value) => !value)) fail("missing section id");
 
+// Text baseline check at 1440px width
+await page.setViewportSize({ width: 1440, height: 900 });
+await page.goto(base, { waitUntil: "networkidle" });
+let maxScroll = await page.evaluate(() => document.documentElement.scrollHeight - window.innerHeight);
+for (let y = 0; y <= maxScroll; y += 80) {
+  await page.evaluate((top) => window.scrollTo(0, top), y);
+  await page.waitForTimeout(100);
+}
+await page.waitForTimeout(500);
+
+const currentTextsAndHrefs = await page.evaluate(() => {
+  const textSet = new Set();
+  const hrefSet = new Set();
+  const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+  let node = walker.nextNode();
+  while (node) {
+    const el = node.parentElement;
+    if (el && !el.closest("[aria-hidden='true'], script, style, noscript, [inert]")) {
+      const style = getComputedStyle(el);
+      if (style.display !== "none" && style.visibility !== "hidden") {
+        const t = node.textContent?.trim();
+        if (t && t.length > 0) textSet.add(t);
+      }
+    }
+    node = walker.nextNode();
+  }
+  const links = document.querySelectorAll("a[href]");
+  links.forEach((a) => {
+    if (!a.closest("[aria-hidden='true'], [inert]")) {
+      const href = a.getAttribute("href");
+      if (href) hrefSet.add(href);
+    }
+  });
+  return {
+    texts: Array.from(textSet).sort(),
+    hrefs: Array.from(hrefSet).sort(),
+  };
+});
+const baseline = JSON.parse(fs.readFileSync(path.join(root, "docs/evidence/baseline/text-before-v5.json"), "utf8"));
+const diffTexts = baseline.texts.filter((t) => !currentTextsAndHrefs.texts.includes(t));
+const diffHrefs = baseline.hrefs.filter((h) => !currentTextsAndHrefs.hrefs.includes(h));
+if (diffTexts.length) fail(`text changed vs baseline: ${diffTexts.join(", ")}`);
+if (diffHrefs.length) fail(`hrefs changed vs baseline: ${diffHrefs.join(", ")}`);
+ok("text-baseline-v5");
+
 const consoleNoise = consoleProblems.filter((line) => !/favicon|Download the React DevTools|manifest|GL Driver Message|access control checks/i.test(line));
 if (consoleNoise.length) fail(`console ${consoleNoise.slice(0, 4).join(" | ")}`);
 
@@ -332,6 +551,9 @@ if (jscpd.status !== 0) fail(`jscpd ${jscpd.stdout}\n${jscpd.stderr}`);
 else ok("jscpd");
 
 await browser.close();
+if (spawnedServer) {
+  try { spawnedServer.kill(); } catch {}
+}
 fs.mkdirSync("docs/evidence/verify", { recursive: true });
 fs.writeFileSync("docs/evidence/verify/audit.json", JSON.stringify({ fails, notes, words }, null, 2));
 if (fails.length) {

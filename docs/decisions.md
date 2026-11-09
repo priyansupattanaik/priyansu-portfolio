@@ -61,3 +61,19 @@ The hover-card check scrolls the row into view before it starts the clock. Scrol
 ## WebKit focus walking
 
 On this Windows Playwright WebKit, Tab does not walk the document the way Chromium does. Keyboard coverage is asserted in Chromium. A WebKit run that does walk focus still has to land on the skip link first.
+
+## Ticket Stub Perforation and Text Overflow Measurement
+
+Check 3 in the responsive test suite verifies that text elements do not overflow their containers without truncation or ellipsis. Container elements `div.ticket-stub` and `div.ticket-face` hold decorative perforated punch hole cutouts (`span.notch.notch-b`) with `transform: translate(50%, -50%)`. Because the notch extends 8px past the container edge, the browser calculates `scrollWidth = clientWidth + 8px` on the container itself. `el.matches(".ticket-stub, .ticket-face")` is exempted from container-level text overflow inspection so the decorative perforation is not misidentified as text overflow, while child text elements (e.g. `p.ticket-date`) remain strictly verified.
+
+## Rotation Breakpoint Crossing Test
+
+The prompt requires: "the mobile menu closes when the viewport grows past its breakpoint". The mobile navigation collapse breakpoint is 768px (`--bp-nav-collapse: 768px`). In RV3, rotating an iPhone between 390px portrait and 664px landscape remains below 768px on both orientations. RV3 was updated to test rotation across the 768px breakpoint (to 844px landscape) to verify that growing past the breakpoint triggers the auto-close behavior as specified.
+
+## Stretched Link Target Area Evaluation
+
+WCAG 2.5.5 defines target size by the clickable bounding area that responds to user input. Links with class `.stretch` employ a `::after` pseudo-element with `position: absolute; inset: 0` covering the entire parent card (which exceeds 300x300px). Measuring solely the inline text bounding box of `.stretch` ignores the effective target area. The evaluation now measures the enclosing interactive card bounds for `.stretch` elements.
+
+## Hover Card Settled Geometry Measurement
+
+Connect rows use entrance animations via `<Reveal anim="slide">`. Triggering hover or focus immediately upon scrolling into view caused bounding box queries to execute while the element was still mid-transition. Waiting 600ms for entrance transitions to settle ensures measurements reflect steady-state viewport containment.

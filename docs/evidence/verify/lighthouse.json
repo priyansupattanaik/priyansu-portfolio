@@ -1,9 +1,33 @@
 {
-  "scores": {
-    "performance": 83,
+  "/": {
+    "performance": 55,
     "accessibility": 100,
-    "best-practices": 100,
-    "seo": 100
+    "bestPractices": 100,
+    "seo": 100,
+    "fcp": "1.1 s",
+    "lcp": "5.0 s",
+    "cls": "0",
+    "tbt": "1,440 ms",
+    "speedIndex": "3.2 s"
   },
-  "fetchTime": "2026-11-09T07:40:59.134Z"
+  "/work/career-copilot": {
+    "performance": 81,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "fcp": "0.8 s",
+    "lcp": "3.0 s",
+    "cls": "0",
+    "tbt": "550 ms",
+    "speedIndex": "1.4 s"
+  },
+  "/work/vision-guard-ai": {
+    "performance": 0,
+    "accessibility": 100,
+    "bestPractices": 100,
+    "seo": 100,
+    "fcp": "0.8 s",
+    "cls": "0",
+    "speedIndex": "1.2 s"
+  }
 }

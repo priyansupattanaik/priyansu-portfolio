@@ -1,7 +1,7 @@
 "use client";
 
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
-import { useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import { profile } from "@/content/profile";
 import { tokenNumber } from "@/components/motion/config";
 import Image from "next/image";
@@ -14,13 +14,13 @@ let limitCache: Limits | null = null;
 function readLimits() {
   if (!limitCache) {
     limitCache = {
-      x: tokenNumber("--drag-x"),
-      y: tokenNumber("--drag-y"),
-      stiff: tokenNumber("--spring-stiff"),
-      damp: tokenNumber("--spring-damp"),
-      elastic: tokenNumber("--drag-elastic"),
-      div: tokenNumber("--drag-div"),
-      rot: tokenNumber("--drag-rot"),
+      x: tokenNumber("--drag-x") || 80,
+      y: tokenNumber("--drag-y") || 120,
+      stiff: tokenNumber("--spring-stiff") || 220,
+      damp: tokenNumber("--spring-damp") || 18,
+      elastic: tokenNumber("--drag-elastic") || 0.35,
+      div: tokenNumber("--drag-div") || 12,
+      rot: tokenNumber("--drag-rot") || 8,
     };
   }
   return limitCache;
@@ -35,15 +35,34 @@ export function IdBadge() {
   const x = useMotionValue(0);
   const y = useMotionValue(0);
   const limits = useLimits();
+  const dropRef = useRef<HTMLDivElement>(null);
+  const [dragX, setDragX] = useState<number>(80);
+
+  useEffect(() => {
+    function updateDragConstraints() {
+      x.set(0);
+      y.set(0);
+      document.querySelector("[data-badge]")?.removeAttribute("data-dragging");
+
+      const badgeW = dropRef.current?.offsetWidth || 240;
+      const vw = window.innerWidth;
+      const calculated = Math.max(0, Math.min(80, (vw - badgeW) / 2 - 8));
+      setDragX(calculated);
+    }
+
+    updateDragConstraints();
+    window.addEventListener("resize", updateDragConstraints);
+    return () => window.removeEventListener("resize", updateDragConstraints);
+  }, [x, y]);
 
   const rotate = useTransform(x, (value) => {
-    const div = limits?.div || 1;
-    const max = limits?.rot || 0;
+    const div = limits?.div || 12;
+    const max = limits?.rot || 8;
     return Math.max(-max, Math.min(max, value / div));
   });
 
   return (
-    <div className="badge-drop">
+    <div ref={dropRef} className="badge-drop">
       <motion.div
         className="badge-drag"
         data-badge=""
@@ -53,7 +72,7 @@ export function IdBadge() {
         drag={Boolean(limits) && !reduce}
         dragMomentum={false}
         dragElastic={limits?.elastic ?? 0}
-        dragConstraints={limits ? { left: -limits.x, right: limits.x, top: 0, bottom: limits.y } : undefined}
+        dragConstraints={limits ? { left: -dragX, right: dragX, top: 0, bottom: limits.y } : undefined}
         style={{ x, y, rotate }}
         onDragStart={() => {
           document.querySelector<HTMLElement>("[data-badge]")?.setAttribute("data-dragging", "true");
@@ -67,28 +86,27 @@ export function IdBadge() {
         }}
       >
         <div className="badge-sway">
-        <div className="badge">
-          <span className="lift-s" data-shadow="" aria-hidden="true" />
-          <div className="badge-face">
-            <div id="badge-slot" className="slot" data-slot="" />
-            <div className="badge-photo">
-              <Image
-                src="/badge-photo.jpg"
-                alt="Priyansu Pattanaik"
-                width={112}
-                height={136}
-                className="badge-id-photo"
-                priority
-                unoptimized
-              />
-            </div>
-            <div className="badge-meta">
-              <p className="badge-name">{profile.name}</p>
-              <p className="badge-role">{profile.title}</p>
-              <Barcode name={profile.name} />
+          <div className="badge">
+            <span className="lift-s" data-shadow="" aria-hidden="true" />
+            <div className="badge-face">
+              <div id="badge-slot" className="slot" data-slot="" />
+              <div className="badge-photo">
+                <Image
+                  src="/badge-photo.jpg"
+                  alt="Priyansu Pattanaik"
+                  width={112}
+                  height={136}
+                  className="badge-id-photo"
+                  priority
+                />
+              </div>
+              <div className="badge-meta">
+                <p className="badge-name">{profile.name}</p>
+                <p className="badge-role">{profile.title}</p>
+                <Barcode name={profile.name} />
+              </div>
             </div>
           </div>
-        </div>
         </div>
       </motion.div>
     </div>

@@ -1,4 +1,13 @@
 :root {
+  color-scheme: light;
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+
   --paper: #e9edf3;
   --paper-2: #dde3ec;
   --card: #ffffff;
@@ -17,26 +26,32 @@
   --profile-muted: #8b93a1;
   --profile-line: rgba(255, 255, 255, 0.12);
   --profile-badge: rgba(0, 0, 0, 0.7);
-  --space-4: 4px;
-  --space-8: 8px;
-  --space-12: 12px;
-  --space-16: 16px;
-  --space-20: 20px;
-  --space-24: 24px;
-  --space-32: 32px;
-  --space-48: 48px;
-  --space-64: 64px;
-  --space-96: 96px;
-  --space-128: 128px;
-  --pad: clamp(16px, 4vw, 40px);
-  --section-y: clamp(48px, 7vw, 88px);
-  --max: 1280px;
-  --gutter: 20px;
-  --gutter-sm: 12px;
+
+  --space-4: 0.25rem;
+  --space-8: 0.5rem;
+  --space-12: 0.75rem;
+  --space-16: 1rem;
+  --space-20: 1.25rem;
+  --space-24: 1.5rem;
+  --space-32: 2rem;
+  --space-48: 3rem;
+  --space-64: 4rem;
+  --space-96: 6rem;
+  --space-128: 8rem;
+
+  --pad: clamp(1.25rem, 5vw, 3rem);
+  --page-pad-left: max(var(--pad), var(--safe-left));
+  --page-pad-right: max(var(--pad), var(--safe-right));
+  --section-y: clamp(3rem, 7vw, 5.5rem);
+  --max: 80rem;
+  --gutter: 1.25rem;
+  --gutter-sm: 0.75rem;
+
   --radius-8: 8px;
   --radius-16: 16px;
   --radius-24: 24px;
   --radius-pill: 9999px;
+
   --border: 2px;
   --border-hair: 1px;
   --avatar-outline: 1.5px;
@@ -44,26 +59,29 @@
   --focus: 3px;
   --dot-size: 1.5px;
   --dot-step: 24px;
+
   --shadow-4: 4px;
   --shadow-6: 6px;
   --shadow-8: 8px;
   --nudge: 2px;
   --lift: -2px;
   --press: 2px;
-  --text-hero: clamp(36px, 6vw, 88px);
-  --text-section: clamp(32px, 4.6vw, 58px);
-  --text-display-sm: clamp(22px, 2.6vw, 32px);
-  --text-hello: clamp(48px, 7vw, 120px);
-  --text-mail: clamp(22px, 3.4vw, 44px);
-  --text-issuer: clamp(20px, 2vw, 28px);
-  --text-h3: 17px;
-  --text-body: 16px;
-  --text-small: 14px;
-  --text-mono: 12px;
-  --text-num: 28px;
-  --text-badge-role: 24px;
-  --text-ticker: 32px;
-  --text-row: 20px;
+
+  --text-hero: clamp(2.25rem, 6vw, 5.5rem);
+  --text-section: clamp(2rem, 4.6vw, 3.625rem);
+  --text-display-sm: clamp(1.375rem, 2.6vw, 2rem);
+  --text-hello: clamp(3rem, 7vw, 7.5rem);
+  --text-mail: clamp(1.375rem, 3.4vw, 2.75rem);
+  --text-issuer: clamp(1.25rem, 2vw, 1.75rem);
+  --text-h3: 1.0625rem;
+  --text-body: 1rem;
+  --text-small: 0.875rem;
+  --text-mono: 0.75rem;
+  --text-num: 1.75rem;
+  --text-badge-role: 1.5rem;
+  --text-ticker: 2rem;
+  --text-row: 1.25rem;
+
   --leading-hero: 0.92;
   --leading-section: 1;
   --leading-display: 1.1;
@@ -73,49 +91,54 @@
   --leading-mono: 1.4;
   --track-tight: -0.03em;
   --track-mono: 0.04em;
-  --bar: 48px;
-  --ticker-h: 64px;
-  --row-h: 72px;
-  --note-min: 88px;
-  --chip-h: 36px;
-  --stack-h: 32px;
-  --mark: 48px;
-  --avatar: 64px;
-  --badge-w: 248px;
-  --badge-h: 364px;
-  --badge-w-sm: 208px;
-  --badge-h-sm: 306px;
-  --slot-w: 64px;
-  --slot-h: 12px;
-  --photo-mark: 80px;
-  --badge-photo-w: 112px;
-  --badge-photo-h: 136px;
-  --badge-photo-w-sm: 96px;
-  --badge-photo-h-sm: 116px;
-  --barcode-h: 24px;
-  --nav-top: 16px;
-  --nav-logo-w: 46px;
-  --nav-logo-h: 32px;
-  --hero-min: 720px;
-  --hit: 44px;
-  --cover-bar: 16px;
-  --lane-sq: 20px;
-  --merge-sq: 40px;
-  --frame-arm: 12px;
-  --prompt-bar: 12px;
-  --notch: 16px;
-  --browser-bar: 24px;
-  --browser-dot: 8px;
-  --ink-square: 8px;
-  --gap-badge: 48px;
-  --card-pop: 400px;
-  --banner-h: 112px;
-  --platform-badge: 28px;
+
+  --bar: 3rem;
+  --ticker-h: 4rem;
+  --row-h: 5rem;
+  --note-min: 5.5rem;
+  --chip-h: 2.25rem;
+  --stack-h: 2rem;
+  --tile-h: 6.5rem;
+  --header-bar-h: 3.5rem;
+  --mark: 3rem;
+  --avatar: 4rem;
+  --badge-w: 15.5rem;
+  --badge-h: 22.75rem;
+  --badge-w-sm: 15rem;
+  --badge-h-sm: 22rem;
+  --slot-w: 4rem;
+  --slot-h: 0.75rem;
+  --photo-mark: 5rem;
+  --badge-photo-w: 7rem;
+  --badge-photo-h: 8.5rem;
+  --badge-photo-w-sm: 6rem;
+  --badge-photo-h-sm: 7.25rem;
+  --barcode-h: 1.5rem;
+  --nav-top: 1rem;
+  --nav-logo-w: 2.875rem;
+  --nav-logo-h: 2rem;
+  --hero-min: 45rem;
+  --hit: 2.75rem;
+  --cover-bar: 1rem;
+  --lane-sq: 1.25rem;
+  --merge-sq: 2.5rem;
+  --frame-arm: 0.75rem;
+  --prompt-bar: 0.75rem;
+  --notch: 1rem;
+  --browser-bar: 1.5rem;
+  --browser-dot: 0.5rem;
+  --ink-square: 0.5rem;
+  --gap-badge: 3rem;
+  --card-pop: 22.5rem;
+  --banner-h: 7rem;
+  --platform-badge: 1.75rem;
   --ring: 3px;
+
   --drag-x: 80px;
   --drag-y: 120px;
   --sway: 1.5deg;
   --drag-rot: 8deg;
+
   --dur-40: 40ms;
   --dur-48: 48ms;
   --dur-90: 90ms;
@@ -135,12 +158,14 @@
   --dur-1600: 1600ms;
   --dur-sway: 6s;
   --dur-loop: 4s;
-  --head: 40px;
+  --head: 2.5rem;
   --dur-ticker: 60s;
+
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-standard: cubic-bezier(0.32, 0.72, 0, 1);
   --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
   --ease-pop: cubic-bezier(0.34, 1.4, 0.64, 1);
+
   --d-fast: 120ms;
   --d-ui: 240ms;
   --d-scene: 480ms;
@@ -153,12 +178,16 @@
   --d-extrude-delay: 160ms;
   --d-bar-delay: 120ms;
   --d-tile: 24ms;
-  --drop: -120px;
-  --pop-y: 16px;
-  --parallax-max: 48px;
-  --nav-scroll: 8px;
+
+  --drop: -7.5rem;
+  --pop-y: 1rem;
+  --parallax-max: 3rem;
+  --nav-scroll: 0.5rem;
+  --bp-split: 768px;
   --bp-desk: 1024px;
-  --gap-drop: 136px;
+  --bp-nav-collapse: 768px;
+  --gap-drop: 8.5rem;
+
   --spring-stiff: 220;
   --spring-damp: 18;
   --spring-ui-stiff: 400;
@@ -172,12 +201,13 @@
   --spring-scrub-mass: 1;
   --spring-rest: 0.001;
   --stagger-dense: 24ms;
+
   --rise: 110%;
   --nav-scale: 0.94;
-  --scrub-shift: 64px;
+  --scrub-shift: 4rem;
   --scrub-scale: 0.94;
-  --edu-shift-a: 24px;
-  --edu-shift-b: 48px;
+  --edu-shift-a: 1.5rem;
+  --edu-shift-b: 3rem;
   --ticket-tilt: -14deg;
   --perspective: 1200px;
   --contact-from: 0.92;
@@ -187,26 +217,28 @@
   --tile-press: 0.97;
   --drift: 0.12;
   --scroll-line: 0.35;
-  --scroll-pad: calc(var(--nav-top) + var(--nav-logo-h) + var(--space-8) + var(--space-8) + var(--space-16));
+  --scroll-pad: calc(var(--nav-top) + var(--nav-logo-h) + var(--space-8) + var(--space-8) + var(--space-16) + var(--safe-top));
   --drag-elastic: 0.35;
   --drag-div: 12;
   --curve: 0.45;
   --pop-from: 0.9;
   --photo-span: 56%;
   --avatar-fallback: #12151b;
-  --avatar-overlap: 32px;
-  --merge-shift: 80px;
-  --contact-pad: clamp(24px, 5vw, 72px);
-  --bp-split: 768;
+  --avatar-overlap: 2rem;
+  --merge-shift: 5rem;
+  --contact-pad: clamp(1.5rem, 5vw, 4.5rem);
+
   --z-base: 0;
   --z-content: 1;
   --z-raised: 2;
   --z-nav: 50;
   --z-popover: 60;
   --z-skip: 100;
+
   --font-display: var(--font-display-face, "Bricolage Grotesque"), system-ui, sans-serif;
   --font-body: var(--font-body-face, "Hanken Grotesk"), system-ui, sans-serif;
   --font-mono: var(--font-mono-face, "JetBrains Mono"), ui-monospace, Consolas, monospace;
+
   --lane-1: 34px;
   --lane-2: 80px;
   --lane-3: 126px;
@@ -220,4 +252,10 @@
   --find-x2: 124px;
   --find-y2: 98px;
   --find-x3: 224px;
+}
+
+@media (min-width: 1680px) {
+  :root {
+    --max: 90rem;
+  }
 }
