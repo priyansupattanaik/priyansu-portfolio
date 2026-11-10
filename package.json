@@ -10,7 +10,9 @@
     "test:responsive": "node scripts/responsive-test.mjs",
     "test:responsive-mutation": "node scripts/responsive-mutation-test.mjs",
     "test:interaction": "node scripts/interaction-test.mjs",
-    "test:mutation": "node scripts/mutation-test.mjs"
+    "test:mutation": "node scripts/mutation-test.mjs",
+    "test:graphics": "node scripts/graphics-test.mjs",
+    "test:graphics-mutation": "node scripts/graphics-mutation-test.mjs"
   },
   "dependencies": {
     "motion": "14.10.1",

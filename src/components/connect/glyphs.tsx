@@ -1,6 +1,6 @@
 export function Arrow() {
   return (
-    <svg className="arrow" viewBox="0 0 16 16" aria-hidden="true">
+    <svg className="arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
       <path d="M3 13 L13 3 M7 3 H13 V9" fill="none" stroke="currentColor" strokeWidth="2" />
     </svg>
   );

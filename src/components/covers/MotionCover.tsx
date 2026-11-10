@@ -26,6 +26,7 @@ export function MotionCover({ src, title, play, pause, tone = "" }: Props) {
     watcher.observe(box, { attributes: true, attributeFilter: ["data-visible"] });
     document.addEventListener("visibilitychange", send);
     frame.addEventListener("load", send);
+    send();
     return () => {
       watcher.disconnect();
       document.removeEventListener("visibilitychange", send);
@@ -35,14 +36,28 @@ export function MotionCover({ src, title, play, pause, tone = "" }: Props) {
 
   return (
     <div className={`cover-frame cover-motion ${tone}`.trim()} data-cover="" ref={boxRef}>
-      <iframe
-        ref={frameRef}
-        className="cover-motion-frame"
-        src={src}
-        title={title}
-        loading="lazy"
-        tabIndex={-1}
-      />
+      <div className="browser-bar" aria-hidden="true">
+        <span className="browser-dot" />
+        <span className="browser-dot" />
+        <span className="browser-dot" />
+      </div>
+      <div className="cover-viewport">
+        <iframe
+          ref={frameRef}
+          className="cover-motion-frame"
+          src={src}
+          title={title}
+          loading="eager"
+          tabIndex={-1}
+          onLoad={() => {
+            const box = boxRef.current;
+            const frame = frameRef.current;
+            if (!box || !frame) return;
+            const on = !document.hidden && box.dataset.visible === "true";
+            frame.contentWindow?.postMessage(on ? play : pause, "*");
+          }}
+        />
+      </div>
     </div>
   );
 }

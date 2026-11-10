@@ -44,7 +44,7 @@ export function IdBadge() {
       y.set(0);
       document.querySelector("[data-badge]")?.removeAttribute("data-dragging");
 
-      const badgeW = dropRef.current?.offsetWidth || 248;
+      const badgeW = dropRef.current?.offsetWidth || 300;
       const vw = window.innerWidth;
       const calculated = Math.max(0, Math.min(80, (vw - badgeW) / 2 - 8));
       setDragX(calculated);
@@ -86,23 +86,26 @@ export function IdBadge() {
         }}
       >
         <div className="badge-sway">
-          <div className="badge">
+          <div className="badge lift" data-sh="8" data-r="24">
             <span className="lift-s" data-shadow="" aria-hidden="true" />
             <div className="badge-face">
-              <div id="badge-slot" className="slot" data-slot="" />
+              <div className="badge-strip">
+                <div id="badge-slot" className="slot" data-slot="" />
+              </div>
               <div className="badge-photo">
                 <Image
                   src={profile.image}
                   alt={profile.name}
-                  width={248}
-                  height={204}
-                  className="badge-id-photo"
+                  fill
+                  sizes="300px"
                   priority
+                  draggable={false}
+                  className="badge-id-photo"
                 />
               </div>
               <div className="badge-meta">
-                <p className="badge-name">{profile.name}</p>
-                <p className="badge-role">{profile.title}</p>
+                <p className="badge-name">{profile.name.toUpperCase()}</p>
+                <p className="badge-role">AI Engineer</p>
                 <Barcode name={profile.name} />
               </div>
             </div>

@@ -19,7 +19,6 @@
   --mint: #9ff0d2;
   --lilac: #c9c4ff;
   --white: #ffffff;
-  --done: #c41212;
   --dot: rgba(11, 13, 18, 0.16);
   --profile: #0f1117;
   --profile-text: #eceff4;
@@ -67,7 +66,7 @@
   --lift: -2px;
   --press: 2px;
 
-  --text-hero: clamp(2.25rem, 6vw, 5.5rem);
+  --text-hero: clamp(3rem, 10vw, 10rem);
   --text-section: clamp(2rem, 4.6vw, 3.625rem);
   --text-display-sm: clamp(1.375rem, 2.6vw, 2rem);
   --text-hello: clamp(3rem, 7vw, 7.5rem);
@@ -102,10 +101,12 @@
   --header-bar-h: 3.5rem;
   --mark: 3rem;
   --avatar: 4rem;
-  --badge-w: 15.5rem;
-  --badge-h: 22.75rem;
-  --badge-w-sm: 13rem;
-  --badge-h-sm: 19.125rem;
+  --badge-w: 18.75rem;
+  --badge-h: 27.5rem;
+  --badge-w-sm: 15rem;
+  --badge-h-sm: 22rem;
+  --photo-h: 15.75rem;
+  --photo-h-sm: 12.5rem;
   --slot-w: 4rem;
   --slot-h: 0.75rem;
   --photo-mark: 5rem;
@@ -125,7 +126,7 @@
   --frame-arm: 0.75rem;
   --prompt-bar: 0.75rem;
   --notch: 1rem;
-  --browser-bar: 1.5rem;
+  --browser-bar: 1.75rem;
   --browser-dot: 0.5rem;
   --ink-square: 0.5rem;
   --gap-badge: 3rem;

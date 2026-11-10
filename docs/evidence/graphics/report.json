@@ -1,0 +1,1270 @@
+{
+  "date": "2026-11-10T12:09:55.351Z",
+  "viewportsCount": 18,
+  "totalTests": 288,
+  "totalPass": 288,
+  "totalFail": 0,
+  "passRate": "100.0%",
+  "matrix": [
+    {
+      "width": 280,
+      "G1": {
+        "passed": true,
+        "checked": 40,
+        "errors": []
+      },
+      "G2": {
+        "passed": true,
+        "errors": []
+      },
+      "G3": {
+        "passed": true,
+        "errors": []
+      },
+      "G4": {
+        "passed": true,
+        "errors": []
+      },
+      "G5": {
+        "passed": true,
+        "errors": []
+      },
+      "G6": {
+        "passed": true,
+        "errors": []
+      },
+      "G7": {
+        "passed": true,
+        "errors": []
+      },
+      "G8": {
+        "passed": true,
+        "count": 8,
+        "errors": []
+      },
+      "G9": {
+        "passed": true,
+        "errors": []
+      },
+      "G10": {
+        "passed": true,
+        "errors": []
+      },
+      "G11": {
+        "passed": true,
+        "errors": []
+      },
+      "G12": {
+        "passed": true,
+        "errors": []
+      },
+      "G13": {
+        "passed": true,
+        "errors": []
+      },
+      "G14": {
+        "passed": true,
+        "errors": []
+      },
+      "G15": {
+        "passed": true,
+        "kitDocumented": true,
+        "errors": []
+      },
+      "G16": {
+        "passed": true,
+        "errors": []
+      }
+    },
+    {
+      "width": 320,
+      "G1": {
+        "passed": true,
+        "checked": 40,
+        "errors": []
+      },
+      "G2": {
+        "passed": true,
+        "errors": []
+      },
+      "G3": {
+        "passed": true,
+        "errors": []
+      },
+      "G4": {
+        "passed": true,
+        "errors": []
+      },
+      "G5": {
+        "passed": true,
+        "errors": []
+      },
+      "G6": {
+        "passed": true,
+        "errors": []
+      },
+      "G7": {
+        "passed": true,
+        "errors": []
+      },
+      "G8": {
+        "passed": true,
+        "count": 8,
+        "errors": []
+      },
+      "G9": {
+        "passed": true,
+        "errors": []
+      },
+      "G10": {
+        "passed": true,
+        "errors": []
+      },
+      "G11": {
+        "passed": true,
+        "errors": []
+      },
+      "G12": {
+        "passed": true,
+        "errors": []
+      },
+      "G13": {
+        "passed": true,
+        "errors": []
+      },
+      "G14": {
+        "passed": true,
+        "errors": []
+      },
+      "G15": {
+        "passed": true,
+        "kitDocumented": true,
+        "errors": []
+      },
+      "G16": {
+        "passed": true,
+        "errors": []
+      }
+    },
+    {
+      "width": 360,
+      "G1": {
+        "passed": true,
+        "checked": 40,
+        "errors": []
+      },
+      "G2": {
+        "passed": true,
+        "errors": []
+      },
+      "G3": {
+        "passed": true,
+        "errors": []
+      },
+      "G4": {
+        "passed": true,
+        "errors": []
+      },
+      "G5": {
+        "passed": true,
+        "errors": []
+      },
+      "G6": {
+        "passed": true,
+        "errors": []
+      },
+      "G7": {
+        "passed": true,
+        "errors": []
+      },
+      "G8": {
+        "passed": true,
+        "count": 8,
+        "errors": []
+      },
+      "G9": {
+        "passed": true,
+        "errors": []
+      },
+      "G10": {
+        "passed": true,
+        "errors": []
+      },
+      "G11": {
+        "passed": true,
+        "errors": []
+      },
+      "G12": {
+        "passed": true,
+        "errors": []
+      },
+      "G13": {
+        "passed": true,
+        "errors": []
+      },
+      "G14": {
+        "passed": true,
+        "errors": []
+      },
+      "G15": {
+        "passed": true,
+        "kitDocumented": true,
+        "errors": []
+      },
+      "G16": {
+        "passed": true,
+        "errors": []
+      }
+    },
+    {
+      "width": 375,
+      "G1": {
+        "passed": true,
+        "checked": 40,
+        "errors": []
+      },
+      "G2": {
+        "passed": true,
+        "errors": []
+      },
+      "G3": {
+        "passed": true,
+        "errors": []
+      },
+      "G4": {
+        "passed": true,
+        "errors": []
+      },
+      "G5": {
+        "passed": true,
+        "errors": []
+      },
+      "G6": {
+        "passed": true,
+        "errors": []
+      },
+      "G7": {
+        "passed": true,
+        "errors": []
+      },
+      "G8": {
+        "passed": true,
+        "count": 8,
+        "errors": []
+      },
+      "G9": {
+        "passed": true,
+        "errors": []
+      },
+      "G10": {
+        "passed": true,
+        "errors": []
+      },
+      "G11": {
+        "passed": true,
+        "errors": []
+      },
+      "G12": {
+        "passed": true,
+        "errors": []
+      },
+      "G13": {
+        "passed": true,
+        "errors": []
+      },
+      "G14": {
+        "passed": true,
+        "errors": []
+      },
+      "G15": {
+        "passed": true,
+        "kitDocumented": true,
+        "errors": []
+      },
+      "G16": {
+        "passed": true,
+        "errors": []
+      }
+    },
+    {
+      "width": 390,
+      "G1": {
+        "passed": true,
+        "checked": 40,
+        "errors": []
+      },
+      "G2": {
+        "passed": true,
+        "errors": []
+      },
+      "G3": {
+        "passed": true,
+        "errors": []
+      },
+      "G4": {
+        "passed": true,
+        "errors": []
+      },
+      "G5": {
+        "passed": true,
+        "errors": []
+      },
+      "G6": {
+        "passed": true,
+        "errors": []
+      },
+      "G7": {
+        "passed": true,
+        "errors": []
+      },
+      "G8": {
+        "passed": true,
+        "count": 8,
+        "errors": []
+      },
+      "G9": {
+        "passed": true,
+        "errors": []
+      },
+      "G10": {
+        "passed": true,
+        "errors": []
+      },
+      "G11": {
+        "passed": true,
+        "errors": []
+      },
+      "G12": {
+        "passed": true,
+        "errors": []
+      },
+      "G13": {
+        "passed": true,
+        "errors": []
+      },
+      "G14": {
+        "passed": true,
+        "errors": []
+      },
+      "G15": {
+        "passed": true,
+        "kitDocumented": true,
+        "errors": []
+      },
+      "G16": {
+        "passed": true,
+        "errors": []
+      }
+    },
+    {
+      "width": 480,
+      "G1": {
+        "passed": true,
+        "checked": 40,
+        "errors": []
+      },
+      "G2": {
+        "passed": true,
+        "errors": []
+      },
+      "G3": {
+        "passed": true,
+        "errors": []
+      },
+      "G4": {
+        "passed": true,
+        "errors": []
+      },
+      "G5": {
+        "passed": true,
+        "errors": []
+      },
+      "G6": {
+        "passed": true,
+        "errors": []
+      },
+      "G7": {
+        "passed": true,
+        "errors": []
+      },
+      "G8": {
+        "passed": true,
+        "count": 8,
+        "errors": []
+      },
+      "G9": {
+        "passed": true,
+        "errors": []
+      },
+      "G10": {
+        "passed": true,
+        "errors": []
+      },
+      "G11": {
+        "passed": true,
+        "errors": []
+      },
+      "G12": {
+        "passed": true,
+        "errors": []
+      },
+      "G13": {
+        "passed": true,
+        "errors": []
+      },
+      "G14": {
+        "passed": true,
+        "errors": []
+      },
+      "G15": {
+        "passed": true,
+        "kitDocumented": true,
+        "errors": []
+      },
+      "G16": {
+        "passed": true,
+        "errors": []
+      }
+    },
+    {
+      "width": 600,
+      "G1": {
+        "passed": true,
+        "checked": 40,
+        "errors": []
+      },
+      "G2": {
+        "passed": true,
+        "errors": []
+      },
+      "G3": {
+        "passed": true,
+        "errors": []
+      },
+      "G4": {
+        "passed": true,
+        "errors": []
+      },
+      "G5": {
+        "passed": true,
+        "errors": []
+      },
+      "G6": {
+        "passed": true,
+        "errors": []
+      },
+      "G7": {
+        "passed": true,
+        "errors": []
+      },
+      "G8": {
+        "passed": true,
+        "count": 8,
+        "errors": []
+      },
+      "G9": {
+        "passed": true,
+        "errors": []
+      },
+      "G10": {
+        "passed": true,
+        "errors": []
+      },
+      "G11": {
+        "passed": true,
+        "errors": []
+      },
+      "G12": {
+        "passed": true,
+        "errors": []
+      },
+      "G13": {
+        "passed": true,
+        "errors": []
+      },
+      "G14": {
+        "passed": true,
+        "errors": []
+      },
+      "G15": {
+        "passed": true,
+        "kitDocumented": true,
+        "errors": []
+      },
+      "G16": {
+        "passed": true,
+        "errors": []
+      }
+    },
+    {
+      "width": 768,
+      "G1": {
+        "passed": true,
+        "checked": 41,
+        "errors": []
+      },
+      "G2": {
+        "passed": true,
+        "errors": []
+      },
+      "G3": {
+        "passed": true,
+        "errors": []
+      },
+      "G4": {
+        "passed": true,
+        "errors": []
+      },
+      "G5": {
+        "passed": true,
+        "errors": []
+      },
+      "G6": {
+        "passed": true,
+        "errors": []
+      },
+      "G7": {
+        "passed": true,
+        "errors": []
+      },
+      "G8": {
+        "passed": true,
+        "count": 8,
+        "errors": []
+      },
+      "G9": {
+        "passed": true,
+        "errors": []
+      },
+      "G10": {
+        "passed": true,
+        "errors": []
+      },
+      "G11": {
+        "passed": true,
+        "errors": []
+      },
+      "G12": {
+        "passed": true,
+        "errors": []
+      },
+      "G13": {
+        "passed": true,
+        "errors": []
+      },
+      "G14": {
+        "passed": true,
+        "errors": []
+      },
+      "G15": {
+        "passed": true,
+        "kitDocumented": true,
+        "errors": []
+      },
+      "G16": {
+        "passed": true,
+        "errors": []
+      }
+    },
+    {
+      "width": 900,
+      "G1": {
+        "passed": true,
+        "checked": 41,
+        "errors": []
+      },
+      "G2": {
+        "passed": true,
+        "errors": []
+      },
+      "G3": {
+        "passed": true,
+        "errors": []
+      },
+      "G4": {
+        "passed": true,
+        "errors": []
+      },
+      "G5": {
+        "passed": true,
+        "errors": []
+      },
+      "G6": {
+        "passed": true,
+        "errors": []
+      },
+      "G7": {
+        "passed": true,
+        "errors": []
+      },
+      "G8": {
+        "passed": true,
+        "count": 8,
+        "errors": []
+      },
+      "G9": {
+        "passed": true,
+        "errors": []
+      },
+      "G10": {
+        "passed": true,
+        "errors": []
+      },
+      "G11": {
+        "passed": true,
+        "errors": []
+      },
+      "G12": {
+        "passed": true,
+        "errors": []
+      },
+      "G13": {
+        "passed": true,
+        "errors": []
+      },
+      "G14": {
+        "passed": true,
+        "errors": []
+      },
+      "G15": {
+        "passed": true,
+        "kitDocumented": true,
+        "errors": []
+      },
+      "G16": {
+        "passed": true,
+        "errors": []
+      }
+    },
+    {
+      "width": 1024,
+      "G1": {
+        "passed": true,
+        "checked": 41,
+        "errors": []
+      },
+      "G2": {
+        "passed": true,
+        "errors": []
+      },
+      "G3": {
+        "passed": true,
+        "errors": []
+      },
+      "G4": {
+        "passed": true,
+        "errors": []
+      },
+      "G5": {
+        "passed": true,
+        "errors": []
+      },
+      "G6": {
+        "passed": true,
+        "errors": []
+      },
+      "G7": {
+        "passed": true,
+        "errors": []
+      },
+      "G8": {
+        "passed": true,
+        "count": 8,
+        "errors": []
+      },
+      "G9": {
+        "passed": true,
+        "errors": []
+      },
+      "G10": {
+        "passed": true,
+        "errors": []
+      },
+      "G11": {
+        "passed": true,
+        "errors": []
+      },
+      "G12": {
+        "passed": true,
+        "errors": []
+      },
+      "G13": {
+        "passed": true,
+        "errors": []
+      },
+      "G14": {
+        "passed": true,
+        "errors": []
+      },
+      "G15": {
+        "passed": true,
+        "kitDocumented": true,
+        "errors": []
+      },
+      "G16": {
+        "passed": true,
+        "errors": []
+      }
+    },
+    {
+      "width": 1180,
+      "G1": {
+        "passed": true,
+        "checked": 41,
+        "errors": []
+      },
+      "G2": {
+        "passed": true,
+        "errors": []
+      },
+      "G3": {
+        "passed": true,
+        "errors": []
+      },
+      "G4": {
+        "passed": true,
+        "errors": []
+      },
+      "G5": {
+        "passed": true,
+        "errors": []
+      },
+      "G6": {
+        "passed": true,
+        "errors": []
+      },
+      "G7": {
+        "passed": true,
+        "errors": []
+      },
+      "G8": {
+        "passed": true,
+        "count": 8,
+        "errors": []
+      },
+      "G9": {
+        "passed": true,
+        "errors": []
+      },
+      "G10": {
+        "passed": true,
+        "errors": []
+      },
+      "G11": {
+        "passed": true,
+        "errors": []
+      },
+      "G12": {
+        "passed": true,
+        "errors": []
+      },
+      "G13": {
+        "passed": true,
+        "errors": []
+      },
+      "G14": {
+        "passed": true,
+        "errors": []
+      },
+      "G15": {
+        "passed": true,
+        "kitDocumented": true,
+        "errors": []
+      },
+      "G16": {
+        "passed": true,
+        "errors": []
+      }
+    },
+    {
+      "width": 1280,
+      "G1": {
+        "passed": true,
+        "checked": 41,
+        "errors": []
+      },
+      "G2": {
+        "passed": true,
+        "errors": []
+      },
+      "G3": {
+        "passed": true,
+        "errors": []
+      },
+      "G4": {
+        "passed": true,
+        "errors": []
+      },
+      "G5": {
+        "passed": true,
+        "errors": []
+      },
+      "G6": {
+        "passed": true,
+        "errors": []
+      },
+      "G7": {
+        "passed": true,
+        "errors": []
+      },
+      "G8": {
+        "passed": true,
+        "count": 8,
+        "errors": []
+      },
+      "G9": {
+        "passed": true,
+        "errors": []
+      },
+      "G10": {
+        "passed": true,
+        "errors": []
+      },
+      "G11": {
+        "passed": true,
+        "errors": []
+      },
+      "G12": {
+        "passed": true,
+        "errors": []
+      },
+      "G13": {
+        "passed": true,
+        "errors": []
+      },
+      "G14": {
+        "passed": true,
+        "errors": []
+      },
+      "G15": {
+        "passed": true,
+        "kitDocumented": true,
+        "errors": []
+      },
+      "G16": {
+        "passed": true,
+        "errors": []
+      }
+    },
+    {
+      "width": 1366,
+      "G1": {
+        "passed": true,
+        "checked": 41,
+        "errors": []
+      },
+      "G2": {
+        "passed": true,
+        "errors": []
+      },
+      "G3": {
+        "passed": true,
+        "errors": []
+      },
+      "G4": {
+        "passed": true,
+        "errors": []
+      },
+      "G5": {
+        "passed": true,
+        "errors": []
+      },
+      "G6": {
+        "passed": true,
+        "errors": []
+      },
+      "G7": {
+        "passed": true,
+        "errors": []
+      },
+      "G8": {
+        "passed": true,
+        "count": 8,
+        "errors": []
+      },
+      "G9": {
+        "passed": true,
+        "errors": []
+      },
+      "G10": {
+        "passed": true,
+        "errors": []
+      },
+      "G11": {
+        "passed": true,
+        "errors": []
+      },
+      "G12": {
+        "passed": true,
+        "errors": []
+      },
+      "G13": {
+        "passed": true,
+        "errors": []
+      },
+      "G14": {
+        "passed": true,
+        "errors": []
+      },
+      "G15": {
+        "passed": true,
+        "kitDocumented": true,
+        "errors": []
+      },
+      "G16": {
+        "passed": true,
+        "errors": []
+      }
+    },
+    {
+      "width": 1440,
+      "G1": {
+        "passed": true,
+        "checked": 41,
+        "errors": []
+      },
+      "G2": {
+        "passed": true,
+        "errors": []
+      },
+      "G3": {
+        "passed": true,
+        "errors": []
+      },
+      "G4": {
+        "passed": true,
+        "errors": []
+      },
+      "G5": {
+        "passed": true,
+        "errors": []
+      },
+      "G6": {
+        "passed": true,
+        "errors": []
+      },
+      "G7": {
+        "passed": true,
+        "errors": []
+      },
+      "G8": {
+        "passed": true,
+        "count": 8,
+        "errors": []
+      },
+      "G9": {
+        "passed": true,
+        "errors": []
+      },
+      "G10": {
+        "passed": true,
+        "errors": []
+      },
+      "G11": {
+        "passed": true,
+        "errors": []
+      },
+      "G12": {
+        "passed": true,
+        "errors": []
+      },
+      "G13": {
+        "passed": true,
+        "errors": []
+      },
+      "G14": {
+        "passed": true,
+        "errors": []
+      },
+      "G15": {
+        "passed": true,
+        "kitDocumented": true,
+        "errors": []
+      },
+      "G16": {
+        "passed": true,
+        "errors": []
+      }
+    },
+    {
+      "width": 1536,
+      "G1": {
+        "passed": true,
+        "checked": 41,
+        "errors": []
+      },
+      "G2": {
+        "passed": true,
+        "errors": []
+      },
+      "G3": {
+        "passed": true,
+        "errors": []
+      },
+      "G4": {
+        "passed": true,
+        "errors": []
+      },
+      "G5": {
+        "passed": true,
+        "errors": []
+      },
+      "G6": {
+        "passed": true,
+        "errors": []
+      },
+      "G7": {
+        "passed": true,
+        "errors": []
+      },
+      "G8": {
+        "passed": true,
+        "count": 8,
+        "errors": []
+      },
+      "G9": {
+        "passed": true,
+        "errors": []
+      },
+      "G10": {
+        "passed": true,
+        "errors": []
+      },
+      "G11": {
+        "passed": true,
+        "errors": []
+      },
+      "G12": {
+        "passed": true,
+        "errors": []
+      },
+      "G13": {
+        "passed": true,
+        "errors": []
+      },
+      "G14": {
+        "passed": true,
+        "errors": []
+      },
+      "G15": {
+        "passed": true,
+        "kitDocumented": true,
+        "errors": []
+      },
+      "G16": {
+        "passed": true,
+        "errors": []
+      }
+    },
+    {
+      "width": 1680,
+      "G1": {
+        "passed": true,
+        "checked": 41,
+        "errors": []
+      },
+      "G2": {
+        "passed": true,
+        "errors": []
+      },
+      "G3": {
+        "passed": true,
+        "errors": []
+      },
+      "G4": {
+        "passed": true,
+        "errors": []
+      },
+      "G5": {
+        "passed": true,
+        "errors": []
+      },
+      "G6": {
+        "passed": true,
+        "errors": []
+      },
+      "G7": {
+        "passed": true,
+        "errors": []
+      },
+      "G8": {
+        "passed": true,
+        "count": 8,
+        "errors": []
+      },
+      "G9": {
+        "passed": true,
+        "errors": []
+      },
+      "G10": {
+        "passed": true,
+        "errors": []
+      },
+      "G11": {
+        "passed": true,
+        "errors": []
+      },
+      "G12": {
+        "passed": true,
+        "errors": []
+      },
+      "G13": {
+        "passed": true,
+        "errors": []
+      },
+      "G14": {
+        "passed": true,
+        "errors": []
+      },
+      "G15": {
+        "passed": true,
+        "kitDocumented": true,
+        "errors": []
+      },
+      "G16": {
+        "passed": true,
+        "errors": []
+      }
+    },
+    {
+      "width": 1920,
+      "G1": {
+        "passed": true,
+        "checked": 41,
+        "errors": []
+      },
+      "G2": {
+        "passed": true,
+        "errors": []
+      },
+      "G3": {
+        "passed": true,
+        "errors": []
+      },
+      "G4": {
+        "passed": true,
+        "errors": []
+      },
+      "G5": {
+        "passed": true,
+        "errors": []
+      },
+      "G6": {
+        "passed": true,
+        "errors": []
+      },
+      "G7": {
+        "passed": true,
+        "errors": []
+      },
+      "G8": {
+        "passed": true,
+        "count": 8,
+        "errors": []
+      },
+      "G9": {
+        "passed": true,
+        "errors": []
+      },
+      "G10": {
+        "passed": true,
+        "errors": []
+      },
+      "G11": {
+        "passed": true,
+        "errors": []
+      },
+      "G12": {
+        "passed": true,
+        "errors": []
+      },
+      "G13": {
+        "passed": true,
+        "errors": []
+      },
+      "G14": {
+        "passed": true,
+        "errors": []
+      },
+      "G15": {
+        "passed": true,
+        "kitDocumented": true,
+        "errors": []
+      },
+      "G16": {
+        "passed": true,
+        "errors": []
+      }
+    },
+    {
+      "width": 2560,
+      "G1": {
+        "passed": true,
+        "checked": 41,
+        "errors": []
+      },
+      "G2": {
+        "passed": true,
+        "errors": []
+      },
+      "G3": {
+        "passed": true,
+        "errors": []
+      },
+      "G4": {
+        "passed": true,
+        "errors": []
+      },
+      "G5": {
+        "passed": true,
+        "errors": []
+      },
+      "G6": {
+        "passed": true,
+        "errors": []
+      },
+      "G7": {
+        "passed": true,
+        "errors": []
+      },
+      "G8": {
+        "passed": true,
+        "count": 8,
+        "errors": []
+      },
+      "G9": {
+        "passed": true,
+        "errors": []
+      },
+      "G10": {
+        "passed": true,
+        "errors": []
+      },
+      "G11": {
+        "passed": true,
+        "errors": []
+      },
+      "G12": {
+        "passed": true,
+        "errors": []
+      },
+      "G13": {
+        "passed": true,
+        "errors": []
+      },
+      "G14": {
+        "passed": true,
+        "errors": []
+      },
+      "G15": {
+        "passed": true,
+        "kitDocumented": true,
+        "errors": []
+      },
+      "G16": {
+        "passed": true,
+        "errors": []
+      }
+    }
+  ]
+}

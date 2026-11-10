@@ -3,28 +3,44 @@ import { Reveal } from "@/components/motion/Reveal";
 import { SectionHeading } from "@/components/motion/SectionHeading";
 import { SectionTab } from "@/components/ui/SectionTab";
 
+const tones = ["lilac", "ice"] as const;
+
 export function Education() {
   return (
     <section id="education" className="section band-2">
+      <svg
+        className="corner-decor decor-education"
+        data-decor=""
+        data-corner=""
+        aria-hidden="true"
+        focusable="false"
+        viewBox="0 0 80 80"
+        style={{ pointerEvents: "none", zIndex: "var(--z-base)" }}
+      >
+        <rect x="6" y="6" width="68" height="68" rx="16" fill="var(--lilac)" stroke="var(--ink)" strokeWidth="2" />
+        <circle cx="40" cy="40" r="18" fill="var(--ice)" stroke="var(--ink)" strokeWidth="2" />
+      </svg>
       <div className="wrap">
         <SectionTab tone="ice">04 / EDUCATION</SectionTab>
         <SectionHeading>Education</SectionHeading>
-        <ol className="edu-rail">
+        <div className="study-grid">
           {education.map((item, index) => (
-            <li key={item.school} className="edu-stop">
-              <Reveal anim="pop" i={index === 0 ? 0 : 2} extrude>
-                <article className="lift" data-sh="6" data-r="16">
-                  <span className="lift-s" data-shadow="" aria-hidden="true" />
-                  <div className="lift-f edu-card">
-                    <p className="edu-dates">{item.dates}</p>
+            <Reveal key={item.school} anim="pop" i={index} extrude bar>
+              <article className="lift edu-card" data-sh="6" data-r="16">
+                <span className="lift-s" data-shadow="" aria-hidden="true" />
+                <div className="lift-f card-face">
+                  <header className="card-bar" data-tone={tones[index]}>
+                    <span className="bar-dates">{item.dates}</span>
+                  </header>
+                  <div className="card-pad edu-body">
                     <h3 className="display-sm">{item.school}</h3>
-                    <p>{item.program}</p>
+                    <p className="edu-program">{item.program}</p>
                   </div>
-                </article>
-              </Reveal>
-            </li>
+                </div>
+              </article>
+            </Reveal>
           ))}
-        </ol>
+        </div>
       </div>
     </section>
   );
