@@ -5,6 +5,7 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import { profile } from "@/content/profile";
 import { navItems } from "@/lib/sections";
 import { PixelLogo } from "@/components/ui/PixelLogo";
+import { Button } from "@/components/ui/Button";
 
 export function Nav() {
   const [open, setOpen] = useState(false);
@@ -146,10 +147,7 @@ export function Nav() {
               </a>
             ))}
           </nav>
-          <a className="lift nav-email" data-sh="4" data-r="pill" href={`mailto:${profile.email}`}>
-            <span className="lift-s" data-shadow="" aria-hidden="true" />
-            <span className="lift-f btn-label tone-cobalt">Email me</span>
-          </a>
+          <Button href={`mailto:${profile.email}`} tone="cobalt" className="nav-email">Email me</Button>
           <button
             ref={menuButton}
             className="nav-menu"
@@ -159,6 +157,7 @@ export function Nav() {
             aria-label={open ? "Close menu" : "Open menu"}
             onClick={() => setOpen((value) => !value)}
           >
+            <span />
             <span />
             <span />
           </button>

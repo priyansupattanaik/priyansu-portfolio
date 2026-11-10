@@ -84,6 +84,25 @@ export function IdBadge() {
     sheenY.set("20%");
   }
 
+  function springHome() {
+    if (!limits) return;
+    const spring = { type: "spring" as const, stiffness: limits.stiff, damping: limits.damp };
+    void Promise.all([animate(x, 0, spring).finished, animate(y, 0, spring).finished]).then(() => {
+      document.querySelector("[data-badge]")?.removeAttribute("data-dragging");
+      resetTilt();
+    });
+  }
+
+  function nudge(dx: number, dy: number) {
+    if (!limits || reduce) return;
+    const nx = Math.max(-dragX, Math.min(dragX, x.get() + dx));
+    const ny = Math.max(0, Math.min(limits.y, y.get() + dy));
+    x.set(nx);
+    y.set(ny);
+    document.querySelector<HTMLElement>("[data-badge]")?.setAttribute("data-dragging", "true");
+    window.dispatchEvent(new Event("carddesk:badge-move"));
+  }
+
   function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
@@ -93,11 +112,28 @@ export function IdBadge() {
       x.set(0);
       y.set(0);
       resetTilt();
+      document.querySelector("[data-badge]")?.removeAttribute("data-dragging");
+      window.dispatchEvent(new Event("carddesk:badge-move"));
+    }
+    const step = event.shiftKey ? 20 : 12;
+    const arrows: Record<string, [number, number]> = {
+      ArrowLeft: [-step, 0],
+      ArrowRight: [step, 0],
+      ArrowUp: [0, -step],
+      ArrowDown: [0, step],
+    };
+    const delta = arrows[event.key];
+    if (delta) {
+      event.preventDefault();
+      nudge(delta[0], delta[1]);
     }
   }
 
   function onKeyUp(event: KeyboardEvent<HTMLDivElement>) {
     if (event.key === "Enter" || event.key === " ") event.currentTarget.removeAttribute("data-press");
+    if (event.key === "ArrowLeft" || event.key === "ArrowRight" || event.key === "ArrowUp" || event.key === "ArrowDown") {
+      springHome();
+    }
   }
 
   return (
@@ -106,7 +142,7 @@ export function IdBadge() {
         className="badge-drag"
         data-badge=""
         role="group"
-        aria-label="ID badge: Priyansu Pattanaik, AI Engineer. Drag to move, press Enter for press feedback."
+        aria-label="ID badge: Priyansu Pattanaik, AI Engineer. Drag or use arrow keys to move, press Enter for press feedback."
         tabIndex={0}
         drag={Boolean(limits) && !reduce}
         dragMomentum={false}
@@ -119,14 +155,13 @@ export function IdBadge() {
         onKeyUp={onKeyUp}
         onDragStart={() => {
           document.querySelector<HTMLElement>("[data-badge]")?.setAttribute("data-dragging", "true");
+          window.dispatchEvent(new Event("carddesk:badge-move"));
+        }}
+        onDrag={() => {
+          window.dispatchEvent(new Event("carddesk:badge-move"));
         }}
         onDragEnd={() => {
-          if (!limits) return;
-          const spring = { type: "spring" as const, stiffness: limits.stiff, damping: limits.damp };
-          void Promise.all([animate(x, 0, spring).finished, animate(y, 0, spring).finished]).then(() => {
-            document.querySelector("[data-badge]")?.removeAttribute("data-dragging");
-            resetTilt();
-          });
+          springHome();
         }}
       >
         <div className="badge-sway">
@@ -144,6 +179,9 @@ export function IdBadge() {
                   fill
                   sizes="300px"
                   priority
+                  fetchPriority="high"
+                  quality={80}
+                  unoptimized
                   draggable={false}
                   className="badge-id-photo"
                 />

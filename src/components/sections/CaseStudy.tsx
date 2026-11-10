@@ -43,12 +43,12 @@ export function CaseStudy({ project }: { project: Project }) {
                   {scene.label === "Links" ? (
                     <div className="link-row">
                       {project.repo ? (
-                        <Button href={project.repo} external tone="card" className="pill repo-btn" ariaLabel="GitHub repository">
+                        <Button href={project.repo} external tone="card" icon className="repo-btn" ariaLabel="GitHub repository">
                           <GitHubMark />
                         </Button>
                       ) : null}
                       {project.live ? (
-                        <Button href={project.live} external tone="card" className="pill">Live</Button>
+                        <Button href={project.live} external tone="card">Live</Button>
                       ) : null}
                     </div>
                   ) : null}

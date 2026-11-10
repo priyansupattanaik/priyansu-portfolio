@@ -65,6 +65,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <head>
         <meta name="color-scheme" content="light" />
         <meta name="theme-color" content="#e9edf3" />
+        <link rel="preload" as="image" href="/priyansu.webp" type="image/webp" />
       </head>
       <body>
         <noscript>

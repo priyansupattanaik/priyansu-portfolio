@@ -11,7 +11,7 @@ const WIDTHS = [320, 390, 768, 1024, 1440, 1920];
 const STAR = [280, ...WIDTHS];
 const ROUTES = ["/", "/work/career-copilot", "/work/vision-guard-ai"];
 const PALETTE = ["#E9EDF3","#DDE3EC","#FFFFFF","#0B0D12","#4A5262","#5C6474","#2F4BFF","#A8DCFF","#9FF0D2","#C9C4FF"];
-const ALLOWED = new Set(["Email me","GitHub","Repo","Live","Copy","Copied","Say hello.","Skip to content","Next project","Problem","What I built","Stack","Links","Open menu","Close menu","Menu","X","Work","Experience","Education","Certifications","Skills","Connect","Contact"]);
+const ALLOWED = new Set(["Email me","GitHub","Repo","Live","Copy","Copied","Try again","Say hello.","Skip to content","Next project","Problem","What I built","Stack","Links","Open menu","Close menu","Close","Menu","X","Work","Experience","Education","Certifications","Skills","Connect","Contact"]);
 function contentStrings() {
   const out = new Set(ALLOWED);
   for (const f of readdirSync(path.join(root, "src/content"))) {
@@ -217,9 +217,30 @@ async function interact(page, w, origin) {
     const box = await badge.boundingBox();
     if (box) {
       const cx = box.x + box.width / 2, cy = box.y + box.height / 2;
-      await page.mouse.move(cx, cy); await page.mouse.down(); await page.mouse.move(cx + 80, cy + 120, { steps: 8 }); await page.mouse.up(); await page.waitForTimeout(1200);
+      const attach = () => page.evaluate(() => {
+        const slot = document.getElementById("badge-slot");
+        const end = document.querySelector(".lanyard-end");
+        if (!slot || !end) return { ok: false, note: "missing" };
+        const s = slot.getBoundingClientRect();
+        const e = end.getBoundingClientRect();
+        const dx = (e.left + e.width / 2) - (s.left + s.width / 2);
+        const dy = (e.top + e.height / 2) - (s.top + s.height / 2);
+        const dist = Math.hypot(dx, dy);
+        return { ok: dist <= 2, note: dist.toFixed(2) };
+      });
+      await page.mouse.move(cx, cy); await page.mouse.down(); await page.mouse.move(cx + 80, cy + 120, { steps: 8 });
+      if (w >= 1024) {
+        await page.waitForTimeout(80);
+        const mid = await attach();
+        if (!mid.ok) fail("C9", ".lanyard-end", w, "mid-drag attach " + mid.note);
+      }
+      await page.mouse.up(); await page.waitForTimeout(1200);
       const back = await page.evaluate(() => { const r = document.querySelector("[data-badge]")?.getBoundingClientRect(); const d = document.querySelector(".badge-drop")?.getBoundingClientRect(); return { dx: r && d ? Math.abs(r.left - d.left) : 99, dy: r && d ? Math.abs(r.top - d.top) : 99 }; });
       if (back.dx > 8 || back.dy > 8) fail("C9", "[data-badge]", w, `spring ${back.dx.toFixed(1)},${back.dy.toFixed(1)}`);
+      if (w >= 1024) {
+        const rest = await attach();
+        if (!rest.ok) fail("C9", ".lanyard-end", w, "rest attach " + rest.note);
+      }
     }
   }
   if (w >= 1024 && await page.locator("[data-row]").count()) {

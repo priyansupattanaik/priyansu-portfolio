@@ -9,9 +9,21 @@ type Props = {
   onClick?: () => void;
   className?: string;
   ariaLabel?: string;
+  icon?: boolean;
+  disabled?: boolean;
 };
 
-export function Button({ children, href, external, tone = "card", onClick, className = "", ariaLabel }: Props) {
+export function Button({
+  children,
+  href,
+  external,
+  tone = "card",
+  onClick,
+  className = "",
+  ariaLabel,
+  icon = false,
+  disabled = false,
+}: Props) {
   return (
     <Lift
       href={href}
@@ -20,7 +32,8 @@ export function Button({ children, href, external, tone = "card", onClick, class
       type={href ? undefined : "button"}
       sh="4"
       radius="pill"
-      className={`btn tone-${tone} ${className}`.trim()}
+      disabled={disabled}
+      className={`btn tone-${tone}${icon ? " btn-icon" : ""} ${className}`.trim()}
       ariaLabel={ariaLabel}
     >
       <span className="btn-label">{children}</span>

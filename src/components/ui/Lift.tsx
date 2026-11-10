@@ -11,6 +11,7 @@ type Props = {
   onClick?: () => void;
   ariaLabel?: string;
   id?: string;
+  disabled?: boolean;
 };
 
 export function Lift({
@@ -24,8 +25,9 @@ export function Lift({
   onClick,
   ariaLabel,
   id,
+  disabled,
 }: Props) {
-  const classNames = `lift ${className}`.trim();
+  const classNames = `lift ${disabled ? "is-disabled" : ""} ${className}`.trim();
   const body = (
     <>
       <span className="lift-s" data-shadow="" aria-hidden="true" />
@@ -50,7 +52,7 @@ export function Lift({
   }
   if (type || onClick) {
     return (
-      <button id={id} className={classNames} data-sh={sh} data-r={radius} type={type ?? "button"} onClick={onClick} aria-label={ariaLabel}>
+      <button id={id} className={classNames} data-sh={sh} data-r={radius} type={type ?? "button"} onClick={onClick} aria-label={ariaLabel} disabled={disabled}>
         {body}
       </button>
     );

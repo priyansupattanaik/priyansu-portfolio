@@ -33,12 +33,12 @@ export function ProjectCard({ project, wide = false }: { project: Project; wide?
             <p className="caption">{project.caption}</p>
             <div className="link-row">
               {project.repo ? (
-                <Button href={project.repo} external tone="card" className="pill repo-btn" ariaLabel="GitHub repository">
+                <Button href={project.repo} external tone="card" icon className="repo-btn" ariaLabel="GitHub repository">
                   <GitHubMark />
                 </Button>
               ) : null}
               {project.live ? (
-                <Button href={project.live} external tone="card" className="pill">
+                <Button href={project.live} external tone="card">
                   Live
                 </Button>
               ) : null}
