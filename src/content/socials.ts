@@ -63,7 +63,7 @@ export const socials: Social[] = [
       linkLine: "priyansupattanaik.vercel.app",
       stats: [
         { value: "68", label: "repositories" },
-        { value: "14", label: "followers" },
+        { value: "12", label: "followers" },
         { value: "12", label: "following" },
       ],
       pinned: { repo: "career-copilot", badge: "Public", language: "TypeScript", forks: "3" },

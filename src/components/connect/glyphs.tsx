@@ -53,6 +53,15 @@ export function LinkGlyph() {
   );
 }
 
+export function DocumentIcon() {
+  return (
+    <svg className="glyph" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
+      <path d="M4 2 H9 L13 6 V14 H4 Z" fill="none" stroke="currentColor" strokeWidth="2" />
+      <path d="M9 2 V6 H13 M6 9 H11 M6 12 H11" fill="none" stroke="currentColor" strokeWidth="2" />
+    </svg>
+  );
+}
+
 export function GitHubMark() {
   const mark = marks.github;
   return (

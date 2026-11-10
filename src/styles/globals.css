@@ -189,8 +189,8 @@ article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
 .btn-label { gap: var(--space-8); }
 .repo-mark { width: 1rem; height: 1rem; fill: currentColor; display: block; flex: none; }
 .nav-brand, .draw-link, a.stretch { min-width: 44px; min-height: 44px; display: inline-flex; align-items: center; }
-.badge-drop { perspective: 50rem; }
-.badge-drag { transform-style: preserve-3d; }
+.badge-drop[data-live="true"] { perspective: 50rem; }
+.badge-drag[data-live="true"] { transform-style: preserve-3d; }
 .badge-face { box-shadow: inset 0 2px 0 var(--paper); }
 .badge-sheen {
   position: absolute;
@@ -479,6 +479,7 @@ article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
 }
 .line-mask { display: block; overflow: clip; }
 .hero-line { display: block; }
+.hero-given, .hero-family { display: block; }
 .ink-sq { width: var(--ink-square); height: var(--ink-square); background: var(--ink); flex: none; }
 .pill { display: inline-flex; align-items: center; gap: var(--space-8); min-height: var(--hit); padding: var(--space-8) var(--space-16); border-radius: var(--radius-pill); }
 .pill-wrap .lift-f { background: transparent; }
@@ -867,25 +868,24 @@ article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
 .connect-item:has([data-open="true"]) { z-index: var(--z-popover); }
 
 .profile-card {
-  position: absolute;
+  position: fixed;
   isolation: isolate;
   z-index: var(--z-popover);
-  width: min(var(--card-pop), calc(100% - 2rem));
+  width: min(var(--card-pop), calc(100vw - 2rem));
   max-height: calc(100svh - var(--space-32));
   border-radius: var(--radius-16);
   pointer-events: none;
   visibility: hidden;
   opacity: 0;
-  transform: translateY(var(--space-8));
+  transform: none;
 }
-.profile-card:not([data-open="true"]) { right: 0; left: auto; }
 .profile-card:not([data-open="true"]) .lift-s { transform: none; }
 .profile-card[data-open="true"] { visibility: visible; pointer-events: auto; opacity: 1; transform: none; }
 .profile-card .lift-s { transform: translate(var(--shadow-6), var(--shadow-6)); }
-.profile-face { position: relative; z-index: var(--z-content); background: var(--profile); color: var(--profile-text); border: var(--border) solid var(--ink); border-radius: inherit; overflow: auto; max-height: calc(100svh - var(--space-32)); }
+.profile-face { position: relative; z-index: var(--z-content); background: var(--profile); color: var(--profile-text); border: var(--border) solid var(--ink); border-radius: inherit; overflow: visible; }
 .profile-inner { display: flex; flex-direction: column; gap: var(--space-12); padding-bottom: var(--space-12); }
-.banner { position: relative; min-height: var(--banner-h); overflow: hidden; }
-.banner-img { width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.banner { position: relative; aspect-ratio: 360 / 112; min-height: var(--banner-h); overflow: hidden; flex: none; }
+.banner-img { width: 100%; height: 100%; display: block; object-fit: cover; object-position: center; }
 .banner-fallback { position: absolute; inset: 0; background: var(--cobalt); }
 .platform-badge { position: absolute; z-index: var(--z-content); top: var(--space-8); right: var(--space-8); width: var(--platform-badge); height: var(--platform-badge); display: grid; place-items: center; border-radius: var(--radius-8); background: var(--profile-badge); border: var(--border-hair) solid var(--profile-line); color: var(--white); }
 .platform-badge .brand { width: var(--space-16); height: var(--space-16); }
@@ -967,6 +967,7 @@ article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
   position: relative;
   overflow: clip;
 }
+#connect.section { overflow: visible; }
 .corner-decor {
   position: absolute;
   top: var(--space-32);
@@ -1136,7 +1137,7 @@ article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
 }
 .nav-mark svg { width: 100%; height: 100%; display: block; shape-rendering: crispEdges; overflow: visible; }
 html[data-scrolled="true"] .nav-pill { transform: none; }
-.page-in > main { animation: page-in var(--d-ui) var(--ease-out) both; }
+/* First paint must not hide main: page-in opacity/transform delayed LCP for the hero heading and badge photo. */
 .ticker-track { animation: marquee var(--dur-ticker) linear infinite; animation-play-state: paused; }
 .ticker[data-visible="true"] .ticker-track { animation-play-state: running; }
 .ticker:focus-within .ticker-track, html[data-tab-hidden="true"] .ticker-track { animation-play-state: paused; }
@@ -1144,13 +1145,12 @@ html[data-scrolled="true"] .nav-pill { transform: none; }
 
 @media (prefers-reduced-motion: no-preference) {
   .nav-pill { animation: fade var(--d-ui) var(--ease-out) both; transition: transform var(--d-ui) var(--ease-standard); }
-  .hero-chip { animation: fade var(--d-ui) var(--ease-out) both; }
-  .hero-line { animation: word-rise var(--d-hero) var(--ease-out) both; }
-  .hero-line-2 { animation-delay: var(--d-line); }
+  /* hero-chip stays visible so it cannot become a delayed LCP */
   .hero-pill { animation: pop var(--d-ui) var(--ease-pop) var(--d-pill) both; }
   .hero-btn { animation: rise var(--d-ui) var(--ease-out) var(--d-actions) both; }
   .hero-btn-2 { animation-delay: calc(var(--d-actions) + var(--stagger)); }
-  .badge-drop { animation: drop var(--d-hero) var(--ease-pop) var(--d-badge) both; }
+  .hero-btn-3 { animation-delay: calc(var(--d-actions) + var(--stagger) * 2); }
+  /* badge stays in place so the photo can be LCP without render delay */
   .lanyard path { animation: draw var(--d-hero) var(--ease-out) var(--d-badge) both; }
   .badge-sway { transform-origin: top center; }
   .badge-drag[data-dragging="true"] .badge-sway, #hero[data-visible="false"] .badge-sway, html[data-tab-hidden="true"] .badge-sway { animation-play-state: paused; }
@@ -1163,7 +1163,7 @@ html[data-scrolled="true"] .nav-pill { transform: none; }
   .nav-panel[data-open="true"] .nav-row:nth-child(7) { animation-delay: calc(var(--stagger) * 6); }
   .nav-panel[data-open="true"] .nav-row:nth-child(8) { animation-delay: calc(var(--stagger) * 7); }
   .nav-panel[data-open="true"] .nav-row:nth-child(9) { animation-delay: calc(var(--stagger) * 8); }
-  .profile-card { transition: opacity var(--d-fast) var(--ease-out), transform var(--d-fast) var(--ease-out); }
+  .profile-card { transition: opacity var(--d-fast) var(--ease-out); }
   .profile-card[data-open="true"] { transition-duration: var(--d-ui); }
   [data-motion="in"][data-anim="rise"] { animation: rise var(--d-scene) var(--ease-out) both; animation-delay: calc(var(--i, 0) * var(--stagger)); }
   [data-motion="in"][data-anim="pop"] { animation: pop var(--d-scene) var(--ease-out) both; animation-delay: calc(var(--i, 0) * var(--stagger)); }

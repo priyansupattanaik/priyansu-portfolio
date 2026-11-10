@@ -61,7 +61,9 @@ export function Connect() {
                       if (next instanceof Node && hover.cards.current[item.id]?.contains(next)) return;
                       hover.scheduleClose();
                     }}
-                    onFocus={() => hover.scheduleOpen(item.id, "focus")}
+                    onFocus={(event: FocusEvent) => {
+                      if (event.currentTarget.matches(":focus-visible")) hover.scheduleOpen(item.id, "focus");
+                    }}
                     onBlur={(event: FocusEvent) => hover.onRowBlur(item.id, event.relatedTarget instanceof Node ? event.relatedTarget : null)}
                   >
                     {body}

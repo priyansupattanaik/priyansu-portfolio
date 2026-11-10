@@ -11,7 +11,7 @@ const WIDTHS = [320, 390, 768, 1024, 1440, 1920];
 const STAR = [280, ...WIDTHS];
 const ROUTES = ["/", "/work/career-copilot", "/work/vision-guard-ai"];
 const PALETTE = ["#E9EDF3","#DDE3EC","#FFFFFF","#0B0D12","#4A5262","#5C6474","#2F4BFF","#A8DCFF","#9FF0D2","#C9C4FF"];
-const ALLOWED = new Set(["Email me","GitHub","Repo","Live","Copy","Copied","Try again","Say hello.","Skip to content","Next project","Problem","What I built","Stack","Links","Open menu","Close menu","Close","Menu","X","Work","Experience","Education","Certifications","Skills","Connect","Contact"]);
+const ALLOWED = new Set(["Email me","GitHub","Resume","Repo","Live","Copy","Copied","Try again","Say hello.","Skip to content","Next project","Problem","What I built","Stack","Links","Open menu","Close menu","Close","Menu","X","Work","Experience","Education","Certifications","Skills","Connect","Contact"]);
 function contentStrings() {
   const out = new Set(ALLOWED);
   for (const f of readdirSync(path.join(root, "src/content"))) {

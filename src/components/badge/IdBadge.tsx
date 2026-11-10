@@ -4,7 +4,6 @@ import { animate, motion, useMotionValue, useReducedMotion, useTransform } from 
 import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type PointerEvent } from "react";
 import { profile } from "@/content/profile";
 import { tokenNumber } from "@/components/motion/config";
-import Image from "next/image";
 import { Barcode } from "./Barcode";
 
 type Limits = { x: number; y: number; stiff: number; damp: number; elastic: number; div: number; rot: number };
@@ -41,6 +40,18 @@ export function IdBadge() {
   const limits = useLimits();
   const dropRef = useRef<HTMLDivElement>(null);
   const [dragX, setDragX] = useState<number>(80);
+  const [live, setLive] = useState(false);
+
+  function armLive() {
+    if (reduce) return;
+    setLive(true);
+  }
+
+  function disarmLive() {
+    if (document.querySelector("[data-badge][data-dragging]")) return;
+    resetTilt();
+    setLive(false);
+  }
 
   useEffect(() => {
     function updateDragConstraints() {
@@ -137,10 +148,11 @@ export function IdBadge() {
   }
 
   return (
-    <div ref={dropRef} className="badge-drop">
+    <div ref={dropRef} className="badge-drop" {...(live && !reduce ? { "data-live": "true" } : {})}>
       <motion.div
         className="badge-drag"
         data-badge=""
+        {...(live && !reduce ? { "data-live": "true" } : {})}
         role="group"
         aria-label="ID badge: Priyansu Pattanaik, AI Engineer. Drag or use arrow keys to move, press Enter for press feedback."
         tabIndex={0}
@@ -148,9 +160,13 @@ export function IdBadge() {
         dragMomentum={false}
         dragElastic={limits?.elastic ?? 0}
         dragConstraints={limits ? { left: -dragX, right: dragX, top: 0, bottom: limits.y } : undefined}
-        style={{ x, y, rotate, rotateX: reduce ? 0 : tiltX, rotateY: reduce ? 0 : tiltY, transformPerspective: 800 }}
-        onPointerMove={pointerTilt}
-        onPointerLeave={() => { if (!document.querySelector("[data-badge][data-dragging]")) resetTilt(); }}
+        style={live && !reduce
+          ? { x, y, rotate, rotateX: tiltX, rotateY: tiltY, transformPerspective: 800 }
+          : { x, y, rotate }}
+        onPointerDown={armLive}
+        onPointerMove={(event) => { armLive(); pointerTilt(event); }}
+        onPointerLeave={disarmLive}
+        onFocus={armLive}
         onKeyDown={onKeyDown}
         onKeyUp={onKeyUp}
         onDragStart={() => {
@@ -173,15 +189,15 @@ export function IdBadge() {
                 <div id="badge-slot" className="slot" data-slot="" />
               </div>
               <div className="badge-photo">
-                <Image
+                {/* native img: already-compressed WebP, sync decode for LCP */}
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
                   src={profile.image}
                   alt={profile.name}
-                  fill
-                  sizes="300px"
-                  priority
+                  width={800}
+                  height={996}
+                  decoding="sync"
                   fetchPriority="high"
-                  quality={80}
-                  unoptimized
                   draggable={false}
                   className="badge-id-photo"
                 />

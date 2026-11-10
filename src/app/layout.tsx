@@ -29,6 +29,7 @@ const mono = JetBrains_Mono({
   variable: "--font-mono-face",
   display: "swap",
   adjustFontFallback: true,
+  preload: false,
 });
 
 export const viewport: Viewport = {
@@ -65,7 +66,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <head>
         <meta name="color-scheme" content="light" />
         <meta name="theme-color" content="#e9edf3" />
-        <link rel="preload" as="image" href="/priyansu.webp" type="image/webp" />
+        <link rel="preload" as="image" href="/priyansu.webp" type="image/webp" fetchPriority="high" />
       </head>
       <body>
         <noscript>

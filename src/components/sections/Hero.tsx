@@ -1,13 +1,15 @@
 import { profile } from "@/content/profile";
-import { IdBadge } from "@/components/badge/IdBadge";
-import { Lanyard } from "@/components/badge/Lanyard";
+import { StaticBadge } from "@/components/badge/StaticBadge";
+import { BadgeEnhancer } from "@/components/badge/BadgeEnhancer";
+import { LanyardStage } from "@/components/badge/LanyardStage";
+import { DocumentIcon } from "@/components/connect/glyphs";
 import { Button } from "@/components/ui/Button";
 import { Pill } from "@/components/ui/Pill";
 
 export function Hero() {
   return (
     <section id="hero" className="hero band" data-hero="">
-      <Lanyard />
+      <LanyardStage />
       <div className="wrap hero-grid">
         <div className="hero-copy">
           <div className="hero-chip">
@@ -17,12 +19,8 @@ export function Hero() {
             </Pill>
           </div>
           <h1 className="hero-name" data-hero-name="">
-            <span className="line-mask">
-              <span className="hero-line">{profile.given}</span>
-            </span>
-            <span className="line-mask">
-              <span className="hero-line hero-line-2">{profile.family}</span>
-            </span>
+            <span className="hero-given">{profile.given}</span>
+            <span className="hero-family">{profile.family}</span>
           </h1>
           <div className="hero-pill">
             <Pill tone="cobalt" shadow className="title-pill">
@@ -35,6 +33,12 @@ export function Hero() {
             </div>
             <div className="hero-btn hero-btn-2">
               <Button href={profile.github} external tone="card">GitHub</Button>
+            </div>
+            <div className="hero-btn hero-btn-3">
+              <Button href="/Priyansu_Pattanaik_CV.pdf" external tone="card">
+                <DocumentIcon />
+                Resume
+              </Button>
             </div>
           </div>
         </div>
@@ -65,7 +69,8 @@ export function Hero() {
             </g>
           </svg>
           <div className="badge-parallax" data-parallax="">
-            <IdBadge />
+            <StaticBadge />
+            <BadgeEnhancer />
           </div>
         </div>
       </div>
