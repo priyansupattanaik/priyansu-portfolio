@@ -1,3 +1,5 @@
+import { marks } from "@/lib/marks";
+
 export function Arrow() {
   return (
     <svg className="arrow" viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">
@@ -48,5 +50,12 @@ export function LinkGlyph() {
     <svg className="glyph" viewBox="0 0 16 16" aria-hidden="true">
       <path d="M6 10 L10 6 M7 4 H12 V9" fill="none" stroke="currentColor" strokeWidth="2" />
     </svg>
+  );
+}
+
+export function GitHubMark() {
+  const mark = marks.github;
+  return (
+    <svg className="repo-mark" viewBox={mark.viewBox} width="16" height="16" aria-hidden="true" focusable="false" dangerouslySetInnerHTML={{ __html: mark.body }} />
   );
 }

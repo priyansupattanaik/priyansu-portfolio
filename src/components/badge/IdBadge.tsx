@@ -1,7 +1,7 @@
 "use client";
 
 import { animate, motion, useMotionValue, useReducedMotion, useTransform } from "motion/react";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type KeyboardEvent, type PointerEvent } from "react";
 import { profile } from "@/content/profile";
 import { tokenNumber } from "@/components/motion/config";
 import Image from "next/image";
@@ -34,6 +34,10 @@ export function IdBadge() {
   const reduce = useReducedMotion();
   const x = useMotionValue(0);
   const y = useMotionValue(0);
+  const tiltX = useMotionValue(0);
+  const tiltY = useMotionValue(0);
+  const sheenX = useMotionValue("50%");
+  const sheenY = useMotionValue("20%");
   const limits = useLimits();
   const dropRef = useRef<HTMLDivElement>(null);
   const [dragX, setDragX] = useState<number>(80);
@@ -61,19 +65,58 @@ export function IdBadge() {
     return Math.max(-max, Math.min(max, value / div));
   });
 
+  function pointerTilt(event: PointerEvent<HTMLDivElement>) {
+    if (reduce) return;
+    const box = event.currentTarget.getBoundingClientRect();
+    const px = Math.max(-0.5, Math.min(0.5, (event.clientX - box.left) / box.width - 0.5));
+    const py = Math.max(-0.5, Math.min(0.5, (event.clientY - box.top) / box.height - 0.5));
+    tiltY.set(px * 20);
+    tiltX.set(-py * 20);
+    sheenX.set(`${(px + 0.5) * 100}%`);
+    sheenY.set(`${(py + 0.5) * 100}%`);
+  }
+
+  function resetTilt() {
+    const spring = { type: "spring" as const, stiffness: limits?.stiff || 220, damping: limits?.damp || 18 };
+    void animate(tiltX, 0, spring);
+    void animate(tiltY, 0, spring);
+    sheenX.set("50%");
+    sheenY.set("20%");
+  }
+
+  function onKeyDown(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      event.currentTarget.setAttribute("data-press", "true");
+    }
+    if (event.key === "Escape") {
+      x.set(0);
+      y.set(0);
+      resetTilt();
+    }
+  }
+
+  function onKeyUp(event: KeyboardEvent<HTMLDivElement>) {
+    if (event.key === "Enter" || event.key === " ") event.currentTarget.removeAttribute("data-press");
+  }
+
   return (
     <div ref={dropRef} className="badge-drop">
       <motion.div
         className="badge-drag"
         data-badge=""
-        role="img"
-        aria-label="ID badge: Priyansu Pattanaik, AI Engineer"
-        tabIndex={-1}
+        role="group"
+        aria-label="ID badge: Priyansu Pattanaik, AI Engineer. Drag to move, press Enter for press feedback."
+        tabIndex={0}
         drag={Boolean(limits) && !reduce}
         dragMomentum={false}
         dragElastic={limits?.elastic ?? 0}
         dragConstraints={limits ? { left: -dragX, right: dragX, top: 0, bottom: limits.y } : undefined}
-        style={{ x, y, rotate }}
+        style={{ x, y, rotate, rotateX: reduce ? 0 : tiltX, rotateY: reduce ? 0 : tiltY, transformPerspective: 800 }}
+        onPointerMove={pointerTilt}
+        onPointerLeave={() => { if (!document.querySelector("[data-badge][data-dragging]")) resetTilt(); }}
+        onKeyDown={onKeyDown}
+        onKeyUp={onKeyUp}
         onDragStart={() => {
           document.querySelector<HTMLElement>("[data-badge]")?.setAttribute("data-dragging", "true");
         }}
@@ -82,6 +125,7 @@ export function IdBadge() {
           const spring = { type: "spring" as const, stiffness: limits.stiff, damping: limits.damp };
           void Promise.all([animate(x, 0, spring).finished, animate(y, 0, spring).finished]).then(() => {
             document.querySelector("[data-badge]")?.removeAttribute("data-dragging");
+            resetTilt();
           });
         }}
       >
@@ -89,6 +133,7 @@ export function IdBadge() {
           <div className="badge lift" data-sh="8" data-r="24">
             <span className="lift-s" data-shadow="" aria-hidden="true" />
             <div className="badge-face">
+              <motion.span className="badge-sheen" data-decor="" aria-hidden="true" style={{ backgroundPositionX: sheenX, backgroundPositionY: sheenY }} />
               <div className="badge-strip">
                 <div id="badge-slot" className="slot" data-slot="" />
               </div>

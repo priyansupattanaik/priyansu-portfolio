@@ -24,7 +24,7 @@ export function MotionRoot() {
     };
     const reveals = () => [...document.querySelectorAll<HTMLElement>("[data-reveal]")];
     const forceEl = (el: HTMLElement) => {
-      if (el.dataset.motion !== "hidden" && el.dataset.motion !== "in") return;
+      if (el.dataset.motion !== "hidden") return;
       el.dataset.motion = "forced";
       el.style.willChange = "";
     };
@@ -90,7 +90,7 @@ export function MotionRoot() {
           for (const entry of entries) handleRevealEntry(entry);
           publish();
         },
-        { threshold: 0.15, rootMargin: "0px 0px -10% 0px" },
+        { threshold: 0.15, rootMargin: "0px" },
       );
 
       tallRevealIo = new IntersectionObserver(
@@ -98,7 +98,7 @@ export function MotionRoot() {
           for (const entry of entries) handleRevealEntry(entry);
           publish();
         },
-        { threshold: 0, rootMargin: "0px 0px -10% 0px" },
+        { threshold: 0, rootMargin: "0px" },
       );
 
       const vh = window.innerHeight;

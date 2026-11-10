@@ -12,7 +12,8 @@
     "test:interaction": "node scripts/interaction-test.mjs",
     "test:mutation": "node scripts/mutation-test.mjs",
     "test:graphics": "node scripts/graphics-test.mjs",
-    "test:graphics-mutation": "node scripts/graphics-mutation-test.mjs"
+    "test:graphics-mutation": "node scripts/graphics-mutation-test.mjs",
+    "sweep": "node scripts/sweep.mjs"
   },
   "dependencies": {
     "motion": "14.10.1",

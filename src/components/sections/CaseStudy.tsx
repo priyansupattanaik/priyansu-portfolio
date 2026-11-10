@@ -4,7 +4,8 @@ import { CoverCopilot } from "@/components/covers/CoverCopilot";
 import { CoverPromptLab } from "@/components/covers/CoverPromptLab";
 import { CoverVision } from "@/components/covers/CoverVision";
 import { Reveal } from "@/components/motion/Reveal";
-import { Link } from "@/components/ui/Link";
+import { Button } from "@/components/ui/Button";
+import { GitHubMark } from "@/components/connect/glyphs";
 
 const covers = { copilot: CoverCopilot, vision: CoverVision, prompt: CoverPromptLab };
 
@@ -41,8 +42,14 @@ export function CaseStudy({ project }: { project: Project }) {
                   <p className="scene-label">{scene.label}</p>
                   {scene.label === "Links" ? (
                     <div className="link-row">
-                      {project.repo ? <Link href={project.repo}>Repo</Link> : null}
-                      {project.live ? <Link href={project.live}>Live</Link> : null}
+                      {project.repo ? (
+                        <Button href={project.repo} external tone="card" className="pill repo-btn" ariaLabel="GitHub repository">
+                          <GitHubMark />
+                        </Button>
+                      ) : null}
+                      {project.live ? (
+                        <Button href={project.live} external tone="card" className="pill">Live</Button>
+                      ) : null}
                     </div>
                   ) : null}
                   {scene.lines.map((line) => (

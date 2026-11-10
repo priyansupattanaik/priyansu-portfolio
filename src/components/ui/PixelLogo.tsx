@@ -8,7 +8,7 @@ const PIXELS = OFFSETS.flatMap((ox) =>
 export function PixelLogo({ className, label = "Priyansu Pattanaik pixel logo" }: { className?: string; label?: string }) {
   return (
     <span className={className} role="img" aria-label={label}>
-      <svg viewBox="-1 -1 13 9" fill="currentColor" aria-hidden="true">
+      <svg viewBox="-1 -1 13 9" fill="currentColor" aria-hidden="true" data-decor="">
         {PIXELS.map((pixel) => (
           <rect key={`${pixel.x}-${pixel.y}`} x={pixel.x} y={pixel.y} width={0.92} height={0.92} />
         ))}
