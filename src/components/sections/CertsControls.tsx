@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { carouselLabel, carouselTransition, type CarouselEvent, type CarouselState, type HoldReason } from "@/lib/machines/carousel";
 
 const SPEED = 28; // px per second
 const RESUME_MS = 2500;
@@ -23,7 +24,6 @@ function Arrow({ dir }: { dir: "prev" | "next" }) {
 export function CertsControls({ target }: { target: string }) {
   const [atStart, setAtStart] = useState(true);
   const [atEnd, setAtEnd] = useState(false);
-  const pauseFor = useRef<(ms: number) => void>(() => undefined);
   const moveRef = useRef<(dir: 1 | -1) => void>(() => undefined);
 
   useEffect(() => {
@@ -36,13 +36,10 @@ export function CertsControls({ target }: { target: string }) {
     let pos = 0;
     let frame = 0;
     let last = 0;
-    let hover = false;
-    let focus = false;
-    let touch = false;
-    let visible = false;
-    let holdUntil = 0;
     let readId = 0;
     let noWrapUntil = 0;
+    let holdTimer = 0;
+    let state: CarouselState = { kind: "static" };
 
     const auto = () => clones.length > 0;
 
@@ -51,7 +48,7 @@ export function CertsControls({ target }: { target: string }) {
     };
 
     const addClones = () => {
-      if (clones.length || reduceQ.matches || originals.length < 2) return;
+      if (clones.length || reduceQ.matches || originals.length < 2) return false;
       clones = originals.map((li) => {
         const copy = li.cloneNode(true) as HTMLElement;
         copy.setAttribute("aria-hidden", "true");
@@ -64,6 +61,7 @@ export function CertsControls({ target }: { target: string }) {
       el.dataset.auto = "on";
       measureLoop();
       pos = el.scrollLeft;
+      return true;
     };
 
     const removeClones = () => {
@@ -91,24 +89,20 @@ export function CertsControls({ target }: { target: string }) {
       if (!readId) readId = requestAnimationFrame(read);
     };
 
-    const paused = () => hover || focus || touch || !visible || document.hidden || performance.now() < holdUntil;
-
+    // The rAF loop exists only while the machine is "running" (it used to spin
+    // at 60 fps forever, even paused, off-screen or in a background tab).
     const tick = (now: number) => {
       frame = requestAnimationFrame(tick);
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
-      if (!auto() || paused()) {
-        pos = el.scrollLeft;
-        return;
-      }
       if (Math.abs(el.scrollLeft - pos) > 2) pos = el.scrollLeft; // someone else scrolled
       pos += SPEED * dt;
       if (loopW && pos >= loopW) pos -= loopW;
       el.scrollTo({ left: pos, behavior: "instant" });
     };
-
     const start = () => {
-      if (frame || !auto()) return;
+      if (frame) return;
+      pos = el.scrollLeft;
       last = performance.now();
       frame = requestAnimationFrame(tick);
     };
@@ -117,12 +111,26 @@ export function CertsControls({ target }: { target: string }) {
       frame = 0;
     };
 
-    pauseFor.current = (ms: number) => {
-      holdUntil = performance.now() + ms;
+    const send = (event: CarouselEvent) => {
+      const next = carouselTransition(state, event);
+      if (next === state) return;
+      state = next;
+      el.dataset.state = carouselLabel(state);
+      if (state.kind === "paused") el.dataset.holds = state.holds.join(" ");
+      else delete el.dataset.holds;
+      if (state.kind === "running") start();
+      else stop();
     };
 
+    const holdFor = (ms: number) => {
+      window.clearTimeout(holdTimer);
+      send({ type: "hold", reason: "interact" });
+      holdTimer = window.setTimeout(() => send({ type: "release", reason: "interact" }), ms);
+    };
+    const toggle = (reason: HoldReason, on: boolean) => send({ type: on ? "hold" : "release", reason });
+
     moveRef.current = (dir: 1 | -1) => {
-      pauseFor.current(RESUME_MS);
+      holdFor(RESUME_MS);
       const item = originals[0];
       const gap = Number.parseFloat(getComputedStyle(el).columnGap) || 0;
       const stepPx = item ? item.offsetWidth + gap : el.clientWidth * 0.8;
@@ -137,43 +145,56 @@ export function CertsControls({ target }: { target: string }) {
       el.scrollTo({ left, behavior: reduceQ.matches ? "instant" : "smooth" });
     };
 
+    let touching = false;
     const onEnter = (e: PointerEvent) => {
-      if (e.pointerType === "mouse") hover = true;
+      if (e.pointerType === "mouse") toggle("hover", true);
     };
     const onLeave = (e: PointerEvent) => {
-      if (e.pointerType === "mouse") hover = false;
+      if (e.pointerType === "mouse") toggle("hover", false);
     };
     const onDown = (e: PointerEvent) => {
-      if (e.pointerType !== "mouse") touch = true;
+      if (e.pointerType === "mouse") return;
+      touching = true;
+      toggle("touch", true);
     };
     const onUp = () => {
-      if (!touch) return;
-      touch = false;
-      pauseFor.current(RESUME_MS);
+      if (!touching) return;
+      touching = false;
+      holdFor(RESUME_MS);
+      toggle("touch", false);
     };
-    const onFocusIn = () => {
-      focus = true;
-    };
+    const onFocusIn = () => toggle("focus", true);
     const onFocusOut = (e: FocusEvent) => {
-      if (!el.contains(e.relatedTarget as Node | null)) focus = false;
+      if (!el.contains(e.relatedTarget as Node | null)) toggle("focus", false);
     };
-    const onWheel = () => pauseFor.current(RESUME_MS);
+    const onWheel = () => holdFor(RESUME_MS);
     const onScrollEnd = () => wrap();
+    const onTab = () => toggle("tab", document.hidden);
+    const initialHolds = (): HoldReason[] => [
+      ...(document.hidden ? (["tab"] as const) : []),
+      ...(el.matches(":hover") ? (["hover"] as const) : []),
+      ...(el.contains(document.activeElement) ? (["focus"] as const) : []),
+      "offscreen",
+    ];
+    const enable = () => {
+      addClones();
+      if (auto()) send({ type: "enable", holds: initialHolds() });
+    };
     const onReduce = () => {
       if (reduceQ.matches) {
-        stop();
+        send({ type: "disable" });
         removeClones();
       } else {
-        addClones();
-        start();
+        enable();
       }
       queueRead();
     };
 
-    addClones();
+    el.dataset.state = "static";
+    enable();
     read();
     const io = new IntersectionObserver((entries) => {
-      visible = entries.some((entry) => entry.isIntersecting);
+      toggle("offscreen", !entries.some((entry) => entry.isIntersecting));
     });
     io.observe(el);
     const ro = new ResizeObserver(() => {
@@ -193,11 +214,12 @@ export function CertsControls({ target }: { target: string }) {
     el.addEventListener("focusin", onFocusIn);
     el.addEventListener("focusout", onFocusOut);
     el.addEventListener("wheel", onWheel, { passive: true });
+    document.addEventListener("visibilitychange", onTab);
     reduceQ.addEventListener("change", onReduce);
-    start();
 
     return () => {
       stop();
+      window.clearTimeout(holdTimer);
       if (readId) cancelAnimationFrame(readId);
       io.disconnect();
       ro.disconnect();
@@ -212,8 +234,11 @@ export function CertsControls({ target }: { target: string }) {
       el.removeEventListener("focusin", onFocusIn);
       el.removeEventListener("focusout", onFocusOut);
       el.removeEventListener("wheel", onWheel);
+      document.removeEventListener("visibilitychange", onTab);
       reduceQ.removeEventListener("change", onReduce);
       removeClones();
+      delete el.dataset.state;
+      delete el.dataset.holds;
     };
   }, [target]);
 

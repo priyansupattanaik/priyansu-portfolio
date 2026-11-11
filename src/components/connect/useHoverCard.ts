@@ -1,22 +1,22 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useReducer, useRef, useState } from "react";
 import { tokenMs, tokenNumber } from "@/components/motion/config";
+import { hoverInitial, hoverLabel, hoverTransition, shownCard } from "@/lib/machines/hoverCard";
 
 export type PopBox = { top: number; left: number; width: number };
 
 const MARGIN = 16;
 
 export function useHoverCard() {
-  const [open, setOpen] = useState<string | null>(null);
-  const [box, setBox] = useState<PopBox | null>(null);
+  const [state, send] = useReducer(hoverTransition, hoverInitial);
+  const [placed, setPlaced] = useState<(PopBox & { id: string }) | null>(null);
   const [fine, setFine] = useState(false);
-  const skip = useRef<string | null>(null);
-  const openTimer = useRef(0);
-  const closeTimer = useRef(0);
   const rows = useRef<Record<string, HTMLElement | null>>({});
   const cards = useRef<Record<string, HTMLDivElement | null>>({});
+  const open = shownCard(state);
   const openRef = useRef<string | null>(null);
+  const box = placed && placed.id === open ? placed : null;
 
   useEffect(() => {
     const query = window.matchMedia("(hover: hover) and (pointer: fine)");
@@ -29,6 +29,16 @@ export function useHoverCard() {
   useEffect(() => {
     openRef.current = open;
   }, [open]);
+
+  // Timers are effects of the opening/closing states, so a transition or an
+  // unmount always cancels the pending one.
+  const pendingDelay =
+    state.kind === "opening" ? (state.via === "focus" ? 0 : tokenMs("--d-ui") || 180) : state.kind === "closing" ? tokenMs("--d-fast") || 160 : -1;
+  useEffect(() => {
+    if (pendingDelay < 0) return;
+    const id = window.setTimeout(() => send({ type: "timer" }), pendingDelay);
+    return () => window.clearTimeout(id);
+  }, [state, pendingDelay]);
 
   function place(id: string) {
     const row = rows.current[id];
@@ -54,52 +64,46 @@ export function useHoverCard() {
     left = Math.max(MARGIN, Math.floor(left));
     if (top + height > vh - MARGIN) top = Math.max(MARGIN, Math.floor(vh - height - MARGIN));
     if (left + width > vw - MARGIN) left = Math.max(MARGIN, Math.floor(vw - width - MARGIN));
-    setBox((prev) => (prev && prev.top === top && prev.left === left && prev.width === width ? prev : { top, left, width }));
-  }
-
-  function clearTimers() {
-    window.clearTimeout(openTimer.current);
-    window.clearTimeout(closeTimer.current);
+    setPlaced((prev) => (prev && prev.id === id && prev.top === top && prev.left === left && prev.width === width ? prev : { id, top, left, width }));
   }
 
   function canPreview() {
     return window.matchMedia("(hover: hover) and (pointer: fine)").matches;
   }
 
-  function scheduleOpen(id: string, source: "hover" | "focus" = "hover") {
-    if (!canPreview()) return;
-    if (source === "focus" && skip.current === id) return;
-    clearTimers();
-    const delay = source === "focus" ? 0 : tokenMs("--d-ui") || 180;
-    openTimer.current = window.setTimeout(() => {
-      setOpen(id);
-      requestAnimationFrame(() => place(id));
-    }, delay);
+  function scheduleOpen(id: string, via: "hover" | "focus" = "hover") {
+    send({ type: "request", id, via, canPreview: canPreview() });
+  }
+
+  function scheduleClose() {
+    send({ type: "leave" });
+  }
+
+  function onCardEnter() {
+    send({ type: "enterCard" });
   }
 
   useEffect(() => {
     if (!open) return;
-    place(open);
+    const frame = requestAnimationFrame(() => place(open));
     const card = cards.current[open];
-    if (!card || typeof ResizeObserver === "undefined") return;
+    // A reopened card starts unplaced (hidden) instead of at its old position.
+    if (!card || typeof ResizeObserver === "undefined") return () => {
+      cancelAnimationFrame(frame);
+      setPlaced(null);
+    };
     const ro = new ResizeObserver(() => place(open));
     ro.observe(card);
     const imgs = [...card.querySelectorAll("img")];
     const onLoad = () => place(open);
     imgs.forEach((img) => img.addEventListener("load", onLoad));
     return () => {
+      cancelAnimationFrame(frame);
       ro.disconnect();
       imgs.forEach((img) => img.removeEventListener("load", onLoad));
+      setPlaced(null);
     };
   }, [open]);
-
-  function scheduleClose() {
-    clearTimers();
-    closeTimer.current = window.setTimeout(() => {
-      setOpen(null);
-      setBox(null);
-    }, tokenMs("--d-fast") || 160);
-  }
 
   useEffect(() => {
     const onResizeOrScroll = () => {
@@ -119,12 +123,8 @@ export function useHoverCard() {
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       event.preventDefault();
-      clearTimers();
-      skip.current = open;
-      const row = rows.current[open];
-      setOpen(null);
-      setBox(null);
-      row?.focus();
+      send({ type: "escape" });
+      rows.current[open]?.focus();
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -132,9 +132,8 @@ export function useHoverCard() {
 
   function onRowBlur(id: string, next: Node | null) {
     if (cards.current[id]?.contains(next)) return;
-    if (!rows.current[id]?.contains(next)) skip.current = null;
-    scheduleClose();
+    send({ type: "blurRow", id, toSameRow: !!rows.current[id]?.contains(next) });
   }
 
-  return { open, box, fine, rows, cards, scheduleOpen, scheduleClose, clearTimers, onRowBlur };
+  return { open, box, fine, rows, cards, state: hoverLabel(state), scheduleOpen, scheduleClose, onCardEnter, onRowBlur };
 }

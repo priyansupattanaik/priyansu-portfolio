@@ -30,7 +30,7 @@ export function Connect() {
       <div className="wrap">
         <SectionTab tone="cobalt">07 / CONNECT</SectionTab>
         <SectionHeading>Connect</SectionHeading>
-        <div className="connect-grid">
+        <div className="connect-grid" data-state={hover.state}>
           {socials.map((item, index) => {
             const body = (
               <>
@@ -77,7 +77,7 @@ export function Connect() {
                     open={hover.open === item.id}
                     box={hover.open === item.id ? hover.box : null}
                     cardRef={(node) => { hover.cards.current[item.id] = node; }}
-                    onEnter={hover.clearTimers}
+                    onEnter={hover.onCardEnter}
                     onLeave={hover.scheduleClose}
                   />
                 ) : null}

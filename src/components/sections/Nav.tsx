@@ -6,9 +6,8 @@ import { profile } from "@/content/profile";
 import { navItems } from "@/lib/sections";
 import { PixelLogo } from "@/components/ui/PixelLogo";
 import { Button } from "@/components/ui/Button";
+import { navScrollTransition, type NavScroll } from "@/lib/machines/navScroll";
 import { ThemeToggle } from "./ThemeToggle";
-
-const HIDE_AFTER = 160;
 
 function ArrowIcon() {
   return (
@@ -113,21 +112,20 @@ export function Nav() {
     };
   }, [placeIndicator]);
 
-  // Hide on scroll down, reveal on scroll up.
+  // Hide on scroll down, reveal on scroll up (pure transition in navScroll.ts).
   useEffect(() => {
     const el = root.current;
     if (!el) return;
-    let last = window.scrollY;
+    let state: NavScroll = { hidden: false, lastY: window.scrollY };
     let queued = false;
     const apply = () => {
       queued = false;
-      const y = window.scrollY;
-      const delta = y - last;
-      if (Math.abs(delta) < 6) return;
-      const hide = delta > 0 && y > HIDE_AFTER && !document.documentElement.classList.contains("menu-open");
-      if (hide) el.dataset.hidden = "true";
-      else delete el.dataset.hidden;
-      last = y;
+      const next = navScrollTransition(state, window.scrollY, document.documentElement.classList.contains("menu-open"));
+      if (next.hidden !== state.hidden) {
+        if (next.hidden) el.dataset.hidden = "true";
+        else delete el.dataset.hidden;
+      }
+      state = next;
     };
     const onScroll = () => {
       if (queued) return;
@@ -150,7 +148,7 @@ export function Nav() {
   };
 
   return (
-    <header ref={root} className="nav-root">
+    <header ref={root} className="nav-root" data-menu={open ? "open" : "closed"}>
       <div className="nav-scrim" data-open={open ? "true" : "false"} aria-hidden="true" onClick={() => close(true)} />
       <div className="lift nav-bar" data-sh="4" data-r="pill">
         <span className="lift-s" data-shadow="" aria-hidden="true" />
