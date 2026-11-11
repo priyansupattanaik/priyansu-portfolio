@@ -24,6 +24,15 @@ function stored(): string | null {
   }
 }
 
+// Stored choice wins, else the system preference. Re-derived on mount because a
+// hydration recovery re-render (e.g. a host injecting markup into <head>) can
+// drop the data-theme the head script set before paint.
+function preferred(): Theme {
+  const choice = stored();
+  if (choice === "dark" || choice === "light") return choice;
+  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+}
+
 function apply(theme: Theme, animate: boolean) {
   const root = document.documentElement;
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -41,7 +50,7 @@ export function ThemeToggle() {
   const theme = useSyncExternalStore<Theme | null>(subscribe, current, () => null);
 
   useEffect(() => {
-    apply(current(), false);
+    apply(preferred(), false);
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
     const onSystem = () => {
       if (!stored()) apply(mq.matches ? "dark" : "light", true);
