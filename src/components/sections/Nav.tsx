@@ -1,56 +1,99 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState, useCallback } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { profile } from "@/content/profile";
 import { navItems } from "@/lib/sections";
 import { PixelLogo } from "@/components/ui/PixelLogo";
 import { Button } from "@/components/ui/Button";
+import { ThemeToggle } from "./ThemeToggle";
+
+const HIDE_AFTER = 160;
+
+function ArrowIcon() {
+  return (
+    <svg className="nav-row-arrow" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
+      <path d="M5 3l5 5-5 5" />
+    </svg>
+  );
+}
 
 export function Nav() {
   const [open, setOpen] = useState(false);
+  const root = useRef<HTMLElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
   const links = useRef<HTMLElement>(null);
-  const closeButton = useRef<HTMLButtonElement>(null);
+  const sheet = useRef<HTMLDivElement>(null);
 
+  const lockScroll = (on: boolean) => {
+    document.documentElement.classList.toggle("menu-open", on);
+    document.body.classList.toggle("menu-open", on);
+  };
+
+  const close = useCallback((restoreFocus: boolean) => {
+    setOpen(false);
+    lockScroll(false);
+    if (restoreFocus) menuButton.current?.focus();
+  }, []);
+
+  // Open/close side effects: scroll lock and initial focus.
   useEffect(() => {
-    document.documentElement.classList.toggle("menu-open", open);
-    document.body.classList.toggle("menu-open", open);
+    lockScroll(open);
     if (open) {
-      setTimeout(() => {
-        closeButton.current?.focus();
-      }, 50);
+      const first = sheet.current?.querySelector<HTMLElement>("a[href]");
+      requestAnimationFrame(() => first?.focus());
     }
   }, [open]);
 
+  // Leaving the collapsed layout closes the sheet.
   useEffect(() => {
-    const onResize = () => {
-      if (window.innerWidth >= 768) {
-        setOpen(false);
-        document.documentElement.classList.remove("menu-open");
-        document.body.classList.remove("menu-open");
-      }
+    const mq = window.matchMedia("(min-width: 1024px)");
+    const onChange = () => {
+      if (mq.matches) close(false);
     };
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
-  }, []);
+    mq.addEventListener("change", onChange);
+    return () => mq.removeEventListener("change", onChange);
+  }, [close]);
 
+  // Esc closes; Tab cycles through toggle + sheet only.
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        event.preventDefault();
+        close(true);
+        return;
+      }
+      if (event.key !== "Tab") return;
+      const items = [
+        menuButton.current,
+        ...(sheet.current?.querySelectorAll<HTMLElement>("a[href], button:not([disabled])") ?? []),
+      ].filter((el): el is HTMLElement => !!el);
+      if (!items.length) return;
+      const index = items.indexOf(document.activeElement as HTMLElement);
+      event.preventDefault();
+      const next = index === -1 ? 0 : (index + (event.shiftKey ? -1 : 1) + items.length) % items.length;
+      items[next].focus();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [open, close]);
+
+  // Sliding active-section indicator.
   const placeIndicator = useCallback(() => {
     const nav = links.current;
     if (!nav) return;
     const link = nav.querySelector<HTMLElement>('.nav-link[data-active="true"]');
-    if (!link) {
-      nav.style.setProperty("--nav-w", "0");
+    if (!link || nav.offsetParent === null) {
       nav.style.setProperty("--nav-opacity", "0");
       nav.removeAttribute("data-active");
       return;
     }
-    const nb = nav.getBoundingClientRect();
-    const lb = link.getBoundingClientRect();
-    nav.style.setProperty("--nav-x", `${lb.left - nb.left}px`);
-    nav.style.setProperty("--nav-w", `${lb.width}`);
+    nav.style.setProperty("--nav-x", `${link.offsetLeft}px`);
+    nav.style.setProperty("--nav-w", `${link.offsetWidth}px`);
     nav.style.setProperty("--nav-opacity", "1");
     nav.setAttribute("data-active", "true");
+    if (!nav.dataset.ready) requestAnimationFrame(() => (nav.dataset.ready = "true"));
   }, []);
 
   useEffect(() => {
@@ -59,135 +102,108 @@ export function Nav() {
     placeIndicator();
     const observer = new MutationObserver(placeIndicator);
     nav.querySelectorAll(".nav-link").forEach((link) =>
-      observer.observe(link, { attributes: true, attributeFilter: ["data-active"] })
+      observer.observe(link, { attributes: true, attributeFilter: ["data-active"] }),
     );
-    window.addEventListener("resize", placeIndicator);
+    const ro = new ResizeObserver(placeIndicator);
+    ro.observe(nav);
+    void document.fonts?.ready.then(placeIndicator);
     return () => {
       observer.disconnect();
-      window.removeEventListener("resize", placeIndicator);
+      ro.disconnect();
     };
   }, [placeIndicator]);
 
+  // Hide on scroll down, reveal on scroll up.
   useEffect(() => {
-    if (!open) return;
-    const onMenuKeyDown = (event: KeyboardEvent) => {
-      if (event.key === "Escape") {
-        setOpen(false);
-        document.documentElement.classList.remove("menu-open");
-        document.body.classList.remove("menu-open");
-        menuButton.current?.focus();
-        return;
-      }
-      if (event.key !== "Tab") return;
-      const panel = document.getElementById("mobile-nav");
-      const focusable = panel?.querySelectorAll<HTMLElement>('button:not([disabled]), a[href]');
-      if (!panel || !focusable?.length) return;
-      const first = focusable[0];
-      const last = focusable[focusable.length - 1];
-      if (!panel.contains(document.activeElement) || (event.shiftKey && document.activeElement === first)) {
-        event.preventDefault();
-        (event.shiftKey ? last : first).focus();
-      } else if (!event.shiftKey && document.activeElement === last) {
-        event.preventDefault();
-        first.focus();
-      }
+    const el = root.current;
+    if (!el) return;
+    let last = window.scrollY;
+    let queued = false;
+    const apply = () => {
+      queued = false;
+      const y = window.scrollY;
+      const delta = y - last;
+      if (Math.abs(delta) < 6) return;
+      const hide = delta > 0 && y > HIDE_AFTER && !document.documentElement.classList.contains("menu-open");
+      if (hide) el.dataset.hidden = "true";
+      else delete el.dataset.hidden;
+      last = y;
     };
-    window.addEventListener("keydown", onMenuKeyDown);
-    return () => window.removeEventListener("keydown", onMenuKeyDown);
-  }, [open]);
-
-  const closeMenu = () => {
-    setOpen(false);
-    document.documentElement.classList.remove("menu-open");
-    document.body.classList.remove("menu-open");
-    menuButton.current?.focus();
-  };
+    const onScroll = () => {
+      if (queued) return;
+      queued = true;
+      requestAnimationFrame(apply);
+    };
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
-    setOpen(false);
-    document.documentElement.classList.remove("menu-open");
-    document.body.classList.remove("menu-open");
-    if (typeof window !== "undefined" && (window.location.pathname === "/" || window.location.pathname === "")) {
-      const target = document.getElementById(id);
-      if (target) {
-        e.preventDefault();
-        window.history.pushState(null, "", `#${id}`);
-        window.dispatchEvent(new HashChangeEvent("hashchange"));
-        requestAnimationFrame(() => {
-          target.scrollIntoView({ behavior: "instant" });
-        });
-      }
-    }
+    if (open) close(false);
+    if (window.location.pathname !== "/" && window.location.pathname !== "") return;
+    const target = document.getElementById(id);
+    if (!target) return;
+    e.preventDefault();
+    window.history.pushState(null, "", `#${id}`);
+    window.dispatchEvent(new HashChangeEvent("hashchange"));
+    requestAnimationFrame(() => target.scrollIntoView({ behavior: "instant" }));
   };
 
   return (
-    <header className="nav-root">
-      <div className="lift nav-pill" data-sh="4" data-r="pill">
+    <header ref={root} className="nav-root">
+      <div className="nav-scrim" data-open={open ? "true" : "false"} aria-hidden="true" onClick={() => close(true)} />
+      <div className="lift nav-bar" data-sh="4" data-r="pill">
         <span className="lift-s" data-shadow="" aria-hidden="true" />
         <div className="lift-f nav-face">
-          <Link
-            className="nav-brand"
-            href="/#hero"
-            aria-label="Priyansu Pattanaik, home"
-            onClick={(e) => handleNavClick(e, "hero")}
-          >
+          <Link className="nav-brand" href="/#hero" aria-label="Priyansu Pattanaik, home" onClick={(e) => handleNavClick(e, "hero")}>
             <PixelLogo className="nav-mark" />
           </Link>
+          <span className="nav-sep" aria-hidden="true" />
           <nav ref={links} className="nav-links" aria-label="Sections">
             <span className="nav-indicator" aria-hidden="true" />
             {navItems.map((item) => (
-              <a
-                key={item.id}
-                className="nav-link"
-                href={item.href}
-                data-nav={item.id}
-                onClick={(e) => handleNavClick(e, item.id)}
-              >
+              <a key={item.id} className="nav-link" href={item.href} data-nav={item.id} onClick={(e) => handleNavClick(e, item.id)}>
                 {item.label}
               </a>
             ))}
           </nav>
-          <Button href={`mailto:${profile.email}`} tone="cobalt" className="nav-email">Email me</Button>
-          <button
-            ref={menuButton}
-            className="nav-menu"
-            type="button"
-            aria-controls="mobile-nav"
-            aria-expanded={open}
-            aria-label={open ? "Close menu" : "Open menu"}
-            onClick={() => setOpen((value) => !value)}
-          >
-            <span />
-            <span />
-            <span />
-          </button>
+          <div className="nav-actions">
+            <ThemeToggle />
+            <Button href={`mailto:${profile.email}`} tone="cobalt" className="nav-email">Email me</Button>
+            <button
+              ref={menuButton}
+              className="nav-menu"
+              type="button"
+              aria-controls="mobile-nav"
+              aria-expanded={open}
+              aria-label={open ? "Close menu" : "Open menu"}
+              onClick={() => (open ? close(false) : setOpen(true))}
+            >
+              <span />
+              <span />
+              <span />
+            </button>
+          </div>
         </div>
       </div>
       <div
+        ref={sheet}
         id="mobile-nav"
-        className="nav-panel"
+        className="nav-sheet"
         data-open={open ? "true" : "false"}
         role="dialog"
         aria-modal="true"
         aria-label="Mobile navigation"
         inert={open ? undefined : true}
       >
-        <button ref={closeButton} className="nav-close" type="button" onClick={closeMenu}>
-          Close
-        </button>
-        {navItems.map((item) => (
-          <a
-            key={item.id}
-            className="nav-row"
-            href={item.href}
-            data-nav={item.id}
-            onClick={(e) => handleNavClick(e, item.id)}
-          >
-            <span>{item.label}</span>
-            <span className="nav-row-marker" aria-hidden="true" />
+        {navItems.map((item, index) => (
+          <a key={item.id} className="nav-row" href={item.href} data-nav={item.id} onClick={(e) => handleNavClick(e, item.id)}>
+            <span className="nav-row-index" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+            <span className="nav-row-label">{item.label}</span>
+            <ArrowIcon />
           </a>
         ))}
-        <a className="nav-row" href={`mailto:${profile.email}`} onClick={() => setOpen(false)}>
+        <a className="nav-row nav-row-cta" href={`mailto:${profile.email}`} onClick={() => close(false)}>
           Email me
         </a>
       </div>

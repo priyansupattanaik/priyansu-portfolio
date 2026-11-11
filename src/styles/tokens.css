@@ -25,6 +25,10 @@
   --profile-muted: #8b93a1;
   --profile-line: rgba(255, 255, 255, 0.12);
   --profile-badge: rgba(0, 0, 0, 0.7);
+  --shadow-c: #0b0d12;
+  --accent-text: #2f4bff;
+  --night: #0b0d12;
+  --scrim: rgba(11, 13, 18, 0.32);
 
   --space-4: 0.25rem;
   --space-8: 0.5rem;
@@ -262,6 +266,28 @@
   --find-x2: 124px;
   --find-y2: 98px;
   --find-x3: 224px;
+}
+
+/* Dark theme: same structure, inverted ink. Pastel tones become deep tones so
+   ink text on them keeps AA contrast. Cobalt stays (white text on it is 5.9:1). */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #0e1118;
+  --paper-2: #181d28;
+  --card: #161b25;
+  --ink: #e7ebf2;
+  --text-secondary: #aab2c0;
+  --text-tertiary: #98a0ae;
+  --ice: #173a57;
+  --mint: #12423a;
+  --lilac: #2f2b5e;
+  --dot: rgba(231, 235, 242, 0.09);
+  --profile: #1a2030;
+  --profile-line: rgba(255, 255, 255, 0.16);
+  --shadow-c: #3a445b;
+  --accent-text: #9fadff;
+  --scrim: rgba(0, 0, 0, 0.55);
+  --avatar-fallback: #232a3a;
 }
 
 @media (min-width: 1680px) {
