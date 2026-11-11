@@ -2,34 +2,32 @@
 
 import { useEffect, useRef } from "react";
 
-const SEGMENTS = 8;
-const GRAVITY = 0.42;
-const DAMPING = 0.985;
-const ITERATIONS = 5;
-const SAG = 1.18;
-const MAX_STRETCH = 1.15;
-const SLEEP_PX = 0.18;
-const SLEEP_FRAMES = 10;
+/*
+ * Verlet rope, hero-local coordinates.
+ * - Fixed 120 Hz timestep with an accumulator; frame time is clamped so a long
+ *   frame (tab switch, GC pause) never injects a huge step.
+ * - Hook is anchored to the hero (layout position of the nav, transform-free),
+ *   so scrolling or the nav hide/show transform can't yank it.
+ * - Rope length tracks the hook-to-clip distance (taut lanyard holding a badge,
+ *   capped slack) so slack can't fold back past the clip.
+ * - Path is written straight to the DOM only when it changes; the loop sleeps
+ *   once the rope is at rest and wakes on badge, scroll or layout events.
+ */
+const SEGMENTS = 10;
+const STEP = 1 / 120;
+const MAX_FRAME = 1 / 20;
+const GRAVITY = 900;
+const DAMPING = 0.965;
+const ITERATIONS = 16;
+const MAX_SLACK = 1.03;
+const SLEEP_PX = 0.015;
+const SLEEP_STEPS = 48;
 
 type Pt = { x: number; y: number; ox: number; oy: number };
+type Anchors = { hookX: number; hookY: number; slotX: number; slotY: number };
 
 function hypot(ax: number, ay: number, bx: number, by: number) {
   return Math.hypot(bx - ax, by - ay);
-}
-
-function sagDepth(total: number, hang: number) {
-  const half = total / 2;
-  const mid = hang / 2;
-  if (half <= mid) return 0;
-  return Math.sqrt(half * half - mid * mid) * 0.92;
-}
-
-function drapePoint(i: number, n: number, hx: number, hy: number, sx: number, sy: number, sag: number) {
-  const t = i / (n - 1);
-  return {
-    x: hx + (sx - hx) * t,
-    y: hy + (sy - hy) * t + Math.sin(Math.PI * t) * sag,
-  };
 }
 
 function catmullRomPath(pts: Pt[]) {
@@ -49,10 +47,8 @@ function catmullRomPath(pts: Pt[]) {
   return d;
 }
 
-function staticPath(hx: number, hy: number, sx: number, sy: number) {
-  const mx = (hx + sx) / 2;
-  const my = (hy + sy) / 2 + Math.max(16, hypot(hx, hy, sx, sy) * 0.08);
-  return `M ${hx} ${hy} Q ${mx} ${my} ${sx} ${sy}`;
+function staticPath(a: Anchors) {
+  return `M ${a.hookX.toFixed(2)} ${a.hookY.toFixed(2)} L ${a.slotX.toFixed(2)} ${a.slotY.toFixed(2)}`;
 }
 
 export function Lanyard() {
@@ -64,198 +60,258 @@ export function Lanyard() {
   const hookRef = useRef<SVGGElement>(null);
 
   useEffect(() => {
+    const hero = document.getElementById("hero");
+    const slot = document.getElementById("badge-slot");
+    const drop = document.querySelector<HTMLElement>(".badge-drop");
+    const nav = document.querySelector<HTMLElement>(".nav-root");
+    if (!hero || !slot) return;
+
+    const reduceQ = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
     let running = true;
     let points: Pt[] | null = null;
-    let restLen = 0;
-    let baseTotal = 0;
-    let maxTotal = 0;
-    let still = 0;
-    let lastHook = { x: 0, y: 0 };
-    let lastSlot = { x: 0, y: 0 };
+    let hook: { x: number; y: number } | null = null;
+    let restTotal = 0;
+    let lastTime = 0;
+    let acc = 0;
+    let quiet = 0;
+    let lastD = "";
+    let lastAnchors: Anchors | null = null;
 
-    const measure = () => {
-      const hero = document.getElementById("hero");
-      const slot = document.getElementById("badge-slot");
-      if (!hero || !slot || document.hidden || window.innerWidth < 1024) return null;
-      const heroRect = hero.getBoundingClientRect();
-      if (heroRect.bottom < 0 || heroRect.top > window.innerHeight) return null;
-      const slotRect = slot.getBoundingClientRect();
-      const drop = document.querySelector<HTMLElement>(".badge-drop");
-      const dropRect = drop?.getBoundingClientRect();
-      const nav = document.querySelector<HTMLElement>(".nav-root");
-      const navRect = nav?.getBoundingClientRect();
-      const hookX = dropRect ? dropRect.left + dropRect.width / 2 - heroRect.left : slotRect.left + slotRect.width / 2 - heroRect.left;
-      const hookY = Math.max(8, (navRect ? navRect.bottom + 10 : heroRect.top + 8) - heroRect.top);
-      const slotX = slotRect.left + slotRect.width / 2 - heroRect.left;
-      const slotY = slotRect.top + slotRect.height / 2 - heroRect.top;
-      return { hookX, hookY, slotX, slotY };
+    const active = () => !document.hidden && window.innerWidth >= 1024;
+
+    const slotCenter = () => {
+      const h = hero.getBoundingClientRect();
+      const r = slot.getBoundingClientRect();
+      return { x: r.left + r.width / 2 - h.left, y: r.top + r.height / 2 - h.top, heroTop: h.top, heroLeft: h.left };
     };
 
-    const seed = (hookX: number, hookY: number, slotX: number, slotY: number) => {
-      const dist = Math.max(1, hypot(hookX, hookY, slotX, slotY));
-      baseTotal = dist * SAG;
-      maxTotal = Math.max(baseTotal * 1.2, Math.hypot(80, dist + 120) * 1.1);
-      restLen = baseTotal / (SEGMENTS - 1);
-      const sag = sagDepth(baseTotal, dist);
+    // Hook position from layout values only (no transforms), in hero coordinates.
+    const layout = () => {
+      const c = slotCenter();
+      let hookX = c.x;
+      if (drop) {
+        const d = drop.getBoundingClientRect();
+        hookX = d.left + d.width / 2 - c.heroLeft;
+      }
+      let navBottomDoc = 8;
+      if (nav) {
+        const cs = getComputedStyle(nav);
+        const top = Number.parseFloat(cs.top);
+        navBottomDoc = cs.position === "fixed" || cs.position === "sticky"
+          ? (Number.isFinite(top) ? top : 0) + nav.offsetHeight + 10
+          : nav.getBoundingClientRect().bottom + window.scrollY + 10;
+      }
+      const heroDocTop = c.heroTop + window.scrollY;
+      hook = { x: hookX, y: Math.max(8, navBottomDoc - heroDocTop) };
+      const dragging = document.querySelector("[data-badge]")?.hasAttribute("data-dragging");
+      if (!dragging || !restTotal) restTotal = Math.max(1, hypot(hook.x, hook.y, c.x, c.y));
+      points = null;
+    };
+
+    const anchors = (): Anchors | null => {
+      if (!hook) layout();
+      if (!hook) return null;
+      const c = slotCenter();
+      if (c.heroTop > window.innerHeight || c.heroTop + hero.offsetHeight < 0) return null;
+      return { hookX: hook.x, hookY: hook.y, slotX: c.x, slotY: c.y };
+    };
+
+    const seed = (a: Anchors) => {
       points = Array.from({ length: SEGMENTS }, (_, i) => {
-        const p = drapePoint(i, SEGMENTS, hookX, hookY, slotX, slotY, sag);
-        return { x: p.x, y: p.y, ox: p.x, oy: p.y };
+        const t = i / (SEGMENTS - 1);
+        const x = a.hookX + (a.slotX - a.hookX) * t;
+        const y = a.hookY + (a.slotY - a.hookY) * t;
+        return { x, y, ox: x, oy: y };
       });
     };
 
-    const constrain = (hookX: number, hookY: number, slotX: number, slotY: number) => {
-      if (!points) return;
-      const hang = hypot(hookX, hookY, slotX, slotY);
-      const desired = hang * 1.16;
-      const total = Math.max(baseTotal, Math.min(desired, maxTotal || desired));
-      const len = total / (SEGMENTS - 1);
-      const maxLen = len * MAX_STRETCH;
-      const first = points[0];
-      first.x = hookX;
-      first.y = hookY;
-      first.ox = hookX;
-      first.oy = hookY;
-      const last = points[SEGMENTS - 1];
-      last.x = slotX;
-      last.y = slotY;
-      last.ox = slotX;
-      last.oy = slotY;
-      for (let n = 0; n < ITERATIONS; n++) {
-        for (let i = 0; i < SEGMENTS - 1; i++) {
-          const a = points[i];
-          const b = points[i + 1];
-          const dx = b.x - a.x;
-          const dy = b.y - a.y;
-          const d = Math.hypot(dx, dy) || 1;
-          const target = d > maxLen ? maxLen : len;
-          const shift = (d - target) / d;
-          const pinA = i === 0;
-          const pinB = i === SEGMENTS - 2;
-          if (pinA && pinB) {
-            continue;
-          } else if (pinA) {
-            b.x -= dx * shift;
-            b.y -= dy * shift;
-          } else if (pinB) {
-            a.x += dx * shift;
-            a.y += dy * shift;
-          } else {
-            const half = shift * 0.5;
-            a.x += dx * half;
-            a.y += dy * half;
-            b.x -= dx * half;
-            b.y -= dy * half;
-          }
-        }
-        points[0].x = hookX;
-        points[0].y = hookY;
-        points[SEGMENTS - 1].x = slotX;
-        points[SEGMENTS - 1].y = slotY;
-      }
-    };
-
-    const paint = (d: string, hookX: number, hookY: number, slotX: number, slotY: number) => {
+    const paint = (d: string, a: Anchors) => {
+      if (d === lastD) return;
+      lastD = d;
       strapRef.current?.setAttribute("d", d);
       weaveRef.current?.setAttribute("d", d);
       ribbonRef.current?.setAttribute("d", d);
       stitchRef.current?.setAttribute("d", d);
-      hookRef.current?.setAttribute("transform", `translate(${hookX}, ${hookY})`);
-      clipRef.current?.setAttribute("transform", `translate(${slotX}, ${slotY})`);
+      hookRef.current?.setAttribute("transform", `translate(${a.hookX.toFixed(2)}, ${a.hookY.toFixed(2)})`);
+      clipRef.current?.setAttribute("transform", `translate(${a.slotX.toFixed(2)}, ${a.slotY.toFixed(2)})`);
     };
 
-    const reduce = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-
-    const simulate = (m: { hookX: number; hookY: number; slotX: number; slotY: number }) => {
-      if (!points) seed(m.hookX, m.hookY, m.slotX, m.slotY);
-      if (!points) return 1;
-      const hookMoved = hypot(lastHook.x, lastHook.y, m.hookX, m.hookY);
-      const slotMoved = hypot(lastSlot.x, lastSlot.y, m.slotX, m.slotY);
-      lastHook = { x: m.hookX, y: m.hookY };
-      lastSlot = { x: m.slotX, y: m.slotY };
-      const hang = hypot(m.hookX, m.hookY, m.slotX, m.slotY);
-      const desired = hang * 1.16;
-      const total = Math.max(baseTotal, Math.min(desired, maxTotal || desired));
-      const sag = sagDepth(total, hang);
-      let kinetic = hookMoved + slotMoved;
-      for (let i = 1; i < SEGMENTS - 1; i++) {
-        const p = points[i];
+    // One fixed step. Returns the largest interior displacement in px.
+    const step = (a: Anchors, prev: Anchors) => {
+      const pts = points!;
+      const n = SEGMENTS;
+      let moved = 0;
+      for (let i = 1; i < n - 1; i++) {
+        const p = pts[i];
         const vx = (p.x - p.ox) * DAMPING;
         const vy = (p.y - p.oy) * DAMPING;
-        const target = drapePoint(i, SEGMENTS, m.hookX, m.hookY, m.slotX, m.slotY, sag);
-        const follow = slotMoved > 2 ? 0.45 : 0.12;
         p.ox = p.x;
         p.oy = p.y;
-        p.x += vx + (target.x - p.x) * follow;
-        p.y += vy + GRAVITY + (target.y - p.y) * follow;
-        kinetic += Math.abs(p.x - p.ox) + Math.abs(p.y - p.oy);
+        p.x += vx;
+        p.y += vy + GRAVITY * STEP * STEP;
       }
-      constrain(m.hookX, m.hookY, m.slotX, m.slotY);
-      paint(catmullRomPath(points), m.hookX, m.hookY, m.slotX, m.slotY);
-      return kinetic;
+      const dist = hypot(a.hookX, a.hookY, a.slotX, a.slotY);
+      const total = Math.max(dist, Math.min(restTotal, dist * MAX_SLACK));
+      const len = total / (n - 1);
+      for (let k = 0; k < ITERATIONS; k++) {
+        pts[0].x = a.hookX;
+        pts[0].y = a.hookY;
+        pts[n - 1].x = a.slotX;
+        pts[n - 1].y = a.slotY;
+        for (let i = 0; i < n - 1; i++) {
+          const p = pts[i];
+          const q = pts[i + 1];
+          const dx = q.x - p.x;
+          const dy = q.y - p.y;
+          const d = Math.hypot(dx, dy);
+          if (d < 1e-6) continue;
+          const diff = (d - len) / d;
+          const wp = i === 0 ? 0 : i + 1 === n - 1 ? 1 : 0.5;
+          const wq = i + 1 === n - 1 ? 0 : i === 0 ? 1 : 0.5;
+          p.x += dx * diff * wp;
+          p.y += dy * diff * wp;
+          q.x -= dx * diff * wq;
+          q.y -= dy * diff * wq;
+        }
+      }
+      pts[0].x = pts[0].ox = a.hookX;
+      pts[0].y = pts[0].oy = a.hookY;
+      pts[n - 1].x = pts[n - 1].ox = a.slotX;
+      pts[n - 1].y = pts[n - 1].oy = a.slotY;
+      for (let i = 1; i < n - 1; i++) {
+        const p = pts[i];
+        if (!Number.isFinite(p.x) || !Number.isFinite(p.y)) {
+          seed(a);
+          return 0;
+        }
+        moved = Math.max(moved, Math.abs(p.x - p.ox), Math.abs(p.y - p.oy));
+      }
+      moved = Math.max(moved, hypot(prev.slotX, prev.slotY, a.slotX, a.slotY), hypot(prev.hookX, prev.hookY, a.hookX, a.hookY));
+      return moved;
     };
 
-    const draw = () => {
-      const m = measure();
-      if (!m) return false;
-      if (reduce()) {
+    let asleep = true;
+    const tick = (now: number) => {
+      frame = 0;
+      if (asleep) {
+        asleep = false;
+        lastTime = now;
+        acc = 0;
+      }
+      if (!running || !active()) {
+        asleep = true;
+        return;
+      }
+      const a = anchors();
+      if (!a) {
+        asleep = true;
+        return;
+      }
+      if (reduceQ.matches) {
         points = null;
-        paint(staticPath(m.hookX, m.hookY, m.slotX, m.slotY), m.hookX, m.hookY, m.slotX, m.slotY);
-        return false;
+        paint(staticPath(a), a);
+        return;
       }
-      const energy = simulate(m);
-      if (energy < SLEEP_PX) {
-        still += 1;
-        return still < SLEEP_FRAMES;
+      if (!points) {
+        seed(a);
+        lastAnchors = a;
+        lastTime = now;
+        acc = 0;
       }
-      still = 0;
-      return true;
-    };
-
-    const tick = () => {
-      if (!running) return;
-      if (draw()) {
-        frame = requestAnimationFrame(tick);
-      } else {
-        frame = 0;
+      const frameDt = Math.min(MAX_FRAME, Math.max(0, (now - lastTime) / 1000));
+      lastTime = now;
+      acc += frameDt;
+      const prev = lastAnchors ?? a;
+      const total = Math.floor(acc / STEP);
+      let moved = 0;
+      let before = prev;
+      for (let s = 1; s <= total; s++) {
+        const t = s / total;
+        const sub: Anchors = {
+          hookX: a.hookX,
+          hookY: a.hookY,
+          slotX: prev.slotX + (a.slotX - prev.slotX) * t,
+          slotY: prev.slotY + (a.slotY - prev.slotY) * t,
+        };
+        moved = Math.max(moved, step(sub, before));
+        before = sub;
       }
+      acc -= total * STEP;
+      const steps = total;
+      lastAnchors = a;
+      const pts = points!;
+      pts[0].x = a.hookX;
+      pts[0].y = a.hookY;
+      pts[SEGMENTS - 1].x = a.slotX;
+      pts[SEGMENTS - 1].y = a.slotY;
+      paint(catmullRomPath(pts), a);
+      if (steps > 0) quiet = moved < SLEEP_PX ? quiet + steps : 0;
+      if (quiet < SLEEP_STEPS) frame = requestAnimationFrame(tick);
+      else asleep = true;
     };
 
     const wake = () => {
-      still = 0;
-      if (!running) return;
-      if (!frame) frame = requestAnimationFrame(tick);
+      quiet = 0;
+      if (!running || frame) return;
+      frame = requestAnimationFrame(tick);
     };
 
-    draw();
-    wake();
+    // The badge spring and the scroll parallax move the clip from their own rAF
+    // callbacks. Re-solve synchronously right after they write, so the clip is
+    // painted in the same frame as the badge instead of one frame behind.
+    const syncNow = () => {
+      if (!running) return;
+      if (frame) cancelAnimationFrame(frame);
+      frame = 0;
+      quiet = 0;
+      tick(performance.now());
+    };
 
-    const hero = document.getElementById("hero");
-    const slot = document.getElementById("badge-slot");
-    const watcher = new MutationObserver(wake);
+    const relayout = () => {
+      layout();
+      lastD = "";
+      syncNow();
+    };
+
+    const onVisibility = () => {
+      if (document.hidden) {
+        if (frame) cancelAnimationFrame(frame);
+        frame = 0;
+        asleep = true;
+        return;
+      }
+      wake();
+    };
+
+    layout();
+    syncNow();
+
+    const watcher = new MutationObserver(syncNow);
     const badge = document.querySelector("[data-badge]");
     if (badge) watcher.observe(badge, { attributes: true, attributeFilter: ["data-dragging", "style"] });
-    const resize = new ResizeObserver(wake);
-    if (hero) resize.observe(hero);
-    if (slot) resize.observe(slot);
-    window.addEventListener("resize", wake);
+    const parallax = document.querySelector("[data-parallax]");
+    if (parallax) watcher.observe(parallax, { attributes: true, attributeFilter: ["style"] });
+    const resize = new ResizeObserver(relayout);
+    resize.observe(hero);
+    resize.observe(slot);
+    if (nav) resize.observe(nav);
+    window.addEventListener("resize", relayout);
     window.addEventListener("scroll", wake, { passive: true });
-    window.addEventListener("carddesk:badge-move", wake);
-    document.addEventListener("visibilitychange", wake);
-    document.addEventListener("pointerdown", wake);
-    document.addEventListener("keydown", wake);
+    window.addEventListener("carddesk:badge-move", syncNow);
+    document.addEventListener("visibilitychange", onVisibility);
+    reduceQ.addEventListener("change", relayout);
 
     return () => {
       running = false;
       if (frame) cancelAnimationFrame(frame);
       watcher.disconnect();
       resize.disconnect();
-      window.removeEventListener("resize", wake);
+      window.removeEventListener("resize", relayout);
       window.removeEventListener("scroll", wake);
-      window.removeEventListener("carddesk:badge-move", wake);
-      document.removeEventListener("visibilitychange", wake);
-      document.removeEventListener("pointerdown", wake);
-      document.removeEventListener("keydown", wake);
+      window.removeEventListener("carddesk:badge-move", syncNow);
+      document.removeEventListener("visibilitychange", onVisibility);
+      reduceQ.removeEventListener("change", relayout);
     };
   }, []);
 
@@ -271,7 +327,7 @@ export function Lanyard() {
       <path ref={strapRef} className="lanyard-strap" pathLength={1} />
       <path ref={weaveRef} className="lanyard-weave" pathLength={1} />
       <path ref={ribbonRef} className="lanyard-ribbon" pathLength={1} />
-      <path ref={stitchRef} className="lanyard-stitch" pathLength={1} />
+      <path ref={stitchRef} className="lanyard-stitch" />
       <g ref={hookRef} className="lanyard-hook">
         <rect x="-11" y="-5" width="22" height="7" rx="1.5" className="clip-metal" />
         <rect x="-8" y="-4" width="10" height="2" rx="1" className="clip-shine" />
