@@ -1,0 +1,10 @@
+Unused files (1)
+src/components/ui/Link.tsx
+Configuration hints (7)
+.agents/**    knip.json  Remove from ignore                                           
+.grok/**      knip.json  Remove from ignore                                           
+docs/**       knip.json  Remove from ignore                                           
+lighthouse    knip.json  Remove from ignoreDependencies                               
+jscpd         knip.json  Remove from ignoreDependencies                               
+postcss       knip.json  Remove from ignoreDependencies                               
+.css          knip.json  Compiled extension excluded by project (imports not followed)

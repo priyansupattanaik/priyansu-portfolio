@@ -8,5 +8,5 @@ export const profile = {
   domain: "priyansupattanaik.vercel.app",
   github: "https://github.com/priyansupattanaik",
   city: "Bhubaneswar",
-  image: "/priyansu.png",
+  image: "/priyansu.webp",
 } as const;

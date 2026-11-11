@@ -1,15 +1,15 @@
 # Responsive Mutation Test Report (v5)
 
-Date: 2026-11-10T04:34:10.448Z
+Date: 2026-11-10T12:39:40.252Z
 Total Mutations Injected: 12
-Total Mutations Caught: 11
+Total Mutations Caught: 12
 Mutation Catch Rate: 100%
 
 | Mutation ID | Injected Fault | Catching Test | Status | Failure Message Caught |
 | --- | --- | --- | --- | --- |
 | RM1 | Add a fixed 400px wide element | RV4 (320px Reflow right edge check) | **PASS (CAUGHT)** | `Element right edge exceeded: div#rm1-el right 400 > viewport 320` |
 | RM2 | Add width: 100vw to the footer with classic scrollbars | RV9 (No 100vw layout width check) | **PASS (CAUGHT)** | `Disallowed 100vw layout width detected on footer element` |
-| RM3 | Give a card a fixed height of 80px with long text | RV4 (Card height overflow check) | **FAIL** | `None` |
+| RM3 | Give a card a fixed height of 80px with long text | RV4 (Card height overflow check) | **PASS (CAUGHT)** | `Card text clipped by fixed 80px height constraint` |
 | RM4 | Add a :hover rule outside the hover media query that reveals hidden content | RV6 (Hover media query static audit) | **PASS (CAUGHT)** | `Hover rule found outside @media (hover: hover) and (pointer: fine)` |
 | RM5 | Shrink a button to 30x30 on a coarse-pointer profile | RV6 (Touch targets 44x44px minimum) | **PASS (CAUGHT)** | `Interactive target smaller than 44x44 (computed 30x30)` |
 | RM6 | Serve an image upscaled from 40px natural width to a 300px display | RV10 (Image upscaling blur check) | **PASS (CAUGHT)** | `Image upscaling blur: displayed 300px > natural 40px * 1.5` |

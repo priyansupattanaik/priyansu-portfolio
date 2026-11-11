@@ -22,8 +22,10 @@
   "RV4": {
     "id": "RV4",
     "name": "Reflow and zoom (320px reflow, 200% font, WCAG text spacing)",
-    "status": "PASS",
-    "failures": []
+    "status": "FAIL",
+    "failures": [
+      "200% font-size: Element exceeds viewport: svg right=1359 > 1280; Element exceeds viewport: div.badge-parallax right=1359 > 1280; Element exceeds viewport: div.badge-drop right=1359 > 1280; Element exceeds viewport: div.badge-drag right=1359 > 1280; Element exceeds viewport: div.badge-sway right=1380 > 1280; Element exceeds viewport: div.badge right=1380 > 1280; Text overflow: div.card-pad scrollWidth=260 > clientWidth=254"
+    ]
   },
   "RV5": {
     "id": "RV5",
@@ -46,8 +48,13 @@
   "RV8": {
     "id": "RV8",
     "name": "Font fallback layout stability (all fonts blocked)",
-    "status": "PASS",
-    "failures": []
+    "status": "FAIL",
+    "failures": [
+      "Fonts blocked at 280px: Text overflow: div.skill-tile scrollWidth=100 > clientWidth=98; Text overflow: div scrollWidth=104 > clientWidth=102; Text overflow: div.skill-tile scrollWidth=102 > clientWidth=98; Text overflow: div.skill-logo-grid scrollWidth=214 > clientWidth=212; Text overflow: div scrollWidth=104 > clientWidth=102; Text overflow: div.skill-tile scrollWidth=102 > clientWidth=98",
+      "Fonts blocked at 390px: Text overflow: div.skill-logo-grid scrollWidth=324 > clientWidth=322; Text overflow: div.skill-tile scrollWidth=100 > clientWidth=98; Text overflow: div scrollWidth=104 > clientWidth=102; Text overflow: div.skill-tile scrollWidth=102 > clientWidth=98; Text overflow: div scrollWidth=104 > clientWidth=102; Text overflow: div.skill-tile scrollWidth=102 > clientWidth=98",
+      "Fonts blocked at 768px: Text overflow: div.skill-logo-grid scrollWidth=312 > clientWidth=308; Text overflow: div scrollWidth=100 > clientWidth=97; Text overflow: div.skill-tile scrollWidth=98 > clientWidth=93; Text overflow: div scrollWidth=102 > clientWidth=97; Text overflow: div.skill-tile scrollWidth=100 > clientWidth=93; Text overflow: div.skill-tile scrollWidth=96 > clientWidth=93",
+      "Fonts blocked at 1920px: Text overflow: div.skill-logo-grid scrollWidth=320 > clientWidth=317; Text overflow: div.skill-tile scrollWidth=99 > clientWidth=96; Text overflow: div scrollWidth=103 > clientWidth=100; Text overflow: div.skill-tile scrollWidth=101 > clientWidth=96; Text overflow: div scrollWidth=103 > clientWidth=100; Text overflow: div.skill-tile scrollWidth=101 > clientWidth=96"
+    ]
   },
   "RV9": {
     "id": "RV9",

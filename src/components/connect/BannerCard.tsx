@@ -20,6 +20,7 @@ export function BannerCard({ social }: { social: Social }) {
             alt={card.bannerAlt || `${card.name}, ${social.name} profile banner`}
             width={360}
             height={112}
+            sizes="360px"
           />
         ) : (
           <span className="banner-fallback" />

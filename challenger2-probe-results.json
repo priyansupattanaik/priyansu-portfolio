@@ -1,0 +1,778 @@
+{
+  "copyButton": {
+    "tests": [
+      {
+        "test": "Single Click Timing",
+        "initial": "Copy",
+        "at50ms": "Copied",
+        "at250ms": "Copied",
+        "at450ms": "Copied",
+        "at1250ms": "Copy"
+      },
+      {
+        "test": "Rapid Clicks",
+        "afterClicks": "Copied",
+        "at400ms": "Copied",
+        "at2000ms": "Copy",
+        "isStuck": false
+      }
+    ],
+    "defects": []
+  },
+  "skillsOverflow": {
+    "tests": [
+      {
+        "vpWidth": 280,
+        "totalChips": 19,
+        "totalRows": 6,
+        "maxRight": 240.9467010498047,
+        "overflowingChips": [],
+        "wrappingReport": [
+          {
+            "row": 0,
+            "chipCount": 7,
+            "distinctTops": 2,
+            "wraps": true
+          },
+          {
+            "row": 1,
+            "chipCount": 4,
+            "distinctTops": 3,
+            "wraps": true
+          },
+          {
+            "row": 2,
+            "chipCount": 4,
+            "distinctTops": 2,
+            "wraps": true
+          },
+          {
+            "row": 3,
+            "chipCount": 1,
+            "distinctTops": 1,
+            "wraps": true
+          },
+          {
+            "row": 4,
+            "chipCount": 2,
+            "distinctTops": 2,
+            "wraps": true
+          },
+          {
+            "row": 5,
+            "chipCount": 1,
+            "distinctTops": 1,
+            "wraps": true
+          }
+        ],
+        "bodyScrollWidth": 280,
+        "docOverflow": false
+      },
+      {
+        "vpWidth": 320,
+        "totalChips": 19,
+        "totalRows": 6,
+        "maxRight": 275.00311279296875,
+        "overflowingChips": [],
+        "wrappingReport": [
+          {
+            "row": 0,
+            "chipCount": 7,
+            "distinctTops": 1,
+            "wraps": false
+          },
+          {
+            "row": 1,
+            "chipCount": 4,
+            "distinctTops": 3,
+            "wraps": true
+          },
+          {
+            "row": 2,
+            "chipCount": 4,
+            "distinctTops": 2,
+            "wraps": true
+          },
+          {
+            "row": 3,
+            "chipCount": 1,
+            "distinctTops": 1,
+            "wraps": true
+          },
+          {
+            "row": 4,
+            "chipCount": 2,
+            "distinctTops": 1,
+            "wraps": false
+          },
+          {
+            "row": 5,
+            "chipCount": 1,
+            "distinctTops": 1,
+            "wraps": true
+          }
+        ],
+        "bodyScrollWidth": 320,
+        "docOverflow": false
+      }
+    ],
+    "defects": []
+  },
+  "ticketPunchMargin": {
+    "tests": [
+      {
+        "width": 280,
+        "punchData": [
+          {
+            "vpWidth": 280,
+            "ticketIndex": 0,
+            "punchIndex": 0,
+            "className": "punch punch-top",
+            "marginL": 13.9,
+            "marginR": 213.1,
+            "marginT": 85.2,
+            "marginB": 47,
+            "minMargin": 13.9,
+            "valid": true
+          },
+          {
+            "vpWidth": 280,
+            "ticketIndex": 0,
+            "punchIndex": 1,
+            "className": "punch punch-bottom",
+            "marginL": 213.1,
+            "marginR": 13.9,
+            "marginT": 85.2,
+            "marginB": 47,
+            "minMargin": 13.9,
+            "valid": true
+          },
+          {
+            "vpWidth": 280,
+            "ticketIndex": 1,
+            "punchIndex": 0,
+            "className": "punch punch-top",
+            "marginL": 13.9,
+            "marginR": 212.2,
+            "marginT": 84.9,
+            "marginB": 46.8,
+            "minMargin": 13.9,
+            "valid": true
+          },
+          {
+            "vpWidth": 280,
+            "ticketIndex": 1,
+            "punchIndex": 1,
+            "className": "punch punch-bottom",
+            "marginL": 212.2,
+            "marginR": 13.9,
+            "marginT": 84.9,
+            "marginB": 46.8,
+            "minMargin": 13.9,
+            "valid": true
+          },
+          {
+            "vpWidth": 280,
+            "ticketIndex": 2,
+            "punchIndex": 0,
+            "className": "punch punch-top",
+            "marginL": 13.8,
+            "marginR": 210.4,
+            "marginT": 84.1,
+            "marginB": 46.4,
+            "minMargin": 13.8,
+            "valid": true
+          },
+          {
+            "vpWidth": 280,
+            "ticketIndex": 2,
+            "punchIndex": 1,
+            "className": "punch punch-bottom",
+            "marginL": 210.4,
+            "marginR": 13.8,
+            "marginT": 84.1,
+            "marginB": 46.4,
+            "minMargin": 13.8,
+            "valid": true
+          },
+          {
+            "vpWidth": 280,
+            "ticketIndex": 3,
+            "punchIndex": 0,
+            "className": "punch punch-top",
+            "marginL": 13.5,
+            "marginR": 206.6,
+            "marginT": 107.4,
+            "marginB": 45.6,
+            "minMargin": 13.5,
+            "valid": true
+          },
+          {
+            "vpWidth": 280,
+            "ticketIndex": 3,
+            "punchIndex": 1,
+            "className": "punch punch-bottom",
+            "marginL": 206.6,
+            "marginR": 13.5,
+            "marginT": 107.4,
+            "marginB": 45.6,
+            "minMargin": 13.5,
+            "valid": true
+          }
+        ]
+      },
+      {
+        "width": 320,
+        "punchData": [
+          {
+            "vpWidth": 320,
+            "ticketIndex": 0,
+            "punchIndex": 0,
+            "className": "punch punch-top",
+            "marginL": 13.9,
+            "marginR": 252.3,
+            "marginT": 85,
+            "marginB": 46.9,
+            "minMargin": 13.9,
+            "valid": true
+          },
+          {
+            "vpWidth": 320,
+            "ticketIndex": 0,
+            "punchIndex": 1,
+            "className": "punch punch-bottom",
+            "marginL": 252.3,
+            "marginR": 13.9,
+            "marginT": 85,
+            "marginB": 46.9,
+            "minMargin": 13.9,
+            "valid": true
+          },
+          {
+            "vpWidth": 320,
+            "ticketIndex": 1,
+            "punchIndex": 0,
+            "className": "punch punch-top",
+            "marginL": 13.8,
+            "marginR": 250.5,
+            "marginT": 84.4,
+            "marginB": 46.5,
+            "minMargin": 13.8,
+            "valid": true
+          },
+          {
+            "vpWidth": 320,
+            "ticketIndex": 1,
+            "punchIndex": 1,
+            "className": "punch punch-bottom",
+            "marginL": 250.5,
+            "marginR": 13.8,
+            "marginT": 84.4,
+            "marginB": 46.5,
+            "minMargin": 13.8,
+            "valid": true
+          },
+          {
+            "vpWidth": 320,
+            "ticketIndex": 2,
+            "punchIndex": 0,
+            "className": "punch punch-top",
+            "marginL": 13.6,
+            "marginR": 247,
+            "marginT": 83.2,
+            "marginB": 45.9,
+            "minMargin": 13.6,
+            "valid": true
+          },
+          {
+            "vpWidth": 320,
+            "ticketIndex": 2,
+            "punchIndex": 1,
+            "className": "punch punch-bottom",
+            "marginL": 247,
+            "marginR": 13.6,
+            "marginT": 83.2,
+            "marginB": 45.9,
+            "minMargin": 13.6,
+            "valid": true
+          },
+          {
+            "vpWidth": 320,
+            "ticketIndex": 3,
+            "punchIndex": 0,
+            "className": "punch punch-top",
+            "marginL": 13.2,
+            "marginR": 239.9,
+            "marginT": 80.9,
+            "marginB": 44.6,
+            "minMargin": 13.2,
+            "valid": true
+          },
+          {
+            "vpWidth": 320,
+            "ticketIndex": 3,
+            "punchIndex": 1,
+            "className": "punch punch-bottom",
+            "marginL": 239.9,
+            "marginR": 13.2,
+            "marginT": 80.9,
+            "marginB": 44.6,
+            "minMargin": 13.2,
+            "valid": true
+          }
+        ]
+      },
+      {
+        "width": 390,
+        "punchData": [
+          {
+            "vpWidth": 390,
+            "ticketIndex": 0,
+            "punchIndex": 0,
+            "className": "punch punch-top",
+            "marginL": 13.9,
+            "marginR": 321.8,
+            "marginT": 85,
+            "marginB": 46.9,
+            "minMargin": 13.9,
+            "valid": true
+          },
+          {
+            "vpWidth": 390,
+            "ticketIndex": 0,
+            "punchIndex": 1,
+            "className": "punch punch-bottom",
+            "marginL": 321.8,
+            "marginR": 13.9,
+            "marginT": 85,
+            "marginB": 46.9,
+            "minMargin": 13.9,
+            "valid": true
+          },
+          {
+            "vpWidth": 390,
+            "ticketIndex": 1,
+            "punchIndex": 0,
+            "className": "punch punch-top",
+            "marginL": 13.8,
+            "marginR": 319.6,
+            "marginT": 84.4,
+            "marginB": 46.5,
+            "minMargin": 13.8,
+            "valid": true
+          },
+          {
+            "vpWidth": 390,
+            "ticketIndex": 1,
+            "punchIndex": 1,
+            "className": "punch punch-bottom",
+            "marginL": 319.6,
+            "marginR": 13.8,
+            "marginT": 84.4,
+            "marginB": 46.5,
+            "minMargin": 13.8,
+            "valid": true
+          },
+          {
+            "vpWidth": 390,
+            "ticketIndex": 2,
+            "punchIndex": 0,
+            "className": "punch punch-top",
+            "marginL": 13.6,
+            "marginR": 315,
+            "marginT": 83.2,
+            "marginB": 45.9,
+            "minMargin": 13.6,
+            "valid": true
+          },
+          {
+            "vpWidth": 390,
+            "ticketIndex": 2,
+            "punchIndex": 1,
+            "className": "punch punch-bottom",
+            "marginL": 315,
+            "marginR": 13.6,
+            "marginT": 83.2,
+            "marginB": 45.9,
+            "minMargin": 13.6,
+            "valid": true
+          },
+          {
+            "vpWidth": 390,
+            "ticketIndex": 3,
+            "punchIndex": 0,
+            "className": "punch punch-top",
+            "marginL": 13.2,
+            "marginR": 306,
+            "marginT": 80.8,
+            "marginB": 44.6,
+            "minMargin": 13.2,
+            "valid": true
+          },
+          {
+            "vpWidth": 390,
+            "ticketIndex": 3,
+            "punchIndex": 1,
+            "className": "punch punch-bottom",
+            "marginL": 306,
+            "marginR": 13.2,
+            "marginT": 80.8,
+            "marginB": 44.6,
+            "minMargin": 13.2,
+            "valid": true
+          }
+        ]
+      },
+      {
+        "width": 768,
+        "punchData": [
+          {
+            "vpWidth": 768,
+            "ticketIndex": 0,
+            "punchIndex": 0,
+            "className": "punch punch-top",
+            "marginL": 230.9,
+            "marginR": 88.2,
+            "marginT": 13.8,
+            "marginB": 64.7,
+            "minMargin": 13.8,
+            "valid": true
+          },
+          {
+            "vpWidth": 768,
+            "ticketIndex": 0,
+            "punchIndex": 1,
+            "className": "punch punch-bottom",
+            "marginL": 230.9,
+            "marginR": 88.2,
+            "marginT": 64.7,
+            "marginB": 13.8,
+            "minMargin": 13.8,
+            "valid": true
+          },
+          {
+            "vpWidth": 768,
+            "ticketIndex": 1,
+            "punchIndex": 0,
+            "className": "punch punch-top",
+            "marginL": 227.4,
+            "marginR": 86.9,
+            "marginT": 13.6,
+            "marginB": 63.7,
+            "minMargin": 13.6,
+            "valid": true
+          },
+          {
+            "vpWidth": 768,
+            "ticketIndex": 1,
+            "punchIndex": 1,
+            "className": "punch punch-bottom",
+            "marginL": 227.4,
+            "marginR": 86.9,
+            "marginT": 63.7,
+            "marginB": 13.6,
+            "minMargin": 13.6,
+            "valid": true
+          },
+          {
+            "vpWidth": 768,
+            "ticketIndex": 2,
+            "punchIndex": 0,
+            "className": "punch punch-top",
+            "marginL": 220.8,
+            "marginR": 84.4,
+            "marginT": 13.2,
+            "marginB": 86,
+            "minMargin": 13.2,
+            "valid": true
+          },
+          {
+            "vpWidth": 768,
+            "ticketIndex": 2,
+            "punchIndex": 1,
+            "className": "punch punch-bottom",
+            "marginL": 220.8,
+            "marginR": 84.4,
+            "marginT": 86,
+            "marginB": 13.2,
+            "minMargin": 13.2,
+            "valid": true
+          },
+          {
+            "vpWidth": 768,
+            "ticketIndex": 3,
+            "punchIndex": 0,
+            "className": "punch punch-top",
+            "marginL": 220.1,
+            "marginR": 84.1,
+            "marginT": 13.2,
+            "marginB": 85.7,
+            "minMargin": 13.2,
+            "valid": true
+          },
+          {
+            "vpWidth": 768,
+            "ticketIndex": 3,
+            "punchIndex": 1,
+            "className": "punch punch-bottom",
+            "marginL": 220.1,
+            "marginR": 84.1,
+            "marginT": 85.7,
+            "marginB": 13.2,
+            "minMargin": 13.2,
+            "valid": true
+          }
+        ]
+      },
+      {
+        "width": 1440,
+        "punchData": [
+          {
+            "vpWidth": 1440,
+            "ticketIndex": 0,
+            "punchIndex": 0,
+            "className": "punch punch-top",
+            "marginL": 13.8,
+            "marginR": 275.9,
+            "marginT": 93.4,
+            "marginB": 46.7,
+            "minMargin": 13.8,
+            "valid": true
+          },
+          {
+            "vpWidth": 1440,
+            "ticketIndex": 0,
+            "punchIndex": 1,
+            "className": "punch punch-bottom",
+            "marginL": 275.9,
+            "marginR": 13.8,
+            "marginT": 93.4,
+            "marginB": 46.7,
+            "minMargin": 13.8,
+            "valid": true
+          },
+          {
+            "vpWidth": 1440,
+            "ticketIndex": 1,
+            "punchIndex": 0,
+            "className": "punch punch-top",
+            "marginL": 13.7,
+            "marginR": 272.8,
+            "marginT": 92.3,
+            "marginB": 46.1,
+            "minMargin": 13.7,
+            "valid": true
+          },
+          {
+            "vpWidth": 1440,
+            "ticketIndex": 1,
+            "punchIndex": 1,
+            "className": "punch punch-bottom",
+            "marginL": 272.8,
+            "marginR": 13.7,
+            "marginT": 92.3,
+            "marginB": 46.1,
+            "minMargin": 13.7,
+            "valid": true
+          },
+          {
+            "vpWidth": 1440,
+            "ticketIndex": 2,
+            "punchIndex": 0,
+            "className": "punch punch-top",
+            "marginL": 13.4,
+            "marginR": 266.4,
+            "marginT": 90.1,
+            "marginB": 45.1,
+            "minMargin": 13.4,
+            "valid": true
+          },
+          {
+            "vpWidth": 1440,
+            "ticketIndex": 2,
+            "punchIndex": 1,
+            "className": "punch punch-bottom",
+            "marginL": 266.4,
+            "marginR": 13.4,
+            "marginT": 90.1,
+            "marginB": 45.1,
+            "minMargin": 13.4,
+            "valid": true
+          },
+          {
+            "vpWidth": 1440,
+            "ticketIndex": 3,
+            "punchIndex": 0,
+            "className": "punch punch-top",
+            "marginL": 13.2,
+            "marginR": 262.3,
+            "marginT": 88.7,
+            "marginB": 44.4,
+            "minMargin": 13.2,
+            "valid": true
+          },
+          {
+            "vpWidth": 1440,
+            "ticketIndex": 3,
+            "punchIndex": 1,
+            "className": "punch punch-bottom",
+            "marginL": 262.3,
+            "marginR": 13.2,
+            "marginT": 88.7,
+            "marginB": 44.4,
+            "minMargin": 13.2,
+            "valid": true
+          }
+        ]
+      },
+      {
+        "width": 2560,
+        "punchData": [
+          {
+            "vpWidth": 2560,
+            "ticketIndex": 0,
+            "punchIndex": 0,
+            "className": "punch punch-top",
+            "marginL": 228.9,
+            "marginR": 84.1,
+            "marginT": 13.2,
+            "marginB": 98.9,
+            "minMargin": 13.2,
+            "valid": true
+          },
+          {
+            "vpWidth": 2560,
+            "ticketIndex": 0,
+            "punchIndex": 1,
+            "className": "punch punch-bottom",
+            "marginL": 228.9,
+            "marginR": 84.1,
+            "marginT": 98.9,
+            "marginB": 13.2,
+            "minMargin": 13.2,
+            "valid": true
+          },
+          {
+            "vpWidth": 2560,
+            "ticketIndex": 1,
+            "punchIndex": 0,
+            "className": "punch punch-top",
+            "marginL": 228.9,
+            "marginR": 84.1,
+            "marginT": 13.2,
+            "marginB": 98.9,
+            "minMargin": 13.2,
+            "valid": true
+          },
+          {
+            "vpWidth": 2560,
+            "ticketIndex": 1,
+            "punchIndex": 1,
+            "className": "punch punch-bottom",
+            "marginL": 228.9,
+            "marginR": 84.1,
+            "marginT": 98.9,
+            "marginB": 13.2,
+            "minMargin": 13.2,
+            "valid": true
+          },
+          {
+            "vpWidth": 2560,
+            "ticketIndex": 2,
+            "punchIndex": 0,
+            "className": "punch punch-top",
+            "marginL": 228.9,
+            "marginR": 84.1,
+            "marginT": 13.2,
+            "marginB": 98.9,
+            "minMargin": 13.2,
+            "valid": true
+          },
+          {
+            "vpWidth": 2560,
+            "ticketIndex": 2,
+            "punchIndex": 1,
+            "className": "punch punch-bottom",
+            "marginL": 228.9,
+            "marginR": 84.1,
+            "marginT": 98.9,
+            "marginB": 13.2,
+            "minMargin": 13.2,
+            "valid": true
+          },
+          {
+            "vpWidth": 2560,
+            "ticketIndex": 3,
+            "punchIndex": 0,
+            "className": "punch punch-top",
+            "marginL": 228.9,
+            "marginR": 84.1,
+            "marginT": 13.2,
+            "marginB": 98.9,
+            "minMargin": 13.2,
+            "valid": true
+          },
+          {
+            "vpWidth": 2560,
+            "ticketIndex": 3,
+            "punchIndex": 1,
+            "className": "punch punch-bottom",
+            "marginL": 228.9,
+            "marginR": 84.1,
+            "marginT": 98.9,
+            "marginB": 13.2,
+            "minMargin": 13.2,
+            "valid": true
+          }
+        ]
+      }
+    ],
+    "defects": []
+  },
+  "projectCaptions": {
+    "tests": [
+      [
+        {
+          "projName": "Career Copilot",
+          "expectedCaption": "Helps a fresher check a resume, practice an interview, and look for a job.",
+          "actualCaption": "Helps a fresher check a resume, practice an interview, and look for a job.",
+          "isExactMatch": true,
+          "styleReport": {
+            "textOverflow": "clip",
+            "overflow": "visible",
+            "webkitLineClamp": "none",
+            "maxHeight": "none",
+            "height": "25.5938px"
+          }
+        },
+        {
+          "projName": "Vision Guard AI",
+          "expectedCaption": "Find a saved moment in a video by describing it in everyday words.",
+          "actualCaption": "Find a saved moment in a video by describing it in everyday words.",
+          "isExactMatch": true,
+          "styleReport": {
+            "textOverflow": "clip",
+            "overflow": "visible",
+            "webkitLineClamp": "none",
+            "maxHeight": "none",
+            "height": "25.5938px"
+          }
+        },
+        {
+          "projName": "Prompt LAB",
+          "expectedCaption": "Turns a long request to an AI into a shorter one, so it costs less to run.",
+          "actualCaption": "Turns a long request to an AI into a shorter one, so it costs less to run.",
+          "isExactMatch": true,
+          "styleReport": {
+            "textOverflow": "clip",
+            "overflow": "visible",
+            "webkitLineClamp": "none",
+            "maxHeight": "none",
+            "height": "25.5938px"
+          }
+        }
+      ]
+    ],
+    "defects": []
+  }
+}

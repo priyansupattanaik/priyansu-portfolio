@@ -88,16 +88,22 @@ async function testRM3() {
   await page.setViewportSize({ width: 1280, height: 800 });
   await page.goto(baseUrl, { waitUntil: "networkidle" });
   await page.evaluate(() => {
-    const card = document.querySelector(".card");
+    const card =
+      document.querySelector(".card .lift-f") ||
+      document.querySelector(".card") ||
+      document.querySelector(".project-copy") ||
+      document.querySelector(".note-text")?.parentElement;
     if (card) {
+      card.id = "rm3-card";
       card.style.height = "80px";
+      card.style.maxHeight = "80px";
       card.style.overflow = "hidden";
-      const p = card.querySelector("p");
+      const p = card.querySelector("p, .note-text") || card;
       if (p) p.innerText = "Long text ".repeat(100);
     }
   });
   const clipped = await page.evaluate(() => {
-    const card = document.querySelector(".card");
+    const card = document.getElementById("rm3-card") || document.querySelector(".card .lift-f, .card");
     return card ? card.scrollHeight > card.clientHeight + 10 : false;
   });
   await browser.close();

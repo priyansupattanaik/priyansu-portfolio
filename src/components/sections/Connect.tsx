@@ -15,6 +15,18 @@ export function Connect() {
 
   return (
     <section id="connect" className="section band">
+      <svg
+        className="corner-decor decor-connect"
+        data-decor=""
+        data-corner=""
+        aria-hidden="true"
+        focusable="false"
+        viewBox="0 0 80 80"
+        style={{ pointerEvents: "none", zIndex: "var(--z-base)" }}
+      >
+        <circle cx="40" cy="40" r="34" fill="none" stroke="var(--cobalt)" strokeWidth="3" strokeDasharray="6 4" />
+        <circle cx="40" cy="40" r="18" fill="var(--cobalt)" />
+      </svg>
       <div className="wrap">
         <SectionTab tone="cobalt">07 / CONNECT</SectionTab>
         <SectionHeading>Connect</SectionHeading>
@@ -49,7 +61,9 @@ export function Connect() {
                       if (next instanceof Node && hover.cards.current[item.id]?.contains(next)) return;
                       hover.scheduleClose();
                     }}
-                    onFocus={() => hover.scheduleOpen(item.id, "focus")}
+                    onFocus={(event: FocusEvent) => {
+                      if (event.currentTarget.matches(":focus-visible")) hover.scheduleOpen(item.id, "focus");
+                    }}
                     onBlur={(event: FocusEvent) => hover.onRowBlur(item.id, event.relatedTarget instanceof Node ? event.relatedTarget : null)}
                   >
                     {body}

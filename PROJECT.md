@@ -46,11 +46,11 @@
 ## Milestones
 | # | Name | Scope | Dependencies | Status |
 |---|------|-------|-------------|--------|
-| 1 | Baseline Snapshot & Setup | Git branch `fix/graphics`, baseline commit, text & screenshot capture, `requirements-g.md`, `graphics-diagnosis.md` | none | IN_PROGRESS |
-| 2 | Foundations, Hero & Core Fixes | Tokens, strict palette, skip link, shadow stacking context, tall reveal observer, eager media, Hero badge & cluster | M1 | PLANNED |
-| 3 | Content Sections & Graphic Kit | Media frames, Work, Experience, Education, Certifications, Skills, Connect, Contact, corner SVGs, `kit.html` & `kit.png` | M2 | PLANNED |
-| 4 | E2E Automated Testing Track | `graphics-test.mjs` (G1-G16), `graphics-mutation-test.mjs` (GM1-GM11), `audit.mjs` expansion, RM3 fix, `TEST_READY.md` | M1 | PLANNED |
-| 5 | Verification, Critic Gate & Audit | Run all suites, Adversarial audit (10 edge cases), Visual critic gate, Lighthouse mobile, contact sheets | M3, M4 | PLANNED |
+| 1 | Baseline Snapshot & Setup | Git branch `fix/graphics`, baseline commit, text & screenshot capture, `requirements-g.md`, `graphics-diagnosis.md` | none | DONE |
+| 2 | Foundations, Hero & Core Fixes | Tokens, strict palette, skip link, shadow stacking context, tall reveal observer, eager media, Hero badge & cluster | M1 | DONE |
+| 3 | Content Sections & Graphic Kit | Media frames, Work, Experience, Education, Certifications, Skills, Connect, Contact, corner SVGs, `kit.html` & `kit.png` | M2 | DONE |
+| 4 | E2E Automated Testing Track | `graphics-test.mjs` (G1-G16), `graphics-mutation-test.mjs` (GM1-GM11), `audit.mjs` expansion, RM3 fix, `TEST_READY.md` | M1 | DONE |
+| 5 | Verification, Critic Gate & Audit | Run all suites, Adversarial audit (10 edge cases), Visual critic gate, Lighthouse mobile, contact sheets | M3, M4 | IN_PROGRESS |
 | 6 | Final Delivery & Handoff | `docs/FINAL_REPORT_G.md`, final commit on `fix/graphics` | M5 | PLANNED |
 
 ## Interface Contracts

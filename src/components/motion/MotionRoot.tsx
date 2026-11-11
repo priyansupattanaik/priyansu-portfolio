@@ -24,7 +24,7 @@ export function MotionRoot() {
     };
     const reveals = () => [...document.querySelectorAll<HTMLElement>("[data-reveal]")];
     const forceEl = (el: HTMLElement) => {
-      if (el.dataset.motion !== "hidden" && el.dataset.motion !== "in") return;
+      if (el.dataset.motion !== "hidden") return;
       el.dataset.motion = "forced";
       el.style.willChange = "";
     };
@@ -55,9 +55,11 @@ export function MotionRoot() {
     };
 
     let revealIo: IntersectionObserver | null = null;
+    let tallRevealIo: IntersectionObserver | null = null;
     let visibleIo: IntersectionObserver | null = null;
     let navIo: IntersectionObserver | null = null;
     let onHash: (() => void) | null = null;
+    let updateActiveNav: (() => void) | null = null;
     let current = "";
 
     const arm = () => {
@@ -71,23 +73,43 @@ export function MotionRoot() {
         el.dataset.motion = el.getBoundingClientRect().top > line ? "hidden" : "done";
       }
       publish();
+
+      const handleRevealEntry = (entry: IntersectionObserverEntry) => {
+        const el = entry.target as HTMLElement;
+        if (!entry.isIntersecting || el.dataset.motion !== "hidden") return;
+        el.dataset.motion = "in";
+        el.style.willChange = "transform, opacity";
+        const section = el.closest("section, footer");
+        if (section) armSection(section);
+        revealIo?.unobserve(el);
+        tallRevealIo?.unobserve(el);
+      };
+
       revealIo = new IntersectionObserver(
         (entries) => {
-          for (const entry of entries) {
-            const el = entry.target as HTMLElement;
-            if (!entry.isIntersecting || el.dataset.motion !== "hidden") continue;
-            el.dataset.motion = "in";
-            el.style.willChange = "transform, opacity";
-            const section = el.closest("section, footer");
-            if (section) armSection(section);
-            revealIo?.unobserve(el);
-          }
+          for (const entry of entries) handleRevealEntry(entry);
           publish();
         },
-        { threshold: 0.15, rootMargin: "0px 0px -10% 0px" },
+        { threshold: 0.15, rootMargin: "0px" },
       );
+
+      tallRevealIo = new IntersectionObserver(
+        (entries) => {
+          for (const entry of entries) handleRevealEntry(entry);
+          publish();
+        },
+        { threshold: 0, rootMargin: "0px" },
+      );
+
+      const vh = window.innerHeight;
       for (const el of reveals()) {
-        if (el.dataset.motion === "hidden") revealIo.observe(el);
+        if (el.dataset.motion === "hidden") {
+          if (el.getBoundingClientRect().height > vh * 0.7) {
+            tallRevealIo.observe(el);
+          } else {
+            revealIo.observe(el);
+          }
+        }
       }
 
       visibleIo = new IntersectionObserver((entries) => {
@@ -114,18 +136,62 @@ export function MotionRoot() {
         visibleIo?.observe(el);
       });
 
-      const links = [...document.querySelectorAll<HTMLElement>("[data-nav]")];
+      const getLinks = () => [...document.querySelectorAll<HTMLElement>("[data-nav]")];
       const applyNav = (id: string) => {
-        if (!id || id === current) return;
-        if (!links.some((link) => link.dataset.nav === id)) return;
+        if (id === current) return;
+        const allLinks = getLinks();
+        if (!id || id === "hero") {
+          current = "";
+          for (const link of allLinks) {
+            link.dataset.active = "false";
+            link.removeAttribute("aria-current");
+          }
+          return;
+        }
+        if (!allLinks.some((link) => link.dataset.nav === id)) return;
         current = id;
-        for (const link of links) {
+        for (const link of allLinks) {
           const on = link.dataset.nav === id;
           link.dataset.active = on ? "true" : "false";
           if (on) link.setAttribute("aria-current", "true");
           else link.removeAttribute("aria-current");
         }
       };
+
+      const sectionIds = ["work", "experience", "education", "certifications", "skills", "connect", "contact"] as const;
+      updateActiveNav = () => {
+        const y = window.scrollY;
+        const vh = window.innerHeight;
+        const docH = document.documentElement.scrollHeight;
+
+        if (y <= 120) {
+          applyNav("");
+          return;
+        }
+
+        if (y + vh >= docH - 50) {
+          applyNav("contact");
+          return;
+        }
+
+        const line = vh * 0.35;
+        let found = "";
+        for (const id of sectionIds) {
+          const sec = document.getElementById(id);
+          if (!sec) continue;
+          const rect = sec.getBoundingClientRect();
+          if (rect.top <= line && rect.bottom > line) {
+            found = id;
+            break;
+          }
+        }
+        if (found) {
+          applyNav(found);
+        } else if (y < 400) {
+          applyNav("");
+        }
+      };
+
       navIo = new IntersectionObserver(
         (entries) => {
           for (const entry of entries) {
@@ -136,7 +202,11 @@ export function MotionRoot() {
         { rootMargin: "-35% 0px -65% 0px", threshold: 0 },
       );
       document.querySelectorAll<HTMLElement>("[data-nav-heading]").forEach((el) => navIo?.observe(el));
-      onHash = () => applyNav(window.location.hash.replace(/^#/, ""));
+      onHash = () => {
+        const hash = window.location.hash.replace(/^#/, "");
+        if (hash) applyNav(hash);
+        else updateActiveNav?.();
+      };
       window.addEventListener("hashchange", onHash);
       onHash();
     };
@@ -189,6 +259,7 @@ export function MotionRoot() {
       document.querySelectorAll<HTMLElement>("[data-parallax]").forEach((el) => {
         el.style.transform = y > 0 ? `translateY(${y}px)` : "";
       });
+      updateActiveNav?.();
     };
     const onScroll = () => {
       latest = window.scrollY;
@@ -203,6 +274,7 @@ export function MotionRoot() {
     return () => {
       window.clearTimeout(loadTimer);
       revealIo?.disconnect();
+      tallRevealIo?.disconnect();
       visibleIo?.disconnect();
       navIo?.disconnect();
       for (const timer of timers.values()) window.clearTimeout(timer);

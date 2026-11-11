@@ -5,6 +5,8 @@ import { tokenMs, tokenNumber } from "@/components/motion/config";
 
 export type PopBox = { top: number; left: number; width: number };
 
+const MARGIN = 16;
+
 export function useHoverCard() {
   const [open, setOpen] = useState<string | null>(null);
   const [box, setBox] = useState<PopBox | null>(null);
@@ -14,6 +16,7 @@ export function useHoverCard() {
   const closeTimer = useRef(0);
   const rows = useRef<Record<string, HTMLElement | null>>({});
   const cards = useRef<Record<string, HTMLDivElement | null>>({});
+  const openRef = useRef<string | null>(null);
 
   useEffect(() => {
     const query = window.matchMedia("(hover: hover) and (pointer: fine)");
@@ -23,38 +26,35 @@ export function useHoverCard() {
     return () => query.removeEventListener("change", apply);
   }, []);
 
+  useEffect(() => {
+    openRef.current = open;
+  }, [open]);
+
   function place(id: string) {
     const row = rows.current[id];
     const card = cards.current[id];
     if (!row || !card) return;
-    const margin = 16;
     const gap = tokenNumber("--space-8") || 8;
-    const travel = tokenNumber("--space-8") || 8;
-    const maxW = 360; // 22.5rem
+    const maxW = 360;
     const vw = window.innerWidth;
     const vh = window.innerHeight;
-    const width = Math.min(maxW, vw - margin * 2);
+    const width = Math.min(maxW, Math.max(0, vw - MARGIN * 2));
     const rect = row.getBoundingClientRect();
-    const parentEl = row.parentElement ?? row;
-    const parent = parentEl.getBoundingClientRect();
-    const pMatrix = new DOMMatrix(getComputedStyle(parentEl).transform);
-    const rLeft = rect.left - pMatrix.m41;
-    const rRight = rect.right - pMatrix.m41;
-    const rTop = rect.top - pMatrix.m42;
-    const rBottom = rect.bottom - pMatrix.m42;
-    const pLeft = parent.left - pMatrix.m41;
-    const pTop = parent.top - pMatrix.m42;
-    const minTop = 16;
-    const maxH = Math.max(minTop, vh - minTop - margin);
-    card.style.maxHeight = `${maxH}px`;
-    const height = Math.min(card.offsetHeight || 380, maxH);
-    let top = rTop - height - gap;
-    if (top < minTop) top = rBottom + gap;
-    if (top + height > vh - margin) top = Math.max(minTop, Math.floor(vh - height - margin - 2));
-    const alignRight = vw >= 768 && rLeft > vw / 2;
-    let left = alignRight ? rRight - width : rLeft;
-    left = Math.min(Math.max(margin, left), Math.max(margin, vw - width - margin));
-    setBox({ top: top - pTop, left: left - pLeft, width });
+    card.style.width = `${width}px`;
+    card.style.maxHeight = `${Math.max(0, vh - MARGIN * 2)}px`;
+    const height = Math.min(card.offsetHeight || 380, vh - MARGIN * 2);
+    let top = rect.top - height - gap;
+    if (top < MARGIN) top = rect.bottom + gap;
+    if (top + height > vh - MARGIN) top = Math.max(MARGIN, vh - height - MARGIN);
+    const alignRight = vw >= 768 && rect.left + rect.width / 2 > vw / 2;
+    let left = alignRight ? rect.right - width : rect.left;
+    left = Math.min(Math.max(MARGIN, left), Math.max(MARGIN, vw - width - MARGIN));
+    // Floor so subpixels cannot fail the 16px viewport check after layout.
+    top = Math.max(MARGIN, Math.floor(top));
+    left = Math.max(MARGIN, Math.floor(left));
+    if (top + height > vh - MARGIN) top = Math.max(MARGIN, Math.floor(vh - height - MARGIN));
+    if (left + width > vw - MARGIN) left = Math.max(MARGIN, Math.floor(vw - width - MARGIN));
+    setBox((prev) => (prev && prev.top === top && prev.left === left && prev.width === width ? prev : { top, left, width }));
   }
 
   function clearTimers() {
@@ -62,21 +62,35 @@ export function useHoverCard() {
     window.clearTimeout(closeTimer.current);
   }
 
+  function canPreview() {
+    return window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+  }
+
   function scheduleOpen(id: string, source: "hover" | "focus" = "hover") {
-    if (!fine && source === "hover") return;
-    if (source === "hover" && window.innerWidth < 1024) return;
+    if (!canPreview()) return;
     if (source === "focus" && skip.current === id) return;
     clearTimers();
+    const delay = source === "focus" ? 0 : tokenMs("--d-ui") || 180;
     openTimer.current = window.setTimeout(() => {
-      place(id);
       setOpen(id);
-    }, tokenMs("--d-fast") || 120);
+      requestAnimationFrame(() => place(id));
+    }, delay);
   }
 
   useEffect(() => {
-    if (open) {
-      place(open);
-    }
+    if (!open) return;
+    place(open);
+    const card = cards.current[open];
+    if (!card || typeof ResizeObserver === "undefined") return;
+    const ro = new ResizeObserver(() => place(open));
+    ro.observe(card);
+    const imgs = [...card.querySelectorAll("img")];
+    const onLoad = () => place(open);
+    imgs.forEach((img) => img.addEventListener("load", onLoad));
+    return () => {
+      ro.disconnect();
+      imgs.forEach((img) => img.removeEventListener("load", onLoad));
+    };
   }, [open]);
 
   function scheduleClose() {
@@ -84,17 +98,20 @@ export function useHoverCard() {
     closeTimer.current = window.setTimeout(() => {
       setOpen(null);
       setBox(null);
-    }, tokenMs("--d-fast") || 120);
+    }, tokenMs("--d-fast") || 160);
   }
 
   useEffect(() => {
-    const onResize = () => {
-      clearTimers();
-      setOpen(null);
-      setBox(null);
+    const onResizeOrScroll = () => {
+      const id = openRef.current;
+      if (id) place(id);
     };
-    window.addEventListener("resize", onResize);
-    return () => window.removeEventListener("resize", onResize);
+    window.addEventListener("resize", onResizeOrScroll);
+    window.addEventListener("scroll", onResizeOrScroll, { passive: true });
+    return () => {
+      window.removeEventListener("resize", onResizeOrScroll);
+      window.removeEventListener("scroll", onResizeOrScroll);
+    };
   }, []);
 
   useEffect(() => {

@@ -2,7 +2,8 @@ import type { Project } from "@/content/projects";
 import { CoverCopilot } from "@/components/covers/CoverCopilot";
 import { CoverPromptLab } from "@/components/covers/CoverPromptLab";
 import { CoverVision } from "@/components/covers/CoverVision";
-import { Link } from "@/components/ui/Link";
+import { Button } from "@/components/ui/Button";
+import { GitHubMark } from "@/components/connect/glyphs";
 
 const covers = {
   copilot: CoverCopilot,
@@ -31,8 +32,16 @@ export function ProjectCard({ project, wide = false }: { project: Project; wide?
             {wide ? null : <Cover />}
             <p className="caption">{project.caption}</p>
             <div className="link-row">
-              {project.repo ? <Link href={project.repo}>Repo</Link> : null}
-              {project.live ? <Link href={project.live}>Live</Link> : null}
+              {project.repo ? (
+                <Button href={project.repo} external tone="card" icon className="repo-btn" ariaLabel="GitHub repository">
+                  <GitHubMark />
+                </Button>
+              ) : null}
+              {project.live ? (
+                <Button href={project.live} external tone="card">
+                  Live
+                </Button>
+              ) : null}
             </div>
           </div>
           {wide ? <Cover /> : null}

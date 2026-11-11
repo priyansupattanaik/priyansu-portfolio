@@ -1,10 +1,11 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, useCallback } from "react";
 import { profile } from "@/content/profile";
 import { navItems } from "@/lib/sections";
 import { PixelLogo } from "@/components/ui/PixelLogo";
+import { Button } from "@/components/ui/Button";
 
 export function Nav() {
   const [open, setOpen] = useState(false);
@@ -26,41 +27,54 @@ export function Nav() {
     const onResize = () => {
       if (window.innerWidth >= 768) {
         setOpen(false);
+        document.documentElement.classList.remove("menu-open");
+        document.body.classList.remove("menu-open");
       }
     };
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
   }, []);
 
+  const placeIndicator = useCallback(() => {
+    const nav = links.current;
+    if (!nav) return;
+    const link = nav.querySelector<HTMLElement>('.nav-link[data-active="true"]');
+    if (!link) {
+      nav.style.setProperty("--nav-w", "0");
+      nav.style.setProperty("--nav-opacity", "0");
+      nav.removeAttribute("data-active");
+      return;
+    }
+    const nb = nav.getBoundingClientRect();
+    const lb = link.getBoundingClientRect();
+    nav.style.setProperty("--nav-x", `${lb.left - nb.left}px`);
+    nav.style.setProperty("--nav-w", `${lb.width}`);
+    nav.style.setProperty("--nav-opacity", "1");
+    nav.setAttribute("data-active", "true");
+  }, []);
+
   useEffect(() => {
     const nav = links.current;
     if (!nav) return;
-    const place = () => {
-      const link = nav.querySelector<HTMLElement>('[data-active="true"]');
-      if (!link) {
-        nav.style.setProperty("--nav-w", "0");
-        return;
-      }
-      const nb = nav.getBoundingClientRect();
-      const lb = link.getBoundingClientRect();
-      nav.style.setProperty("--nav-x", `${lb.left - nb.left}px`);
-      nav.style.setProperty("--nav-w", `${lb.width}`);
-    };
-    place();
-    const observer = new MutationObserver(place);
-    nav.querySelectorAll("a").forEach((link) => observer.observe(link, { attributes: true, attributeFilter: ["data-active"] }));
-    window.addEventListener("resize", place);
+    placeIndicator();
+    const observer = new MutationObserver(placeIndicator);
+    nav.querySelectorAll(".nav-link").forEach((link) =>
+      observer.observe(link, { attributes: true, attributeFilter: ["data-active"] })
+    );
+    window.addEventListener("resize", placeIndicator);
     return () => {
       observer.disconnect();
-      window.removeEventListener("resize", place);
+      window.removeEventListener("resize", placeIndicator);
     };
-  }, []);
+  }, [placeIndicator]);
 
   useEffect(() => {
     if (!open) return;
     const onMenuKeyDown = (event: KeyboardEvent) => {
       if (event.key === "Escape") {
         setOpen(false);
+        document.documentElement.classList.remove("menu-open");
+        document.body.classList.remove("menu-open");
         menuButton.current?.focus();
         return;
       }
@@ -84,7 +98,26 @@ export function Nav() {
 
   const closeMenu = () => {
     setOpen(false);
+    document.documentElement.classList.remove("menu-open");
+    document.body.classList.remove("menu-open");
     menuButton.current?.focus();
+  };
+
+  const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
+    setOpen(false);
+    document.documentElement.classList.remove("menu-open");
+    document.body.classList.remove("menu-open");
+    if (typeof window !== "undefined" && (window.location.pathname === "/" || window.location.pathname === "")) {
+      const target = document.getElementById(id);
+      if (target) {
+        e.preventDefault();
+        window.history.pushState(null, "", `#${id}`);
+        window.dispatchEvent(new HashChangeEvent("hashchange"));
+        requestAnimationFrame(() => {
+          target.scrollIntoView({ behavior: "instant" });
+        });
+      }
+    }
   };
 
   return (
@@ -92,21 +125,29 @@ export function Nav() {
       <div className="lift nav-pill" data-sh="4" data-r="pill">
         <span className="lift-s" data-shadow="" aria-hidden="true" />
         <div className="lift-f nav-face">
-          <Link className="nav-brand" href="/#hero" aria-label="Priyansu Pattanaik, home">
+          <Link
+            className="nav-brand"
+            href="/#hero"
+            aria-label="Priyansu Pattanaik, home"
+            onClick={(e) => handleNavClick(e, "hero")}
+          >
             <PixelLogo className="nav-mark" />
           </Link>
           <nav ref={links} className="nav-links" aria-label="Sections">
             <span className="nav-indicator" aria-hidden="true" />
             {navItems.map((item) => (
-              <a key={item.id} className="nav-link" href={item.href} data-nav={item.id}>
+              <a
+                key={item.id}
+                className="nav-link"
+                href={item.href}
+                data-nav={item.id}
+                onClick={(e) => handleNavClick(e, item.id)}
+              >
                 {item.label}
               </a>
             ))}
           </nav>
-          <a className="lift nav-email" data-sh="4" data-r="pill" href={`mailto:${profile.email}`}>
-            <span className="lift-s" data-shadow="" aria-hidden="true" />
-            <span className="lift-f btn-label tone-cobalt">Email me</span>
-          </a>
+          <Button href={`mailto:${profile.email}`} tone="cobalt" className="nav-email">Email me</Button>
           <button
             ref={menuButton}
             className="nav-menu"
@@ -116,6 +157,7 @@ export function Nav() {
             aria-label={open ? "Close menu" : "Open menu"}
             onClick={() => setOpen((value) => !value)}
           >
+            <span />
             <span />
             <span />
           </button>
@@ -134,8 +176,15 @@ export function Nav() {
           Close
         </button>
         {navItems.map((item) => (
-          <a key={item.id} className="nav-row" href={item.href} onClick={() => setOpen(false)}>
-            {item.label}
+          <a
+            key={item.id}
+            className="nav-row"
+            href={item.href}
+            data-nav={item.id}
+            onClick={(e) => handleNavClick(e, item.id)}
+          >
+            <span>{item.label}</span>
+            <span className="nav-row-marker" aria-hidden="true" />
           </a>
         ))}
         <a className="nav-row" href={`mailto:${profile.email}`} onClick={() => setOpen(false)}>
