@@ -36,9 +36,16 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
-  themeColor: "#e9edf3",
-  colorScheme: "light",
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#e9edf3" },
+    { media: "(prefers-color-scheme: dark)", color: "#0e1118" },
+  ],
+  colorScheme: "light dark",
 };
+
+// Runs before first paint so the stored or system theme never flashes.
+const THEME_SCRIPT =
+  "(function(){try{var s=localStorage.getItem('theme');var d=s?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;var r=document.documentElement;var t=d?'dark':'light';r.dataset.theme=t;r.style.colorScheme=t;if(s){var c=d?'#0e1118':'#e9edf3';document.querySelectorAll('meta[name=\"theme-color\"]').forEach(function(m){m.setAttribute('content',c)})}}catch(e){}})()";
 
 export const metadata: Metadata = {
   metadataBase: new URL(`https://${profile.domain}`),
@@ -47,9 +54,6 @@ export const metadata: Metadata = {
   alternates: { canonical: "/" },
   formatDetection: {
     telephone: false,
-  },
-  other: {
-    "color-scheme": "light",
   },
   openGraph: {
     title: "Priyansu Pattanaik | AI Engineer",
@@ -62,10 +66,9 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable} ${mono.variable}`}>
+    <html lang="en" className={`${display.variable} ${body.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
-        <meta name="color-scheme" content="light" />
-        <meta name="theme-color" content="#e9edf3" />
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <link rel="preload" as="image" href="/priyansu.webp" type="image/webp" fetchPriority="high" />
       </head>
       <body>

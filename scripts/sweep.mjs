@@ -253,7 +253,10 @@ async function interact(page, w, origin) {
       await page.keyboard.press("Escape"); await page.waitForTimeout(150);
     }
   }
-  const workLink = page.locator('a[href="#work"], a[href="/#work"]').first();
+  // The nav hides on scroll-down and collapses into a menu below 1024px: reveal it first.
+  await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(400);
+  if (!(await page.locator('.nav-links a[data-nav="work"]').isVisible()) && await page.locator(".nav-menu").isVisible()) { await page.locator(".nav-menu").click(); await page.waitForTimeout(400); }
+  const workLink = page.locator('a[href="#work"]:visible, a[href="/#work"]:visible').first();
   if (await workLink.count()) {
     await workLink.click(); await page.waitForTimeout(400);
     const gap = await page.evaluate(() => { const nav = document.querySelector(".nav-root, header"); const h = document.querySelector("#work h2, #work .section-title"); return nav && h ? h.getBoundingClientRect().top - nav.getBoundingClientRect().bottom : 99; });
