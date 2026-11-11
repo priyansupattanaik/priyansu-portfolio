@@ -13,7 +13,9 @@
     "test:mutation": "node scripts/mutation-test.mjs",
     "test:graphics": "node scripts/graphics-test.mjs",
     "test:graphics-mutation": "node scripts/graphics-mutation-test.mjs",
-    "sweep": "node scripts/sweep.mjs"
+    "sweep": "node scripts/sweep.mjs",
+    "test:states": "node scripts/state-machines-test.mjs",
+    "test:unit": "node --test \"scripts/unit/*.test.mjs\""
   },
   "dependencies": {
     "next": "16.4.5",

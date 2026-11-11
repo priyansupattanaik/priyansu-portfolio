@@ -12,9 +12,12 @@ type Props = {
 export function CopyButton({ className = "" }: Props) {
   const [status, setStatus] = useState<"idle" | "copied" | "failed">("idle");
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const attempt = useRef(0);
 
   useEffect(() => {
+    const attempts = attempt;
     return () => {
+      attempts.current += 1; // a copy still in flight must not start a timer after unmount
       if (timerRef.current) {
         clearTimeout(timerRef.current);
       }
@@ -22,17 +25,17 @@ export function CopyButton({ className = "" }: Props) {
   }, []);
 
   async function copy() {
-    if (timerRef.current) {
-      clearTimeout(timerRef.current);
-      timerRef.current = null;
-    }
-
+    const id = ++attempt.current;
+    let ok = true;
     try {
       await navigator.clipboard.writeText(profile.email);
-      setStatus("copied");
     } catch {
-      setStatus("failed");
+      ok = false;
     }
+    // Only the latest click may set the status and own the reset timer.
+    if (id !== attempt.current) return;
+    if (timerRef.current) clearTimeout(timerRef.current);
+    setStatus(ok ? "copied" : "failed");
 
     const resetMs = tokenMs("--dur-1200") || 1200;
     timerRef.current = setTimeout(() => {

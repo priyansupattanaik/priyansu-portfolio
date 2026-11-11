@@ -1,3 +1,5 @@
+import { badgeHeld, badgeTransition, type BadgeEvent, type BadgePhase } from "@/lib/machines/badge";
+
 function tokenNumber(name: string) {
   const raw = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
   const value = Number.parseFloat(raw);
@@ -18,7 +20,8 @@ export function enhanceBadge() {
   const sheen = drag.querySelector<HTMLElement>(".badge-sheen");
   let x = 0;
   let y = 0;
-  let dragging = false;
+  let phase: BadgePhase = "idle";
+  let pointerId: number | null = null;
   let startX = 0;
   let startY = 0;
   let originX = 0;
@@ -55,6 +58,16 @@ export function enhanceBadge() {
     window.dispatchEvent(new Event("carddesk:badge-move"));
   }
 
+  // Single writer for the badge mode; mirrors it to data-state / data-dragging.
+  function send(event: BadgeEvent) {
+    const next = badgeTransition(phase, event);
+    if (next === phase) return;
+    phase = next;
+    drag!.dataset.state = phase;
+    if (badgeHeld(phase)) drag!.setAttribute("data-dragging", "true");
+    else drag!.removeAttribute("data-dragging");
+  }
+
   function clamp(nx: number, ny: number) {
     const maxX = dragXMax();
     const maxY = limits().y;
@@ -71,7 +84,7 @@ export function enhanceBadge() {
   }
 
   function disarmLive() {
-    if (dragging) return;
+    if (phase === "dragging") return;
     drop!.removeAttribute("data-live");
     drag!.removeAttribute("data-live");
     if (sheen) {
@@ -101,10 +114,10 @@ export function enhanceBadge() {
       if (Math.hypot(x, y) < 0.4 && Math.hypot(vx, vy) < 0.4) {
         x = 0;
         y = 0;
-        apply();
-        drag!.removeAttribute("data-dragging");
-        disarmLive();
         springId = 0;
+        apply();
+        send({ type: "settled" });
+        disarmLive();
         return;
       }
       apply();
@@ -117,9 +130,9 @@ export function enhanceBadge() {
     if (prefersReducedMotion()) return;
     if (event.button !== 0) return;
     stopSpring();
-    dragging = true;
+    send({ type: "pointerDown" });
+    pointerId = event.pointerId;
     armLive();
-    drag!.setAttribute("data-dragging", "true");
     startX = event.clientX;
     startY = event.clientY;
     originX = x;
@@ -129,7 +142,8 @@ export function enhanceBadge() {
   }
 
   function onPointerMove(event: PointerEvent) {
-    if (!dragging) {
+    if (phase !== "dragging" || event.pointerId !== pointerId) {
+      if (phase === "dragging") return;
       if (prefersReducedMotion()) return;
       if (!drag!.matches(":hover")) return;
       armLive();
@@ -148,15 +162,35 @@ export function enhanceBadge() {
     apply();
   }
 
+  function releasePointer() {
+    if (pointerId !== null && drag!.hasPointerCapture(pointerId)) drag!.releasePointerCapture(pointerId);
+    pointerId = null;
+  }
+
   function onPointerUp(event: PointerEvent) {
-    if (!dragging) return;
-    if (drag!.hasPointerCapture(event.pointerId)) drag!.releasePointerCapture(event.pointerId);
-    dragging = false;
+    if (phase !== "dragging" || event.pointerId !== pointerId) return;
+    releasePointer();
+    send({ type: "pointerUp" });
     springHome();
   }
 
+  // Escape: snap home and end any drag, wherever focus is.
+  function cancel() {
+    stopSpring();
+    releasePointer();
+    x = 0;
+    y = 0;
+    apply();
+    send({ type: "escape" });
+    disarmLive();
+  }
+
+  function onWindowKey(event: KeyboardEvent) {
+    if (event.key === "Escape" && phase === "dragging" && !drag!.contains(event.target as Node | null)) cancel();
+  }
+
   function onPointerLeave() {
-    if (!dragging) disarmLive();
+    if (phase !== "dragging") disarmLive();
   }
 
   function onKeyDown(event: KeyboardEvent) {
@@ -164,14 +198,7 @@ export function enhanceBadge() {
       event.preventDefault();
       drag!.setAttribute("data-press", "true");
     }
-    if (event.key === "Escape") {
-      stopSpring();
-      x = 0;
-      y = 0;
-      apply();
-      drag!.removeAttribute("data-dragging");
-      disarmLive();
-    }
+    if (event.key === "Escape") cancel();
     if (prefersReducedMotion()) return;
     const step = event.shiftKey ? 20 : 12;
     const arrows: Record<string, [number, number]> = {
@@ -187,14 +214,16 @@ export function enhanceBadge() {
       const next = clamp(x + delta[0], y + delta[1]);
       x = next.x;
       y = next.y;
-      drag!.setAttribute("data-dragging", "true");
+      if (phase === "springing") stopSpring();
+      send({ type: "nudge" });
       apply();
     }
   }
 
   function onKeyUp(event: KeyboardEvent) {
     if (event.key === "Enter" || event.key === " ") drag!.removeAttribute("data-press");
-    if (event.key === "ArrowLeft" || event.key === "ArrowRight" || event.key === "ArrowUp" || event.key === "ArrowDown") {
+    if (phase === "nudging" && (event.key === "ArrowLeft" || event.key === "ArrowRight" || event.key === "ArrowUp" || event.key === "ArrowDown")) {
+      send({ type: "release" });
       springHome();
     }
   }
@@ -206,6 +235,7 @@ export function enhanceBadge() {
     apply();
   }
 
+  drag.dataset.state = phase;
   drag.addEventListener("pointerdown", onPointerDown);
   drag.addEventListener("pointermove", onPointerMove);
   drag.addEventListener("pointerup", onPointerUp);
@@ -214,8 +244,10 @@ export function enhanceBadge() {
   drag.addEventListener("keydown", onKeyDown);
   drag.addEventListener("keyup", onKeyUp);
   window.addEventListener("resize", onResize);
+  window.addEventListener("keydown", onWindowKey);
 
   return () => {
+    window.removeEventListener("keydown", onWindowKey);
     stopSpring();
     drag.removeEventListener("pointerdown", onPointerDown);
     drag.removeEventListener("pointermove", onPointerMove);

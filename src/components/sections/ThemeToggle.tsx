@@ -1,8 +1,8 @@
 "use client";
 
-import { useEffect, useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
+import { resolveTheme, themeTransition, type Theme, type ThemeState } from "@/lib/machines/theme";
 
-type Theme = "light" | "dark";
 const KEY = "theme";
 const META = { light: "#e9edf3", dark: "#0e1118" } as const;
 
@@ -24,16 +24,7 @@ function stored(): string | null {
   }
 }
 
-// Stored choice wins, else the system preference. Re-derived on mount because a
-// hydration recovery re-render (e.g. a host injecting markup into <head>) can
-// drop the data-theme the head script set before paint.
-function preferred(): Theme {
-  const choice = stored();
-  if (choice === "dark" || choice === "light") return choice;
-  return window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
-}
-
-function apply(theme: Theme, animate: boolean) {
+function apply({ theme, source }: ThemeState, animate: boolean) {
   const root = document.documentElement;
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   if (animate && !reduce) {
@@ -41,6 +32,7 @@ function apply(theme: Theme, animate: boolean) {
     window.setTimeout(() => root.classList.remove("theme-anim"), 320);
   }
   root.dataset.theme = theme;
+  root.dataset.themeSource = source;
   root.style.colorScheme = theme;
   document.querySelectorAll('meta[name="theme-color"]').forEach((m) => m.setAttribute("content", META[theme]));
 }
@@ -49,21 +41,33 @@ export function ThemeToggle() {
   // null on the server and during hydration, so aria-pressed never mismatches.
   const theme = useSyncExternalStore<Theme | null>(subscribe, current, () => null);
 
+  const machine = useRef<ThemeState | null>(null);
+
   useEffect(() => {
-    apply(preferred(), false);
+    // Re-derived on mount: a hydration recovery re-render (e.g. a host injecting
+    // markup into <head>) can drop the data-theme the head script set before paint.
     const mq = window.matchMedia("(prefers-color-scheme: dark)");
+    machine.current = resolveTheme(stored(), mq.matches);
+    apply(machine.current, false);
     const onSystem = () => {
-      if (!stored()) apply(mq.matches ? "dark" : "light", true);
+      const prev = machine.current;
+      if (!prev) return;
+      const next = themeTransition(prev, { type: "system", dark: mq.matches });
+      if (next === prev) return;
+      machine.current = next;
+      apply(next, true);
     };
     mq.addEventListener("change", onSystem);
     return () => mq.removeEventListener("change", onSystem);
   }, []);
 
   const toggle = () => {
-    const next: Theme = current() === "dark" ? "light" : "dark";
+    const prev = machine.current ?? resolveTheme(stored(), current() === "dark");
+    const next = themeTransition(prev, { type: "toggle" });
+    machine.current = next;
     apply(next, true);
     try {
-      localStorage.setItem(KEY, next);
+      localStorage.setItem(KEY, next.theme);
     } catch {
       /* storage unavailable: theme still applies for this visit */
     }

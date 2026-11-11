@@ -58,6 +58,7 @@ export function Lanyard() {
   const stitchRef = useRef<SVGPathElement>(null);
   const clipRef = useRef<SVGGElement>(null);
   const hookRef = useRef<SVGGElement>(null);
+  const svgRef = useRef<SVGSVGElement>(null);
 
   useEffect(() => {
     const hero = document.getElementById("hero");
@@ -191,6 +192,14 @@ export function Lanyard() {
       return moved;
     };
 
+    // Observable mode for CSS/tests/agents: inactive | offscreen | static | running | asleep.
+    let mode = "";
+    const mark = (next: string) => {
+      if (next === mode) return;
+      mode = next;
+      if (svgRef.current) svgRef.current.dataset.state = next;
+    };
+
     let asleep = true;
     const tick = (now: number) => {
       frame = 0;
@@ -201,16 +210,20 @@ export function Lanyard() {
       }
       if (!running || !active()) {
         asleep = true;
+        mark("inactive");
         return;
       }
       const a = anchors();
       if (!a) {
         asleep = true;
+        mark("offscreen");
         return;
       }
       if (reduceQ.matches) {
         points = null;
+        asleep = true;
         paint(staticPath(a), a);
+        mark("static");
         return;
       }
       if (!points) {
@@ -247,8 +260,13 @@ export function Lanyard() {
       pts[SEGMENTS - 1].y = a.slotY;
       paint(catmullRomPath(pts), a);
       if (steps > 0) quiet = moved < SLEEP_PX ? quiet + steps : 0;
-      if (quiet < SLEEP_STEPS) frame = requestAnimationFrame(tick);
-      else asleep = true;
+      if (quiet < SLEEP_STEPS) {
+        frame = requestAnimationFrame(tick);
+        mark("running");
+      } else {
+        asleep = true;
+        mark("asleep");
+      }
     };
 
     const wake = () => {
@@ -279,6 +297,7 @@ export function Lanyard() {
         if (frame) cancelAnimationFrame(frame);
         frame = 0;
         asleep = true;
+        mark("inactive");
         return;
       }
       wake();
@@ -316,7 +335,7 @@ export function Lanyard() {
   }, []);
 
   return (
-    <svg className="lanyard" data-lanyard="" aria-hidden="true">
+    <svg ref={svgRef} className="lanyard" data-lanyard="" aria-hidden="true">
       <defs>
         <pattern id="lanyard-weave" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(28)">
           <rect width="8" height="8" fill="var(--cobalt)" />
