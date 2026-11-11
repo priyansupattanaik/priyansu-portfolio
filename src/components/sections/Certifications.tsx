@@ -20,10 +20,18 @@ export function Certifications() {
       <div className="wrap">
         <SectionTab tone="mint">05 / CERTIFICATIONS</SectionTab>
         <SectionHeading>Certifications</SectionHeading>
-        <div className="certs">
-          {certifications.map((item, index) => (
-            <Reveal key={item.title} anim="pop" i={index} extrude>
-              <article className="lift ticket" data-sh="6" data-r="16">
+
+        {/* Scroll hint label */}
+        <p className="certs-hint" aria-label="Scroll to see more certifications">
+          Scroll to explore &rarr;
+        </p>
+
+        {/* Horizontal scroll track */}
+        <div className="certs-scroll" role="list" aria-label="Certifications list">
+          {certifications.map((item, index) => {
+            const hasLink = item.verifyUrl.length > 0;
+            const inner = (
+              <article className="lift ticket" data-sh="6" data-r="16" role="listitem">
                 <span className="lift-s" data-shadow="" aria-hidden="true" />
                 <div className={`lift-f ticket-face tone-${item.tone}`}>
                   <div className="ticket-main">
@@ -36,9 +44,34 @@ export function Certifications() {
                     <p className="ticket-date">{item.date}</p>
                   </div>
                 </div>
+                {hasLink && (
+                  <span className="cert-verify-label" aria-hidden="true">
+                    View credential
+                  </span>
+                )}
               </article>
-            </Reveal>
-          ))}
+            );
+
+            return (
+              <Reveal key={`${item.issuer}-${item.title}`} anim="pop" i={index} extrude>
+                <div className="cert-scroll-item">
+                  {hasLink ? (
+                    <a
+                      href={item.verifyUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="cert-link"
+                      aria-label={`View ${item.title} credential from ${item.issuer}`}
+                    >
+                      {inner}
+                    </a>
+                  ) : (
+                    inner
+                  )}
+                </div>
+              </Reveal>
+            );
+          })}
         </div>
       </div>
     </section>
