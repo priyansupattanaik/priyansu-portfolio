@@ -10,7 +10,7 @@ mkdirSync(ev, { recursive: true });
 const WIDTHS = [320, 390, 768, 1024, 1440, 1920];
 const STAR = [280, ...WIDTHS];
 const ROUTES = ["/", "/work/career-copilot", "/work/vision-guard-ai"];
-const PALETTE = ["#E9EDF3","#DDE3EC","#FFFFFF","#0B0D12","#4A5262","#5C6474","#2F4BFF","#A8DCFF","#9FF0D2","#C9C4FF"];
+const PALETTE = ["#E9EDF3","#DDE3EC","#FFFFFF","#000000","#0B0D12","#4A5262","#5C6474","#2F4BFF","#A8DCFF","#9FF0D2","#C9C4FF"];
 const ALLOWED = new Set(["Email me","GitHub","Resume","Repo","Live","Copy","Copied","Try again","Say hello.","Skip to content","Next project","Problem","What I built","Stack","Links","Open menu","Close menu","Close","Menu","X","Work","Experience","Education","Certifications","Skills","Connect","Contact"]);
 function contentStrings() {
   const out = new Set(ALLOWED);
@@ -153,7 +153,7 @@ function pageChecks({ palette, allowed }) {
       fails.push({ id: "C3", sel: sel(el), note: "covered" }); break;
     }
   }
-  const need = [[".hero-name","hero text"],["[data-badge]","badge"],["article.project,.project","projects",3],["#experience .card,#experience .lift","experience",1],["[data-exp-tile]","exp tiles",4],["#education article,.edu-card","education",2],["#certifications .ticket","certs",4],["#skills [data-skill-group]","skills",8],["#connect [data-row],#connect .connect-row","connect",6],["#contact .contact-card,#contact .contact-face","contact",1]];
+  const need = [[".hero-name","hero text"],["[data-badge]","badge"],["article.project,.project","projects",3],["#experience .card,#experience .lift","experience",1],["#education article,.edu-card","education",2],["#certifications .ticket","certs",4],["#skills [data-skill-group]","skills",8],["#connect [data-row],#connect .connect-row","connect",6],["#contact .contact-card,#contact .contact-face","contact",1]];
   for (const [q, name, n] of need) { const els = [...document.querySelectorAll(q)].filter(vis); if (n ? els.length < n : !els.length) fails.push({ id: "C4", sel: q, note: name + " " + els.length + (n ? "<" + n : "") }); }
   for (const img of document.querySelectorAll("img")) { const r = img.getBoundingClientRect(); if (vis(img) && (!img.complete || img.naturalWidth <= 0 || r.width < 1 || r.height < 1)) fails.push({ id: "C4", sel: sel(img), note: "empty img" }); }
   for (const frame of document.querySelectorAll(".cover-shot,[data-media]")) { const img = frame.querySelector("img,canvas,svg,video"); if (vis(frame) && frame.getBoundingClientRect().height > 8 && (!img || (img.tagName === "IMG" && (!img.complete || !img.naturalWidth)))) fails.push({ id: "C4", sel: sel(frame), note: "empty media" }); }
@@ -162,7 +162,7 @@ function pageChecks({ palette, allowed }) {
   const rows = new Map();
   for (const el of document.querySelectorAll(".bento > *, .skill-grid > *, .certs > *, .study-grid > *")) { if (!vis(el)) continue; const r = el.getBoundingClientRect(); const k = Math.round(r.top / 4); const a = rows.get(k) || []; a.push(r.height); rows.set(k, a); }
   for (const a of rows.values()) { if (a.length > 1 && Math.max(...a) - Math.min(...a) > 1) fails.push({ id: "C5", sel: "grid-row", note: "unequal heights" }); }
-  for (const card of document.querySelectorAll("article.lift,.contact-card,.edu-card,.project,.ticket")) { if (!vis(card)) continue; const r = card.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + r.width / 2, r.bottom + 16); if (hit && hex(getComputedStyle(hit).backgroundColor) === "#0B0D12" && !hit.closest("[data-shadow]")) fails.push({ id: "C5", sel: sel(card), note: "ink below" }); }
+  for (const card of document.querySelectorAll("article.lift,.contact-card,.edu-card,.project,.ticket")) { if (!vis(card)) continue; const r = card.getBoundingClientRect(); const hit = document.elementFromPoint(r.left + r.width / 2, r.bottom + 16); if (hit && hex(getComputedStyle(hit).backgroundColor) === "#000000" && !hit.closest("[data-shadow]")) fails.push({ id: "C5", sel: sel(card), note: "ink below" }); }
   for (const el of document.querySelectorAll("body *")) { if (!vis(el) || el.matches("[data-decor],[data-slot],.bar,.ticker-sq,.punch,.skip") || el.closest("[data-decor],.hero-cluster,.lanyard,.skip,.nav-mark,svg")) continue; const r = el.getBoundingClientRect(); if (r.width < 6 && r.height < 6) fails.push({ id: "C6", sel: sel(el), note: "tiny" }); }
   const paint = ["color","backgroundColor","borderTopColor","borderRightColor","borderBottomColor","borderLeftColor","outlineColor"];
   const svgPaint = new Set(["path","rect","circle","ellipse","line","polyline","polygon","text","g","svg","use"]);

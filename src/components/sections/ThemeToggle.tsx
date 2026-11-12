@@ -4,7 +4,7 @@ import { useEffect, useRef, useSyncExternalStore } from "react";
 import { resolveTheme, themeTransition, type Theme, type ThemeState } from "@/lib/machines/theme";
 
 const KEY = "theme";
-const META = { light: "#e9edf3", dark: "#0e1118" } as const;
+const META = { light: "#e9edf3", dark: "#000000" } as const;
 
 function current(): Theme {
   return document.documentElement.dataset.theme === "dark" ? "dark" : "light";

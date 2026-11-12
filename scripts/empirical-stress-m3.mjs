@@ -315,8 +315,8 @@ async function runEmpiricalStressTests() {
           const path = svg.querySelector("path");
           if (path) {
             const fill = getComputedStyle(path).fill;
-            if (fill !== "rgb(11, 13, 18)" && fill !== "#0b0d12") {
-              errs.push(`Skill logo path fill is "${fill}", expected solid ink rgb(11, 13, 18)`);
+            if (fill !== "rgb(0, 0, 0)" && fill !== "#000000") {
+              errs.push(`Skill logo path fill is "${fill}", expected solid ink rgb(0, 0, 0)`);
             }
           }
         }

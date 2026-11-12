@@ -5,7 +5,7 @@ import assert from "node:assert/strict";
 import { carouselTransition, carouselLabel } from "../../src/lib/machines/carousel.ts";
 import { hoverTransition, hoverInitial, shownCard, hoverLabel } from "../../src/lib/machines/hoverCard.ts";
 import { badgeTransition, badgeHeld } from "../../src/lib/machines/badge.ts";
-import { navScrollTransition, NAV_HIDE_AFTER } from "../../src/lib/machines/navScroll.ts";
+import { navIndicatorT } from "../../src/lib/machines/navIndicator.ts";
 import { resolveTheme, themeTransition } from "../../src/lib/machines/theme.ts";
 
 test("carousel: enable from static settles on holds", () => {
@@ -116,21 +116,16 @@ test("badge: escape always ends at idle; settled only from springing", () => {
   for (const p of ["dragging", "nudging", "springing"]) assert.equal(badgeHeld(p), true);
 });
 
-test("nav scroll: hides on scroll-down past the threshold, shows on scroll-up", () => {
-  let s = { hidden: false, lastY: 0 };
-  s = navScrollTransition(s, 100, false);
-  assert.deepEqual(s, { hidden: false, lastY: 100 }, "below threshold stays shown");
-  s = navScrollTransition(s, NAV_HIDE_AFTER + 100, false);
-  assert.equal(s.hidden, true);
-  const jitter = navScrollTransition(s, s.lastY - 3, false);
-  assert.equal(jitter, s, "sub-threshold jitter is ignored");
-  s = navScrollTransition(s, s.lastY - 40, false);
-  assert.equal(s.hidden, false);
-});
-test("nav scroll: never hidden while the menu is open", () => {
-  const hidden = { hidden: true, lastY: 900 };
-  assert.deepEqual(navScrollTransition(hidden, 1200, true), { hidden: false, lastY: 1200 });
-  assert.deepEqual(navScrollTransition({ hidden: false, lastY: 900 }, 1200, true), { hidden: false, lastY: 1200 });
+test("nav indicator: eases across the whole gap between two sections", () => {
+  const from = 1000;
+  const to = 2000;
+  assert.equal(navIndicatorT(from - 40, from, to), 0);
+  assert.equal(navIndicatorT(from, from, to), 0);
+  assert.equal(navIndicatorT((from + to) / 2, from, to), 0.5);
+  assert.equal(navIndicatorT(from + (to - from) / 4, from, to), 0.15625);
+  assert.equal(navIndicatorT(to, from, to), 1);
+  assert.equal(navIndicatorT(to + 80, from, to), 1);
+  assert.equal(navIndicatorT(from, from, from), 0);
 });
 
 test("theme: resolve stored vs system", () => {

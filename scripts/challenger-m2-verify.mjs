@@ -62,7 +62,7 @@ async function test1_PaletteInvariants() {
   console.log("\n=== Test 1: Palette Invariants ===");
   const files = walk(path.join(root, "src")).filter((f) => /\.(css|tsx|ts|astro|json)$/.test(f));
   const whitelist = new Set([
-    "#e9edf3", "#dde3ec", "#ffffff", "#0b0d12", "#4a5262", "#5c6474",
+    "#e9edf3", "#dde3ec", "#ffffff", "#000000", "#0b0d12", "#4a5262", "#5c6474",
     "#2f4bff", "#a8dcff", "#9ff0d2", "#c9c4ff", "#0f1117", "#eceff4",
     "#8b93a1", "#12151b"
   ]);
@@ -233,8 +233,7 @@ async function test3_ShadowIsolation(page) {
       if (shadow) {
         const liftRect = lift.getBoundingClientRect();
         const shadowRect = shadow.getBoundingClientRect();
-        const sh = lift.getAttribute("data-sh") || "6";
-        const expectedOffset = sh === "4" ? 4 : sh === "8" ? 8 : 6;
+        const expectedOffset = 0;
         const dx = Math.abs(shadowRect.left - liftRect.left - expectedOffset);
         const dy = Math.abs(shadowRect.top - liftRect.top - expectedOffset);
         // Note: when rotating or swaying, bounding boxes may shift slightly; check within 2px
@@ -437,7 +436,7 @@ async function test5_HeroCluster(page) {
     const circle = svg.querySelector('circle[fill="#A8DCFF"]');
     const semiCircle = svg.querySelector('path[fill="#9FF0D2"]');
     const roundedSquare = svg.querySelector('rect[fill="#C9C4FF"]');
-    const inkBars = svg.querySelectorAll('g[fill="#0B0D12"] rect');
+    const inkBars = svg.querySelectorAll('g[fill="var(--ink)"] rect');
 
     return {
       found: true,

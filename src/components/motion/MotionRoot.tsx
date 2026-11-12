@@ -57,10 +57,6 @@ export function MotionRoot() {
     let revealIo: IntersectionObserver | null = null;
     let tallRevealIo: IntersectionObserver | null = null;
     let visibleIo: IntersectionObserver | null = null;
-    let navIo: IntersectionObserver | null = null;
-    let onHash: (() => void) | null = null;
-    let updateActiveNav: (() => void) | null = null;
-    let current = "";
 
     const arm = () => {
       const reduce = reduceQ.matches;
@@ -136,79 +132,6 @@ export function MotionRoot() {
         visibleIo?.observe(el);
       });
 
-      const getLinks = () => [...document.querySelectorAll<HTMLElement>("[data-nav]")];
-      const applyNav = (id: string) => {
-        if (id === current) return;
-        const allLinks = getLinks();
-        if (!id || id === "hero") {
-          current = "";
-          for (const link of allLinks) {
-            link.dataset.active = "false";
-            link.removeAttribute("aria-current");
-          }
-          return;
-        }
-        if (!allLinks.some((link) => link.dataset.nav === id)) return;
-        current = id;
-        for (const link of allLinks) {
-          const on = link.dataset.nav === id;
-          link.dataset.active = on ? "true" : "false";
-          if (on) link.setAttribute("aria-current", "true");
-          else link.removeAttribute("aria-current");
-        }
-      };
-
-      const sectionIds = ["work", "experience", "education", "certifications", "skills", "connect", "contact"] as const;
-      updateActiveNav = () => {
-        const y = window.scrollY;
-        const vh = window.innerHeight;
-        const docH = document.documentElement.scrollHeight;
-
-        if (y <= 120) {
-          applyNav("");
-          return;
-        }
-
-        if (y + vh >= docH - 50) {
-          applyNav("contact");
-          return;
-        }
-
-        const line = vh * 0.35;
-        let found = "";
-        for (const id of sectionIds) {
-          const sec = document.getElementById(id);
-          if (!sec) continue;
-          const rect = sec.getBoundingClientRect();
-          if (rect.top <= line && rect.bottom > line) {
-            found = id;
-            break;
-          }
-        }
-        if (found) {
-          applyNav(found);
-        } else if (y < 400) {
-          applyNav("");
-        }
-      };
-
-      navIo = new IntersectionObserver(
-        (entries) => {
-          for (const entry of entries) {
-            if (!entry.isIntersecting) continue;
-            applyNav((entry.target as HTMLElement).closest("section")?.id || "");
-          }
-        },
-        { rootMargin: "-35% 0px -65% 0px", threshold: 0 },
-      );
-      document.querySelectorAll<HTMLElement>("[data-nav-heading]").forEach((el) => navIo?.observe(el));
-      onHash = () => {
-        const hash = window.location.hash.replace(/^#/, "");
-        if (hash) applyNav(hash);
-        else updateActiveNav?.();
-      };
-      window.addEventListener("hashchange", onHash);
-      onHash();
     };
 
     arm();
@@ -259,7 +182,6 @@ export function MotionRoot() {
       document.querySelectorAll<HTMLElement>("[data-parallax]").forEach((el) => {
         el.style.transform = y > 0 ? `translateY(${y}px)` : "";
       });
-      updateActiveNav?.();
     };
     const onScroll = () => {
       latest = window.scrollY;
@@ -276,7 +198,6 @@ export function MotionRoot() {
       revealIo?.disconnect();
       tallRevealIo?.disconnect();
       visibleIo?.disconnect();
-      navIo?.disconnect();
       for (const timer of timers.values()) window.clearTimeout(timer);
       document.removeEventListener("animationend", onEnd);
       document.removeEventListener("visibilitychange", onVisible);
@@ -284,7 +205,6 @@ export function MotionRoot() {
       window.removeEventListener("beforeprint", forceAll);
       reduceQ.removeEventListener("change", onReduce);
       window.removeEventListener("scroll", onScroll);
-      if (onHash) window.removeEventListener("hashchange", onHash);
     };
   }, []);
 

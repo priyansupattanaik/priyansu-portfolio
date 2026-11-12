@@ -172,7 +172,7 @@ const allowHex = new Set([
   path.normalize("src/app/apple-icon.tsx"),
   path.normalize("src/app/opengraph-image.tsx"),
 ]);
-const palette = new Set(["#e9edf3", "#dde3ec", "#ffffff", "#0b0d12", "#4a5262", "#5c6474", "#2f4bff", "#a8dcff", "#9ff0d2", "#c9c4ff", "#0f1117", "#eceff4", "#8b93a1", "#12151b"]);
+const palette = new Set(["#e9edf3", "#dde3ec", "#ffffff", "#000000", "#0b0d12", "#4a5262", "#5c6474", "#2f4bff", "#a8dcff", "#9ff0d2", "#c9c4ff", "#0f1117", "#eceff4", "#8b93a1", "#12151b"]);
 const files = walk(path.join(root, "src")).filter((file) => /\.(css|tsx|ts)$/.test(file));
 
 for (const file of files) {

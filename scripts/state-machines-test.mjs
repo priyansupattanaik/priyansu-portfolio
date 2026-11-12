@@ -110,9 +110,12 @@ try {
   await page.locator(".nav-theme").click();
   check("toggle stores the theme", (await attr(page, "html", "data-theme-source")) === "stored" && (await attr(page, "html", "data-theme")) === "dark");
   for (let i = 0; i < 8; i++) { await page.mouse.wheel(0, 200); await page.waitForTimeout(60); }
-  check("nav hidden on scroll down", (await waitAttr(page, ".nav-root", "data-hidden", /^true$/)) === "true");
+  const navTop = await page.evaluate(() => document.querySelector(".nav-root").getBoundingClientRect().top);
+  check("nav stays on screen while scrolling down", navTop >= 0 && navTop < 80, navTop);
+  check("nav is not hidden", (await attr(page, ".nav-root", "data-hidden")) === null);
   await page.mouse.wheel(0, -300);
-  check("nav shown on scroll up", (await waitAttr(page, ".nav-root", "data-hidden", /^null$/)) === null);
+  const navTopUp = await page.evaluate(() => document.querySelector(".nav-root").getBoundingClientRect().top);
+  check("nav stays on screen while scrolling up", navTopUp >= 0 && navTopUp < 80, navTopUp);
   check("no page errors (desktop)", errors.length === 0, errors);
   await ctx.close();
 

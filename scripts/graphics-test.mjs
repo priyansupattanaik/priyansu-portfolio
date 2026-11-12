@@ -85,16 +85,18 @@ export async function evaluateG1(page) {
         errs.push(`.lift element lacks isolation: isolate`);
       }
 
-      // Check shadow translation offset
-      const sh = lift.getAttribute("data-sh") || "6";
-      let expectedSx = sh === "4" ? 4 : sh === "8" ? 8 : 6;
-      let expectedSy = expectedSx;
+      const shadowStyle = getComputedStyle(shadow);
+      const shadowBg = shadowStyle.backgroundColor;
+      const paints = shadowBg !== "transparent" && !/rgba\(\s*0\s*,\s*0\s*,\s*0\s*,\s*0\s*\)/.test(shadowBg);
+      if (paints) {
+        errs.push(`Shadow paints on ${lift.className}: ${shadowBg}`);
+      }
 
       const deltaX = shadowRect.left - liftRect.left;
       const deltaY = shadowRect.top - liftRect.top;
 
-      if (Math.abs(deltaX - expectedSx) > 1.5 || Math.abs(deltaY - expectedSy) > 1.5) {
-        errs.push(`Shadow translation mismatch on ${lift.className}: expected (${expectedSx}, ${expectedSy}) got (${deltaX.toFixed(1)}, ${deltaY.toFixed(1)})`);
+      if (Math.abs(deltaX) > 1.5 || Math.abs(deltaY) > 1.5) {
+        errs.push(`Shadow translation mismatch on ${lift.className}: expected (0, 0) got (${deltaX.toFixed(1)}, ${deltaY.toFixed(1)})`);
       }
 
       // Check shadow dimension match
@@ -182,14 +184,12 @@ export async function evaluateG3(page) {
     // Target elements
     const projects = Array.from(document.querySelectorAll(".project"));
     const skills = Array.from(document.querySelectorAll("[data-skill-group]"));
-    const experiences = Array.from(document.querySelectorAll(".notes .note, [data-exp-tile]"));
     const education = Array.from(document.querySelectorAll(".study .card, .edu-card"));
     const tickets = Array.from(document.querySelectorAll(".ticket"));
 
     const targets = [
       { name: "projects", list: projects, expected: 3 },
       { name: "skills", list: skills, expected: 8 },
-      { name: "experiences", list: experiences, expected: 4 },
       { name: "education", list: education, expected: 2 },
       { name: "tickets", list: tickets, expected: 4 },
     ];
