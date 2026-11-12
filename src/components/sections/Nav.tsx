@@ -6,7 +6,7 @@ import { profile } from "@/content/profile";
 import { navItems } from "@/lib/sections";
 import { PixelLogo } from "@/components/ui/PixelLogo";
 import { Button } from "@/components/ui/Button";
-import { navScrollTransition, type NavScroll } from "@/lib/machines/navScroll";
+import { navIndicatorT } from "@/lib/machines/navIndicator";
 import { ThemeToggle } from "./ThemeToggle";
 
 function ArrowIcon() {
@@ -78,63 +78,107 @@ export function Nav() {
     return () => window.removeEventListener("keydown", onKey);
   }, [open, close]);
 
-  // Sliding active-section indicator.
+  // Highlight position is a function of scroll, not a CSS transition chasing a target.
   const placeIndicator = useCallback(() => {
     const nav = links.current;
     if (!nav) return;
-    const link = nav.querySelector<HTMLElement>('.nav-link[data-active="true"]');
-    if (!link || nav.offsetParent === null) {
+    const tabs = [...nav.querySelectorAll<HTMLElement>(".nav-link")];
+    const points = tabs.flatMap((link) => {
+      const id = link.dataset.nav;
+      const section = id ? document.getElementById(id) : null;
+      if (!id || !section) return [];
+      return [{
+        id,
+        link,
+        top: section.getBoundingClientRect().top + window.scrollY,
+        left: link.offsetLeft,
+        width: link.offsetWidth,
+      }];
+    });
+    const clear = () => {
       nav.style.setProperty("--nav-opacity", "0");
+      nav.style.setProperty("--nav-w", "0px");
       nav.removeAttribute("data-active");
+      for (const el of document.querySelectorAll<HTMLElement>("[data-nav]")) {
+        el.dataset.active = "false";
+        el.removeAttribute("aria-current");
+      }
+    };
+    if (!points.length) {
+      clear();
       return;
     }
-    nav.style.setProperty("--nav-x", `${link.offsetLeft}px`);
-    nav.style.setProperty("--nav-w", `${link.offsetWidth}px`);
-    nav.style.setProperty("--nav-opacity", "1");
-    nav.setAttribute("data-active", "true");
-    if (!nav.dataset.ready) requestAnimationFrame(() => (nav.dataset.ready = "true"));
+    const pad = Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    const marker = window.scrollY + pad;
+    const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+    let index = -1;
+    if (atEnd) index = points.length - 1;
+    else {
+      for (let i = 0; i < points.length; i += 1) {
+        if (points[i].top <= marker + 0.5) index = i;
+      }
+    }
+    if (index < 0) {
+      clear();
+      return;
+    }
+    const current = points[index];
+    const next = points[index + 1];
+    const wide = nav.offsetParent !== null;
+    const t = wide && next ? navIndicatorT(marker, current.top, next.top) : 0;
+    const left = next ? current.left + (next.left - current.left) * t : current.left;
+    const width = next ? current.width + (next.width - current.width) * t : current.width;
+    const parked = t === 0;
+    if (wide) {
+      nav.style.setProperty("--nav-x", `${left}px`);
+      nav.style.setProperty("--nav-w", `${width}px`);
+      nav.style.setProperty("--nav-opacity", "1");
+      nav.dataset.active = "true";
+      nav.dataset.ready = "true";
+      for (const point of points) {
+        const copy = nav.querySelector<HTMLElement>(`[data-copy="${point.id}"]`);
+        if (!copy) continue;
+        copy.style.left = `${point.left}px`;
+        copy.style.width = `${point.width}px`;
+      }
+    }
+    for (const el of document.querySelectorAll<HTMLElement>("[data-nav]")) {
+      const here = el.dataset.nav === current.id;
+      const invert = el.classList.contains("nav-link") ? parked && here : here;
+      el.dataset.active = invert ? "true" : "false";
+      if (here) el.setAttribute("aria-current", "true");
+      else el.removeAttribute("aria-current");
+    }
   }, []);
 
   useEffect(() => {
     const nav = links.current;
     if (!nav) return;
-    placeIndicator();
-    const observer = new MutationObserver(placeIndicator);
-    nav.querySelectorAll(".nav-link").forEach((link) =>
-      observer.observe(link, { attributes: true, attributeFilter: ["data-active"] }),
-    );
-    const ro = new ResizeObserver(placeIndicator);
-    ro.observe(nav);
-    void document.fonts?.ready.then(placeIndicator);
-    return () => {
-      observer.disconnect();
-      ro.disconnect();
-    };
-  }, [placeIndicator]);
-
-  // Hide on scroll down, reveal on scroll up (pure transition in navScroll.ts).
-  useEffect(() => {
-    const el = root.current;
-    if (!el) return;
-    let state: NavScroll = { hidden: false, lastY: window.scrollY };
     let queued = false;
-    const apply = () => {
-      queued = false;
-      const next = navScrollTransition(state, window.scrollY, document.documentElement.classList.contains("menu-open"));
-      if (next.hidden !== state.hidden) {
-        if (next.hidden) el.dataset.hidden = "true";
-        else delete el.dataset.hidden;
-      }
-      state = next;
-    };
     const onScroll = () => {
       if (queued) return;
       queued = true;
-      requestAnimationFrame(apply);
+      requestAnimationFrame(() => {
+        queued = false;
+        placeIndicator();
+      });
     };
+    placeIndicator();
+    const ro = new ResizeObserver(placeIndicator);
+    ro.observe(nav);
+    for (const link of nav.querySelectorAll<HTMLElement>(".nav-link")) {
+      const section = link.dataset.nav ? document.getElementById(link.dataset.nav) : null;
+      if (section) ro.observe(section);
+    }
     window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
-  }, []);
+    window.addEventListener("hashchange", placeIndicator);
+    void document.fonts?.ready.then(placeIndicator);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("hashchange", placeIndicator);
+    };
+  }, [placeIndicator]);
 
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
     if (open) close(false);
@@ -158,7 +202,13 @@ export function Nav() {
           </Link>
           <span className="nav-sep" aria-hidden="true" />
           <nav ref={links} className="nav-links" aria-label="Sections">
-            <span className="nav-indicator" aria-hidden="true" />
+            <span className="nav-indicator" aria-hidden="true">
+              <span className="nav-indicator-copy">
+                {navItems.map((item) => (
+                  <span key={item.id} className="nav-link" data-copy={item.id}>{item.label}</span>
+                ))}
+              </span>
+            </span>
             {navItems.map((item) => (
               <a key={item.id} className="nav-link" href={item.href} data-nav={item.id} onClick={(e) => handleNavClick(e, item.id)}>
                 {item.label}

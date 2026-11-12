@@ -19,9 +19,9 @@ export function Skills() {
         viewBox="0 0 80 80"
         style={{ pointerEvents: "none", zIndex: "var(--z-base)" }}
       >
-        <rect x="8" y="14" width="64" height="12" rx="4" fill="var(--mint)" stroke="var(--ink)" strokeWidth="2" />
-        <rect x="8" y="34" width="64" height="12" rx="4" fill="var(--mint)" stroke="var(--ink)" strokeWidth="2" />
-        <rect x="8" y="54" width="64" height="12" rx="4" fill="var(--mint)" stroke="var(--ink)" strokeWidth="2" />
+        <rect x="8" y="14" width="64" height="12" rx="4" fill="var(--mint)" />
+        <rect x="8" y="34" width="64" height="12" rx="4" fill="var(--mint)" />
+        <rect x="8" y="54" width="64" height="12" rx="4" fill="var(--mint)" />
       </svg>
       <div className="wrap">
         <SectionTab tone="lilac">06 / SKILLS</SectionTab>

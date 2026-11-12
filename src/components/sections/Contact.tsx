@@ -29,7 +29,7 @@ export function Contact() {
                 fill="none"
                 style={{ pointerEvents: "none", zIndex: "var(--z-base)" }}
               >
-                <rect x="12" y="32" width="136" height="96" rx="8" fill="var(--card)" stroke="var(--ink)" strokeWidth="3" />
+                <rect x="12" y="32" width="136" height="96" rx="8" fill="var(--card)" />
                 <path d="M16 36 L80 92 L144 36" stroke="var(--ink)" strokeWidth="3" strokeLinecap="round" />
                 <path d="M16 124 L60 82" stroke="var(--ink)" strokeWidth="2" strokeLinecap="round" strokeDasharray="4 4" />
                 <path d="M144 124 L100 82" stroke="var(--ink)" strokeWidth="2" strokeLinecap="round" strokeDasharray="4 4" />

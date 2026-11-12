@@ -38,14 +38,14 @@ export const viewport: Viewport = {
   viewportFit: "cover",
   themeColor: [
     { media: "(prefers-color-scheme: light)", color: "#e9edf3" },
-    { media: "(prefers-color-scheme: dark)", color: "#0e1118" },
+    { media: "(prefers-color-scheme: dark)", color: "#000000" },
   ],
   colorScheme: "light dark",
 };
 
 // Runs before first paint so the stored or system theme never flashes.
 const THEME_SCRIPT =
-  "(function(){try{var s=localStorage.getItem('theme');var k=s==='dark'||s==='light';var d=k?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;var r=document.documentElement;var t=d?'dark':'light';r.dataset.theme=t;r.dataset.themeSource=k?'stored':'system';r.style.colorScheme=t;if(k){var c=d?'#0e1118':'#e9edf3';document.querySelectorAll('meta[name=\"theme-color\"]').forEach(function(m){m.setAttribute('content',c)})}}catch(e){}})()";
+  "(function(){try{var s=localStorage.getItem('theme');var k=s==='dark'||s==='light';var d=k?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;var r=document.documentElement;var t=d?'dark':'light';r.dataset.theme=t;r.dataset.themeSource=k?'stored':'system';r.style.colorScheme=t;if(k){var c=d?'#000000':'#e9edf3';document.querySelectorAll('meta[name=\"theme-color\"]').forEach(function(m){m.setAttribute('content',c)})}}catch(e){}})()";
 
 export const metadata: Metadata = {
   metadataBase: new URL(`https://${profile.domain}`),

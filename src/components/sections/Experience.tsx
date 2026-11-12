@@ -4,9 +4,6 @@ import { SectionHeading } from "@/components/motion/SectionHeading";
 import { Card } from "@/components/ui/Card";
 import { SectionTab } from "@/components/ui/SectionTab";
 
-const tones = ["mint", "ice", "lilac", "card"] as const;
-const numerals = ["01", "02", "03", "04"] as const;
-
 export function Experience() {
   return (
     <section id="experience" className="section band">
@@ -36,21 +33,6 @@ export function Experience() {
             <div className="card-pad role-block">
               <h3 className="display-sm">{experience.org}</h3>
               <p>{experience.role}</p>
-              <ul className="notes">
-                {experience.items.map((item, index) => (
-                  <li key={item}>
-                    <Reveal anim="pop" i={index} extrude>
-                      <article className="lift note" data-sh="4" data-r="8" data-exp-tile="" data-tone={tones[index]}>
-                        <span className="lift-s" data-shadow="" aria-hidden="true" />
-                        <div className={`lift-f tile-face tone-${tones[index]}`}>
-                          <span className="note-index">{numerals[index]}</span>
-                          <p className="note-text">{item}</p>
-                        </div>
-                      </article>
-                    </Reveal>
-                  </li>
-                ))}
-              </ul>
             </div>
           </Card>
         </Reveal>

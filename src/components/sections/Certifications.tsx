@@ -24,7 +24,7 @@ export function Certifications() {
         viewBox="0 0 80 80"
         style={{ pointerEvents: "none", zIndex: "var(--z-base)" }}
       >
-        <polygon points="40,8 74,72 6,72" fill="var(--ice)" stroke="var(--ink)" strokeWidth="2" />
+        <polygon points="40,8 74,72 6,72" fill="var(--ice)" />
       </svg>
       <div className="wrap">
         <SectionTab tone="mint">05 / CERTIFICATIONS</SectionTab>

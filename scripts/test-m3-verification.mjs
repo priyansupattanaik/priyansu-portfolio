@@ -110,7 +110,7 @@ async function main() {
       }
       const path = svg.querySelector("path");
       const fill = path ? getComputedStyle(path).fill : "";
-      if (fill !== "rgb(11, 13, 18)" && fill !== "#0b0d12") {
+      if (fill !== "rgb(0, 0, 0)" && fill !== "#000000") {
         errors.push(`Tile ${t.innerText.trim()} logo fill = "${fill}"`);
       }
     });

@@ -19,8 +19,6 @@ fs.mkdirSync(stripDir, { recursive: true });
 const results = [];
 const consoleLog = [];
 const failedRequests = [];
-const experienceNotes = ["Internal HRMS", "MyJob React Native recruitment app", "OpenAI chatbot", "AWS"];
-
 export function record(id, status, extra = {}) {
   results.push({ id, status, ...extra });
   console.log(`${status} ${id}${extra.detail ? ` ${String(extra.detail).slice(0, 300)}` : ""}`);
@@ -368,7 +366,7 @@ export async function checkAlive(page) {
 }
 
 export async function checkBlank(page) {
-  return page.evaluate((notes) => {
+  return page.evaluate(() => {
     const problems = [];
     const textOf = (sel) => (document.querySelector(sel)?.textContent || "").replace(/\s+/g, " ").trim();
     const go = (id) => {
@@ -385,8 +383,7 @@ export async function checkBlank(page) {
     if (Number(getComputedStyle(document.querySelector("#work .wrap")).opacity) < 0.9) problems.push("work opacity");
     go("experience");
     const exp = textOf("#experience");
-    if (!exp.includes("Indoplus") || document.querySelectorAll("#experience .note").length !== 4) problems.push("experience notes");
-    for (const note of notes) if (!exp.includes(note)) problems.push(note);
+    if (!exp.includes("Indoplus") || document.querySelector("#experience .note, #experience [data-exp-tile]")) problems.push("experience notes");
     go("education");
     if (document.querySelectorAll("#education article").length !== 2) problems.push("education");
     go("certifications");
@@ -406,7 +403,7 @@ export async function checkBlank(page) {
       if (ratio < 0.4 && section.id !== "hero") problems.push(`${section.id} content ratio ${ratio.toFixed(2)}`);
     }
     return { problems, names };
-  }, experienceNotes);
+  });
 }
 
 export async function checkHover(page) {

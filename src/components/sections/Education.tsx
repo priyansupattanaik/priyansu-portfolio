@@ -17,8 +17,8 @@ export function Education() {
         viewBox="0 0 80 80"
         style={{ pointerEvents: "none", zIndex: "var(--z-base)" }}
       >
-        <rect x="6" y="6" width="68" height="68" rx="16" fill="var(--lilac)" stroke="var(--ink)" strokeWidth="2" />
-        <circle cx="40" cy="40" r="18" fill="var(--ice)" stroke="var(--ink)" strokeWidth="2" />
+        <rect x="6" y="6" width="68" height="68" rx="16" fill="var(--lilac)" />
+        <circle cx="40" cy="40" r="18" fill="var(--ice)" />
       </svg>
       <div className="wrap">
         <SectionTab tone="ice">04 / EDUCATION</SectionTab>

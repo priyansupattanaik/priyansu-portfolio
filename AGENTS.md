@@ -10,7 +10,7 @@ Interactive parts expose their mode as DOM attributes (see `docs/state-machines.
 | `.connect-grid[data-state]` | `closed`, `opening:<id>`, `open:<id>`, `closing:<id>` | hover or focus `a.connect-row[data-row=<id>]` (fine pointer only); Esc closes |
 | `[data-badge][data-state]` | `idle` / `dragging` / `nudging` / `springing` | pointer drag the badge, arrow keys while it is focused, Esc |
 | `[data-lanyard][data-state]` | `inactive` / `offscreen` / `static` / `running` / `asleep` | width ≥ 1024 and the hero on screen to run; it falls `asleep` at rest |
-| `.nav-root[data-menu]`, `[data-hidden]` | `open`/`closed`; `true` when hidden on scroll | `.nav-menu` button, Esc; scroll down more than 160 px to hide, scroll up to show |
+| `.nav-root[data-menu]` | `open`/`closed` | `.nav-menu` button, Esc. The bar stays on screen while scrolling. The desktop highlight is `--nav-x` / `--nav-w` on `.nav-links`, written from scroll with no CSS slide |
 | `html[data-theme]`, `[data-theme-source]` | `light`/`dark`; `system`/`stored` | `.nav-theme` button; `localStorage.theme` + reload; `prefers-color-scheme` emulation |
 | `[data-reveal][data-motion]`, `window.__motionStats` | `hidden`/`in`/`done`/`forced` | scroll; reduced motion forces all |
 

@@ -18,11 +18,11 @@ React internals.
 | 2 | Social preview cards | `src/components/connect/useHoverCard.ts` + `src/lib/machines/hoverCard.ts` | `closed{suppress}` · `opening{id,via,shown}` · `open{id}` · `closing{id}` | `.connect-grid[data-state]` e.g. `open:linkedin`; card `[data-open]` | **Made explicit** (timer leak, illegal combos) |
 | 3 | Hero badge drag/nudge/spring | `src/components/badge/enhanceBadge.ts` + `src/lib/machines/badge.ts` | `idle` · `dragging` · `nudging` · `springing` | `[data-badge][data-state]` (+ legacy `data-dragging` = not idle) | **Made explicit** (bug fix) |
 | 4 | Lanyard physics loop | `src/components/badge/Lanyard.tsx` | `inactive` · `offscreen` · `static` · `running` · `asleep` | `[data-lanyard][data-state]` | **Observed only**: loop logic untouched (tuned physics), state mirrored; one impossible flag combo closed |
-| 5 | Nav hide-on-scroll | `src/components/sections/Nav.tsx` + `src/lib/machines/navScroll.ts` | `shown` · `hidden` | `.nav-root[data-hidden]` | **Extracted** pure transition for tests |
+| 5 | Nav highlight | `src/components/sections/Nav.tsx` + `src/lib/machines/navIndicator.ts` | eases from the current tab to the next across the whole gap between those sections | `.nav-links` `--nav-x` `--nav-w` `--nav-opacity` | **Scroll-linked.** The bar stays on screen. No CSS transition on the pill |
 | 6 | Mobile menu | `src/components/sections/Nav.tsx` | `closed` · `open` | `.nav-root[data-menu]`, `#mobile-nav[data-open]`, `html.menu-open` | **Documented**: single boolean, already consistent |
 | 7 | Theme | `src/components/sections/ThemeToggle.tsx`, head script in `src/app/layout.tsx`, `src/lib/machines/theme.ts` | `{light,dark} × {system,stored}` | `html[data-theme]`, `html[data-theme-source]` | **Made explicit** (source was implicit in localStorage) |
 | 8 | Scroll reveal | `src/components/motion/MotionRoot.tsx` | `hidden` → `in` → `done`, `hidden` → `forced` | `[data-reveal][data-motion]`, `window.__motionStats` | **Documented**: already an explicit attribute machine with guarded transitions |
-| 9 | Active section | `src/components/motion/MotionRoot.tsx` (`applyNav`) | none · one of the 7 section ids | `[data-nav][data-active]`, `aria-current` | **Documented**: single `current` id, idempotent writes |
+| 9 | Active section | `src/components/sections/Nav.tsx` (`placeIndicator`) | none · one of the 7 section ids | `[data-nav][data-active]`, `aria-current` | **One writer.** The visible desktop label is the clipped copy inside the pill |
 | 10 | Copy email button | `src/components/ui/CopyButton.tsx` | `idle` · `copied` · `failed` | button label / `aria-label` | **Small fix in place** (stale async result) |
 | 11 | Motion cover iframe | `src/components/covers/MotionCover.tsx` | `unmounted` → `mounted{playing,paused}` | `[data-cover][data-visible]` | **Documented**: one-way latch + derived play/pause |
 | 12 | Route scroll restore | `src/components/route/RouteScroll.tsx` | `push` · `restore` (per navigation) | `html[data-restore]` | **Documented** |
@@ -104,14 +104,9 @@ stateDiagram-v2
   static --> running: motion allowed (relayout)
 ```
 
-### 5. Nav hide-on-scroll
-```mermaid
-stateDiagram-v2
-  [*] --> shown
-  shown --> hidden: scroll down ≥6px and y > 160
-  hidden --> shown: scroll up ≥6px
-  hidden --> shown: menu open
-```
+### 5. Nav highlight
+
+The bar does not hide. `navIndicatorT` is a smoothstep from the current section top to the next, so the pill moves for the whole scroll between them and eases at each tab. `placeIndicator` writes that position every frame. There is no CSS transition, so the pill cannot lag the scroll.
 
 ### 6. Mobile menu
 ```mermaid

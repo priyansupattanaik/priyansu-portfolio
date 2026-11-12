@@ -2,13 +2,13 @@
 
 These choices were made while rebuilding the motion layer. None of them is marked approved.
 
-## Experience notes are rendered
+## Experience notes are not rendered
 
-`src/content/experience.ts` already stores four strings: Internal HRMS, MyJob React Native recruitment app, OpenAI chatbot, and AWS. The motion brief requires the experience card to show four sticky notes, and the blank check requires those notes. Rendering the stored strings does not invent copy. An older note in this file said to leave them out. That note is withdrawn.
+The Indoplus card shows the organisation, role, and dates. The four sticky notes (Internal HRMS, MyJob React Native recruitment app, OpenAI chatbot, AWS) were removed at the owner's request. Do not put them back.
 
 ## Hero is a static section
 
-The sticky 170svh hero wrapper is removed. The hero is `min-height: max(100svh, 720px)`. Screenshots taken before that change cannot match the hero. The experience section also cannot match, because the four notes are now visible. Those two sections are the only Q1 exemptions.
+The sticky 170svh hero wrapper is removed. The hero is `min-height: max(100svh, 720px)`. Screenshots taken before that change cannot match the hero. The experience section also cannot match older shots that include the four notes, because those notes are no longer rendered. Those two sections are the only Q1 exemptions.
 
 ## Dot grid is a background
 
