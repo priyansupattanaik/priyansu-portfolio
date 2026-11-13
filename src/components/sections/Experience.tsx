@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { experience } from "@/content/experience";
 import { Reveal } from "@/components/motion/Reveal";
 import { SectionHeading } from "@/components/motion/SectionHeading";
@@ -31,8 +32,18 @@ export function Experience() {
             }
           >
             <div className="card-pad role-block">
-              <h3 className="display-sm">{experience.org}</h3>
-              <p>{experience.role}</p>
+              <Image
+                className="role-logo"
+                src={experience.logo}
+                alt=""
+                width={experience.logoWidth}
+                height={experience.logoHeight}
+                unoptimized
+              />
+              <div className="role-copy">
+                <h3 className="display-sm">{experience.org}</h3>
+                <p>{experience.role}</p>
+              </div>
             </div>
           </Card>
         </Reveal>

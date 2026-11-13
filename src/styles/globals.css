@@ -916,7 +916,11 @@ article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
 .cov-copilot .sq { fill: var(--card); stroke: var(--ink); stroke-width: 2; }
 .cov-copilot .merge { fill: var(--cobalt); }
 .cov-copilot .ring { fill: none; stroke: var(--cobalt); stroke-width: 2; }
-.role-block { gap: var(--space-8); }
+.role-block {
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-12);
+}
 .study-grid {
   display: grid;
   gap: var(--gutter-sm);
@@ -945,9 +949,28 @@ article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
 .edu-body {
   flex: 1 1 auto;
   display: flex;
-  flex-direction: column;
-  gap: var(--space-8);
+  flex-direction: row;
+  align-items: center;
+  gap: var(--space-12);
   padding: var(--space-16);
+}
+.edu-logo,
+.role-logo {
+  flex: none;
+  display: block;
+  width: 2.75rem;
+  height: 2.75rem;
+  object-fit: contain;
+}
+:root[data-theme="dark"] .edu-logo-ink {
+  filter: brightness(0) invert(1);
+}
+.edu-copy,
+.role-copy {
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
 }
 .edu-program {
   color: var(--text-secondary);
@@ -1034,6 +1057,7 @@ article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
 .ticker[data-visible="true"] .ticker-track { animation-play-state: running; }
 .ticker:focus-within .ticker-track, html[data-tab-hidden="true"] .ticker-track { animation-play-state: paused; }
 [data-cover][data-visible="false"] .cover-motion-frame { visibility: hidden; }
+
 
 @media (prefers-reduced-motion: no-preference) {
   /* hero-chip stays visible so it cannot become a delayed LCP */
@@ -1241,7 +1265,7 @@ article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
 }
 .nav-theme:active, .nav-menu:active { transform: translate(2px, 2px); box-shadow: none; }
 .nav-theme:focus-visible, .nav-menu:focus-visible { outline: var(--focus) solid var(--accent-text); outline-offset: 2px; }
-.nav-theme svg { grid-area: 1 / 1; width: 1.125rem; height: 1.125rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform var(--d-scene) var(--ease-out), opacity var(--d-ui) var(--ease-standard); }
+.nav-theme svg { grid-area: 1 / 1; width: 1.125rem; height: 1.125rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform var(--dur-160) var(--ease-out), opacity var(--dur-160) var(--ease-out); }
 .nav-theme .icon-sun { opacity: 0; transform: rotate(-90deg) scale(0.6); }
 html[data-theme="dark"] .nav-theme .icon-sun { opacity: 1; transform: none; }
 html[data-theme="dark"] .nav-theme .icon-moon { opacity: 0; transform: rotate(90deg) scale(0.6); }
@@ -1336,9 +1360,18 @@ html[data-theme="dark"] .nav-theme .icon-moon { opacity: 0; transform: rotate(90
   .nav-root, .nav-sheet, .nav-scrim, .nav-indicator, .nav-theme svg, .nav-menu span { transition: none !important; }
 }
 
-/* Theme switch: colours ease only during an explicit toggle, never on load. */
-html.theme-anim, html.theme-anim *, html.theme-anim *::before, html.theme-anim *::after {
-  transition-property: background-color, color, border-color, fill, stroke, box-shadow, outline-color !important;
-  transition-duration: var(--d-ui) !important;
-  transition-timing-function: var(--ease-standard) !important;
+/* Theme switch: colours snap. The button plays a short P wipe instead of
+   transitioning every node, which is what made the change feel slow.
+   The clip keyframes are written per click so the letter starts on the button. */
+html.theme-p .nav-theme svg { transition: none; }
+html.theme-p::view-transition { pointer-events: none; }
+html.theme-p::view-transition-image-pair(root) { mix-blend-mode: normal; }
+html.theme-p::view-transition-old(root) {
+  animation: none;
+  mix-blend-mode: normal;
+  z-index: 1;
+}
+html.theme-p::view-transition-new(root) {
+  mix-blend-mode: normal;
+  z-index: 2;
 }

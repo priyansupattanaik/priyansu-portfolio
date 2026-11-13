@@ -1,3 +1,4 @@
+import Image from "next/image";
 import { education } from "@/content/education";
 import { Reveal } from "@/components/motion/Reveal";
 import { SectionHeading } from "@/components/motion/SectionHeading";
@@ -33,8 +34,18 @@ export function Education() {
                     <span className="bar-dates">{item.dates}</span>
                   </header>
                   <div className="card-pad edu-body">
-                    <h3 className="display-sm">{item.school}</h3>
-                    <p className="edu-program">{item.program}</p>
+                    <Image
+                      className={item.ink ? "edu-logo edu-logo-ink" : "edu-logo"}
+                      src={item.logo}
+                      alt=""
+                      width={item.logoWidth}
+                      height={item.logoHeight}
+                      unoptimized
+                    />
+                    <div className="edu-copy">
+                      <h3 className="display-sm">{item.school}</h3>
+                      <p className="edu-program">{item.program}</p>
+                    </div>
                   </div>
                 </div>
               </article>

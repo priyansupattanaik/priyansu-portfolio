@@ -108,7 +108,11 @@ try {
   // theme toggle + nav hide
   await page.evaluate(() => window.scrollTo(0, 0)); await page.waitForTimeout(300);
   await page.locator(".nav-theme").click();
-  check("toggle stores the theme", (await attr(page, "html", "data-theme-source")) === "stored" && (await attr(page, "html", "data-theme")) === "dark");
+  check(
+    "toggle stores the theme",
+    (await waitAttr(page, "html", "data-theme-source", /^stored$/)) === "stored" &&
+      (await waitAttr(page, "html", "data-theme", /^dark$/)) === "dark",
+  );
   for (let i = 0; i < 8; i++) { await page.mouse.wheel(0, 200); await page.waitForTimeout(60); }
   const navTop = await page.evaluate(() => document.querySelector(".nav-root").getBoundingClientRect().top);
   check("nav stays on screen while scrolling down", navTop >= 0 && navTop < 80, navTop);
