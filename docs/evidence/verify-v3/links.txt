@@ -1,9 +1,0 @@
-999 https://www.linkedin.com/in/priyansupattanaik/
-200 https://github.com/priyansupattanaik
-200 https://github.com/priyansupattanaik/career-copilot
-200 https://careercopilotai.vercel.app
-200 https://github.com/priyansupattanaik/visionguard-VideoRAG
-200 https://github.com/priyansupattanaik/promptLAB
-200 https://x.com/priyansupattana
-200 https://wellfound.com/u/priyansupattanaik
-403 https://medium.com/@priyansupattanaik

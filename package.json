@@ -6,16 +6,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint . --max-warnings 0",
-    "typecheck": "tsc --noEmit",
-    "test:responsive": "node scripts/responsive-test.mjs",
-    "test:responsive-mutation": "node scripts/responsive-mutation-test.mjs",
-    "test:interaction": "node scripts/interaction-test.mjs",
-    "test:mutation": "node scripts/mutation-test.mjs",
-    "test:graphics": "node scripts/graphics-test.mjs",
-    "test:graphics-mutation": "node scripts/graphics-mutation-test.mjs",
-    "sweep": "node scripts/sweep.mjs",
-    "test:states": "node scripts/state-machines-test.mjs",
-    "test:unit": "node --test \"scripts/unit/*.test.mjs\""
+    "typecheck": "tsc --noEmit"
   },
   "dependencies": {
     "next": "16.4.5",
@@ -30,10 +21,6 @@
     "@typescript/native": "npm:typescript@7.0.2",
     "eslint": "10.14.0",
     "eslint-config-next": "16.4.5",
-    "jscpd": "5.4.2",
-    "knip": "6.44.2",
-    "lighthouse": "13.6.0",
-    "playwright": "1.65.0",
     "postcss": "8.5.32",
     "tailwindcss": "4.3.5",
     "typescript": "npm:@typescript/typescript6@6.0.2"

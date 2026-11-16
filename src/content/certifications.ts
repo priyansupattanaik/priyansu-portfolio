@@ -29,6 +29,7 @@ export const certifications: Certification[] = [
     title: "Full Stack Web Development",
     date: "Sep 2025",
     tone: "ice",
+    verifyUrl: "https://ude.my/UC-505e4d47-72a9-4ad7-8a6f-c757efeba1c7",
   },
   // ── Certifications added Nov 2026 ───────────────────────────────────────
   {
@@ -54,6 +55,7 @@ export const certifications: Certification[] = [
     title: "Android Training",
     date: "2023",
     tone: "card",
+    verifyUrl: "https://cert.trident.ac.in/pages/home/verify.php?cert=1761c83692c67d8d77ae1302ada4a61e",
   },
   {
     issuer: "Accenture / Forage",
@@ -66,6 +68,7 @@ export const certifications: Certification[] = [
     title: "Data Science",
     date: "2024",
     tone: "mint",
+    verifyUrl: "https://verify.mygreatlearning.com/ZSBQSHNX",
   },
   {
     issuer: "Indoplus",

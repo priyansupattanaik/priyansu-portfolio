@@ -3,7 +3,8 @@
 import { useEffect, useRef, useState } from "react";
 import { carouselLabel, carouselTransition, type CarouselEvent, type CarouselState, type HoldReason } from "@/lib/machines/carousel";
 
-const SPEED = 28; // px per second
+const SPEED = 40; // px per second, constant while running
+const EASE_S = 0.16; // velocity eases in and out so hover doesn't jerk
 const RESUME_MS = 2500;
 
 function Arrow({ dir }: { dir: "prev" | "next" }) {
@@ -39,6 +40,13 @@ export function CertsControls({ target }: { target: string }) {
     let readId = 0;
     let noWrapUntil = 0;
     let holdTimer = 0;
+    let vel = 0;
+    let writing = false;
+    let handsOff = false;
+    let handsTimer = 0;
+    let touching = false;
+    let pointerFocus = false;
+    let interactFrom: "wheel" | "arrow" | null = null;
     let state: CarouselState = { kind: "static" };
 
     const auto = () => clones.length > 0;
@@ -59,6 +67,7 @@ export function CertsControls({ target }: { target: string }) {
         return copy;
       });
       el.dataset.auto = "on";
+      el.style.scrollBehavior = "auto";
       measureLoop();
       pos = el.scrollLeft;
       return true;
@@ -69,6 +78,8 @@ export function CertsControls({ target }: { target: string }) {
       clones = [];
       loopW = 0;
       delete el.dataset.auto;
+      el.style.scrollBehavior = "";
+      el.style.removeProperty("--cert-frac");
     };
 
     const wrap = () => {
@@ -89,26 +100,60 @@ export function CertsControls({ target }: { target: string }) {
       if (!readId) readId = requestAnimationFrame(read);
     };
 
-    // The rAF loop exists only while the machine is "running" (it used to spin
-    // at 60 fps forever, even paused, off-screen or in a background tab).
+    const paint = () => {
+      const whole = Math.floor(pos);
+      const frac = pos - whole;
+      writing = true;
+      if (el.scrollLeft !== whole) el.scrollLeft = whole;
+      el.style.setProperty("--cert-frac", `${-frac}px`);
+      writing = false;
+    };
+    // Loop only while running, or for the short ease-out after a hover pause.
+    // Off-screen, hidden, touch, and keyboard focus stop immediately.
+    const hardStop = (s: CarouselState) =>
+      s.kind === "static" || (s.kind === "paused" && s.holds.some((h) => h === "offscreen" || h === "tab" || h === "touch" || h === "focus"));
     const tick = (now: number) => {
-      frame = requestAnimationFrame(tick);
+      frame = 0;
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
-      if (Math.abs(el.scrollLeft - pos) > 2) pos = el.scrollLeft; // someone else scrolled
-      pos += SPEED * dt;
-      if (loopW && pos >= loopW) pos -= loopW;
-      el.scrollTo({ left: pos, behavior: "instant" });
+      if (!writing && Math.abs(el.scrollLeft - Math.floor(pos)) > 8) {
+        pos = el.scrollLeft;
+        el.style.setProperty("--cert-frac", "0px");
+      }
+      if (handsOff) {
+        pos = el.scrollLeft;
+        return;
+      }
+      const target = state.kind === "running" ? SPEED : 0;
+      vel += (target - vel) * (1 - Math.exp(-dt / EASE_S));
+      if (target === 0 && vel < 0.4) vel = 0;
+      if (vel !== 0) {
+        pos += vel * dt;
+        if (loopW) {
+          if (pos >= loopW) pos -= loopW;
+          else if (pos < 0) pos += loopW;
+        }
+        paint();
+      }
+      if (state.kind === "running" || vel > 0) frame = requestAnimationFrame(tick);
     };
     const start = () => {
-      if (frame) return;
-      pos = el.scrollLeft;
+      if (frame || handsOff) return;
       last = performance.now();
       frame = requestAnimationFrame(tick);
     };
     const stop = () => {
       if (frame) cancelAnimationFrame(frame);
       frame = 0;
+      vel = 0;
+    };
+    const syncLoop = () => {
+      if (hardStop(state)) {
+        stop();
+        return;
+      }
+      if (state.kind === "running" || vel > 0.4) start();
+      else stop();
     };
 
     const send = (event: CarouselEvent) => {
@@ -118,19 +163,24 @@ export function CertsControls({ target }: { target: string }) {
       el.dataset.state = carouselLabel(state);
       if (state.kind === "paused") el.dataset.holds = state.holds.join(" ");
       else delete el.dataset.holds;
-      if (state.kind === "running") start();
-      else stop();
+      syncLoop();
     };
 
-    const holdFor = (ms: number) => {
+    const holdFor = (ms: number, source: "wheel" | "arrow") => {
       window.clearTimeout(holdTimer);
+      interactFrom = source;
       send({ type: "hold", reason: "interact" });
-      holdTimer = window.setTimeout(() => send({ type: "release", reason: "interact" }), ms);
+      holdTimer = window.setTimeout(() => {
+        interactFrom = null;
+        send({ type: "release", reason: "interact" });
+      }, ms);
     };
     const toggle = (reason: HoldReason, on: boolean) => send({ type: on ? "hold" : "release", reason });
 
     moveRef.current = (dir: 1 | -1) => {
-      holdFor(RESUME_MS);
+      vel = 0;
+      handsOff = true;
+      holdFor(RESUME_MS, "arrow");
       const item = originals[0];
       const gap = Number.parseFloat(getComputedStyle(el).columnGap) || 0;
       const stepPx = item ? item.offsetWidth + gap : el.clientWidth * 0.8;
@@ -143,32 +193,66 @@ export function CertsControls({ target }: { target: string }) {
         left += loopW;
       }
       el.scrollTo({ left, behavior: reduceQ.matches ? "instant" : "smooth" });
+      window.clearTimeout(handsTimer);
+      handsTimer = window.setTimeout(() => {
+        if (!handsOff) return;
+        handsOff = false;
+        pos = el.scrollLeft;
+        el.style.removeProperty("--cert-frac");
+      }, 900);
     };
 
-    let touching = false;
     const onEnter = (e: PointerEvent) => {
       if (e.pointerType === "mouse") toggle("hover", true);
     };
     const onLeave = (e: PointerEvent) => {
-      if (e.pointerType === "mouse") toggle("hover", false);
+      if (e.pointerType !== "mouse") return;
+      toggle("hover", false);
+      // A wheel hold must not keep the row parked after the pointer has left.
+      if (interactFrom === "wheel") {
+        window.clearTimeout(holdTimer);
+        interactFrom = null;
+        send({ type: "release", reason: "interact" });
+      }
     };
     const onDown = (e: PointerEvent) => {
-      if (e.pointerType === "mouse") return;
+      if (e.pointerType === "mouse") {
+        pointerFocus = true;
+        return;
+      }
       touching = true;
       toggle("touch", true);
     };
     const onUp = () => {
+      pointerFocus = false;
       if (!touching) return;
       touching = false;
-      holdFor(RESUME_MS);
+      holdFor(RESUME_MS, "arrow");
       toggle("touch", false);
     };
-    const onFocusIn = () => toggle("focus", true);
+    const onFocusIn = () => {
+      if (pointerFocus) return;
+      toggle("focus", true);
+    };
     const onFocusOut = (e: FocusEvent) => {
       if (!el.contains(e.relatedTarget as Node | null)) toggle("focus", false);
     };
-    const onWheel = () => holdFor(RESUME_MS);
-    const onScrollEnd = () => wrap();
+    const onWheel = () => holdFor(RESUME_MS, "wheel");
+    const onScroll = () => {
+      if (writing) return;
+      // Ignore the integer step we just wrote. A real swipe or arrow move is much larger.
+      if (Math.abs(el.scrollLeft - Math.floor(pos)) <= 1) return;
+      pos = el.scrollLeft;
+      el.style.setProperty("--cert-frac", "0px");
+      queueRead();
+    };
+    const onScrollEnd = () => {
+      wrap();
+      if (!handsOff) return;
+      handsOff = false;
+      pos = el.scrollLeft;
+      el.style.removeProperty("--cert-frac");
+    };
     const onTab = () => toggle("tab", document.hidden);
     const initialHolds = (): HoldReason[] => [
       ...(document.hidden ? (["tab"] as const) : []),
@@ -203,7 +287,7 @@ export function CertsControls({ target }: { target: string }) {
       queueRead();
     });
     ro.observe(el);
-    el.addEventListener("scroll", queueRead, { passive: true });
+    el.addEventListener("scroll", onScroll, { passive: true });
     el.addEventListener("scrollend", onScrollEnd);
     el.addEventListener("pointerenter", onEnter);
     el.addEventListener("pointerleave", onLeave);
@@ -220,10 +304,11 @@ export function CertsControls({ target }: { target: string }) {
     return () => {
       stop();
       window.clearTimeout(holdTimer);
+      window.clearTimeout(handsTimer);
       if (readId) cancelAnimationFrame(readId);
       io.disconnect();
       ro.disconnect();
-      el.removeEventListener("scroll", queueRead);
+      el.removeEventListener("scroll", onScroll);
       el.removeEventListener("scrollend", onScrollEnd);
       el.removeEventListener("pointerenter", onEnter);
       el.removeEventListener("pointerleave", onLeave);

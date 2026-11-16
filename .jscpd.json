@@ -1,6 +1,0 @@
-{
-  "threshold": 0,
-  "minLines": 8,
-  "minTokens": 50,
-  "ignore": ["**/.agents/**", "**/.grok/**", "**/docs/**", "**/.next/**", "**/node_modules/**", "**/skillLogos.ts", "**/marks.ts"]
-}

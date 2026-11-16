@@ -12,6 +12,10 @@ function prefersReducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
+function fineHover() {
+  return window.matchMedia("(hover: hover) and (pointer: fine)").matches;
+}
+
 export function enhanceBadge() {
   const drag = document.querySelector<HTMLElement>("[data-badge]");
   const drop = document.querySelector<HTMLElement>(".badge-drop");
@@ -22,11 +26,13 @@ export function enhanceBadge() {
   let y = 0;
   let phase: BadgePhase = "idle";
   let pointerId: number | null = null;
+  let pendingTouch = false;
   let startX = 0;
   let startY = 0;
   let originX = 0;
   let originY = 0;
   let springId = 0;
+  let tiltFrame = 0;
   let vx = 0;
   let vy = 0;
   let last = 0;
@@ -83,14 +89,46 @@ export function enhanceBadge() {
     drag!.setAttribute("data-live", "true");
   }
 
+  function pingRope() {
+    if (tiltFrame) return;
+    tiltFrame = requestAnimationFrame(() => {
+      tiltFrame = 0;
+      window.dispatchEvent(new Event("carddesk:badge-move"));
+    });
+  }
+
+  function clearTilt() {
+    drag!.style.removeProperty("--tilt-x");
+    drag!.style.removeProperty("--tilt-y");
+    pingRope();
+  }
+
   function disarmLive() {
     if (phase === "dragging") return;
     drop!.removeAttribute("data-live");
     drag!.removeAttribute("data-live");
+    clearTilt();
     if (sheen) {
       sheen.style.backgroundPositionX = "50%";
       sheen.style.backgroundPositionY = "20%";
     }
+  }
+
+  function trackTilt(event: PointerEvent) {
+    if (prefersReducedMotion() || !fineHover() || phase === "dragging") return;
+    if (!drag!.matches(":hover")) return;
+    armLive();
+    const box = drag!.getBoundingClientRect();
+    const px = Math.max(-0.5, Math.min(0.5, (event.clientX - box.left) / box.width - 0.5));
+    const py = Math.max(-0.5, Math.min(0.5, (event.clientY - box.top) / box.height - 0.5));
+    const max = tokenNumber("--badge-tilt") || 12;
+    drag!.style.setProperty("--tilt-x", `${(py * 2 * max).toFixed(2)}deg`);
+    drag!.style.setProperty("--tilt-y", `${(-px * 2 * max).toFixed(2)}deg`);
+    if (sheen) {
+      sheen.style.backgroundPositionX = `${(px + 0.5) * 100}%`;
+      sheen.style.backgroundPositionY = `${(py + 0.5) * 100}%`;
+    }
+    pingRope();
   }
 
   function stopSpring() {
@@ -126,34 +164,47 @@ export function enhanceBadge() {
     springId = requestAnimationFrame(step);
   }
 
-  function onPointerDown(event: PointerEvent) {
-    if (prefersReducedMotion()) return;
-    if (event.button !== 0) return;
+  function beginDrag(event: PointerEvent) {
     stopSpring();
+    clearTilt();
     send({ type: "pointerDown" });
     pointerId = event.pointerId;
     armLive();
+    drag!.setPointerCapture(event.pointerId);
+  }
+
+  function onPointerDown(event: PointerEvent) {
+    if (prefersReducedMotion()) return;
+    if (event.button !== 0) return;
     startX = event.clientX;
     startY = event.clientY;
     originX = x;
     originY = y;
-    drag!.setPointerCapture(event.pointerId);
+    pointerId = event.pointerId;
+    // A vertical finger movement scrolls the page. A sideways one drags the card.
+    if (event.pointerType === "touch") {
+      pendingTouch = true;
+      return;
+    }
+    beginDrag(event);
     event.preventDefault();
   }
 
   function onPointerMove(event: PointerEvent) {
+    if (pendingTouch && event.pointerId === pointerId) {
+      const dx = event.clientX - startX;
+      const dy = event.clientY - startY;
+      if (Math.hypot(dx, dy) < 10) return;
+      pendingTouch = false;
+      if (Math.abs(dy) >= Math.abs(dx)) {
+        pointerId = null;
+        return;
+      }
+      beginDrag(event);
+    }
     if (phase !== "dragging" || event.pointerId !== pointerId) {
       if (phase === "dragging") return;
-      if (prefersReducedMotion()) return;
-      if (!drag!.matches(":hover")) return;
-      armLive();
-      const box = drag!.getBoundingClientRect();
-      const px = Math.max(-0.5, Math.min(0.5, (event.clientX - box.left) / box.width - 0.5));
-      const py = Math.max(-0.5, Math.min(0.5, (event.clientY - box.top) / box.height - 0.5));
-      if (sheen) {
-        sheen.style.backgroundPositionX = `${(px + 0.5) * 100}%`;
-        sheen.style.backgroundPositionY = `${(py + 0.5) * 100}%`;
-      }
+      trackTilt(event);
       return;
     }
     const next = clamp(originX + event.clientX - startX, originY + event.clientY - startY);
@@ -168,6 +219,11 @@ export function enhanceBadge() {
   }
 
   function onPointerUp(event: PointerEvent) {
+    if (pendingTouch && event.pointerId === pointerId) {
+      pendingTouch = false;
+      pointerId = null;
+      return;
+    }
     if (phase !== "dragging" || event.pointerId !== pointerId) return;
     releasePointer();
     send({ type: "pointerUp" });
@@ -176,6 +232,7 @@ export function enhanceBadge() {
 
   // Escape: snap home and end any drag, wherever focus is.
   function cancel() {
+    pendingTouch = false;
     stopSpring();
     releasePointer();
     x = 0;
@@ -190,6 +247,10 @@ export function enhanceBadge() {
   }
 
   function onPointerLeave() {
+    if (pendingTouch) {
+      pendingTouch = false;
+      pointerId = null;
+    }
     if (phase !== "dragging") disarmLive();
   }
 
@@ -249,6 +310,7 @@ export function enhanceBadge() {
   return () => {
     window.removeEventListener("keydown", onWindowKey);
     stopSpring();
+    if (tiltFrame) cancelAnimationFrame(tiltFrame);
     drag.removeEventListener("pointerdown", onPointerDown);
     drag.removeEventListener("pointermove", onPointerMove);
     drag.removeEventListener("pointerup", onPointerUp);

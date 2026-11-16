@@ -17,6 +17,138 @@ function ArrowIcon() {
   );
 }
 
+function NavIcon({ id }: { id: string }) {
+  const props = { viewBox: "0 0 24 24", fill: "none", "aria-hidden": true as const, focusable: false as const, className: "nav-ico" };
+  if (id === "work") {
+    return (
+      <svg {...props}>
+        <rect x="3.5" y="3.5" width="7" height="7" rx="1.5" />
+        <rect x="13.5" y="3.5" width="7" height="7" rx="1.5" />
+        <rect x="3.5" y="13.5" width="7" height="7" rx="1.5" />
+        <rect x="13.5" y="13.5" width="7" height="7" rx="1.5" />
+      </svg>
+    );
+  }
+  if (id === "experience") {
+    return (
+      <svg {...props}>
+        <rect x="3" y="7" width="18" height="13" rx="2" />
+        <path d="M8 7V5.8A1.8 1.8 0 0 1 9.8 4h4.4A1.8 1.8 0 0 1 16 5.8V7" />
+        <path d="M3 12.5h18" />
+      </svg>
+    );
+  }
+  if (id === "education") {
+    return (
+      <svg {...props}>
+        <path d="M3 10 12 5l9 5-9 5-9-5Z" />
+        <path d="M7.5 12.4V16c1.3 1.2 2.9 1.8 4.5 1.8s3.2-.6 4.5-1.8v-3.6" />
+        <path d="M21 10v5.5" />
+      </svg>
+    );
+  }
+  if (id === "certifications") {
+    return (
+      <svg {...props}>
+        <rect x="5" y="3" width="14" height="18" rx="2" />
+        <path d="M8.5 8h7M8.5 12h4.5" />
+        <circle cx="15.25" cy="16.25" r="2.15" />
+      </svg>
+    );
+  }
+  if (id === "skills") {
+    return (
+      <svg {...props}>
+        <path d="m9 8-4 4 4 4" />
+        <path d="m15 8 4 4-4 4" />
+        <path d="m13 6-2 12" />
+      </svg>
+    );
+  }
+  if (id === "connect") {
+    return (
+      <svg {...props}>
+        <circle cx="9" cy="8" r="3" />
+        <circle cx="17" cy="9.25" r="2.15" />
+        <path d="M3.6 19v-.8A3.8 3.8 0 0 1 7.4 14.4h3.2a3.8 3.8 0 0 1 3.8 3.8v.8" />
+        <path d="M16 14.6a3.2 3.2 0 0 1 3.2 3.2V19" />
+      </svg>
+    );
+  }
+  return (
+    <svg {...props}>
+      <path d="M21.5 4.5 10.8 15.2" />
+      <path d="M21.5 4.5 14.6 20l-3.8-4.8-5.3-1.6 16-9.1Z" />
+    </svg>
+  );
+}
+
+function MailIcon() {
+  return (
+    <svg className="nav-email-ico" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+      <rect x="3" y="5" width="18" height="14" rx="2" />
+      <path d="m4 7 8 6 8-6" />
+    </svg>
+  );
+}
+
+let scrollFrame = 0;
+let stopScroll: (() => void) | null = null;
+
+function easeInOut(t: number) {
+  return t < 0.5 ? 4 * t * t * t : 1 - ((-2 * t + 2) ** 3) / 2;
+}
+
+function sectionTop(target: HTMLElement) {
+  const pad = Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+  const raw = target.getBoundingClientRect().top + window.scrollY - pad;
+  const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  return Math.max(0, Math.min(max, raw));
+}
+
+function cancelSectionScroll() {
+  if (scrollFrame) cancelAnimationFrame(scrollFrame);
+  scrollFrame = 0;
+  stopScroll?.();
+  stopScroll = null;
+}
+
+function scrollToSection(target: HTMLElement) {
+  cancelSectionScroll();
+  const to = sectionTop(target);
+  const from = window.scrollY;
+  const distance = Math.abs(to - from);
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  if (reduce || distance < 2) {
+    window.scrollTo(0, to);
+    return;
+  }
+  const duration = Math.min(1000, Math.max(520, 380 + distance * 0.22));
+  const start = performance.now();
+  const onWheel = () => cancelSectionScroll();
+  const onTouch = () => cancelSectionScroll();
+  const onKey = (event: KeyboardEvent) => {
+    if (event.key === "ArrowUp" || event.key === "ArrowDown" || event.key === "PageUp" || event.key === "PageDown" || event.key === "Home" || event.key === "End" || event.key === " ") {
+      cancelSectionScroll();
+    }
+  };
+  stopScroll = () => {
+    window.removeEventListener("wheel", onWheel);
+    window.removeEventListener("touchstart", onTouch);
+    window.removeEventListener("keydown", onKey);
+  };
+  window.addEventListener("wheel", onWheel, { passive: true });
+  window.addEventListener("touchstart", onTouch, { passive: true });
+  window.addEventListener("keydown", onKey);
+  const step = (now: number) => {
+    const t = Math.min(1, (now - start) / duration);
+    window.scrollTo(0, from + (to - from) * easeInOut(t));
+    if (t < 1) scrollFrame = requestAnimationFrame(step);
+    else cancelSectionScroll();
+  };
+  scrollFrame = requestAnimationFrame(step);
+}
+
 export function Nav() {
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLElement>(null);
@@ -46,9 +178,9 @@ export function Nav() {
 
   // Leaving the collapsed layout closes the sheet.
   useEffect(() => {
-    const mq = window.matchMedia("(min-width: 1024px)");
+    const mq = window.matchMedia("(min-width: 768px) and (max-width: 1023px)");
     const onChange = () => {
-      if (mq.matches) close(false);
+      if (!mq.matches) close(false);
     };
     mq.addEventListener("change", onChange);
     return () => mq.removeEventListener("change", onChange);
@@ -82,6 +214,7 @@ export function Nav() {
   const placeIndicator = useCallback(() => {
     const nav = links.current;
     if (!nav) return;
+    const wide = window.matchMedia("(min-width: 1024px)").matches && nav.offsetParent !== null;
     const tabs = [...nav.querySelectorAll<HTMLElement>(".nav-link")];
     const points = tabs.flatMap((link) => {
       const id = link.dataset.nav;
@@ -91,8 +224,8 @@ export function Nav() {
         id,
         link,
         top: section.getBoundingClientRect().top + window.scrollY,
-        left: link.offsetLeft,
-        width: link.offsetWidth,
+        left: wide ? link.offsetLeft : 0,
+        width: wide ? link.offsetWidth : 0,
       }];
     });
     const clear = () => {
@@ -118,13 +251,15 @@ export function Nav() {
         if (points[i].top <= marker + 0.5) index = i;
       }
     }
+    const brand = root.current?.querySelector<HTMLElement>(".nav-brand");
     if (index < 0) {
       clear();
+      if (brand) brand.setAttribute("aria-current", "true");
       return;
     }
+    brand?.removeAttribute("aria-current");
     const current = points[index];
     const next = points[index + 1];
-    const wide = nav.offsetParent !== null;
     const t = wide && next ? navIndicatorT(marker, current.top, next.top) : 0;
     const left = next ? current.left + (next.left - current.left) * t : current.left;
     const width = next ? current.width + (next.width - current.width) * t : current.width;
@@ -151,17 +286,46 @@ export function Nav() {
     }
   }, []);
 
+  useEffect(() => cancelSectionScroll, []);
+
   useEffect(() => {
     const nav = links.current;
-    if (!nav) return;
+    const host = root.current;
+    if (!nav || !host) return;
+    const phone = window.matchMedia("(max-width: 767px)");
     let queued = false;
+    let compactTimer = 0;
+    let lastY = window.scrollY;
+    let traveled = 0;
     const onScroll = () => {
+      if (phone.matches) {
+        const dy = Math.abs(window.scrollY - lastY);
+        lastY = window.scrollY;
+        if (dy > 1) {
+          traveled += dy;
+          if (traveled >= 24) host.dataset.compact = "true";
+          window.clearTimeout(compactTimer);
+          compactTimer = window.setTimeout(() => {
+            host.removeAttribute("data-compact");
+            traveled = 0;
+          }, 440);
+        }
+      } else {
+        lastY = window.scrollY;
+      }
       if (queued) return;
       queued = true;
       requestAnimationFrame(() => {
         queued = false;
         placeIndicator();
       });
+    };
+    const onPhone = () => {
+      if (!phone.matches) {
+        host.removeAttribute("data-compact");
+        traveled = 0;
+      }
+      placeIndicator();
     };
     placeIndicator();
     const ro = new ResizeObserver(placeIndicator);
@@ -171,12 +335,17 @@ export function Nav() {
       if (section) ro.observe(section);
     }
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", placeIndicator);
     window.addEventListener("hashchange", placeIndicator);
+    phone.addEventListener("change", onPhone);
     void document.fonts?.ready.then(placeIndicator);
     return () => {
+      window.clearTimeout(compactTimer);
       ro.disconnect();
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", placeIndicator);
       window.removeEventListener("hashchange", placeIndicator);
+      phone.removeEventListener("change", onPhone);
     };
   }, [placeIndicator]);
 
@@ -188,7 +357,7 @@ export function Nav() {
     e.preventDefault();
     window.history.pushState(null, "", `#${id}`);
     window.dispatchEvent(new HashChangeEvent("hashchange"));
-    requestAnimationFrame(() => target.scrollIntoView({ behavior: "instant" }));
+    requestAnimationFrame(() => scrollToSection(target));
   };
 
   return (
@@ -209,29 +378,51 @@ export function Nav() {
                 ))}
               </span>
             </span>
-            {navItems.map((item) => (
-              <a key={item.id} className="nav-link" href={item.href} data-nav={item.id} onClick={(e) => handleNavClick(e, item.id)}>
-                {item.label}
-              </a>
-            ))}
+            <div className="nav-group nav-group-a">
+              <div className="nav-cluster">
+                {navItems.slice(0, 4).map((item) => (
+                  <a key={item.id} className="nav-link" href={item.href} data-nav={item.id} onClick={(e) => handleNavClick(e, item.id)}>
+                    <NavIcon id={item.id} />
+                    <span className="nav-label">{item.label}</span>
+                  </a>
+                ))}
+              </div>
+            </div>
+            <div className="nav-below">
+              <div className="nav-group nav-group-b">
+                <div className="nav-cluster">
+                  {navItems.slice(4).map((item) => (
+                    <a key={item.id} className="nav-link" href={item.href} data-nav={item.id} onClick={(e) => handleNavClick(e, item.id)}>
+                      <NavIcon id={item.id} />
+                      <span className="nav-label">{item.label}</span>
+                    </a>
+                  ))}
+                </div>
+              </div>
+              <div className="nav-actions">
+                <div className="nav-cluster">
+                  <ThemeToggle />
+                  <Button href={`mailto:${profile.email}`} tone="cobalt" className="nav-email">
+                    <MailIcon />
+                    <span className="nav-email-label">Email me</span>
+                  </Button>
+                  <button
+                    ref={menuButton}
+                    className="nav-menu"
+                    type="button"
+                    aria-controls="mobile-nav"
+                    aria-expanded={open}
+                    aria-label={open ? "Close menu" : "Open menu"}
+                    onClick={() => (open ? close(false) : setOpen(true))}
+                  >
+                    <span />
+                    <span />
+                    <span />
+                  </button>
+                </div>
+              </div>
+            </div>
           </nav>
-          <div className="nav-actions">
-            <ThemeToggle />
-            <Button href={`mailto:${profile.email}`} tone="cobalt" className="nav-email">Email me</Button>
-            <button
-              ref={menuButton}
-              className="nav-menu"
-              type="button"
-              aria-controls="mobile-nav"
-              aria-expanded={open}
-              aria-label={open ? "Close menu" : "Open menu"}
-              onClick={() => (open ? close(false) : setOpen(true))}
-            >
-              <span />
-              <span />
-              <span />
-            </button>
-          </div>
         </div>
       </div>
       <div
