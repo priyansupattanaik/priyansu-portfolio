@@ -1,10 +1,6 @@
-import { projects } from "@/content/projects";
-import { Reveal } from "@/components/motion/Reveal";
 import { SectionHeading } from "@/components/motion/SectionHeading";
 import { SectionTab } from "@/components/ui/SectionTab";
-import { ProjectCard } from "./ProjectCard";
-
-const columns = ["bento-a", "bento-b", "bento-c"];
+import { WorkShowcase } from "./WorkShowcase";
 
 export function Work() {
   return (
@@ -23,13 +19,7 @@ export function Work() {
       <div className="wrap">
         <SectionTab tone="ice">02 / WORK</SectionTab>
         <SectionHeading>Work</SectionHeading>
-        <div className="bento">
-          {projects.map((project, index) => (
-            <Reveal key={project.slug} className={columns[index]} anim="pop" i={index} extrude bar>
-              <ProjectCard project={project} wide={index === 2} />
-            </Reveal>
-          ))}
-        </div>
+        <WorkShowcase />
       </div>
     </section>
   );
