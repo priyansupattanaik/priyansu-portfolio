@@ -1,3 +1,4 @@
+import Image from "next/image";
 import type { Project } from "@/content/projects";
 import { projects } from "@/content/projects";
 import { CoverCopilot } from "@/components/covers/CoverCopilot";
@@ -21,6 +22,15 @@ export function CaseStudy({ project }: { project: Project }) {
           <div className="lift-f card-face">
             <header className="card-bar" data-tone={project.tone}>
               <span className="numeral">{project.numeral}</span>
+              <Image
+                className={project.logoLight ? "project-logo project-logo-lg project-logo-light" : "project-logo project-logo-lg"}
+                src={project.logo}
+                alt=""
+                aria-hidden="true"
+                width={40}
+                height={40}
+                unoptimized
+              />
               <h1 className="section-title study-title">{project.name}</h1>
             </header>
             <div className="project-copy study-project-copy">

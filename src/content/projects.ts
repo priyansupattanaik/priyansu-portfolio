@@ -9,6 +9,8 @@ export type Project = {
   live: string | null;
   caseStudy: boolean;
   cover: "copilot" | "vision" | "prompt";
+  logo: string;
+  logoLight?: boolean;
   scenes: { label: string; lines: string[] }[];
 };
 
@@ -24,6 +26,7 @@ export const projects: Project[] = [
     live: "https://careercopilotai.vercel.app",
     caseStudy: true,
     cover: "copilot",
+    logo: "/projects/projectLogos/career-copilot-logo-dark.svg",
     scenes: [
       {
         label: "What I built",
@@ -47,6 +50,8 @@ export const projects: Project[] = [
     live: null,
     caseStudy: true,
     cover: "vision",
+    logo: "/projects/projectLogos/vision-guard-logo-animated.svg",
+    logoLight: true,
     scenes: [
       {
         label: "Problem",
@@ -70,6 +75,8 @@ export const projects: Project[] = [
     live: null,
     caseStudy: false,
     cover: "prompt",
+    logo: "/projects/projectLogos/promptlab-icon-light.svg",
+    logoLight: true,
     scenes: [],
   },
 ];

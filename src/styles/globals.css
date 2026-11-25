@@ -9,8 +9,8 @@ html {
   scroll-padding-top: var(--scroll-pad);
   overflow-x: hidden;
   background-color: var(--paper);
-  background-image: radial-gradient(circle, var(--dot) var(--dot-size), transparent var(--dot-size));
-  background-size: var(--dot-step) var(--dot-step);
+  background-image: var(--doodle-bg);
+  background-size: 280px 280px;
 }
 body {
   margin: 0;
@@ -118,8 +118,8 @@ button, a, input { font: inherit; }
 .band, .band-2 {
   position: relative;
   isolation: isolate;
-  background-image: radial-gradient(circle, var(--dot) var(--dot-size), transparent var(--dot-size));
-  background-size: var(--dot-step) var(--dot-step);
+  background-image: var(--doodle-bg);
+  background-size: 280px 280px;
 }
 .band { background-color: var(--paper); }
 .band-2 { background-color: var(--paper-2); }
@@ -1670,6 +1670,28 @@ html.theme-p::view-transition-new(root) {
   cursor: pointer;
 }
 .work-tab .numeral { font-variant-numeric: tabular-nums; }
+.project-logo {
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: var(--radius-8);
+  object-fit: contain;
+  display: block;
+}
+.project-logo-lg {
+  width: 40px;
+  height: 40px;
+}
+:root:not([data-theme="dark"]) .project-logo:not(.project-logo-light) {
+  filter: invert(1) hue-rotate(180deg);
+  border: var(--border-hair) solid var(--dot);
+}
+:root[data-theme="dark"] .project-logo:not(.project-logo-light) {
+  border: var(--border-hair) solid var(--profile-line);
+}
+:root[data-theme="dark"] .project-logo-light {
+  filter: invert(1) hue-rotate(180deg);
+}
 .work-title { min-width: 0; text-wrap: balance; }
 .work-row[data-active="true"][data-tone="cobalt"] .work-tab:focus-visible { outline-color: var(--white); }
 .work-reveal { display: grid; grid-template-rows: 0fr; transition: grid-template-rows var(--dur-200) var(--ease-out); }

@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import Image from "next/image";
 import type { Project } from "@/content/projects";
 import { projects } from "@/content/projects";
 import { GitHubMark } from "@/components/connect/glyphs";
@@ -51,6 +52,15 @@ function WorkCards() {
           <div className="lift-f card-face">
             <header className="card-bar" data-tone={project.tone}>
               <span className="numeral">{project.numeral}</span>
+              <Image
+                className={project.logoLight ? "project-logo project-logo-light" : "project-logo"}
+                src={project.logo}
+                alt=""
+                aria-hidden="true"
+                width={36}
+                height={36}
+                unoptimized
+              />
               <h3 className="card-name">{project.name}</h3>
             </header>
             <div className="work-card-body">
@@ -191,6 +201,15 @@ function WorkIndex({
               onClick={() => onSelect(index, false)}
             >
               <span className="numeral">{project.numeral}</span>
+              <Image
+                className={project.logoLight ? "project-logo project-logo-light" : "project-logo"}
+                src={project.logo}
+                alt=""
+                aria-hidden="true"
+                width={36}
+                height={36}
+                unoptimized
+              />
               <span className="card-name work-title">{project.name}</span>
             </button>
             <div className="work-reveal" inert={selected ? undefined : true}>
