@@ -1,6 +1,7 @@
 import { certifications } from "@/content/certifications";
 import { Reveal } from "@/components/motion/Reveal";
 import { SectionHeading } from "@/components/motion/SectionHeading";
+import { SectionDoodles } from "@/components/ui/SectionDoodles";
 import { SectionTab } from "@/components/ui/SectionTab";
 import { CertsControls } from "./CertsControls";
 
@@ -15,6 +16,7 @@ function ExternalIcon() {
 export function Certifications() {
   return (
     <section id="certifications" className="section band">
+      <SectionDoodles section="certifications" />
       <svg
         className="corner-decor decor-certifications"
         data-decor=""

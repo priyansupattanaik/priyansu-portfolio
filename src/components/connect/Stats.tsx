@@ -3,13 +3,13 @@ type Stat = { value: string; label: string };
 export function Stats({ stats }: { stats: readonly Stat[] }) {
   if (!stats.length) return null;
   return (
-    <p className="profile-stat stat-row">
+    <div className="profile-stat stat-row" role="list">
       {stats.map((stat) => (
-        <span key={stat.label} className="stat">
-          <strong className="stat-bold">{stat.value}</strong>{" "}
+        <div key={stat.label} className="stat" role="listitem">
+          <strong className="stat-bold">{stat.value}</strong>
           <span className="stat-label">{stat.label}</span>
-        </span>
+        </div>
       ))}
-    </p>
+    </div>
   );
 }

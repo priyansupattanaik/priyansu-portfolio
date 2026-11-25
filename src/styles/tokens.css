@@ -20,11 +20,12 @@
   --lilac: #c9c4ff;
   --white: #ffffff;
   --dot: rgba(0, 0, 0, 0.16);
-  --profile: #000000;
-  --profile-text: #eceff4;
-  --profile-muted: #8b93a1;
-  --profile-line: rgba(255, 255, 255, 0.12);
-  --profile-badge: rgba(0, 0, 0, 0.7);
+  --profile: #0b0e14;
+  --profile-surface: rgba(255, 255, 255, 0.035);
+  --profile-text: #f3f5f8;
+  --profile-muted: #98a1b2;
+  --profile-line: rgba(255, 255, 255, 0.11);
+  --profile-badge: rgba(11, 14, 20, 0.68);
   --shadow-c: #000000;
   --accent-text: #2f4bff;
   --night: #000000;
@@ -62,7 +63,7 @@
   --focus: 3px;
   --dot-size: 1.5px;
   --dot-step: 24px;
-  --doodle-bg: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22280%22%20height%3D%22280%22%20viewBox%3D%220%200%20280%20280%22%20fill%3D%22none%22%20stroke%3D%22%23000000%22%20stroke-opacity%3D%220.11%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cg%20transform%3D%22translate%2822%2C26%29%20rotate%28-14%29%22%3E%3Cpath%20d%3D%22M5%202L1%206l4%204M11%202l4%204-4%204%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28108%2C18%29%20rotate%2812%29%22%3E%3Cpath%20d%3D%22M6%200L7.5%204.5L12%206L7.5%207.5L6%2012L4.5%207.5L0%206L4.5%204.5Z%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28198%2C32%29%20rotate%28-8%29%22%3E%3Cpath%20d%3D%22M2%208h10M7%203l5%205-5%205%22/%3E%3Ccircle%20cx%3D%222%22%20cy%3D%228%22%20r%3D%221%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28248%2C74%29%20rotate%2818%29%22%3E%3Cpath%20d%3D%22M6%201L2%207h4l-1%205%205-6H6l1-5Z%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%2856%2C88%29%20rotate%289%29%22%3E%3Cpath%20d%3D%22M1%205c2.5-3%205.5%203%208%200s5.5%203%208%200%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28148%2C78%29%20rotate%28-16%29%22%3E%3Cpath%20d%3D%22M4%201C1.5%201%201.5%205%204%205h4c2.5%200%202.5%204%200%204H4c-2.5%200-2.5%204%200%204%22/%3E%3Ccircle%20cx%3D%221%22%20cy%3D%221%22%20r%3D%22.5%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%2822%2C162%29%20rotate%28-12%29%22%3E%3Cpath%20d%3D%22M6%201L7.3%204.5H11L8%206.8L9.2%2010.5L6%208.2L2.8%2010.5L4%206.8L1%204.5H4.7Z%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28102%2C148%29%20rotate%2815%29%22%3E%3Cpath%20d%3D%22M1%202l4%204-4%204M7%2010h5%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28184%2C132%29%20rotate%28-11%29%22%3E%3Ccircle%20cx%3D%226%22%20cy%3D%226%22%20r%3D%224.5%22/%3E%3Ccircle%20cx%3D%226%22%20cy%3D%226%22%20r%3D%221.5%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28244%2C168%29%20rotate%2822%29%22%3E%3Cpath%20d%3D%22M5%201L9%205L5%209L1%205Z%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%2862%2C226%29%20rotate%28-18%29%22%3E%3Cpath%20d%3D%22M5%201c-2%200-2%203-3%204%201%201%201%204%203%204M9%201c2%200%202%203%203%204-1%201-1%204-3%204%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28142%2C216%29%20rotate%288%29%22%3E%3Cpath%20d%3D%22M2%2010L10%202M5%202h5v5%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28218%2C236%29%20rotate%28-15%29%22%3E%3Cpath%20d%3D%22M5%201v8M1%205h8%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28168%2C26%29%20rotate%2825%29%22%3E%3Ccircle%20cx%3D%223%22%20cy%3D%223%22%20r%3D%222.2%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28254%2C218%29%20rotate%28-20%29%22%3E%3Cpath%20d%3D%22M1%207l3.5-6L8%207Z%22/%3E%3C/g%3E%3C/svg%3E");
+  --doodle-opacity: 0.11;
 
   --shadow-4: 4px;
   --shadow-6: 6px;
@@ -239,7 +240,7 @@
   --tile-press: 0.97;
   --drift: 0.12;
   --scroll-line: 0.35;
-  --scroll-pad: calc(var(--nav-top) + var(--nav-logo-h) + var(--space-8) + var(--space-8) + var(--space-16) + var(--safe-top));
+  --scroll-pad: calc(var(--nav-top) + var(--nav-h) + var(--space-16) + var(--safe-top));
   --drag-elastic: 0.35;
   --drag-div: 12;
   --curve: 0.45;
@@ -293,11 +294,12 @@
   --mint: #12423a;
   --lilac: #2f2b5e;
   --dot: rgba(231, 235, 242, 0.09);
-  --doodle-bg: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22280%22%20height%3D%22280%22%20viewBox%3D%220%200%20280%20280%22%20fill%3D%22none%22%20stroke%3D%22%23e7ebf2%22%20stroke-opacity%3D%220.09%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%20stroke-linejoin%3D%22round%22%3E%3Cg%20transform%3D%22translate%2822%2C26%29%20rotate%28-14%29%22%3E%3Cpath%20d%3D%22M5%202L1%206l4%204M11%202l4%204-4%204%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28108%2C18%29%20rotate%2812%29%22%3E%3Cpath%20d%3D%22M6%200L7.5%204.5L12%206L7.5%207.5L6%2012L4.5%207.5L0%206L4.5%204.5Z%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28198%2C32%29%20rotate%28-8%29%22%3E%3Cpath%20d%3D%22M2%208h10M7%203l5%205-5%205%22/%3E%3Ccircle%20cx%3D%222%22%20cy%3D%228%22%20r%3D%221%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28248%2C74%29%20rotate%2818%29%22%3E%3Cpath%20d%3D%22M6%201L2%207h4l-1%205%205-6H6l1-5Z%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%2856%2C88%29%20rotate%289%29%22%3E%3Cpath%20d%3D%22M1%205c2.5-3%205.5%203%208%200s5.5%203%208%200%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28148%2C78%29%20rotate%28-16%29%22%3E%3Cpath%20d%3D%22M4%201C1.5%201%201.5%205%204%205h4c2.5%200%202.5%204%200%204H4c-2.5%200-2.5%204%200%204%22/%3E%3Ccircle%20cx%3D%221%22%20cy%3D%221%22%20r%3D%22.5%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%2822%2C162%29%20rotate%28-12%29%22%3E%3Cpath%20d%3D%22M6%201L7.3%204.5H11L8%206.8L9.2%2010.5L6%208.2L2.8%2010.5L4%206.8L1%204.5H4.7Z%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28102%2C148%29%20rotate%2815%29%22%3E%3Cpath%20d%3D%22M1%202l4%204-4%204M7%2010h5%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28184%2C132%29%20rotate%28-11%29%22%3E%3Ccircle%20cx%3D%226%22%20cy%3D%226%22%20r%3D%224.5%22/%3E%3Ccircle%20cx%3D%226%22%20cy%3D%226%22%20r%3D%221.5%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28244%2C168%29%20rotate%2822%29%22%3E%3Cpath%20d%3D%22M5%201L9%205L5%209L1%205Z%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%2862%2C226%29%20rotate%28-18%29%22%3E%3Cpath%20d%3D%22M5%201c-2%200-2%203-3%204%201%201%201%204%203%204M9%201c2%200%202%203%203%204-1%201-1%204-3%204%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28142%2C216%29%20rotate%288%29%22%3E%3Cpath%20d%3D%22M2%2010L10%202M5%202h5v5%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28218%2C236%29%20rotate%28-15%29%22%3E%3Cpath%20d%3D%22M5%201v8M1%205h8%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28168%2C26%29%20rotate%2825%29%22%3E%3Ccircle%20cx%3D%223%22%20cy%3D%223%22%20r%3D%222.2%22/%3E%3C/g%3E%3Cg%20transform%3D%22translate%28254%2C218%29%20rotate%28-20%29%22%3E%3Cpath%20d%3D%22M1%207l3.5-6L8%207Z%22/%3E%3C/g%3E%3C/svg%3E");
-  --profile: #1a2030;
+  --doodle-opacity: 0.085;
+  --profile: #131824;
+  --profile-surface: rgba(255, 255, 255, 0.04);
   --night: #000000;
   --shadow-c: #000000;
-  --profile-line: rgba(255, 255, 255, 0.16);
+  --profile-line: rgba(255, 255, 255, 0.14);
   --accent-text: #9fadff;
   --scrim: rgba(0, 0, 0, 0.55);
   --avatar-fallback: #232a3a;

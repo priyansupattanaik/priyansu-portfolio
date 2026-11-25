@@ -2,12 +2,26 @@
 
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
+import { sectionIdFromPath } from "@/lib/sections";
 
 const positions = new Map<string, number>();
 
+function scrollToElement(id: string) {
+  if (id === "hero") {
+    window.scrollTo(0, 0);
+    return;
+  }
+  const target = document.getElementById(id);
+  if (!target) return;
+  const pad = Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+  const raw = target.getBoundingClientRect().top + window.scrollY - pad;
+  const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  window.scrollTo(0, Math.max(0, Math.min(max, raw)));
+}
+
 export function RouteScroll() {
   const pathname = usePathname();
-  const prev = useRef(pathname);
+  const prev = useRef<string | null>(null);
 
   useEffect(() => {
     if ("scrollRestoration" in history) history.scrollRestoration = "manual";
@@ -17,7 +31,7 @@ export function RouteScroll() {
     const onClick = (event: MouseEvent) => {
       const link = (event.target as Element | null)?.closest("a");
       const href = link?.getAttribute("href") || "";
-      if (!href || href.startsWith("#") || href.startsWith("/#") || href.startsWith("mailto:")) return;
+      if (!href || href.startsWith("#") || href.startsWith("mailto:") || href.startsWith("http")) return;
       positions.set(window.location.pathname, window.scrollY);
     };
     window.addEventListener("popstate", onPop);
@@ -29,11 +43,43 @@ export function RouteScroll() {
   }, []);
 
   useEffect(() => {
-    if (prev.current === pathname) return;
     const restore = document.documentElement.dataset.restore === "true";
     document.documentElement.dataset.restore = "false";
-    window.scrollTo(0, restore ? positions.get(pathname) ?? 0 : 0);
+
+    if (prev.current === null) {
+      prev.current = pathname;
+      const initialSection = sectionIdFromPath(pathname);
+      if (initialSection && initialSection !== "hero") {
+        requestAnimationFrame(() => scrollToElement(initialSection));
+      }
+      return;
+    }
+
+    if (prev.current === pathname) return;
+
+    const prevSection = sectionIdFromPath(prev.current);
+    const nextSection = sectionIdFromPath(pathname);
     prev.current = pathname;
+
+    // Both routes are sections on the HomePage (e.g. `/` <-> `/experience`).
+    if (prevSection && nextSection) {
+      if (restore) {
+        requestAnimationFrame(() => scrollToElement(nextSection));
+      }
+      return;
+    }
+
+    // Navigating from a non-home route (e.g. `/work/copilot`) to a home section (e.g. `/experience`).
+    if (nextSection) {
+      if (nextSection === "hero") {
+        window.scrollTo(0, restore ? positions.get(pathname) ?? 0 : 0);
+      } else {
+        requestAnimationFrame(() => scrollToElement(nextSection));
+      }
+      return;
+    }
+
+    window.scrollTo(0, restore ? positions.get(pathname) ?? 0 : 0);
   }, [pathname]);
 
   return null;

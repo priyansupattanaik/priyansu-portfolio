@@ -11,7 +11,9 @@ export function HeaderCard({ social }: { social: Social }) {
   return (
     <div className="profile-inner">
       <div className="profile-head">
-        {isWellfound ? <span className="w-mark">w:</span> : <Brand id={social.mark} />}
+        <span className="head-mark">
+          {isWellfound ? <span className="w-mark">w:</span> : <Brand id={social.mark} />}
+        </span>
         <span className="head-handle">{card.headerHandle}</span>
         {card.headerLabel ? <span className="head-label">{card.headerLabel}</span> : null}
       </div>
@@ -36,8 +38,10 @@ export function HeaderCard({ social }: { social: Social }) {
           <p className="pin-label">PINNED</p>
           <div className="pinned">
             <p className="pin-repo"><span>{card.pinned.repo}</span><span className="public-badge">{card.pinned.badge}</span></p>
-            <p className="profile-muted join-line">{card.pinned.language}</p>
-            <p className="profile-muted join-line"><Fork />{card.pinned.forks}</p>
+            <div className="pin-meta">
+              <p className="profile-muted join-line"><span className="lang-dot" aria-hidden="true" />{card.pinned.language}</p>
+              <p className="profile-muted join-line"><Fork />{card.pinned.forks}</p>
+            </div>
           </div>
         </>
       ) : null}

@@ -33,7 +33,7 @@ export const socials: Social[] = [
   {
     id: "linkedin",
     name: "LinkedIn",
-    href: "https://www.linkedin.com/in/priyansupattanaik/",
+    href: "https://linkedin.com/in/priyansupattanaik",
     mark: "linkedin",
     card: {
       style: "banner",

@@ -1,20 +1,28 @@
 "use client";
 
-import type { FocusEvent, MouseEvent } from "react";
+import { useState, type FocusEvent, type MouseEvent } from "react";
+import type { Social } from "@/content/socials";
 import { socials } from "@/content/socials";
+import { BannerCard } from "@/components/connect/BannerCard";
 import { Brand } from "@/components/connect/Brand";
 import { Arrow } from "@/components/connect/glyphs";
+import { HeaderCard } from "@/components/connect/HeaderCard";
 import { ProfileCard } from "@/components/connect/ProfileCard";
 import { useHoverCard } from "@/components/connect/useHoverCard";
 import { Reveal } from "@/components/motion/Reveal";
 import { SectionHeading } from "@/components/motion/SectionHeading";
+import { BottomSheet } from "@/components/ui/BottomSheet";
+import { SectionDoodles } from "@/components/ui/SectionDoodles";
 import { SectionTab } from "@/components/ui/SectionTab";
+import { triggerHaptic } from "@/lib/haptics";
 
 export function Connect() {
   const hover = useHoverCard();
+  const [sheetSocial, setSheetSocial] = useState<Social | null>(null);
 
   return (
     <section id="connect" className="section band">
+      <SectionDoodles section="connect" />
       <svg
         className="corner-decor decor-connect"
         data-decor=""
@@ -65,6 +73,14 @@ export function Connect() {
                       if (event.currentTarget.matches(":focus-visible")) hover.scheduleOpen(item.id, "focus");
                     }}
                     onBlur={(event: FocusEvent) => hover.onRowBlur(item.id, event.relatedTarget instanceof Node ? event.relatedTarget : null)}
+                    onClick={(event: MouseEvent<HTMLAnchorElement>) => {
+                      const isMobileOrTouch = !hover.fine || window.matchMedia("(max-width: 768px)").matches;
+                      if (item.card && isMobileOrTouch) {
+                        event.preventDefault();
+                        triggerHaptic(10);
+                        setSheetSocial(item);
+                      }
+                    }}
                   >
                     {body}
                   </a>
@@ -75,7 +91,7 @@ export function Connect() {
                   <ProfileCard
                     social={item}
                     open={hover.open === item.id}
-                    box={hover.open === item.id ? hover.box : null}
+                    box={hover.boxes[item.id] ?? null}
                     cardRef={(node) => { hover.cards.current[item.id] = node; }}
                     onEnter={hover.onCardEnter}
                     onLeave={hover.scheduleClose}
@@ -86,6 +102,32 @@ export function Connect() {
           })}
         </div>
       </div>
+      <BottomSheet
+        open={sheetSocial !== null}
+        onClose={() => setSheetSocial(null)}
+        ariaLabel={sheetSocial ? `${sheetSocial.name} profile preview` : "Profile preview"}
+        className="profile-bottom-sheet"
+      >
+        {sheetSocial?.card && sheetSocial.href ? (
+          <div className="profile-face profile-sheet-face">
+            {sheetSocial.card.style === "banner" ? (
+              <BannerCard social={sheetSocial} />
+            ) : (
+              <HeaderCard social={sheetSocial} />
+            )}
+            <a
+              className="profile-foot"
+              href={sheetSocial.href}
+              target={sheetSocial.id === "email" ? undefined : "_blank"}
+              rel={sheetSocial.id === "email" ? undefined : "noopener noreferrer"}
+              onClick={() => triggerHaptic(10)}
+            >
+              <span>{sheetSocial.card.footer}</span>
+              <Arrow />
+            </a>
+          </div>
+        ) : null}
+      </BottomSheet>
     </section>
   );
 }

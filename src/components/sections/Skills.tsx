@@ -3,6 +3,7 @@ import { skillGroups } from "@/content/skills";
 import { skillLogos } from "@/lib/skillLogos";
 import { Reveal } from "@/components/motion/Reveal";
 import { SectionHeading } from "@/components/motion/SectionHeading";
+import { SectionDoodles } from "@/components/ui/SectionDoodles";
 import { SectionTab } from "@/components/ui/SectionTab";
 import { SkillChip } from "@/components/ui/SkillChip";
 import { SkillTile } from "@/components/ui/SkillTile";
@@ -10,6 +11,7 @@ import { SkillTile } from "@/components/ui/SkillTile";
 export function Skills() {
   return (
     <section id="skills" className="section band-2">
+      <SectionDoodles section="skills" />
       <svg
         className="corner-decor decor-skills"
         data-decor=""

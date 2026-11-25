@@ -1,6 +1,6 @@
 "use client";
 
-import { useLayoutEffect } from "react";
+import { useEffect } from "react";
 import { tokenNumber } from "./config";
 
 type Stats = { hidden: number; in: number; done: number; forced: number };
@@ -12,8 +12,15 @@ declare global {
 }
 
 export function MotionRoot() {
-  useLayoutEffect(() => {
+  useEffect(() => {
     const reduceQ = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const cores = navigator.hardwareConcurrency ?? 8;
+    const mem = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8;
+    if (cores <= 4 || mem <= 4) {
+      document.documentElement.dataset.lowEnd = "true";
+    } else {
+      delete document.documentElement.dataset.lowEnd;
+    }
     const stats: Stats = { hidden: 0, in: 0, done: 0, forced: 0 };
     const publish = () => {
       stats.hidden = document.querySelectorAll('[data-motion="hidden"]').length;
@@ -64,10 +71,14 @@ export function MotionRoot() {
         forceAll();
         return;
       }
-      const line = window.innerHeight * 0.95;
-      for (const el of reveals()) {
-        el.dataset.motion = el.getBoundingClientRect().top > line ? "hidden" : "done";
-      }
+      const vh = window.innerHeight;
+      const line = vh * 0.95;
+      const list = reveals();
+      // Batch all reads before any writes to avoid layout thrash
+      const rects = list.map((el) => el.getBoundingClientRect());
+      list.forEach((el, i) => {
+        el.dataset.motion = rects[i].top > line ? "hidden" : "done";
+      });
       publish();
 
       const handleRevealEntry = (entry: IntersectionObserverEntry) => {
@@ -97,16 +108,16 @@ export function MotionRoot() {
         { threshold: 0, rootMargin: "0px" },
       );
 
-      const vh = window.innerHeight;
-      for (const el of reveals()) {
+      // Rects already batched above — reuse them (only hidden elements need observing)
+      list.forEach((el, i) => {
         if (el.dataset.motion === "hidden") {
-          if (el.getBoundingClientRect().height > vh * 0.7) {
-            tallRevealIo.observe(el);
+          if (rects[i].height > vh * 0.7) {
+            tallRevealIo!.observe(el);
           } else {
-            revealIo.observe(el);
+            revealIo!.observe(el);
           }
         }
-      }
+      });
 
       visibleIo = new IntersectionObserver((entries) => {
         for (const entry of entries) {
@@ -134,7 +145,15 @@ export function MotionRoot() {
 
     };
 
-    arm();
+    // Defer arm() to after first paint so it doesn't block LCP render.
+    // requestAnimationFrame fires after paint; we nest a second one to ensure
+    // the browser has actually painted before we do the layout reads.
+    let armFrame = 0;
+    armFrame = requestAnimationFrame(() => {
+      armFrame = requestAnimationFrame(() => {
+        arm();
+      });
+    });
 
     const onEnd = (event: AnimationEvent) => {
       const target = event.target;
@@ -194,6 +213,7 @@ export function MotionRoot() {
     publish();
 
     return () => {
+      if (armFrame) cancelAnimationFrame(armFrame);
       window.clearTimeout(loadTimer);
       revealIo?.disconnect();
       tallRevealIo?.disconnect();

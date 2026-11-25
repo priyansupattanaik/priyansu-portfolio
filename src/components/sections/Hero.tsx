@@ -5,10 +5,12 @@ import { LanyardStage } from "@/components/badge/LanyardStage";
 import { DocumentIcon } from "@/components/connect/glyphs";
 import { Button } from "@/components/ui/Button";
 import { Pill } from "@/components/ui/Pill";
+import { SectionDoodles } from "@/components/ui/SectionDoodles";
 
 export function Hero() {
   return (
     <section id="hero" className="hero band" data-hero="">
+      <SectionDoodles section="hero" />
       <LanyardStage />
       <div className="wrap hero-grid">
         <div className="hero-copy">

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import type { Project } from "@/content/projects";
 
@@ -31,6 +31,7 @@ function MotionPane({
   tone,
   active,
   armed,
+  projectName,
 }: {
   src: string;
   title: string;
@@ -39,14 +40,37 @@ function MotionPane({
   tone: string;
   active: boolean;
   armed: boolean;
+  projectName: string;
 }) {
+  const hostRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLIFrameElement>(null);
+  const [inView, setInView] = useState(false);
+  const [lowEnd] = useState(() => {
+    if (typeof window === "undefined") return false;
+    const cores = navigator.hardwareConcurrency ?? 8;
+    const mem = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8;
+    return cores <= 4 || mem <= 4 || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  });
+
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host || !armed || typeof IntersectionObserver !== "function") return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) setInView(entry.isIntersecting);
+      },
+      { rootMargin: "150px", threshold: 0.05 },
+    );
+    io.observe(host);
+    return () => io.disconnect();
+  }, [armed]);
 
   useEffect(() => {
     const frame = frameRef.current;
-    if (!frame || !armed) return;
+    if (!frame || !armed || !inView || lowEnd) return;
+    const shouldPlay = active && inView && !document.hidden;
     const send = () => {
-      frame.contentWindow?.postMessage(active && !document.hidden ? play : pause, "*");
+      frame.contentWindow?.postMessage(shouldPlay ? play : pause, "*");
     };
     frame.addEventListener("load", send);
     document.addEventListener("visibilitychange", send);
@@ -56,19 +80,30 @@ function MotionPane({
       document.removeEventListener("visibilitychange", send);
       frame.contentWindow?.postMessage(pause, "*");
     };
-  }, [active, armed, pause, play]);
+  }, [active, armed, inView, lowEnd, pause, play]);
 
   if (!armed) return null;
+  if (lowEnd) {
+    return (
+      <div className={`work-motion cover-motion cover-static ${tone}`.trim()} aria-label={title}>
+        <span className="cover-static-label">{projectName}</span>
+      </div>
+    );
+  }
 
   return (
-    <iframe
-      ref={frameRef}
-      className={`work-motion cover-motion ${tone}`.trim()}
-      src={src}
-      title={title}
-      loading="lazy"
-      tabIndex={-1}
-    />
+    <div ref={hostRef} className={`work-motion cover-motion ${tone}`.trim()}>
+      {inView ? (
+        <iframe
+          ref={frameRef}
+          className="work-motion cover-motion"
+          src={src}
+          title={title}
+          loading="lazy"
+          tabIndex={-1}
+        />
+      ) : null}
+    </div>
   );
 }
 
@@ -89,7 +124,6 @@ export function WorkMedia({
         alt="Career Copilot landing page"
         width={1440}
         height={640}
-        priority
         sizes="(min-width: 1024px) 58vw, 100vw"
       />
     );
@@ -105,6 +139,7 @@ export function WorkMedia({
       tone={clip.tone}
       active={active}
       armed={armed}
+      projectName={project.name}
     />
   );
 }

@@ -1,10 +1,12 @@
 import { SectionHeading } from "@/components/motion/SectionHeading";
+import { SectionDoodles } from "@/components/ui/SectionDoodles";
 import { SectionTab } from "@/components/ui/SectionTab";
 import { WorkShowcase } from "./WorkShowcase";
 
 export function Work() {
   return (
     <section id="work" className="section band-2">
+      <SectionDoodles section="work" />
       <svg
         className="corner-decor decor-work"
         data-decor=""

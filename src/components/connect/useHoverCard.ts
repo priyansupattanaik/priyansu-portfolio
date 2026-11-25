@@ -1,22 +1,28 @@
 "use client";
 
 import { useEffect, useReducer, useRef, useState } from "react";
-import { tokenMs, tokenNumber } from "@/components/motion/config";
+import { tokenNumber } from "@/components/motion/config";
 import { hoverInitial, hoverLabel, hoverTransition, shownCard } from "@/lib/machines/hoverCard";
 
-export type PopBox = { top: number; left: number; width: number };
+export type PopBox = {
+  top: number;
+  left: number;
+  width: number;
+  placement: "above" | "below";
+  originX: number;
+};
 
 const MARGIN = 16;
 
 export function useHoverCard() {
   const [state, send] = useReducer(hoverTransition, hoverInitial);
-  const [placed, setPlaced] = useState<(PopBox & { id: string }) | null>(null);
+  const [boxes, setBoxes] = useState<Record<string, PopBox>>({});
   const [fine, setFine] = useState(false);
   const rows = useRef<Record<string, HTMLElement | null>>({});
   const cards = useRef<Record<string, HTMLDivElement | null>>({});
   const open = shownCard(state);
   const openRef = useRef<string | null>(null);
-  const box = placed && placed.id === open ? placed : null;
+  const box = open ? boxes[open] ?? null : null;
 
   useEffect(() => {
     const query = window.matchMedia("(hover: hover) and (pointer: fine)");
@@ -33,7 +39,7 @@ export function useHoverCard() {
   // Timers are effects of the opening/closing states, so a transition or an
   // unmount always cancels the pending one.
   const pendingDelay =
-    state.kind === "opening" ? (state.via === "focus" ? 0 : tokenMs("--d-ui") || 180) : state.kind === "closing" ? tokenMs("--d-fast") || 160 : -1;
+    state.kind === "opening" ? (state.via === "focus" ? 0 : 120) : state.kind === "closing" ? 160 : -1;
   useEffect(() => {
     if (pendingDelay < 0) return;
     const id = window.setTimeout(() => send({ type: "timer" }), pendingDelay);
@@ -53,8 +59,12 @@ export function useHoverCard() {
     card.style.width = `${width}px`;
     card.style.maxHeight = `${Math.max(0, vh - MARGIN * 2)}px`;
     const height = Math.min(card.offsetHeight || 380, vh - MARGIN * 2);
+    let placement: "above" | "below" = "above";
     let top = rect.top - height - gap;
-    if (top < MARGIN) top = rect.bottom + gap;
+    if (top < MARGIN) {
+      top = rect.bottom + gap;
+      placement = "below";
+    }
     if (top + height > vh - MARGIN) top = Math.max(MARGIN, vh - height - MARGIN);
     const alignRight = vw >= 768 && rect.left + rect.width / 2 > vw / 2;
     let left = alignRight ? rect.right - width : rect.left;
@@ -64,7 +74,22 @@ export function useHoverCard() {
     left = Math.max(MARGIN, Math.floor(left));
     if (top + height > vh - MARGIN) top = Math.max(MARGIN, Math.floor(vh - height - MARGIN));
     if (left + width > vw - MARGIN) left = Math.max(MARGIN, Math.floor(vw - width - MARGIN));
-    setPlaced((prev) => (prev && prev.id === id && prev.top === top && prev.left === left && prev.width === width ? prev : { id, top, left, width }));
+    const triggerCenter = rect.left + rect.width / 2;
+    const originX = Math.round(Math.min(width - 16, Math.max(16, triggerCenter - left)));
+    setBoxes((prev) => {
+      const cur = prev[id];
+      if (
+        cur &&
+        cur.top === top &&
+        cur.left === left &&
+        cur.width === width &&
+        cur.placement === placement &&
+        cur.originX === originX
+      ) {
+        return prev;
+      }
+      return { ...prev, [id]: { top, left, width, placement, originX } };
+    });
   }
 
   function canPreview() {
@@ -87,10 +112,8 @@ export function useHoverCard() {
     if (!open) return;
     const frame = requestAnimationFrame(() => place(open));
     const card = cards.current[open];
-    // A reopened card starts unplaced (hidden) instead of at its old position.
     if (!card || typeof ResizeObserver === "undefined") return () => {
       cancelAnimationFrame(frame);
-      setPlaced(null);
     };
     const ro = new ResizeObserver(() => place(open));
     ro.observe(card);
@@ -101,7 +124,6 @@ export function useHoverCard() {
       cancelAnimationFrame(frame);
       ro.disconnect();
       imgs.forEach((img) => img.removeEventListener("load", onLoad));
-      setPlaced(null);
     };
   }, [open]);
 
@@ -135,5 +157,5 @@ export function useHoverCard() {
     send({ type: "blurRow", id, toSameRow: !!rows.current[id]?.contains(next) });
   }
 
-  return { open, box, fine, rows, cards, state: hoverLabel(state), scheduleOpen, scheduleClose, onCardEnter, onRowBlur };
+  return { open, box, boxes, fine, rows, cards, state: hoverLabel(state), scheduleOpen, scheduleClose, onCardEnter, onRowBlur };
 }

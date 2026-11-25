@@ -1,10 +1,13 @@
 import { profile } from "@/content/profile";
 import { CopyButton } from "@/components/ui/CopyButton";
+import { ShareButton } from "@/components/ui/ShareButton";
+import { SectionDoodles } from "@/components/ui/SectionDoodles";
 import { Reveal } from "@/components/motion/Reveal";
 
 export function Contact() {
   return (
     <section id="contact" className="section band-2">
+      <SectionDoodles section="contact" />
       <div className="wrap">
         <Reveal anim="pop" extrude>
           <div className="lift contact-card" data-sh="8" data-r="24">
@@ -17,6 +20,7 @@ export function Contact() {
                 </a>
                 <div className="contact-action">
                   <CopyButton />
+                  <ShareButton />
                 </div>
               </div>
               <svg

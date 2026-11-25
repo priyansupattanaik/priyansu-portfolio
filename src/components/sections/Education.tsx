@@ -2,6 +2,7 @@ import Image from "next/image";
 import { education } from "@/content/education";
 import { Reveal } from "@/components/motion/Reveal";
 import { SectionHeading } from "@/components/motion/SectionHeading";
+import { SectionDoodles } from "@/components/ui/SectionDoodles";
 import { SectionTab } from "@/components/ui/SectionTab";
 
 const tones = ["lilac", "ice"] as const;
@@ -9,6 +10,7 @@ const tones = ["lilac", "ice"] as const;
 export function Education() {
   return (
     <section id="education" className="section band-2">
+      <SectionDoodles section="education" />
       <svg
         className="corner-decor decor-education"
         data-decor=""
