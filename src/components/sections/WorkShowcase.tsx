@@ -254,7 +254,7 @@ function WorkMobileCarousel() {
                 <button
                   type="button"
                   className="work-slide-trigger"
-                  aria-label={`View details for ${project.name}`}
+                  aria-label={`${project.caption} View details for ${project.name}`}
                   onClick={() => {
                     triggerHaptic(10);
                     setSelected(project);
@@ -410,7 +410,7 @@ function WorkIndex({
 }) {
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const target = event.target;
-    if (!(target instanceof HTMLElement) || target.getAttribute("role") !== "tab") return;
+    if (!(target instanceof HTMLElement) || !target.classList.contains("work-tab")) return;
     const last = projects.length - 1;
     let next = active;
     if (event.key === "ArrowDown") next = active === last ? 0 : active + 1;
@@ -423,7 +423,7 @@ function WorkIndex({
   };
 
   return (
-    <div className="work-index" role="tablist" aria-orientation="vertical" aria-label="Projects" onKeyDown={onKeyDown}>
+    <div className="work-index" aria-label="Projects" onKeyDown={onKeyDown}>
       {projects.map((project, index) => {
         const selected = index === active;
         return (
@@ -440,8 +440,7 @@ function WorkIndex({
               id={`work-tab-${project.slug}`}
               className="work-tab"
               type="button"
-              role="tab"
-              aria-selected={selected}
+              aria-current={selected ? "true" : undefined}
               aria-controls={`work-panel-${project.slug}`}
               aria-describedby={selected ? `work-desc-${project.slug}` : undefined}
               tabIndex={selected ? 0 : -1}

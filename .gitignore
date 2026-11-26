@@ -1,8 +1,12 @@
 node_modules
 .next
 .env
+.env*.local
 .vercel
 *.tsbuildinfo
+lh-*.json
+/test-results/
+/playwright-report/
 /.agents/
 /.grok/
 

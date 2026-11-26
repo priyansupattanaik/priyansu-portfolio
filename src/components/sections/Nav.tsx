@@ -345,14 +345,14 @@ export function Nav() {
         <div className="lift nav-bar" data-sh="4" data-r="pill">
           <span className="lift-s" data-shadow="" aria-hidden="true" />
           <div className="lift-f nav-face">
-            <Link className="nav-brand" href={sectionHref("hero")} aria-label="Priyansu Pattanaik, home" aria-current={pathname === "/" ? "true" : undefined} onClick={(e) => handleNavClick(e, "hero")}>
+            <Link className="nav-brand" href={sectionHref("hero")} prefetch={false} aria-label="Priyansu Pattanaik, home" aria-current={pathname === "/" ? "true" : undefined} onClick={(e) => handleNavClick(e, "hero")}>
               <PixelLogo className="nav-mark" />
             </Link>
             <span className="nav-sep" aria-hidden="true" />
             <nav ref={links} className="nav-links" aria-label="Sections">
               <span className="nav-indicator" aria-hidden="true" />
               {navItems.map((item) => (
-                <Link key={item.id} className="nav-link" href={sectionHref(item.id)} data-nav={item.id} onClick={(e) => handleNavClick(e, item.id)}>
+                <Link key={item.id} className="nav-link" href={sectionHref(item.id)} prefetch={false} data-nav={item.id} onClick={(e) => handleNavClick(e, item.id)}>
                   {item.label}
                 </Link>
               ))}
@@ -394,7 +394,7 @@ export function Nav() {
           inert={open ? undefined : true}
         >
           {navItems.map((item, index) => (
-            <Link key={item.id} className="nav-row" href={sectionHref(item.id)} data-nav={item.id} onClick={(e) => handleNavClick(e, item.id)}>
+            <Link key={item.id} className="nav-row" href={sectionHref(item.id)} prefetch={false} data-nav={item.id} onClick={(e) => handleNavClick(e, item.id)}>
               <span className="nav-row-index" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
               <span className="nav-row-label">{item.label}</span>
               <ArrowIcon />

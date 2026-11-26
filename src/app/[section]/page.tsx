@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import HomePage from "@/app/page";
+import { siteDescription } from "@/lib/seo";
 import { navItems, sectionIds } from "@/lib/sections";
 
 type Props = { params: Promise<{ section: string }> };
@@ -17,8 +18,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   if (!item) return {};
   return {
     title: `${item.label} | Priyansu Pattanaik`,
-    description: "Priyansu Pattanaik, AI Engineer.",
-    alternates: { canonical: `/${item.id}` },
+    description: siteDescription,
+    alternates: { canonical: "/" },
   };
 }
 

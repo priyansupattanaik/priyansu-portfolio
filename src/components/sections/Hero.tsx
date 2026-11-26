@@ -22,7 +22,9 @@ export function Hero() {
           </div>
           <h1 className="hero-name" data-hero-name="">
             <span className="hero-given">{profile.given}</span>
+            <span className="sr-only"> </span>
             <span className="hero-family">{profile.family}</span>
+            <span className="sr-only">, {profile.title}</span>
           </h1>
           <div className="hero-pill">
             <Pill tone="cobalt" shadow className="title-pill">

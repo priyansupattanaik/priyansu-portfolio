@@ -13,8 +13,8 @@ export const education = [
     program: "B.Tech in Electronics and Telecommunication",
     dates: "2021 to 2025",
     logo: "/education/tat-logo.png",
-    logoWidth: 256,
-    logoHeight: 286,
+    logoWidth: 158,
+    logoHeight: 176,
     ink: false,
   },
 ] as const;

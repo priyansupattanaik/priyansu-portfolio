@@ -101,6 +101,7 @@ function MotionPane({
           title={title}
           loading="lazy"
           tabIndex={-1}
+          sandbox="allow-scripts"
         />
       ) : null}
     </div>
@@ -120,7 +121,7 @@ export function WorkMedia({
     return (
       <Image
         className="work-shot"
-        src="/projects/career-copilot.png"
+        src="/projects/career-copilot.webp"
         alt="Career Copilot landing page"
         width={1440}
         height={640}

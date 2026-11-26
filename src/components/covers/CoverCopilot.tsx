@@ -11,7 +11,7 @@ export function CoverCopilot() {
       <div className="cover-viewport">
         <Image
           className="cover-image"
-          src="/projects/career-copilot.png"
+          src="/projects/career-copilot.webp"
           alt="Career Copilot landing page"
           fill
           sizes="(max-width: 768px) 100vw, 640px"

@@ -5,6 +5,7 @@ import { RouteScroll } from "@/components/route/RouteScroll";
 import { Footer } from "@/components/sections/Footer";
 import { Nav } from "@/components/sections/Nav";
 import { profile } from "@/content/profile";
+import { siteDescription, siteTitle, structuredData } from "@/lib/seo";
 import "@/styles/globals.css";
 
 const display = Bricolage_Grotesque({
@@ -49,18 +50,25 @@ const THEME_SCRIPT =
 
 export const metadata: Metadata = {
   metadataBase: new URL(`https://${profile.domain}`),
-  title: "Priyansu Pattanaik | AI Engineer",
-  description: "Priyansu Pattanaik, AI Engineer.",
+  title: { default: siteTitle, template: "%s" },
+  description: siteDescription,
+  applicationName: profile.name,
+  authors: [{ name: profile.name, url: `https://${profile.domain}` }],
   alternates: { canonical: "/" },
-  formatDetection: {
-    telephone: false,
-  },
+  robots: { index: true, follow: true, googleBot: { index: true, follow: true } },
+  formatDetection: { telephone: false, email: false, address: false },
   openGraph: {
-    title: "Priyansu Pattanaik | AI Engineer",
-    description: "Priyansu Pattanaik, AI Engineer.",
+    title: siteTitle,
+    description: siteDescription,
     url: "/",
     siteName: profile.name,
     type: "website",
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: siteTitle,
+    description: siteDescription,
   },
 };
 
@@ -69,6 +77,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
     <html lang="en" className={`${display.variable} ${body.variable} ${mono.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData()) }} />
         <link rel="preload" as="image" href="/priyansu.webp" type="image/webp" fetchPriority="high" />
       </head>
       <body>

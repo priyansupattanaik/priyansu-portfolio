@@ -64,6 +64,7 @@ export function MotionCover({ src, title, play, pause, tone = "" }: Props) {
             title={title}
             loading="lazy"
             tabIndex={-1}
+            sandbox="allow-scripts"
           />
         ) : null}
       </div>

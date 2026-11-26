@@ -3,30 +3,24 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, type SVGProps } from "react";
+import { profile } from "@/content/profile";
+import { PixelLogo } from "@/components/ui/PixelLogo";
 import { triggerHaptic } from "@/lib/haptics";
 import { navItems, sectionIdFromPath } from "@/lib/sections";
+import { ThemeToggle } from "./ThemeToggle";
 
 const sectionHref = (id: string) => (id === "hero" ? "/" : `/${id}`);
 
 const railItems = [{ id: "hero", label: "Home" }, ...navItems] as const;
+const linkItems = navItems;
 type RailId = (typeof railItems)[number]["id"];
 
 type ItemMetric = {
   id: RailId;
+  top: number;
+  height: number;
   centerY: number;
 };
-
-function supportsGooFilter(): boolean {
-  if (typeof window === "undefined") return false;
-  return typeof SVGFEGaussianBlurElement !== "undefined" && typeof SVGFEColorMatrixElement !== "undefined";
-}
-
-function isLowEndDevice(): boolean {
-  if (typeof navigator === "undefined") return false;
-  const cores = navigator.hardwareConcurrency ?? 8;
-  const mem = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8;
-  return cores <= 4 || mem <= 4;
-}
 
 let activeScrollFrame = 0;
 let stopActiveScroll: (() => void) | null = null;
@@ -57,17 +51,23 @@ function smoothScrollToSection(target: HTMLElement, scrollPad: number, reduceMot
     window.scrollTo(0, to);
     return;
   }
-  const duration = Math.min(820, Math.max(420, 320 + distance * 0.18));
+  const duration = Math.min(1000, Math.max(520, 380 + distance * 0.22));
   const start = performance.now();
-  const onInterrupt = () => cancelRailScroll();
-  stopActiveScroll = () => {
-    window.removeEventListener("wheel", onInterrupt);
-    window.removeEventListener("touchstart", onInterrupt);
-    window.removeEventListener("keydown", onInterrupt);
+  const onWheel = () => cancelRailScroll();
+  const onTouch = () => cancelRailScroll();
+  const onKey = (event: KeyboardEvent) => {
+    if (event.key === "ArrowUp" || event.key === "ArrowDown" || event.key === "PageUp" || event.key === "PageDown" || event.key === "Home" || event.key === "End" || event.key === " ") {
+      cancelRailScroll();
+    }
   };
-  window.addEventListener("wheel", onInterrupt, { passive: true });
-  window.addEventListener("touchstart", onInterrupt, { passive: true });
-  window.addEventListener("keydown", onInterrupt);
+  stopActiveScroll = () => {
+    window.removeEventListener("wheel", onWheel);
+    window.removeEventListener("touchstart", onTouch);
+    window.removeEventListener("keydown", onKey);
+  };
+  window.addEventListener("wheel", onWheel, { passive: true });
+  window.addEventListener("touchstart", onTouch, { passive: true });
+  window.addEventListener("keydown", onKey);
 
   const step = (now: number) => {
     const t = Math.min(1, (now - start) / duration);
@@ -82,8 +82,8 @@ function smoothScrollToSection(target: HTMLElement, scrollPad: number, reduceMot
 function RailIcon({ id }: { id: RailId }) {
   const props: SVGProps<SVGSVGElement> = {
     viewBox: "0 0 24 24",
-    width: 20,
-    height: 20,
+    width: 24,
+    height: 24,
     fill: "none",
     stroke: "currentColor",
     strokeWidth: 1.5,
@@ -173,7 +173,6 @@ export function MobileGooeyRail() {
     return sectionIdFromPath(pathname) ?? "hero";
   });
   const [reduceMotion, setReduceMotion] = useState(false);
-  const [gooEnabled, setGooEnabled] = useState(false);
 
   const railRef = useRef<HTMLDivElement>(null);
   const trackRef = useRef<HTMLDivElement>(null);
@@ -189,14 +188,6 @@ export function MobileGooeyRail() {
   const holdTimerRef = useRef(0);
   const hideLabelTimerRef = useRef(0);
   const idleTimerRef = useRef(0);
-
-  const springRef = useRef({
-    y: 0,
-    vy: 0,
-    targetY: 0,
-    raf: 0,
-    initialized: false,
-  });
 
   const scrubRef = useRef({
     active: false,
@@ -215,7 +206,7 @@ export function MobileGooeyRail() {
     idleTimerRef.current = window.setTimeout(() => {
       idleRef.current = true;
       setIdle(true);
-    }, 2000);
+    }, 280);
   }, []);
 
   const placeLabel = useCallback((id: RailId | null) => {
@@ -237,11 +228,7 @@ export function MobileGooeyRail() {
 
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-    const update = () => {
-      const reduced = mq.matches;
-      setReduceMotion(reduced);
-      setGooEnabled(!reduced && !isLowEndDevice() && supportsGooFilter());
-    };
+    const update = () => setReduceMotion(mq.matches);
     update();
     mq.addEventListener("change", update);
     return () => mq.removeEventListener("change", update);
@@ -251,7 +238,7 @@ export function MobileGooeyRail() {
     idleTimerRef.current = window.setTimeout(() => {
       idleRef.current = true;
       setIdle(true);
-    }, 2000);
+    }, 280);
     const onActivity = () => bumpIdle();
     window.addEventListener("scroll", onActivity, { passive: true });
     window.addEventListener("touchstart", onActivity, { passive: true });
@@ -279,91 +266,55 @@ export function MobileGooeyRail() {
     railRectRef.current = { top: trackRect.top, height: Math.max(1, trackRect.height) };
     scrollPadRef.current = Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 16;
     const metrics: ItemMetric[] = [];
-    for (let i = 0; i < railItems.length; i += 1) {
+    for (let i = 0; i < linkItems.length; i += 1) {
       const el = itemRefs.current[i];
       if (!el) continue;
       const r = el.getBoundingClientRect();
-      metrics.push({ id: railItems[i].id, centerY: r.top - trackRect.top + r.height / 2 });
+      metrics.push({
+        id: linkItems[i].id,
+        top: r.top - trackRect.top,
+        height: r.height,
+        centerY: r.top - trackRect.top + r.height / 2,
+      });
     }
     metricsRef.current = metrics;
     if (metrics.length) railRef.current?.setAttribute("data-ready", "true");
   }, []);
 
-  const animateIndicatorTo = useCallback(
-    (targetY: number, immediate = false) => {
-      const indicator = indicatorRef.current;
-      if (!indicator) return;
-      const st = springRef.current;
-      st.targetY = targetY;
-      const snap = immediate || reduceMotion || !gooEnabled || !st.initialized;
-      if (snap) {
-        if (st.raf) {
-          cancelAnimationFrame(st.raf);
-          st.raf = 0;
-        }
-        st.y = targetY;
-        st.vy = 0;
-        st.initialized = true;
-        indicator.style.transform = `translate3d(0, ${targetY}px, 0) scale(1, 1)`;
-        return;
-      }
-      if (st.raf) return;
-
-      let lastTime = performance.now();
-      const omega = 22;
-      const stiffness = omega * omega;
-      const damping = 2 * omega;
-
-      const tick = (now: number) => {
-        const dt = Math.min(0.032, Math.max(0.001, (now - lastTime) / 1000));
-        lastTime = now;
-        const dx = st.targetY - st.y;
-        const ax = stiffness * dx - damping * st.vy;
-        st.vy += ax * dt;
-        st.y += st.vy * dt;
-        const stretchY = 1 + Math.min(0.2, Math.abs(st.vy) * 0.001);
-        const squashX = 1 / Math.sqrt(stretchY);
-        indicator.style.transform = `translate3d(0, ${st.y.toFixed(2)}px, 0) scale(${squashX.toFixed(3)}, ${stretchY.toFixed(3)})`;
-        if (Math.abs(dx) < 0.3 && Math.abs(st.vy) < 0.8) {
-          st.y = st.targetY;
-          st.vy = 0;
-          st.raf = 0;
-          indicator.style.transform = `translate3d(0, ${st.targetY.toFixed(2)}px, 0) scale(1, 1)`;
-          return;
-        }
-        st.raf = requestAnimationFrame(tick);
-      };
-      st.raf = requestAnimationFrame(tick);
-    },
-    [gooEnabled, reduceMotion],
-  );
+  const placeIndicator = useCallback((top: number, height: number, visible: boolean) => {
+    const indicator = indicatorRef.current;
+    if (!indicator) return;
+    indicator.style.setProperty("--rail-y", `${top}px`);
+    indicator.style.setProperty("--rail-h", `${height}px`);
+    indicator.style.setProperty("--rail-opacity", visible ? "1" : "0");
+  }, []);
 
   const effectiveActiveId = useMemo<RailId>(() => {
     if (pathname.startsWith("/work/")) return "work";
     return activeId;
   }, [activeId, pathname]);
 
-  const activeIndex = useMemo(() => {
-    const idx = railItems.findIndex((item) => item.id === effectiveActiveId);
-    return idx >= 0 ? idx : 0;
-  }, [effectiveActiveId]);
+  const activeIndex = useMemo(() => linkItems.findIndex((item) => item.id === effectiveActiveId), [effectiveActiveId]);
 
   useEffect(() => {
     measureRail();
+    if (activeIndex < 0) {
+      placeIndicator(0, 36, false);
+      return;
+    }
     const metric = metricsRef.current[activeIndex];
-    if (metric && !scrubRef.current.active) animateIndicatorTo(metric.centerY);
-  }, [activeIndex, animateIndicatorTo, measureRail]);
+    if (metric && !scrubRef.current.active) placeIndicator(metric.top, metric.height, true);
+  }, [activeIndex, measureRail, placeIndicator]);
 
   useEffect(() => cancelRailScroll, []);
 
   useEffect(() => {
     const track = trackRef.current;
     if (!track) return;
-    const spring = springRef.current;
     const onResize = () => {
       measureRail();
-      const metric = metricsRef.current[activeIndex];
-      if (metric && !scrubRef.current.active) animateIndicatorTo(metric.centerY, true);
+      const metric = activeIndex >= 0 ? metricsRef.current[activeIndex] : undefined;
+      if (metric && !scrubRef.current.active) placeIndicator(metric.top, metric.height, true);
     };
     const ro = new ResizeObserver(onResize);
     ro.observe(track);
@@ -373,9 +324,8 @@ export function MobileGooeyRail() {
       ro.disconnect();
       window.removeEventListener("orientationchange", onResize);
       window.visualViewport?.removeEventListener("resize", onResize);
-      if (spring.raf) cancelAnimationFrame(spring.raf);
     };
-  }, [activeIndex, animateIndicatorTo, measureRail]);
+  }, [activeIndex, measureRail, placeIndicator]);
 
   useEffect(() => {
     const sections = railItems
@@ -443,11 +393,6 @@ export function MobileGooeyRail() {
         window.history.pushState(null, "", nextPath);
       }
       if (!target) return;
-      if (id === "hero") {
-        cancelRailScroll();
-        window.scrollTo(0, 0);
-        return;
-      }
       smoothScrollToSection(target, scrollPadRef.current, reduceMotion);
     },
     [reduceMotion],
@@ -471,13 +416,14 @@ export function MobileGooeyRail() {
 
   const onTrackPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     if (e.button !== 0 && e.pointerType === "mouse") return;
+    if ((e.target as HTMLElement).closest(".rail-tools")) return;
     bumpIdle();
     measureRail();
     scrubRef.current = { active: false, pointerId: e.pointerId, startY: e.clientY, moved: false, lastIndex: activeIndex };
     if (holdTimerRef.current) window.clearTimeout(holdTimerRef.current);
     holdTimerRef.current = window.setTimeout(() => {
       const { index } = nearestIndexAtClientY(scrubRef.current.startY);
-      const item = railItems[index];
+      const item = linkItems[index];
       if (item && !scrubRef.current.moved) placeLabel(item.id);
     }, 180);
     const onMove = (ev: PointerEvent) => {
@@ -515,7 +461,7 @@ export function MobileGooeyRail() {
       const track = trackRef.current;
       if (track && !track.hasPointerCapture(e.pointerId)) track.setPointerCapture(e.pointerId);
       const start = nearestIndexAtClientY(e.clientY);
-      const startItem = railItems[start.index];
+      const startItem = linkItems[start.index];
       s.lastIndex = start.index;
       if (startItem) {
         setActiveId(startItem.id);
@@ -524,8 +470,8 @@ export function MobileGooeyRail() {
     }
     if (!s.active) return;
     const { index, localY } = nearestIndexAtClientY(e.clientY);
-    animateIndicatorTo(localY, !gooEnabled);
-    const item = railItems[index];
+    placeIndicator(localY - 18, 36, true);
+    const item = linkItems[index];
     if (item && index !== s.lastIndex) {
       s.lastIndex = index;
       triggerHaptic(8);
@@ -550,13 +496,13 @@ export function MobileGooeyRail() {
     scrubbedClickRef.current = true;
     if (cancelled) {
       const metric = metricsRef.current[activeIndex];
-      if (metric) animateIndicatorTo(metric.centerY, !gooEnabled);
+      if (metric) placeIndicator(metric.top, metric.height, true);
       return;
     }
     const { index } = nearestIndexAtClientY(e.clientY);
     const metric = metricsRef.current[index];
-    if (metric) animateIndicatorTo(metric.centerY, !gooEnabled);
-    const item = railItems[index];
+    if (metric) placeIndicator(metric.top, metric.height, true);
+    const item = linkItems[index];
     if (item) {
       triggerHaptic(8);
       navigateToSection(item.id);
@@ -604,21 +550,12 @@ export function MobileGooeyRail() {
       className="mobile-rail-root"
       data-scrub={scrubbing ? "true" : "false"}
       data-idle={idle && !labelId ? "true" : "false"}
-      data-goo={gooEnabled ? "true" : "false"}
       data-reduce={reduceMotion ? "true" : "false"}
+      data-at={effectiveActiveId}
       data-sheet-open={sheetOpen ? "true" : "false"}
       inert={sheetOpen ? true : undefined}
       onFocusCapture={bumpIdle}
     >
-      <svg className="rail-svg-defs" width="0" height="0" aria-hidden="true" focusable="false">
-        <defs>
-          <filter id="rail-goo" x="-50%" y="-50%" width="200%" height="200%" colorInterpolationFilters="sRGB">
-            <feGaussianBlur in="SourceGraphic" stdDeviation="4.5" result="blur" />
-            <feColorMatrix in="blur" mode="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 16 -6" result="goo" />
-          </filter>
-        </defs>
-      </svg>
-
       <div
         ref={trackRef}
         className="rail-stage"
@@ -631,9 +568,20 @@ export function MobileGooeyRail() {
         <span ref={labelRef} className="rail-float" data-show={labelId ? "true" : "false"}>
           {label}
         </span>
+        <Link
+          href={sectionHref("hero")}
+          prefetch={false}
+          className="rail-link rail-brand"
+          data-active={effectiveActiveId === "hero" ? "true" : "false"}
+          aria-current={effectiveActiveId === "hero" ? "location" : undefined}
+          aria-label="Priyansu Pattanaik, home"
+          onClick={(e) => onItemClick(e, "hero")}
+        >
+          <PixelLogo className="rail-mark" decorative />
+        </Link>
         <nav className="rail-nav" aria-label="Sections" onKeyDown={onRailKeyDown}>
           <ul className="rail-list">
-            {railItems.map((item, idx) => {
+            {linkItems.map((item, idx) => {
               const isActive = effectiveActiveId === item.id;
               return (
                 <li key={item.id} className="rail-item">
@@ -642,6 +590,7 @@ export function MobileGooeyRail() {
                       itemRefs.current[idx] = el;
                     }}
                     href={sectionHref(item.id)}
+                    prefetch={false}
                     className="rail-link"
                     data-nav={item.id}
                     data-active={isActive ? "true" : "false"}
@@ -658,6 +607,17 @@ export function MobileGooeyRail() {
             })}
           </ul>
         </nav>
+        <div className="rail-tools">
+          <ThemeToggle />
+          <a className="rail-link rail-mail" href={`mailto:${profile.email}`} aria-label="Email me">
+            <span className="rail-glyph">
+              <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="rail-icon">
+                <rect x="3.5" y="5.5" width="17" height="13" rx="2" />
+                <path d="m4.5 7.5 7.5 5.5 7.5-5.5" />
+              </svg>
+            </span>
+          </a>
+        </div>
       </div>
     </div>
   );
