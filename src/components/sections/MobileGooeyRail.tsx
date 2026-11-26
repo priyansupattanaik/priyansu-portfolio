@@ -20,6 +20,7 @@ type ItemMetric = {
   top: number;
   height: number;
   centerY: number;
+  size: number;
 };
 
 let activeScrollFrame = 0;
@@ -180,7 +181,10 @@ export function MobileGooeyRail() {
   const labelRef = useRef<HTMLSpanElement>(null);
   const progressRef = useRef<HTMLSpanElement>(null);
   const itemRefs = useRef<(HTMLAnchorElement | null)[]>([]);
+  const brandRef = useRef<HTMLAnchorElement>(null);
   const metricsRef = useRef<ItemMetric[]>([]);
+  const brandCenterYRef = useRef(22);
+  const indicatorSizeRef = useRef(36);
   const railRectRef = useRef<{ top: number; height: number }>({ top: 0, height: 1 });
   const scrollPadRef = useRef(16);
   const idleRef = useRef(false);
@@ -214,9 +218,14 @@ export function MobileGooeyRail() {
       window.clearTimeout(hideLabelTimerRef.current);
       hideLabelTimerRef.current = 0;
     }
-    if (id) {
-      const metric = metricsRef.current.find((item) => item.id === id);
-      if (metric && labelRef.current) labelRef.current.style.setProperty("--label-y", `${metric.centerY}px`);
+    if (id && labelRef.current) {
+      const y =
+        id === "hero"
+          ? brandCenterYRef.current
+          : metricsRef.current.find((item) => item.id === id)?.centerY;
+      if (typeof y === "number") {
+        labelRef.current.style.setProperty("--label-y", `${Math.round(y)}px`);
+      }
     }
     setLabelId(id);
   }, []);
@@ -252,10 +261,16 @@ export function MobileGooeyRail() {
   }, [bumpIdle]);
 
   useEffect(() => {
-    const checkDialogs = () => setSheetOpen(document.querySelector("dialog[open]") !== null);
+    const checkDialogs = () =>
+      setSheetOpen(document.querySelector('dialog[open], .nav-sheet[data-open="true"]') !== null);
     checkDialogs();
     const mo = new MutationObserver(checkDialogs);
-    mo.observe(document.body, { subtree: true, attributes: true, attributeFilter: ["open"], childList: true });
+    mo.observe(document.body, {
+      subtree: true,
+      attributes: true,
+      attributeFilter: ["open", "data-open"],
+      childList: true,
+    });
     return () => mo.disconnect();
   }, []);
 
@@ -265,18 +280,27 @@ export function MobileGooeyRail() {
     const trackRect = track.getBoundingClientRect();
     railRectRef.current = { top: trackRect.top, height: Math.max(1, trackRect.height) };
     scrollPadRef.current = Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 16;
+    if (brandRef.current) {
+      const br = brandRef.current.getBoundingClientRect();
+      brandCenterYRef.current = br.top - trackRect.top + br.height / 2;
+    }
     const metrics: ItemMetric[] = [];
     for (let i = 0; i < linkItems.length; i += 1) {
       const el = itemRefs.current[i];
       if (!el) continue;
       const r = el.getBoundingClientRect();
+      const glyph = el.querySelector<HTMLElement>(".rail-glyph");
+      const size = glyph ? Math.round(glyph.getBoundingClientRect().height) : 36;
+      const centerY = r.top - trackRect.top + r.height / 2;
       metrics.push({
         id: linkItems[i].id,
-        top: r.top - trackRect.top,
-        height: r.height,
-        centerY: r.top - trackRect.top + r.height / 2,
+        top: Math.round(centerY - size / 2),
+        height: size,
+        centerY,
+        size,
       });
     }
+    if (metrics.length) indicatorSizeRef.current = metrics[0].size;
     metricsRef.current = metrics;
     if (metrics.length) railRef.current?.setAttribute("data-ready", "true");
   }, []);
@@ -284,8 +308,8 @@ export function MobileGooeyRail() {
   const placeIndicator = useCallback((top: number, height: number, visible: boolean) => {
     const indicator = indicatorRef.current;
     if (!indicator) return;
-    indicator.style.setProperty("--rail-y", `${top}px`);
-    indicator.style.setProperty("--rail-h", `${height}px`);
+    indicator.style.setProperty("--rail-y", `${Math.round(top)}px`);
+    indicator.style.setProperty("--rail-h", `${Math.round(height)}px`);
     indicator.style.setProperty("--rail-opacity", visible ? "1" : "0");
   }, []);
 
@@ -306,7 +330,13 @@ export function MobileGooeyRail() {
     if (metric && !scrubRef.current.active) placeIndicator(metric.top, metric.height, true);
   }, [activeIndex, measureRail, placeIndicator]);
 
-  useEffect(() => cancelRailScroll, []);
+  useEffect(() => {
+    return () => {
+      cancelRailScroll();
+      if (holdTimerRef.current) window.clearTimeout(holdTimerRef.current);
+      if (hideLabelTimerRef.current) window.clearTimeout(hideLabelTimerRef.current);
+    };
+  }, []);
 
   useEffect(() => {
     const track = trackRef.current;
@@ -459,7 +489,13 @@ export function MobileGooeyRail() {
       setScrubbing(true);
       cancelRailScroll();
       const track = trackRef.current;
-      if (track && !track.hasPointerCapture(e.pointerId)) track.setPointerCapture(e.pointerId);
+      if (track && !track.hasPointerCapture(e.pointerId)) {
+        try {
+          track.setPointerCapture(e.pointerId);
+        } catch {
+          // Ignore synthetic pointers that cannot be captured.
+        }
+      }
       const start = nearestIndexAtClientY(e.clientY);
       const startItem = linkItems[start.index];
       s.lastIndex = start.index;
@@ -470,7 +506,8 @@ export function MobileGooeyRail() {
     }
     if (!s.active) return;
     const { index, localY } = nearestIndexAtClientY(e.clientY);
-    placeIndicator(localY - 18, 36, true);
+    const sz = indicatorSizeRef.current;
+    placeIndicator(localY - sz / 2, sz, true);
     const item = linkItems[index];
     if (item && index !== s.lastIndex) {
       s.lastIndex = index;
@@ -485,7 +522,13 @@ export function MobileGooeyRail() {
     if (s.pointerId !== e.pointerId) return;
     if (holdTimerRef.current) window.clearTimeout(holdTimerRef.current);
     const track = trackRef.current;
-    if (track?.hasPointerCapture(e.pointerId)) track.releasePointerCapture(e.pointerId);
+    if (track?.hasPointerCapture(e.pointerId)) {
+      try {
+        track.releasePointerCapture(e.pointerId);
+      } catch {
+        // Ignore if capture already released.
+      }
+    }
     const wasScrub = s.active;
     s.active = false;
     s.pointerId = -1;
@@ -532,9 +575,19 @@ export function MobileGooeyRail() {
       setLabelId(null);
       return;
     }
-    if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
     const links = itemRefs.current.filter((el): el is HTMLAnchorElement => el !== null);
     if (!links.length) return;
+    if (e.key === "Home") {
+      e.preventDefault();
+      links[0].focus();
+      return;
+    }
+    if (e.key === "End") {
+      e.preventDefault();
+      links[links.length - 1].focus();
+      return;
+    }
+    if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
     const current = links.indexOf(document.activeElement as HTMLAnchorElement);
     if (current === -1) return;
     e.preventDefault();
@@ -560,6 +613,7 @@ export function MobileGooeyRail() {
         ref={trackRef}
         className="rail-stage"
         onPointerDown={onTrackPointerDown}
+        onDragStart={(e) => e.preventDefault()}
       >
         <div className="rail-backing" aria-hidden="true">
           <span ref={progressRef} className="rail-progress" />
@@ -569,8 +623,10 @@ export function MobileGooeyRail() {
           {label}
         </span>
         <Link
-          href={sectionHref("hero")}
+          ref={brandRef}
+          href={pathname === "/" ? "#hero" : sectionHref("hero")}
           prefetch={false}
+          draggable={false}
           className="rail-link rail-brand"
           data-active={effectiveActiveId === "hero" ? "true" : "false"}
           aria-current={effectiveActiveId === "hero" ? "location" : undefined}
@@ -589,8 +645,9 @@ export function MobileGooeyRail() {
                     ref={(el) => {
                       itemRefs.current[idx] = el;
                     }}
-                    href={sectionHref(item.id)}
+                    href={pathname === "/" ? `#${item.id}` : sectionHref(item.id)}
                     prefetch={false}
+                    draggable={false}
                     className="rail-link"
                     data-nav={item.id}
                     data-active={isActive ? "true" : "false"}
@@ -609,7 +666,7 @@ export function MobileGooeyRail() {
         </nav>
         <div className="rail-tools">
           <ThemeToggle />
-          <a className="rail-link rail-mail" href={`mailto:${profile.email}`} aria-label="Email me">
+          <a className="rail-link rail-mail" href={`mailto:${profile.email}`} draggable={false} aria-label="Email me">
             <span className="rail-glyph">
               <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" className="rail-icon">
                 <rect x="3.5" y="5.5" width="17" height="13" rx="2" />
