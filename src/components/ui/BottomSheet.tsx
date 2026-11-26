@@ -17,7 +17,7 @@ export function BottomSheet({ open, onClose, titleId, ariaLabel, className = "",
   const dragY = useRef(0);
   const startY = useRef(0);
   const startTime = useRef(0);
-  const dragging = useRef(false);
+  const pointer = useRef<number | null>(null);
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -38,6 +38,7 @@ export function BottomSheet({ open, onClose, titleId, ariaLabel, className = "",
     const handleClose = () => {
       dialog.style.transform = "";
       dialog.removeAttribute("data-dragging");
+      pointer.current = null;
       if (open) onClose();
     };
     dialog.addEventListener("close", handleClose);
@@ -72,11 +73,12 @@ export function BottomSheet({ open, onClose, titleId, ariaLabel, className = "",
   }, []);
 
   const onHandlePointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
+    if (pointer.current !== null || !e.isPrimary || e.button !== 0) return;
     if (window.matchMedia("(min-width: 1024px) and (hover: hover) and (pointer: fine)").matches) return;
     if ((e.target as HTMLElement).closest("button")) return;
     const dialog = dialogRef.current;
     if (!dialog) return;
-    dragging.current = true;
+    pointer.current = e.pointerId;
     startY.current = e.clientY;
     startTime.current = performance.now();
     dragY.current = 0;
@@ -85,7 +87,7 @@ export function BottomSheet({ open, onClose, titleId, ariaLabel, className = "",
   };
 
   const onHandlePointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!dragging.current) return;
+    if (pointer.current !== e.pointerId) return;
     const dialog = dialogRef.current;
     if (!dialog) return;
     const dy = Math.max(0, e.clientY - startY.current);
@@ -94,8 +96,8 @@ export function BottomSheet({ open, onClose, titleId, ariaLabel, className = "",
   };
 
   const onHandlePointerEnd = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (!dragging.current) return;
-    dragging.current = false;
+    if (pointer.current !== e.pointerId) return;
+    pointer.current = null;
     const dialog = dialogRef.current;
     if (!dialog) return;
     delete dialog.dataset.dragging;
@@ -104,12 +106,10 @@ export function BottomSheet({ open, onClose, titleId, ariaLabel, className = "",
     }
     const elapsed = Math.max(1, performance.now() - startTime.current);
     const velocity = dragY.current / elapsed;
-    if (dragY.current > 90 || (dragY.current > 28 && velocity > 0.45)) {
+    dialog.style.transform = "";
+    if (e.type === "pointerup" && (dragY.current > 90 || (dragY.current > 28 && velocity > 0.45))) {
       triggerHaptic(8);
-      dialog.style.transform = "";
       dialog.close();
-    } else {
-      dialog.style.transform = "";
     }
     dragY.current = 0;
   };
@@ -128,6 +128,7 @@ export function BottomSheet({ open, onClose, titleId, ariaLabel, className = "",
         onPointerMove={onHandlePointerMove}
         onPointerUp={onHandlePointerEnd}
         onPointerCancel={onHandlePointerEnd}
+        onLostPointerCapture={onHandlePointerEnd}
       >
         <span className="bottom-sheet-handle" aria-hidden="true" />
         <button

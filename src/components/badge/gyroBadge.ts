@@ -1,442 +1,191 @@
-/**
- * Mobile-only tilt. Desktop hover tilt stays in enhanceBadge.
- * Touch fallback: vertical movement scrolls (touch-action: pan-y). A drag that
- * travels farther sideways than up/down, past 10px, tilts the card and springs
- * home on release. No double-tap recalibrate: the 4s recenter covers drift,
- * and a second tap would fight the existing press handler.
- */
+const MAX_TILT = 14;
+const SPRING = 16;
+const SAMPLE_TIMEOUT = 1500;
 
-const MAX = 14;
-const FILTER = 0.16;
-const TAU = 4;
-const OMEGA = 16;
-
-type OrientCtor = typeof DeviceOrientationEvent & {
+type OrientationAPI = typeof DeviceOrientationEvent & {
   requestPermission?: () => Promise<string>;
 };
 
-function orientCtor() {
-  return DeviceOrientationEvent as OrientCtor;
+function screenAngle() {
+  const value = window.screen.orientation?.angle ?? Number(window.orientation ?? 0);
+  return ((value % 360) + 360) % 360;
 }
 
-function reduced() {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+function limit(value: number) {
+  return Math.abs(value) < 0.5 ? 0 : Math.max(-MAX_TILT, Math.min(MAX_TILT, value));
 }
 
-function coarse() {
-  return window.matchMedia("(pointer: coarse)").matches;
-}
+export function startGyroBadge(drag: HTMLElement, drop: HTMLElement) {
+  const api = window.DeviceOrientationEvent as OrientationAPI | undefined;
+  if (!window.isSecureContext || !api) return;
 
-function lowEnd() {
-  const cores = navigator.hardwareConcurrency ?? 8;
-  const mem = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8;
-  return cores <= 4 || mem <= 4;
-}
+  const button = document.createElement("button");
+  button.className = "gyro-toggle";
+  button.type = "button";
+  button.textContent = "Device tilt";
+  button.setAttribute("aria-pressed", "false");
+  drop.append(button);
 
-function angle() {
-  const value = window.screen?.orientation?.angle ?? 0;
-  const n = ((value % 360) + 360) % 360;
-  return n === 90 || n === 180 || n === 270 ? n : 0;
-}
-
-function mapAxes(beta: number, gamma: number, orient: number) {
-  if (orient === 90) return { x: gamma, y: beta };
-  if (orient === 180) return { x: -beta, y: gamma };
-  if (orient === 270) return { x: -gamma, y: -beta };
-  return { x: beta, y: -gamma };
-}
-
-function dead(value: number) {
-  return Math.abs(value) < 0.5 ? 0 : value;
-}
-
-function softClamp(value: number) {
-  const sign = Math.sign(value);
-  const abs = Math.abs(value);
-  const knee = MAX * 0.75;
-  if (abs <= knee) return value;
-  const t = Math.min(1, (abs - knee) / (MAX - knee));
-  return sign * Math.min(MAX, knee + (MAX - knee) * (1 - (1 - t) * (1 - t)));
-}
-
-function needsPermission() {
-  return typeof DeviceOrientationEvent !== "undefined" && typeof orientCtor().requestPermission === "function";
-}
-
-export function startGyroBadge() {
-  const dragEl = document.querySelector<HTMLElement>("[data-badge]");
-  const dropEl = document.querySelector<HTMLElement>(".badge-drop");
-  if (!dragEl || !dropEl || !coarse() || reduced()) return () => undefined;
-  const drag = dragEl;
-  const drop = dropEl;
-
-  const sheen = drag.querySelector<HTMLElement>(".badge-sheen");
-  const lite = lowEnd();
-  if (lite) drop.dataset.gyroLite = "1";
-
+  let disposed = false;
+  let granted = !api.requestPermission;
+  let pending = false;
   let enabled = false;
   let listening = false;
-  let raf = 0;
-  let frames = 0;
   let visible = false;
-  let hidden = document.hidden;
-  let calibrated = false;
-  let stable = 0;
-  let neutralX = 0;
-  let neutralY = 0;
-  let lastSampleX = 0;
-  let lastSampleY = 0;
-  let filtX = 0;
-  let filtY = 0;
+  let timeout = 0;
+  let lastSample = 0;
+  let frame = 0;
+  let lastFrame = 0;
+  let rotation = screenAngle();
+  let neutral: { beta: number; gamma: number } | null = null;
   let targetX = 0;
   let targetY = 0;
   let x = 0;
   let y = 0;
   let vx = 0;
   let vy = 0;
-  let last = 0;
-  let fallback = false;
-  let asked = false;
-  let pointerId: number | null = null;
-  let startX = 0;
-  let startY = 0;
-  let dragging = false;
-  let orient = angle();
-  let nullTimer = 0;
 
-  const controls = document.createElement("div");
-  controls.className = "gyro-controls";
-  const enable = document.createElement("button");
-  enable.type = "button";
-  enable.className = "gyro-enable";
-  enable.textContent = "Enable tilt";
-  enable.setAttribute("aria-label", "Enable tilt");
-  const toggle = document.createElement("button");
-  toggle.type = "button";
-  toggle.className = "gyro-toggle";
-  toggle.textContent = "Tilt";
-  toggle.setAttribute("aria-label", "Tilt");
-  toggle.setAttribute("aria-pressed", "false");
-  toggle.hidden = true;
-  controls.append(enable, toggle);
-  drop.append(controls);
-
-  const mark = (name: string, value: string | null) => {
-    if (value === null) delete drop.dataset[name];
-    else drop.dataset[name] = value;
-  };
-
-  function shouldLoop() {
-    return visible && !hidden && !reduced() && (enabled || fallback);
+  function paint() {
+    drag.style.setProperty("--gyro-x", `${x.toFixed(2)}deg`);
+    drag.style.setProperty("--gyro-y", `${y.toFixed(2)}deg`);
+    drag.style.setProperty("--gx", (x / MAX_TILT).toFixed(3));
+    drag.style.setProperty("--gy", (y / MAX_TILT).toFixed(3));
+    drag.style.setProperty("--glare-x", `${(50 - y * 2).toFixed(1)}%`);
+    drag.style.setProperty("--glare-y", `${(20 + x * 2).toFixed(1)}%`);
   }
 
-  function apply() {
-    const nx = (x / MAX).toFixed(3);
-    const ny = (y / MAX).toFixed(3);
-    drag!.style.setProperty("--tilt-x", `${x.toFixed(2)}deg`);
-    drag!.style.setProperty("--tilt-y", `${y.toFixed(2)}deg`);
-    drag!.style.setProperty("--gx", nx);
-    drag!.style.setProperty("--gy", ny);
-    drag!.style.setProperty("--glare-x", `${(50 - y * 2).toFixed(1)}%`);
-    drag!.style.setProperty("--glare-y", `${(20 + x * 2).toFixed(1)}%`);
-    if (sheen && !lite) sheen.style.opacity = `${(0.2 + Math.min(1, Math.hypot(x, y) / MAX) * 0.18).toFixed(3)}`;
-    frames += 1;
-    (drag as HTMLElement & { gyroFrames?: number }).gyroFrames = frames;
-    if (Math.hypot(x, y) > 0.4 || Math.hypot(targetX, targetY) > 0.4) mark("gyroActive", "1");
-    else delete drop.dataset.gyroActive;
-  }
-
-  function kick() {
-    if (raf || !shouldLoop()) return;
-    last = performance.now();
-    raf = requestAnimationFrame(step);
-    mark("gyroRaf", "1");
-  }
-
-  function stopLoop() {
-    if (raf) cancelAnimationFrame(raf);
-    raf = 0;
-    delete drop.dataset.gyroRaf;
+  function reset() {
+    cancelAnimationFrame(frame);
+    frame = 0;
+    neutral = null;
+    x = y = vx = vy = targetX = targetY = 0;
+    for (const property of ["--gyro-x", "--gyro-y", "--gx", "--gy", "--glare-x", "--glare-y"]) {
+      drag.style.removeProperty(property);
+    }
   }
 
   function step(now: number) {
-    raf = 0;
-    if (!shouldLoop()) {
-      delete drop.dataset.gyroRaf;
-      return;
-    }
-    const dt = Math.min(0.032, Math.max(0.001, (now - last) / 1000));
-    last = now;
-    const ax = OMEGA * OMEGA * (targetX - x) - 2 * OMEGA * vx;
-    const ay = OMEGA * OMEGA * (targetY - y) - 2 * OMEGA * vy;
-    vx += ax * dt;
-    vy += ay * dt;
+    frame = 0;
+    const dt = Math.min(0.032, (now - lastFrame) / 1000);
+    lastFrame = now;
+    vx += (SPRING * SPRING * (targetX - x) - 2 * SPRING * vx) * dt;
+    vy += (SPRING * SPRING * (targetY - y) - 2 * SPRING * vy) * dt;
     x += vx * dt;
     y += vy * dt;
-    apply();
-    const settled = Math.hypot(targetX - x, targetY - y) < 0.08 && Math.hypot(vx, vy) < 0.08;
-    if (!settled || dragging) {
-      raf = requestAnimationFrame(step);
-      mark("gyroRaf", "1");
+    if (Math.hypot(targetX - x, targetY - y, vx, vy) < 0.08) {
+      x = targetX;
+      y = targetY;
+      vx = vy = 0;
     } else {
-      delete drop.dataset.gyroRaf;
+      frame = requestAnimationFrame(step);
     }
+    paint();
   }
 
-  function setTarget(nextX: number, nextY: number) {
-    targetX = softClamp(dead(nextX));
-    targetY = softClamp(dead(nextY));
-    kick();
-  }
-
-  function onOrientation(event: DeviceOrientationEvent) {
-    if (!enabled || fallback) return;
-    if (event.beta == null || event.gamma == null || Number.isNaN(event.beta) || Number.isNaN(event.gamma)) {
-      if (!calibrated && !nullTimer) {
-        nullTimer = window.setTimeout(() => {
-          if (!calibrated) armFallback();
-        }, 1200);
-      }
+  function onOrientation({ beta, gamma }: DeviceOrientationEvent) {
+    if (!listening || !enabled || document.hidden) return;
+    if (beta === null || gamma === null || !Number.isFinite(beta) || !Number.isFinite(gamma)) return;
+    lastSample = performance.now();
+    if (!neutral) {
+      neutral = { beta, gamma };
       return;
     }
-    if (nullTimer) {
-      window.clearTimeout(nullTimer);
-      nullTimer = 0;
+
+    const pitch = ((beta - neutral.beta + 540) % 360) - 180;
+    const roll = gamma - neutral.gamma;
+    const radians = rotation * Math.PI / 180;
+    const nextX = limit(pitch * Math.cos(radians) + roll * Math.sin(radians));
+    const nextY = limit(pitch * Math.sin(radians) - roll * Math.cos(radians));
+    if (nextX === targetX && nextY === targetY) return;
+    targetX = nextX;
+    targetY = nextY;
+    if (!frame) {
+      lastFrame = performance.now();
+      frame = requestAnimationFrame(step);
     }
-    const mapped = mapAxes(event.beta, event.gamma, orient);
-    if (!calibrated) {
-      if (stable > 0 && Math.hypot(mapped.x - lastSampleX, mapped.y - lastSampleY) < 1.2) {
-        stable += 1;
-        neutralX += mapped.x;
-        neutralY += mapped.y;
-      } else {
-        stable = 1;
-        neutralX = mapped.x;
-        neutralY = mapped.y;
-      }
-      lastSampleX = mapped.x;
-      lastSampleY = mapped.y;
-      if (stable >= 6) {
-        neutralX /= stable;
-        neutralY /= stable;
-        calibrated = true;
-      }
+  }
+
+  function checkSamples() {
+    const remaining = SAMPLE_TIMEOUT - (performance.now() - lastSample);
+    if (remaining <= 0) setEnabled(false, "Tilt unavailable");
+    else timeout = window.setTimeout(checkSamples, remaining);
+  }
+
+  function syncListener() {
+    const shouldListen = enabled && visible && !document.hidden;
+    if (shouldListen === listening) return;
+    listening = shouldListen;
+    if (listening) {
+      rotation = screenAngle();
+      lastSample = performance.now();
+      window.addEventListener("deviceorientation", onOrientation, { passive: true });
+      timeout = window.setTimeout(checkSamples, SAMPLE_TIMEOUT);
+    } else {
+      window.removeEventListener("deviceorientation", onOrientation);
+      window.clearTimeout(timeout);
+      reset();
+    }
+  }
+
+  function setEnabled(value: boolean, label = "Device tilt") {
+    enabled = value;
+    button.textContent = label;
+    button.setAttribute("aria-pressed", String(value));
+    if (value) drop.dataset.gyro = "on";
+    else delete drop.dataset.gyro;
+    syncListener();
+  }
+
+  async function toggle() {
+    if (pending) return;
+    if (enabled || granted) {
+      setEnabled(!enabled);
       return;
     }
-    const k = 1 - Math.exp(-0.016 / TAU);
-    neutralX += (mapped.x - neutralX) * k;
-    neutralY += (mapped.y - neutralY) * k;
-    const relX = mapped.x - neutralX;
-    const relY = mapped.y - neutralY;
-    filtX += FILTER * (relX - filtX);
-    filtY += FILTER * (relY - filtY);
-    setTarget(filtX, filtY);
-  }
 
-  function addListener() {
-    if (listening) return;
-    window.addEventListener("deviceorientation", onOrientation, { passive: true });
-    listening = true;
-    mark("gyroListening", "1");
-  }
-
-  function removeListener() {
-    if (!listening) return;
-    window.removeEventListener("deviceorientation", onOrientation);
-    listening = false;
-    delete drop.dataset.gyroListening;
-  }
-
-  function showToggle(on: boolean) {
-    enable.hidden = true;
-    toggle.hidden = false;
-    toggle.setAttribute("aria-pressed", on ? "true" : "false");
-  }
-
-  function enableGyro() {
-    enabled = true;
-    fallback = false;
-    delete drag.dataset.gyroOwn;
-    mark("gyro", "on");
-    showToggle(true);
-    addListener();
-    kick();
-  }
-
-  function disableGyro() {
-    enabled = false;
-    removeListener();
-    targetX = 0;
-    targetY = 0;
-    x = 0;
-    y = 0;
-    vx = 0;
-    vy = 0;
-    stopLoop();
-    apply();
-    mark("gyro", "off");
-    toggle.setAttribute("aria-pressed", "false");
-  }
-
-  function armFallback() {
-    enabled = false;
-    fallback = true;
-    asked = true;
-    removeListener();
-    enable.hidden = true;
-    toggle.hidden = true;
-    drag.dataset.gyroOwn = "true";
-    mark("gyro", "fallback");
-  }
-
-  function askPermission() {
-    if (asked || !needsPermission()) return;
-    asked = true;
-    let pending: Promise<string>;
+    pending = true;
+    button.disabled = true;
+    button.setAttribute("aria-busy", "true");
+    let result: string | undefined;
     try {
-      pending = orientCtor().requestPermission!();
+      result = await api?.requestPermission?.();
     } catch {
-      armFallback();
-      return;
+      result = "denied";
+    } finally {
+      pending = false;
+      button.disabled = false;
+      button.removeAttribute("aria-busy");
     }
-    pending.then(
-      (state) => {
-        if (state === "granted") enableGyro();
-        else armFallback();
-      },
-      () => armFallback(),
-    );
+    if (disposed) return;
+    granted = result === "granted";
+    setEnabled(granted, granted ? "Device tilt" : "Tilt unavailable");
   }
 
-  function onEnableClick(event: MouseEvent) {
-    event.preventDefault();
-    askPermission();
+  function onScreenChange() {
+    const angle = screenAngle();
+    if (rotation === angle) return;
+    rotation = angle;
+    reset();
+    lastSample = performance.now();
   }
 
-  function onBadgeClick() {
-    if (needsPermission() && !asked) askPermission();
-  }
-
-  function onToggle() {
-    if (toggle.getAttribute("aria-pressed") === "true") disableGyro();
-    else enableGyro();
-  }
-
-  function onPointerDown(event: PointerEvent) {
-    if (!fallback || reduced()) return;
-    if (event.pointerType === "mouse" && event.button !== 0) return;
-    pointerId = event.pointerId;
-    startX = event.clientX;
-    startY = event.clientY;
-    dragging = false;
-  }
-
-  function onPointerMove(event: PointerEvent) {
-    if (!fallback || event.pointerId !== pointerId) return;
-    const dx = event.clientX - startX;
-    const dy = event.clientY - startY;
-    if (!dragging) {
-      if (Math.hypot(dx, dy) < 10) return;
-      if (Math.abs(dy) >= Math.abs(dx)) {
-        pointerId = null;
-        return;
-      }
-      dragging = true;
-      if (!drag.hasPointerCapture(event.pointerId)) {
-        try {
-          drag.setPointerCapture(event.pointerId);
-        } catch {
-          /* synthetic pointers */
-        }
-      }
-    }
-    const box = drag.getBoundingClientRect();
-    const px = Math.max(-0.5, Math.min(0.5, (event.clientX - box.left) / box.width - 0.5));
-    const py = Math.max(-0.5, Math.min(0.5, (event.clientY - box.top) / box.height - 0.5));
-    setTarget(py * 2 * MAX, -px * 2 * MAX);
-  }
-
-  function onPointerUp(event: PointerEvent) {
-    if (event.pointerId !== pointerId) return;
-    if (drag.hasPointerCapture(event.pointerId)) {
-      try {
-        drag.releasePointerCapture(event.pointerId);
-      } catch {
-        /* already released */
-      }
-    }
-    pointerId = null;
-    dragging = false;
-    if (fallback) setTarget(0, 0);
-  }
-
-  function onVisibility() {
-    hidden = document.hidden;
-    if (hidden) stopLoop();
-    else if (enabled) kick();
-  }
-
-  function onOrient() {
-    orient = angle();
-  }
-
-  const io = new IntersectionObserver((entries) => {
-    visible = entries.some((entry) => entry.isIntersecting);
-    if (!visible) stopLoop();
-    else if (enabled) kick();
-    if (visible && !needsPermission() && !asked && !fallback) {
-      asked = true;
-      enableGyro();
-    }
+  const observer = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    syncListener();
   });
-  io.observe(drop);
-
-  if (needsPermission()) {
-    enable.hidden = false;
-    mark("gyro", "ios");
-  } else {
-    enable.hidden = true;
-    mark("gyro", "wait");
-  }
-
-  enable.addEventListener("click", onEnableClick);
-  toggle.addEventListener("click", onToggle);
-  drag.addEventListener("click", onBadgeClick);
-  drag.addEventListener("pointerdown", onPointerDown);
-  drag.addEventListener("pointermove", onPointerMove);
-  drag.addEventListener("pointerup", onPointerUp);
-  drag.addEventListener("pointercancel", onPointerUp);
-  document.addEventListener("visibilitychange", onVisibility);
-  window.screen?.orientation?.addEventListener("change", onOrient);
-  window.addEventListener("orientationchange", onOrient);
+  observer.observe(drag);
+  button.addEventListener("click", toggle);
+  document.addEventListener("visibilitychange", syncListener);
+  window.screen.orientation?.addEventListener("change", onScreenChange);
+  window.addEventListener("orientationchange", onScreenChange);
 
   return () => {
-    stopLoop();
-    removeListener();
-    if (nullTimer) window.clearTimeout(nullTimer);
-    io.disconnect();
-    enable.removeEventListener("click", onEnableClick);
-    toggle.removeEventListener("click", onToggle);
-    drag.removeEventListener("click", onBadgeClick);
-    drag.removeEventListener("pointerdown", onPointerDown);
-    drag.removeEventListener("pointermove", onPointerMove);
-    drag.removeEventListener("pointerup", onPointerUp);
-    drag.removeEventListener("pointercancel", onPointerUp);
-    document.removeEventListener("visibilitychange", onVisibility);
-    window.screen?.orientation?.removeEventListener("change", onOrient);
-    window.removeEventListener("orientationchange", onOrient);
-    controls.remove();
-    delete drag.dataset.gyroOwn;
-    drag.style.removeProperty("--tilt-x");
-    drag.style.removeProperty("--tilt-y");
-    drag.style.removeProperty("--gx");
-    drag.style.removeProperty("--gy");
-    drag.style.removeProperty("--glare-x");
-    drag.style.removeProperty("--glare-y");
-    delete drop.dataset.gyro;
-    delete drop.dataset.gyroLite;
-    delete drop.dataset.gyroActive;
-    delete drop.dataset.gyroRaf;
-    delete drop.dataset.gyroListening;
+    disposed = true;
+    setEnabled(false);
+    observer.disconnect();
+    button.remove();
+    document.removeEventListener("visibilitychange", syncListener);
+    window.screen.orientation?.removeEventListener("change", onScreenChange);
+    window.removeEventListener("orientationchange", onScreenChange);
   };
 }

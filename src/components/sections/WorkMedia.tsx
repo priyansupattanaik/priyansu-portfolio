@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import type { Project } from "@/content/projects";
+import { ProjectWorkflow } from "./ProjectWorkflow";
 
 const motion = {
   vision: {
@@ -68,8 +69,8 @@ function MotionPane({
   useEffect(() => {
     const frame = frameRef.current;
     if (!frame || !armed || !inView || lowEnd) return;
-    const shouldPlay = active && inView && !document.hidden;
     const send = () => {
+      const shouldPlay = active && !document.hidden;
       frame.contentWindow?.postMessage(shouldPlay ? play : pause, "*");
     };
     frame.addEventListener("load", send);
@@ -117,6 +118,10 @@ export function WorkMedia({
   active: boolean;
   armed: boolean;
 }) {
+  if (typeof project.cover !== "string") {
+    return armed ? <ProjectWorkflow project={project} steps={project.cover} active={active} /> : null;
+  }
+
   if (project.cover === "copilot") {
     return (
       <Image

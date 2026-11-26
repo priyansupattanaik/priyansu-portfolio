@@ -5,26 +5,34 @@ import { enhanceBadge } from "./enhanceBadge";
 
 export function BadgeEnhancer() {
   useEffect(() => {
-    const stopDesk = enhanceBadge();
+    const stopBadge = enhanceBadge();
+    const badge = document.querySelector<HTMLElement>("[data-badge]");
+    const drop = badge?.closest<HTMLElement>(".badge-drop");
+    if (!badge || !drop) return stopBadge;
+
+    const touchMotion = window.matchMedia("(pointer: coarse) and (prefers-reduced-motion: no-preference)");
+    let generation = 0;
     let stopGyro: (() => void) | undefined;
-    let started = false;
-    const start = () => {
-      if (started) return;
-      if (window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-      if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-      started = true;
-      void import("./gyroBadge").then((mod) => {
-        stopGyro = mod.startGyroBadge();
-      });
-    };
-    const idle = window.requestIdleCallback?.(start, { timeout: 1200 });
-    const timer = idle === undefined ? window.setTimeout(start, 1) : 0;
-    return () => {
-      stopDesk();
+
+    function syncTilt() {
+      const current = ++generation;
       stopGyro?.();
-      if (idle !== undefined) window.cancelIdleCallback(idle);
-      if (timer) window.clearTimeout(timer);
+      stopGyro = undefined;
+      if (!touchMotion.matches) return;
+      void import("./gyroBadge").then(({ startGyroBadge }) => {
+        if (current === generation) stopGyro = startGyroBadge(badge!, drop!);
+      });
+    }
+
+    syncTilt();
+    touchMotion.addEventListener("change", syncTilt);
+    return () => {
+      generation += 1;
+      touchMotion.removeEventListener("change", syncTilt);
+      stopGyro?.();
+      stopBadge();
     };
   }, []);
+
   return null;
 }

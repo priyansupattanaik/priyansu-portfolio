@@ -321,6 +321,7 @@ export function Nav() {
   }, [placeIndicator]);
 
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     triggerHaptic(8);
     if (open) close(false);
     const target = document.getElementById(id);

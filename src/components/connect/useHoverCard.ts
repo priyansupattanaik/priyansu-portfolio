@@ -22,7 +22,6 @@ export function useHoverCard() {
   const cards = useRef<Record<string, HTMLDivElement | null>>({});
   const open = shownCard(state);
   const openRef = useRef<string | null>(null);
-  const box = open ? boxes[open] ?? null : null;
 
   useEffect(() => {
     const query = window.matchMedia("(hover: hover) and (pointer: fine)");
@@ -157,5 +156,5 @@ export function useHoverCard() {
     send({ type: "blurRow", id, toSameRow: !!rows.current[id]?.contains(next) });
   }
 
-  return { open, box, boxes, fine, rows, cards, state: hoverLabel(state), scheduleOpen, scheduleClose, onCardEnter, onRowBlur };
+  return { open, boxes, fine, rows, cards, state: hoverLabel(state), scheduleOpen, scheduleClose, onCardEnter, onRowBlur };
 }

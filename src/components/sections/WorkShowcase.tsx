@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef, useState, type KeyboardEvent } from "react";
-import Image from "next/image";
 import Link from "next/link";
 import type { Project } from "@/content/projects";
 import { projects } from "@/content/projects";
@@ -9,6 +8,7 @@ import { GitHubMark } from "@/components/connect/glyphs";
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import { Button } from "@/components/ui/Button";
 import { triggerHaptic } from "@/lib/haptics";
+import { ProjectLogo } from "./ProjectLogo";
 import { WorkMedia } from "./WorkMedia";
 
 const countLabel = String(projects.length).padStart(2, "0");
@@ -30,50 +30,17 @@ function WorkLinks({ project }: { project: Project }) {
   );
 }
 
-function WorkFrame({ project, chrome }: { project: Project; chrome: boolean }) {
+function WorkFrame({ project }: { project: Project }) {
   return (
     <div className="work-frame" data-tone={project.tone}>
       <div className="browser-bar" aria-hidden="true">
         <span className="browser-dot" />
         <span className="browser-dot" />
         <span className="browser-dot" />
-        {chrome ? <span className="work-chrome-title">{project.name}</span> : null}
       </div>
       <div className="work-stack">
         <WorkMedia project={project} active armed />
       </div>
-    </div>
-  );
-}
-
-function WorkCards() {
-  return (
-    <div className="work-cards" data-work-layout="cards">
-      {projects.map((project) => (
-        <article key={project.slug} className="lift work-card" data-sh="6" data-r="16">
-          <span className="lift-s" data-shadow="" aria-hidden="true" />
-          <div className="lift-f card-face">
-            <header className="card-bar" data-tone={project.tone}>
-              <span className="numeral">{project.numeral}</span>
-              <Image
-                className={project.logoLight ? "project-logo project-logo-light" : "project-logo"}
-                src={project.logo}
-                alt=""
-                aria-hidden="true"
-                width={36}
-                height={36}
-                unoptimized
-              />
-              <h3 className="card-name">{project.name}</h3>
-            </header>
-            <div className="work-card-body">
-              <WorkFrame project={project} chrome={false} />
-              <p className="caption">{project.caption}</p>
-              <WorkLinks project={project} />
-            </div>
-          </div>
-        </article>
-      ))}
     </div>
   );
 }
@@ -91,21 +58,13 @@ function WorkDetails({ project, onClose }: { project: Project | null; onClose: (
         <div className="work-sheet-content">
           <header className="work-sheet-head" data-tone={project.tone}>
             <span className="numeral">{project.numeral}</span>
-            <Image
-              className={project.logoLight ? "project-logo project-logo-light" : "project-logo"}
-              src={project.logo}
-              alt=""
-              aria-hidden="true"
-              width={36}
-              height={36}
-              unoptimized
-            />
+            <ProjectLogo project={project} />
             <h2 id={`sheet-title-${project.slug}`} className="card-name">
               {project.name}
             </h2>
           </header>
           <div className="work-sheet-body">
-            <WorkFrame project={project} chrome={false} />
+            <WorkFrame project={project} />
             <p className="work-sheet-caption">{project.caption}</p>
             {project.stack.length > 0 ? (
               <div className="work-sheet-stack" aria-label="Tech stack">
@@ -231,6 +190,7 @@ function WorkMobileCarousel() {
             className="lift work-card work-slide"
             data-sh="6"
             data-r="16"
+            data-active={index === active}
             role="group"
             aria-roledescription="slide"
             aria-label={`${index + 1} of ${projects.length}: ${project.name}`}
@@ -239,15 +199,7 @@ function WorkMobileCarousel() {
             <div className="lift-f card-face">
               <header className="card-bar" data-tone={project.tone}>
                 <span className="numeral">{project.numeral}</span>
-                <Image
-                  className={project.logoLight ? "project-logo project-logo-light" : "project-logo"}
-                  src={project.logo}
-                  alt=""
-                  aria-hidden="true"
-                  width={36}
-                  height={36}
-                  unoptimized
-                />
+                <ProjectLogo project={project} />
                 <h3 className="card-name">{project.name}</h3>
               </header>
               <div className="work-card-body">
@@ -291,19 +243,14 @@ function WorkMobileCarousel() {
         ))}
       </div>
 
-      <div className="work-carousel-dots" role="group" aria-label="Choose a project slide">
-        {projects.map((project, index) => (
-          <button
-            key={project.slug}
-            type="button"
-            className="work-dot"
-            aria-label={`Slide ${index + 1}: ${project.name}`}
-            aria-current={index === active ? "true" : undefined}
-            onClick={() => goTo(index)}
-          >
-            <span className="work-dot-pip" aria-hidden="true" />
-          </button>
-        ))}
+      <div className="work-carousel-controls" role="group" aria-label="Choose a project slide">
+        <button type="button" className="work-details-pill" disabled={active === 0} onClick={() => goTo(active - 1)}>
+          Previous
+        </button>
+        <span className="work-count">{projects[active].numeral} / {countLabel}</span>
+        <button type="button" className="work-details-pill" disabled={active === projects.length - 1} onClick={() => goTo(active + 1)}>
+          Next
+        </button>
       </div>
 
       <p className="sr-only" role="status" aria-live="polite">
@@ -330,9 +277,6 @@ function WorkStage({
   return (
     <div className="work-stage">
       <div className="work-frame" data-tone={project.tone}>
-        <button type="button" className="work-stage-hit" aria-label={`${project.name} details`} onClick={onOpen}>
-          <span>Details</span>
-        </button>
         <div className="browser-bar" aria-hidden="true">
           <span className="browser-dot" />
           <span className="browser-dot" />
@@ -353,9 +297,16 @@ function WorkStage({
           ))}
         </div>
       </div>
-      <p className="work-count">
-        {project.numeral} / {countLabel}
-      </p>
+      <div className="work-stage-meta">
+        <p className="work-desc">{project.caption}</p>
+        <div className="work-stage-actions">
+          <p className="work-count">{project.numeral} / {countLabel}</p>
+          <WorkLinks project={project} />
+          <button type="button" className="work-details-pill work-stage-hit" aria-label={`${project.name} details`} onClick={onOpen}>
+            Details
+          </button>
+        </div>
+      </div>
     </div>
   );
 }
@@ -399,15 +350,16 @@ function WorkIndex({
   active,
   onSelect,
   onHover,
-  onDetails,
   tabRef,
 }: {
   active: number;
   onSelect: (index: number, focus: boolean) => void;
   onHover: (index: number | null) => void;
-  onDetails: (index: number) => void;
   tabRef: (index: number, node: HTMLButtonElement | null) => void;
 }) {
+  const listRef = useRef<HTMLDivElement>(null);
+  const [atEnd, setAtEnd] = useState(false);
+
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const target = event.target;
     if (!(target instanceof HTMLElement) || !target.classList.contains("work-tab")) return;
@@ -423,57 +375,65 @@ function WorkIndex({
   };
 
   return (
-    <div className="work-index" aria-label="Projects" onKeyDown={onKeyDown}>
-      {projects.map((project, index) => {
-        const selected = index === active;
-        return (
-          <div
-            key={project.slug}
-            className="work-row"
-            data-tone={project.tone}
-            data-active={selected ? "true" : "false"}
-            onMouseEnter={() => onHover(index)}
-            onMouseLeave={() => onHover(null)}
-          >
-            <button
-              ref={(node) => tabRef(index, node)}
-              id={`work-tab-${project.slug}`}
-              className="work-tab"
-              type="button"
-              aria-current={selected ? "true" : undefined}
-              aria-controls={`work-panel-${project.slug}`}
-              aria-describedby={selected ? `work-desc-${project.slug}` : undefined}
-              tabIndex={selected ? 0 : -1}
-              onClick={() => onSelect(index, false)}
+    <div className="work-index-column">
+      <div
+        ref={listRef}
+        id="work-project-list"
+        className="work-index"
+        role="tablist"
+        aria-label="Projects"
+        aria-orientation="vertical"
+        onKeyDown={onKeyDown}
+        onScroll={(event) => {
+          const list = event.currentTarget;
+          setAtEnd(list.scrollHeight - list.scrollTop - list.clientHeight <= 1);
+        }}
+      >
+        {projects.map((project, index) => {
+          const selected = index === active;
+          return (
+            <div
+              key={project.slug}
+              className="work-row"
+              data-tone={project.tone}
+              data-active={selected ? "true" : "false"}
+              role="presentation"
+              onMouseEnter={() => onHover(index)}
+              onMouseLeave={() => onHover(null)}
             >
-              <span className="numeral">{project.numeral}</span>
-              <Image
-                className={project.logoLight ? "project-logo project-logo-light" : "project-logo"}
-                src={project.logo}
-                alt=""
-                aria-hidden="true"
-                width={36}
-                height={36}
-                unoptimized
-              />
-              <span className="card-name work-title">{project.name}</span>
-            </button>
-            <div className="work-reveal" inert={selected ? undefined : true}>
-              <div className="work-reveal-inner">
-                <p className="work-desc" id={`work-desc-${project.slug}`}>
-                  {project.caption}
-                </p>
-                <div className="work-slide-foot">
-                  <WorkLinks project={project} />
-                  <button type="button" className="work-details-pill" onClick={() => onDetails(index)}>
-                    Details
-                  </button>
-                </div>
-              </div>
+              <button
+                ref={(node) => tabRef(index, node)}
+                id={`work-tab-${project.slug}`}
+                className="work-tab"
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                aria-controls={`work-panel-${project.slug}`}
+                tabIndex={selected ? 0 : -1}
+                onClick={() => onSelect(index, false)}
+              >
+                <span className="numeral">{project.numeral}</span>
+                <ProjectLogo project={project} />
+                <span className="card-name work-title">{project.name}</span>
+              </button>
             </div>
-          </div>
-        );
-      })}
+          );
+        })}
+      </div>
+      {projects.length > 7 ? (
+        <button
+          type="button"
+          className="work-scroll-cue"
+          aria-controls="work-project-list"
+          onClick={() => {
+            const list = listRef.current;
+            if (list) list.scrollTo({ top: atEnd ? 0 : list.scrollHeight });
+          }}
+        >
+          <span aria-hidden="true">{atEnd ? "↑" : "↓"}</span>
+          {atEnd ? "Back to first projects" : "Scroll for more projects"}
+        </button>
+      ) : null}
     </div>
   );
 }
@@ -534,7 +494,6 @@ function WorkDesktop() {
         active={active}
         onSelect={select}
         onHover={hover}
-        onDetails={(index) => setSelected(projects[index] ?? null)}
         tabRef={(index, node) => {
           tabs.current[index] = node;
         }}
@@ -546,27 +505,16 @@ function WorkDesktop() {
 }
 
 export function WorkShowcase() {
-  const [mode, setMode] = useState<"desktop" | "tablet" | "mobile" | null>(null);
+  const [wide, setWide] = useState<boolean | null>(null);
 
   useEffect(() => {
-    const desk = window.matchMedia("(min-width: 1024px)");
-    const mob = window.matchMedia("(max-width: 768px)");
-    const apply = () => {
-      if (desk.matches) setMode("desktop");
-      else if (mob.matches) setMode("mobile");
-      else setMode("tablet");
-    };
+    const query = window.matchMedia("(min-width: 769px)");
+    const apply = () => setWide(query.matches);
     apply();
-    desk.addEventListener("change", apply);
-    mob.addEventListener("change", apply);
-    return () => {
-      desk.removeEventListener("change", apply);
-      mob.removeEventListener("change", apply);
-    };
+    query.addEventListener("change", apply);
+    return () => query.removeEventListener("change", apply);
   }, []);
 
-  if (mode === null) return <div className="work-pending" aria-hidden="true" />;
-  if (mode === "desktop") return <WorkDesktop />;
-  if (mode === "mobile") return <WorkMobileCarousel />;
-  return <WorkCards />;
+  if (wide === null) return <div className="work-pending" aria-hidden="true" />;
+  return wide ? <WorkDesktop /> : <WorkMobileCarousel />;
 }

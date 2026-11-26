@@ -52,7 +52,7 @@ function smoothScrollToSection(target: HTMLElement, scrollPad: number, reduceMot
     window.scrollTo(0, to);
     return;
   }
-  const duration = Math.min(1000, Math.max(520, 380 + distance * 0.22));
+  const duration = Math.min(560, Math.max(280, 240 + distance * 0.06));
   const start = performance.now();
   const onWheel = () => cancelRailScroll();
   const onTouch = () => cancelRailScroll();
@@ -72,10 +72,12 @@ function smoothScrollToSection(target: HTMLElement, scrollPad: number, reduceMot
 
   const step = (now: number) => {
     const t = Math.min(1, (now - start) / duration);
-    const currentTo = computeTargetTop(target, scrollPad);
-    window.scrollTo(0, from + (currentTo - from) * easeInOutCubic(t));
+    window.scrollTo(0, from + (to - from) * easeInOutCubic(t));
     if (t < 1) activeScrollFrame = requestAnimationFrame(step);
-    else cancelRailScroll();
+    else {
+      window.scrollTo(0, computeTargetTop(target, scrollPad));
+      cancelRailScroll();
+    }
   };
   activeScrollFrame = requestAnimationFrame(step);
 }
@@ -188,7 +190,8 @@ export function MobileGooeyRail() {
   const railRectRef = useRef<{ top: number; height: number }>({ top: 0, height: 1 });
   const scrollPadRef = useRef(16);
   const idleRef = useRef(false);
-  const scrubbedClickRef = useRef(false);
+  const handledPointerClick = useRef(false);
+  const pointerListeners = useRef<AbortController | null>(null);
   const holdTimerRef = useRef(0);
   const hideLabelTimerRef = useRef(0);
   const idleTimerRef = useRef(0);
@@ -196,6 +199,7 @@ export function MobileGooeyRail() {
   const scrubRef = useRef({
     active: false,
     pointerId: -1,
+    startX: 0,
     startY: 0,
     moved: false,
     lastIndex: -1,
@@ -285,15 +289,16 @@ export function MobileGooeyRail() {
       brandCenterYRef.current = br.top - trackRect.top + br.height / 2;
     }
     const metrics: ItemMetric[] = [];
-    for (let i = 0; i < linkItems.length; i += 1) {
-      const el = itemRefs.current[i];
+    const elements = [brandRef.current, ...itemRefs.current];
+    for (let i = 0; i < railItems.length; i += 1) {
+      const el = elements[i];
       if (!el) continue;
       const r = el.getBoundingClientRect();
       const glyph = el.querySelector<HTMLElement>(".rail-glyph");
       const size = glyph ? Math.round(glyph.getBoundingClientRect().height) : 36;
       const centerY = r.top - trackRect.top + r.height / 2;
       metrics.push({
-        id: linkItems[i].id,
+        id: railItems[i].id,
         top: Math.round(centerY - size / 2),
         height: size,
         centerY,
@@ -318,7 +323,7 @@ export function MobileGooeyRail() {
     return activeId;
   }, [activeId, pathname]);
 
-  const activeIndex = useMemo(() => linkItems.findIndex((item) => item.id === effectiveActiveId), [effectiveActiveId]);
+  const activeIndex = useMemo(() => railItems.findIndex((item) => item.id === effectiveActiveId), [effectiveActiveId]);
 
   useEffect(() => {
     measureRail();
@@ -331,8 +336,11 @@ export function MobileGooeyRail() {
   }, [activeIndex, measureRail, placeIndicator]);
 
   useEffect(() => {
+    window.addEventListener("popstate", cancelRailScroll);
     return () => {
+      window.removeEventListener("popstate", cancelRailScroll);
       cancelRailScroll();
+      pointerListeners.current?.abort();
       if (holdTimerRef.current) window.clearTimeout(holdTimerRef.current);
       if (hideLabelTimerRef.current) window.clearTimeout(hideLabelTimerRef.current);
     };
@@ -348,10 +356,13 @@ export function MobileGooeyRail() {
     };
     const ro = new ResizeObserver(onResize);
     ro.observe(track);
+    const nav = track.querySelector(".rail-nav");
+    nav?.addEventListener("scroll", onResize, { passive: true });
     window.addEventListener("orientationchange", onResize);
     window.visualViewport?.addEventListener("resize", onResize);
     return () => {
       ro.disconnect();
+      nav?.removeEventListener("scroll", onResize);
       window.removeEventListener("orientationchange", onResize);
       window.visualViewport?.removeEventListener("resize", onResize);
     };
@@ -363,31 +374,6 @@ export function MobileGooeyRail() {
       .filter((entry): entry is { id: RailId; el: HTMLElement } => entry.el !== null);
     if (!sections.length) return;
 
-    const visibleSet = new Set<RailId>();
-    const io = new IntersectionObserver(
-      (entries) => {
-        if (scrubRef.current.active) return;
-        for (const entry of entries) {
-          const id = entry.target.id as RailId;
-          if (entry.isIntersecting) visibleSet.add(id);
-          else visibleSet.delete(id);
-        }
-        const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4;
-        if (atBottom) {
-          setActiveId(sections[sections.length - 1].id);
-          return;
-        }
-        if (window.scrollY < 48) {
-          setActiveId(sections[0].id);
-          return;
-        }
-        const next = sections.find((section) => visibleSet.has(section.id));
-        if (next) setActiveId(next.id);
-      },
-      { rootMargin: "-8% 0px -84% 0px", threshold: 0 },
-    );
-    for (const section of sections) io.observe(section.el);
-
     let scrollRaf = 0;
     const updateProgress = () => {
       scrollRaf = 0;
@@ -398,8 +384,12 @@ export function MobileGooeyRail() {
       }
       if (scrubRef.current.active) return;
       const atBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 4;
-      if (atBottom) setActiveId(sections[sections.length - 1].id);
-      else if (window.scrollY < 48) setActiveId(sections[0].id);
+      const pad = Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 16;
+      let current = sections[0];
+      for (const section of sections) {
+        if (section.el.getBoundingClientRect().top <= pad + 2) current = section;
+      }
+      setActiveId(atBottom ? sections[sections.length - 1].id : current.id);
     };
     const onScroll = () => {
       if (scrollRaf) return;
@@ -407,9 +397,10 @@ export function MobileGooeyRail() {
     };
     updateProgress();
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
     return () => {
-      io.disconnect();
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
       if (scrollRaf) cancelAnimationFrame(scrollRaf);
     };
   }, [pathname]);
@@ -418,11 +409,11 @@ export function MobileGooeyRail() {
     (id: RailId) => {
       setActiveId(id);
       const target = document.getElementById(id);
+      if (!target) return;
       const nextPath = sectionHref(id);
       if (window.location.pathname !== nextPath || window.location.hash) {
         window.history.pushState(null, "", nextPath);
       }
-      if (!target) return;
       smoothScrollToSection(target, scrollPadRef.current, reduceMotion);
     },
     [reduceMotion],
@@ -445,41 +436,37 @@ export function MobileGooeyRail() {
   }, []);
 
   const onTrackPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
-    if (e.button !== 0 && e.pointerType === "mouse") return;
+    if (e.button !== 0 || !e.isPrimary) return;
     if ((e.target as HTMLElement).closest(".rail-tools")) return;
+    const nav = (e.target as Element).closest(".rail-nav");
+    if (nav && nav.scrollHeight > nav.clientHeight + 1) return;
+    handledPointerClick.current = false;
+    pointerListeners.current?.abort();
+    const controller = new AbortController();
+    pointerListeners.current = controller;
     bumpIdle();
     measureRail();
-    scrubRef.current = { active: false, pointerId: e.pointerId, startY: e.clientY, moved: false, lastIndex: activeIndex };
+    scrubRef.current = { active: false, pointerId: e.pointerId, startX: e.clientX, startY: e.clientY, moved: false, lastIndex: activeIndex };
     if (holdTimerRef.current) window.clearTimeout(holdTimerRef.current);
     holdTimerRef.current = window.setTimeout(() => {
       const { index } = nearestIndexAtClientY(scrubRef.current.startY);
-      const item = linkItems[index];
+      const item = railItems[index];
       if (item && !scrubRef.current.moved) placeLabel(item.id);
     }, 180);
-    const onMove = (ev: PointerEvent) => {
+    const end = (ev: PointerEvent) => {
       if (ev.pointerId !== e.pointerId) return;
-      onTrackPointerMove({ pointerId: ev.pointerId, clientY: ev.clientY, button: 0, pointerType: ev.pointerType } as React.PointerEvent<HTMLDivElement>);
+      if (ev.type === "lostpointercapture" && ev.target !== trackRef.current) return;
+      controller.abort();
+      finishScrub(ev, ev.type !== "pointerup");
     };
-    const onUp = (ev: PointerEvent) => {
-      if (ev.pointerId !== e.pointerId) return;
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", onUp);
-      window.removeEventListener("pointercancel", onCancel);
-      finishScrub({ pointerId: ev.pointerId, clientY: ev.clientY } as React.PointerEvent<HTMLDivElement>, false);
-    };
-    const onCancel = (ev: PointerEvent) => {
-      if (ev.pointerId !== e.pointerId) return;
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", onUp);
-      window.removeEventListener("pointercancel", onCancel);
-      finishScrub({ pointerId: ev.pointerId, clientY: ev.clientY } as React.PointerEvent<HTMLDivElement>, true);
-    };
-    window.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerup", onUp);
-    window.addEventListener("pointercancel", onCancel);
+    const { signal } = controller;
+    window.addEventListener("pointermove", onTrackPointerMove, { signal });
+    window.addEventListener("pointerup", end, { signal });
+    window.addEventListener("pointercancel", end, { signal });
+    trackRef.current?.addEventListener("lostpointercapture", end, { signal });
   };
 
-  const onTrackPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
+  const onTrackPointerMove = (e: PointerEvent) => {
     const s = scrubRef.current;
     if (s.pointerId !== e.pointerId) return;
     if (!s.moved && Math.abs(e.clientY - s.startY) > 6) {
@@ -497,7 +484,7 @@ export function MobileGooeyRail() {
         }
       }
       const start = nearestIndexAtClientY(e.clientY);
-      const startItem = linkItems[start.index];
+      const startItem = railItems[start.index];
       s.lastIndex = start.index;
       if (startItem) {
         setActiveId(startItem.id);
@@ -508,7 +495,7 @@ export function MobileGooeyRail() {
     const { index, localY } = nearestIndexAtClientY(e.clientY);
     const sz = indicatorSizeRef.current;
     placeIndicator(localY - sz / 2, sz, true);
-    const item = linkItems[index];
+    const item = railItems[index];
     if (item && index !== s.lastIndex) {
       s.lastIndex = index;
       triggerHaptic(8);
@@ -517,7 +504,7 @@ export function MobileGooeyRail() {
     }
   };
 
-  const finishScrub = (e: React.PointerEvent<HTMLDivElement>, cancelled: boolean) => {
+  const finishScrub = (e: PointerEvent, cancelled: boolean) => {
     const s = scrubRef.current;
     if (s.pointerId !== e.pointerId) return;
     if (holdTimerRef.current) window.clearTimeout(holdTimerRef.current);
@@ -535,9 +522,22 @@ export function MobileGooeyRail() {
     s.moved = false;
     setScrubbing(false);
     hideLabelSoon();
-    if (!wasScrub) return;
-    scrubbedClickRef.current = true;
+    if (!wasScrub) {
+      // A touch immediately after scrubbing can reach pointerup without a native click.
+      if (cancelled || e.pointerType !== "touch" || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
+      if (Math.hypot(e.clientX - s.startX, e.clientY - s.startY) > 10) return;
+      const link = (e.target as Element | null)?.closest(".rail-link");
+      const item = link === brandRef.current ? railItems[0] : linkItems[itemRefs.current.indexOf(link as HTMLAnchorElement)];
+      if (!item || !document.getElementById(item.id)) return;
+      handledPointerClick.current = true;
+      triggerHaptic(8);
+      placeLabel(null);
+      navigateToSection(item.id);
+      return;
+    }
+    handledPointerClick.current = true;
     if (cancelled) {
+      setActiveId(activeId);
       const metric = metricsRef.current[activeIndex];
       if (metric) placeIndicator(metric.top, metric.height, true);
       return;
@@ -545,7 +545,7 @@ export function MobileGooeyRail() {
     const { index } = nearestIndexAtClientY(e.clientY);
     const metric = metricsRef.current[index];
     if (metric) placeIndicator(metric.top, metric.height, true);
-    const item = linkItems[index];
+    const item = railItems[index];
     if (item) {
       triggerHaptic(8);
       navigateToSection(item.id);
@@ -553,9 +553,10 @@ export function MobileGooeyRail() {
   };
 
   const onItemClick = (e: React.MouseEvent<HTMLAnchorElement>, id: RailId) => {
+    if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     bumpIdle();
-    if (scrubbedClickRef.current) {
-      scrubbedClickRef.current = false;
+    if (handledPointerClick.current && e.detail > 0) {
+      handledPointerClick.current = false;
       e.preventDefault();
       return;
     }
@@ -575,8 +576,10 @@ export function MobileGooeyRail() {
       setLabelId(null);
       return;
     }
-    const links = itemRefs.current.filter((el): el is HTMLAnchorElement => el !== null);
+    const links = [brandRef.current, ...itemRefs.current].filter((el): el is HTMLAnchorElement => el !== null);
     if (!links.length) return;
+    const current = links.indexOf(document.activeElement as HTMLAnchorElement);
+    if (current === -1) return;
     if (e.key === "Home") {
       e.preventDefault();
       links[0].focus();
@@ -588,8 +591,6 @@ export function MobileGooeyRail() {
       return;
     }
     if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
-    const current = links.indexOf(document.activeElement as HTMLAnchorElement);
-    if (current === -1) return;
     e.preventDefault();
     const next = (current + (e.key === "ArrowDown" ? 1 : -1) + links.length) % links.length;
     links[next].focus();
@@ -608,6 +609,7 @@ export function MobileGooeyRail() {
       data-sheet-open={sheetOpen ? "true" : "false"}
       inert={sheetOpen ? true : undefined}
       onFocusCapture={bumpIdle}
+      onKeyDown={onRailKeyDown}
     >
       <div
         ref={trackRef}
@@ -635,7 +637,7 @@ export function MobileGooeyRail() {
         >
           <PixelLogo className="rail-mark" decorative />
         </Link>
-        <nav className="rail-nav" aria-label="Sections" onKeyDown={onRailKeyDown}>
+        <nav className="rail-nav" aria-label="Sections">
           <ul className="rail-list">
             {linkItems.map((item, idx) => {
               const isActive = effectiveActiveId === item.id;

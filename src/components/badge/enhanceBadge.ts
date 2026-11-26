@@ -22,6 +22,7 @@ export function enhanceBadge() {
   if (!drag || !drop) return () => undefined;
 
   const sheen = drag.querySelector<HTMLElement>(".badge-sheen");
+  const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   let x = 0;
   let y = 0;
   let phase: BadgePhase = "idle";
@@ -174,8 +175,7 @@ export function enhanceBadge() {
   }
 
   function onPointerDown(event: PointerEvent) {
-    if (prefersReducedMotion()) return;
-    if (event.button !== 0) return;
+    if (prefersReducedMotion() || event.button !== 0 || pointerId !== null || !event.isPrimary) return;
     startX = event.clientX;
     startY = event.clientY;
     originX = x;
@@ -183,7 +183,6 @@ export function enhanceBadge() {
     pointerId = event.pointerId;
     // A vertical finger movement scrolls the page. A sideways one drags the card.
     if (event.pointerType === "touch") {
-      if (drag!.dataset.gyroOwn === "true") return;
       pendingTouch = true;
       return;
     }
@@ -215,8 +214,9 @@ export function enhanceBadge() {
   }
 
   function releasePointer() {
-    if (pointerId !== null && drag!.hasPointerCapture(pointerId)) drag!.releasePointerCapture(pointerId);
+    const released = pointerId;
     pointerId = null;
+    if (released !== null && drag!.hasPointerCapture(released)) drag!.releasePointerCapture(released);
   }
 
   function onPointerUp(event: PointerEvent) {
@@ -238,13 +238,26 @@ export function enhanceBadge() {
     releasePointer();
     x = 0;
     y = 0;
+    drag!.removeAttribute("data-press");
     apply();
     send({ type: "escape" });
     disarmLive();
   }
 
   function onWindowKey(event: KeyboardEvent) {
-    if (event.key === "Escape" && phase === "dragging" && !drag!.contains(event.target as Node | null)) cancel();
+    if (event.key === "Escape" && (pendingTouch || phase !== "idle") && !drag!.contains(event.target as Node | null)) cancel();
+  }
+
+  function onBlur() {
+    drag!.removeAttribute("data-press");
+    if (phase === "nudging") {
+      send({ type: "release" });
+      springHome();
+    }
+  }
+
+  function onMotionChange() {
+    if (reducedMotion.matches) cancel();
   }
 
   function onPointerLeave() {
@@ -302,23 +315,31 @@ export function enhanceBadge() {
   drag.addEventListener("pointermove", onPointerMove);
   drag.addEventListener("pointerup", onPointerUp);
   drag.addEventListener("pointercancel", onPointerUp);
+  drag.addEventListener("lostpointercapture", onPointerUp);
   drag.addEventListener("pointerleave", onPointerLeave);
   drag.addEventListener("keydown", onKeyDown);
   drag.addEventListener("keyup", onKeyUp);
+  drag.addEventListener("blur", onBlur);
   window.addEventListener("resize", onResize);
+  window.addEventListener("blur", cancel);
   window.addEventListener("keydown", onWindowKey);
+  reducedMotion.addEventListener("change", onMotionChange);
 
   return () => {
     window.removeEventListener("keydown", onWindowKey);
-    stopSpring();
+    cancel();
     if (tiltFrame) cancelAnimationFrame(tiltFrame);
     drag.removeEventListener("pointerdown", onPointerDown);
     drag.removeEventListener("pointermove", onPointerMove);
     drag.removeEventListener("pointerup", onPointerUp);
     drag.removeEventListener("pointercancel", onPointerUp);
+    drag.removeEventListener("lostpointercapture", onPointerUp);
     drag.removeEventListener("pointerleave", onPointerLeave);
     drag.removeEventListener("keydown", onKeyDown);
     drag.removeEventListener("keyup", onKeyUp);
+    drag.removeEventListener("blur", onBlur);
     window.removeEventListener("resize", onResize);
+    window.removeEventListener("blur", cancel);
+    reducedMotion.removeEventListener("change", onMotionChange);
   };
 }

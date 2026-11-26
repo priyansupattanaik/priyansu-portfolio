@@ -74,6 +74,7 @@ export function Connect() {
                     }}
                     onBlur={(event: FocusEvent) => hover.onRowBlur(item.id, event.relatedTarget instanceof Node ? event.relatedTarget : null)}
                     onClick={(event: MouseEvent<HTMLAnchorElement>) => {
+                      if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
                       const isMobileOrTouch = !hover.fine || window.matchMedia("(max-width: 768px)").matches;
                       if (item.card && isMobileOrTouch) {
                         event.preventDefault();

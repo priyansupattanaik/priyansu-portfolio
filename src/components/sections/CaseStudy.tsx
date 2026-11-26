@@ -1,4 +1,4 @@
-import Image from "next/image";
+import { createElement } from "react";
 import type { Project } from "@/content/projects";
 import { projects } from "@/content/projects";
 import { CoverCopilot } from "@/components/covers/CoverCopilot";
@@ -7,12 +7,15 @@ import { CoverVision } from "@/components/covers/CoverVision";
 import { Reveal } from "@/components/motion/Reveal";
 import { Button } from "@/components/ui/Button";
 import { GitHubMark } from "@/components/connect/glyphs";
+import { ProjectLogo } from "./ProjectLogo";
+import { ProjectWorkflow } from "./ProjectWorkflow";
 
 const covers = { copilot: CoverCopilot, vision: CoverVision, prompt: CoverPromptLab };
+const caseStudies = projects.filter((item) => item.caseStudy);
 
 export function CaseStudy({ project }: { project: Project }) {
-  const Cover = covers[project.cover];
-  const next = projects.find((item) => item.caseStudy && item.slug !== project.slug);
+  const index = caseStudies.findIndex((item) => item.slug === project.slug);
+  const next = caseStudies[(index + 1) % caseStudies.length];
   return (
     <main id="main" tabIndex={-1} className="section page-top band">
       <div className="wrap study-stack">
@@ -22,15 +25,7 @@ export function CaseStudy({ project }: { project: Project }) {
           <div className="lift-f card-face">
             <header className="card-bar" data-tone={project.tone}>
               <span className="numeral">{project.numeral}</span>
-              <Image
-                className={project.logoLight ? "project-logo project-logo-lg project-logo-light" : "project-logo project-logo-lg"}
-                src={project.logo}
-                alt=""
-                aria-hidden="true"
-                width={40}
-                height={40}
-                unoptimized
-              />
+              <ProjectLogo project={project} large />
               <h1 className="section-title study-title">{project.name}</h1>
             </header>
             <div className="project-copy study-project-copy">
@@ -41,7 +36,21 @@ export function CaseStudy({ project }: { project: Project }) {
         </Reveal>
         <div className="study">
           <div className="study-media">
-            <Cover />
+            {typeof project.cover === "string"
+              ? createElement(covers[project.cover])
+              : <ProjectWorkflow project={project} steps={project.cover} />}
+            {project.slug === "forestguard" ? (
+              <p className="study-preview-credit">
+                Waveform and spectrogram derived from <a href="https://freesound.org/people/nfrae/sounds/100032/">rose_bark.wav by nfrae</a>,
+                via <a href="https://github.com/karolpiczak/ESC-50">ESC-10</a>.
+              </p>
+            ) : null}
+            {project.slug === "job-mapper" ? (
+              <p className="study-preview-credit">
+                Preview map uses <a href="https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-land/">Natural Earth</a> coastline
+                and <a href="https://www.geonames.org/1275339/mumbai.html">GeoNames</a> for the Mumbai reference point.
+              </p>
+            ) : null}
           </div>
           <div className="study-copy">
             {project.scenes.map((scene, index) => (
@@ -71,7 +80,7 @@ export function CaseStudy({ project }: { project: Project }) {
             ))}
           </div>
         </div>
-        {next ? (
+        {next && next.slug !== project.slug ? (
           <Reveal anim="pop" extrude>
           <a className="lift next-project" data-sh="6" data-r="16" href={`/work/${next.slug}`}>
             <span className="lift-s" data-shadow="" aria-hidden="true" />

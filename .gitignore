@@ -12,3 +12,4 @@ lh-*.json
 
 .codex/
 .impeccable/
+.audit/
