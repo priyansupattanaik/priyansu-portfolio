@@ -223,6 +223,51 @@ article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
 }
 .badge-drag:hover .badge-sheen, .badge-drag:focus-visible .badge-sheen { opacity: 0.55; }
 .badge-drag[data-press="true"] .badge { --badge-press: 0.98; transform: scale(var(--badge-press)); }
+@media (prefers-reduced-motion: no-preference) {
+  .badge-drop:has(.gyro-controls) { position: relative; }
+  .badge-drop[data-gyro="on"] {
+    perspective: var(--badge-perspective);
+  }
+  .badge-drop[data-gyro="on"] .badge-drag,
+  .badge-drop[data-gyro="on"] .badge { transform-style: preserve-3d; }
+  .badge-drop[data-gyro="on"] .badge {
+    transform: rotateX(var(--tilt-x, 0deg)) rotateY(var(--tilt-y, 0deg)) scale(var(--badge-press, 1));
+    transform-origin: center center;
+  }
+  .badge-drop[data-gyro-active="1"] .badge { will-change: transform; }
+  .badge-drop[data-gyro="on"]:not([data-gyro-lite="1"]) .badge-id-photo {
+    transform: translate3d(calc(var(--gy, 0) * -6px), calc(var(--gx, 0) * -4px), 0);
+  }
+  .badge-drop[data-gyro="on"]:not([data-gyro-lite="1"]) .badge-meta {
+    transform: translate3d(calc(var(--gy, 0) * 5px), calc(var(--gx, 0) * 3px), 0);
+  }
+  .badge-drop[data-gyro="on"]:not([data-gyro-lite="1"]) .badge-sheen {
+    opacity: 0.32;
+    background-position: var(--glare-x, 50%) var(--glare-y, 20%);
+    transition: none;
+  }
+  .gyro-controls {
+    position: absolute;
+    right: var(--space-8);
+    bottom: var(--space-8);
+    z-index: var(--z-raised);
+    display: flex;
+  }
+  .gyro-enable,
+  .gyro-toggle {
+    min-width: var(--hit);
+    min-height: var(--hit);
+    padding: 0 var(--space-12);
+    border: 0;
+    border-radius: var(--radius-pill);
+    background: var(--card);
+    color: var(--ink);
+    font-family: var(--font-body), sans-serif;
+    font-size: var(--text-small);
+    font-weight: 600;
+    line-height: 1;
+  }
+}
 @media (prefers-reduced-motion: reduce) {
   .badge-sheen { opacity: 0 !important; }
   .badge-drag[data-press="true"] .badge { transform: none; }

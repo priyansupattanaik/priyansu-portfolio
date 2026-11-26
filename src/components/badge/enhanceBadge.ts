@@ -183,6 +183,7 @@ export function enhanceBadge() {
     pointerId = event.pointerId;
     // A vertical finger movement scrolls the page. A sideways one drags the card.
     if (event.pointerType === "touch") {
+      if (drag!.dataset.gyroOwn === "true") return;
       pendingTouch = true;
       return;
     }
