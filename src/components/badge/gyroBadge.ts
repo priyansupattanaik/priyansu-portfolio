@@ -1,6 +1,5 @@
 const MAX_TILT = 14;
 const SPRING = 16;
-const SAMPLE_TIMEOUT = 1500;
 
 type OrientationAPI = typeof DeviceOrientationEvent & {
   requestPermission?: () => Promise<string>;
@@ -32,8 +31,6 @@ export function startGyroBadge(drag: HTMLElement, drop: HTMLElement) {
   let enabled = false;
   let listening = false;
   let visible = false;
-  let timeout = 0;
-  let lastSample = 0;
   let frame = 0;
   let lastFrame = 0;
   let rotation = screenAngle();
@@ -85,7 +82,6 @@ export function startGyroBadge(drag: HTMLElement, drop: HTMLElement) {
   function onOrientation({ beta, gamma }: DeviceOrientationEvent) {
     if (!listening || !enabled || document.hidden) return;
     if (beta === null || gamma === null || !Number.isFinite(beta) || !Number.isFinite(gamma)) return;
-    lastSample = performance.now();
     if (!neutral) {
       neutral = { beta, gamma };
       return;
@@ -105,24 +101,15 @@ export function startGyroBadge(drag: HTMLElement, drop: HTMLElement) {
     }
   }
 
-  function checkSamples() {
-    const remaining = SAMPLE_TIMEOUT - (performance.now() - lastSample);
-    if (remaining <= 0) setEnabled(false, "Tilt unavailable");
-    else timeout = window.setTimeout(checkSamples, remaining);
-  }
-
   function syncListener() {
     const shouldListen = enabled && visible && !document.hidden;
     if (shouldListen === listening) return;
     listening = shouldListen;
     if (listening) {
       rotation = screenAngle();
-      lastSample = performance.now();
       window.addEventListener("deviceorientation", onOrientation, { passive: true });
-      timeout = window.setTimeout(checkSamples, SAMPLE_TIMEOUT);
     } else {
       window.removeEventListener("deviceorientation", onOrientation);
-      window.clearTimeout(timeout);
       reset();
     }
   }
@@ -157,7 +144,7 @@ export function startGyroBadge(drag: HTMLElement, drop: HTMLElement) {
       button.removeAttribute("aria-busy");
     }
     if (disposed) return;
-    granted = result === "granted";
+    granted = result === "granted" || result === "prompt";
     setEnabled(granted, granted ? "Device tilt" : "Tilt unavailable");
   }
 
@@ -166,7 +153,6 @@ export function startGyroBadge(drag: HTMLElement, drop: HTMLElement) {
     if (rotation === angle) return;
     rotation = angle;
     reset();
-    lastSample = performance.now();
   }
 
   const observer = new IntersectionObserver(([entry]) => {
@@ -175,6 +161,7 @@ export function startGyroBadge(drag: HTMLElement, drop: HTMLElement) {
   });
   observer.observe(drag);
   button.addEventListener("click", toggle);
+  if (granted) setEnabled(true);
   document.addEventListener("visibilitychange", syncListener);
   window.screen.orientation?.addEventListener("change", onScreenChange);
   window.addEventListener("orientationchange", onScreenChange);

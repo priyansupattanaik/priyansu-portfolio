@@ -1,0 +1,113 @@
+import { sectionIdFromPath } from "@/lib/sections";
+
+declare global {
+  interface Window {
+    __sectionPush?: History["pushState"];
+  }
+}
+
+type ScrollFeel = "nav" | "rail";
+
+let frame = 0;
+let stopListeners: (() => void) | null = null;
+let historyBound = false;
+
+function easeInOutCubic(t: number) {
+  return t < 0.5 ? 4 * t * t * t : 1 - ((-2 * t + 2) ** 3) / 2;
+}
+
+function easeOutCubic(t: number) {
+  return 1 - (1 - t) ** 3;
+}
+
+function sectionTop(target: HTMLElement) {
+  const pad = Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+  const raw = target.getBoundingClientRect().top + window.scrollY - pad;
+  const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+  return Math.max(0, Math.min(max, raw));
+}
+
+export function cancelPageScroll() {
+  if (frame) cancelAnimationFrame(frame);
+  frame = 0;
+  stopListeners?.();
+  stopListeners = null;
+}
+
+/**
+ * The head script saves the browser's pushState before Next.js patches it.
+ * The patch treats an outside push as a route restore and resets scroll.
+ */
+export function pushSectionUrl(path: string) {
+  if (window.location.pathname === path && !window.location.hash) return;
+  const push = window.__sectionPush ?? window.history.pushState.bind(window.history);
+  push(null, "", path);
+}
+
+export function scrollPageTo(target: HTMLElement, feel: ScrollFeel = "nav") {
+  cancelPageScroll();
+  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const to = sectionTop(target);
+  const from = window.scrollY;
+  const distance = Math.abs(to - from);
+  if (reduce || distance < 2) {
+    window.scrollTo(0, to);
+    return;
+  }
+  const duration = feel === "rail"
+    ? Math.min(1100, Math.max(520, distance * 0.3))
+    : Math.min(1000, Math.max(520, 380 + distance * 0.22));
+  const ease = feel === "rail" ? easeOutCubic : easeInOutCubic;
+  const armAt = performance.now() + 160;
+  const cancelIfUser = (event: Event) => {
+    if (performance.now() < armAt) return;
+    if (event instanceof KeyboardEvent) {
+      if (!["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "].includes(event.key)) return;
+    }
+    cancelPageScroll();
+  };
+  stopListeners = () => {
+    window.removeEventListener("wheel", cancelIfUser);
+    window.removeEventListener("touchstart", cancelIfUser);
+    window.removeEventListener("keydown", cancelIfUser);
+  };
+  window.addEventListener("wheel", cancelIfUser, { passive: true });
+  window.addEventListener("touchstart", cancelIfUser, { passive: true });
+  window.addEventListener("keydown", cancelIfUser);
+
+  const step = (now: number) => {
+    const t = Math.min(1, (now - start) / duration);
+    const currentTo = sectionTop(target);
+    window.scrollTo(0, from + (currentTo - from) * ease(t));
+    if (t < 1) frame = requestAnimationFrame(step);
+    else {
+      window.scrollTo(0, sectionTop(target));
+      cancelPageScroll();
+    }
+  };
+  let start = 0;
+  const begin = (now: number) => {
+    start = now;
+    step(now);
+  };
+  // Two frames let a just-closed menu release overflow:hidden before scrollTo.
+  frame = requestAnimationFrame(() => {
+    frame = requestAnimationFrame(begin);
+  });
+}
+
+export function installSectionHistory() {
+  if (historyBound) return;
+  historyBound = true;
+  window.addEventListener("popstate", () => {
+    cancelPageScroll();
+    const go = () => {
+      const id = sectionIdFromPath(window.location.pathname);
+      const target = id ? document.getElementById(id) : null;
+      if (!target) return;
+      window.scrollTo(0, sectionTop(target));
+    };
+    go();
+    requestAnimationFrame(go);
+  });
+}

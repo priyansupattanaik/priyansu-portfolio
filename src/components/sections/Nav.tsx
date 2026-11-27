@@ -6,6 +6,7 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { profile } from "@/content/profile";
 import { navItems } from "@/lib/sections";
+import { cancelPageScroll, installSectionHistory, pushSectionUrl, scrollPageTo } from "@/lib/scrollPage";
 import { PixelLogo } from "@/components/ui/PixelLogo";
 import { Button } from "@/components/ui/Button";
 import { triggerHaptic } from "@/lib/haptics";
@@ -26,64 +27,6 @@ function MailIcon() {
       <path d="m4 7 8 6 8-6" />
     </svg>
   );
-}
-
-let scrollFrame = 0;
-let stopScroll: (() => void) | null = null;
-
-function easeInOut(t: number) {
-  return t < 0.5 ? 4 * t * t * t : 1 - ((-2 * t + 2) ** 3) / 2;
-}
-
-function sectionTop(target: HTMLElement) {
-  const pad = Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
-  const raw = target.getBoundingClientRect().top + window.scrollY - pad;
-  const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-  return Math.max(0, Math.min(max, raw));
-}
-
-function cancelSectionScroll() {
-  if (scrollFrame) cancelAnimationFrame(scrollFrame);
-  scrollFrame = 0;
-  stopScroll?.();
-  stopScroll = null;
-}
-
-function scrollToSection(target: HTMLElement) {
-  cancelSectionScroll();
-  const to = sectionTop(target);
-  const from = window.scrollY;
-  const distance = Math.abs(to - from);
-  const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  if (reduce || distance < 2) {
-    window.scrollTo(0, to);
-    return;
-  }
-  const duration = Math.min(1000, Math.max(520, 380 + distance * 0.22));
-  const start = performance.now();
-  const onWheel = () => cancelSectionScroll();
-  const onTouch = () => cancelSectionScroll();
-  const onKey = (event: KeyboardEvent) => {
-    if (event.key === "ArrowUp" || event.key === "ArrowDown" || event.key === "PageUp" || event.key === "PageDown" || event.key === "Home" || event.key === "End" || event.key === " ") {
-      cancelSectionScroll();
-    }
-  };
-  stopScroll = () => {
-    window.removeEventListener("wheel", onWheel);
-    window.removeEventListener("touchstart", onTouch);
-    window.removeEventListener("keydown", onKey);
-  };
-  window.addEventListener("wheel", onWheel, { passive: true });
-  window.addEventListener("touchstart", onTouch, { passive: true });
-  window.addEventListener("keydown", onKey);
-  const step = (now: number) => {
-    const t = Math.min(1, (now - start) / duration);
-    const currentTo = sectionTop(target);
-    window.scrollTo(0, from + (currentTo - from) * easeInOut(t));
-    if (t < 1) scrollFrame = requestAnimationFrame(step);
-    else cancelSectionScroll();
-  };
-  scrollFrame = requestAnimationFrame(step);
 }
 
 const sectionHref = (id: string) => (id === "hero" ? "/" : `/${id}`);
@@ -132,6 +75,10 @@ export function Nav() {
     mq.addEventListener("change", onChange);
     return () => mq.removeEventListener("change", onChange);
   }, [close]);
+
+  useEffect(() => {
+    installSectionHistory();
+  }, []);
 
   // Gate the mobile gooey rail to <= 768px and landscape phones so desktop never loads it.
   useEffect(() => {
@@ -267,7 +214,7 @@ export function Nav() {
     }
   }, [pathname]);
 
-  useEffect(() => cancelSectionScroll, []);
+  useEffect(() => cancelPageScroll, []);
 
   useEffect(() => {
     const nav = links.current;
@@ -327,14 +274,9 @@ export function Nav() {
     const target = document.getElementById(id);
     if (!target) return;
     e.preventDefault();
-    const nextPath = sectionHref(id);
-    if (window.location.pathname !== nextPath || window.location.hash) {
-      window.history.pushState(null, "", nextPath);
-    }
-    requestAnimationFrame(() => {
-      scrollToSection(target);
-      placeIndicator();
-    });
+    pushSectionUrl(sectionHref(id));
+    scrollPageTo(target, "nav");
+    placeIndicator();
   };
 
   return (
