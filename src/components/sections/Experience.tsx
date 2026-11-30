@@ -45,6 +45,13 @@ export function Experience() {
               <div className="role-copy">
                 <h3 className="display-sm">{experience.org}</h3>
                 <p>{experience.role}</p>
+                {experience.highlights && experience.highlights.length > 0 ? (
+                  <ul className="role-highlights">
+                    {experience.highlights.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                ) : null}
               </div>
             </div>
           </Card>

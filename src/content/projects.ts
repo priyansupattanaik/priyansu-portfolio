@@ -3,6 +3,8 @@ export type Project = {
   numeral: string;
   name: string;
   caption: string;
+  role?: string;
+  outcome?: string;
   tone: "cobalt" | "ice" | "mint";
   stack: string[];
   repo: string | null;

@@ -1,4 +1,5 @@
 import { profile } from "@/content/profile";
+import { projects } from "@/content/projects";
 import { StaticBadge } from "@/components/badge/StaticBadge";
 import { BadgeEnhancer } from "@/components/badge/BadgeEnhancer";
 import { LanyardStage } from "@/components/badge/LanyardStage";
@@ -8,6 +9,7 @@ import { Pill } from "@/components/ui/Pill";
 import { SectionDoodles } from "@/components/ui/SectionDoodles";
 
 export function Hero() {
+  const featured = projects[0];
   return (
     <section id="hero" className="hero band" data-hero="">
       <SectionDoodles section="hero" />
@@ -31,6 +33,7 @@ export function Hero() {
               {profile.title}
             </Pill>
           </div>
+          {profile.specialty ? <p className="hero-specialty">{profile.specialty}</p> : null}
           <div className="hero-actions">
             <div className="hero-btn">
               <Button href={`mailto:${profile.email}`} tone="cobalt">Email me</Button>
@@ -45,6 +48,18 @@ export function Hero() {
               </Button>
             </div>
           </div>
+          {featured ? (
+            <div className="hero-feature-row">
+              <div className="hero-feature-meta">
+                <span className="hero-feature-kicker">{featured.numeral} / Featured Work</span>
+                <span className="hero-feature-title">{featured.name}</span>
+                <span className="hero-feature-desc">{featured.caption}</span>
+              </div>
+              <a className="work-details-pill hero-feature-cta" href="#work">
+                View work
+              </a>
+            </div>
+          ) : null}
         </div>
         <div className="hero-badge-col">
           <svg

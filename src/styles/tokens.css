@@ -61,6 +61,7 @@
   --avatar-outline: 1.5px;
   --dash: 2px;
   --focus: 3px;
+  --focus-ring: var(--ink);
   --dot-size: 1.5px;
   --dot-step: 24px;
   --doodle-opacity: 0.11;

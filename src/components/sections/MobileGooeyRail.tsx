@@ -639,7 +639,7 @@ export function MobileGooeyRail() {
             })}
           </ul>
         </nav>
-        <div className="rail-tools">
+        <div className="rail-tools" role="region" aria-label="Quick actions">
           <ThemeToggle />
           <a className="rail-link rail-mail" href={`mailto:${profile.email}`} draggable={false} aria-label="Email me">
             <span className="rail-glyph">

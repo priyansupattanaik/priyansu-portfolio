@@ -45,6 +45,24 @@ function WorkFrame({ project }: { project: Project }) {
   );
 }
 
+function ProjectMetaSlots({ project }: { project: Project }) {
+  if (!project.role && !project.outcome) return null;
+  return (
+    <div className="work-meta-slots">
+      {project.role ? (
+        <p className="work-slot">
+          <span className="work-slot-label">Role</span> {project.role}
+        </p>
+      ) : null}
+      {project.outcome ? (
+        <p className="work-slot">
+          <span className="work-slot-label">Outcome</span> {project.outcome}
+        </p>
+      ) : null}
+    </div>
+  );
+}
+
 function WorkDetails({ project, onClose }: { project: Project | null; onClose: () => void }) {
   return (
     <BottomSheet
@@ -66,6 +84,7 @@ function WorkDetails({ project, onClose }: { project: Project | null; onClose: (
           <div className="work-sheet-body">
             <WorkFrame project={project} />
             <p className="work-sheet-caption">{project.caption}</p>
+            <ProjectMetaSlots project={project} />
             {project.stack.length > 0 ? (
               <div className="work-sheet-stack" aria-label="Tech stack">
                 {project.stack.map((tech) => (
@@ -101,6 +120,7 @@ function WorkDetails({ project, onClose }: { project: Project | null; onClose: (
 function WorkMobileCarousel() {
   const trackRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
+  const [atEnd, setAtEnd] = useState(false);
   const [statusText, setStatusText] = useState("");
   const [selected, setSelected] = useState<Project | null>(null);
   const activeRef = useRef(0);
@@ -131,7 +151,12 @@ function WorkMobileCarousel() {
 
     const hasScrollEnd = "onscrollend" in window;
 
+    const syncEnd = () => {
+      setAtEnd(track.scrollLeft + track.clientWidth >= track.scrollWidth - 2);
+    };
+
     const onScroll = () => {
+      syncEnd();
       if (!raf) {
         raf = requestAnimationFrame(() => {
           raf = 0;
@@ -149,6 +174,7 @@ function WorkMobileCarousel() {
     };
 
     const onSettle = () => {
+      syncEnd();
       const idx = nearestIndex();
       activeRef.current = idx;
       setActive(idx);
@@ -183,9 +209,9 @@ function WorkMobileCarousel() {
 
   return (
     <div className="work-carousel" data-work-layout="carousel" role="region" aria-roledescription="carousel" aria-label="Projects">
-      <div ref={trackRef} className="work-carousel-track" tabIndex={0} role="group" aria-label="Project slides">
+      <div ref={trackRef} className="work-carousel-track" data-at-end={atEnd ? "true" : "false"} tabIndex={0} role="group" aria-label="Project slides">
         {projects.map((project, index) => (
-          <article
+          <div
             key={project.slug}
             className="lift work-card work-slide"
             data-sh="6"
@@ -203,6 +229,16 @@ function WorkMobileCarousel() {
                 <h3 className="card-name">{project.name}</h3>
               </header>
               <div className="work-card-body">
+                <div className="work-frame" data-tone={project.tone}>
+                  <div className="browser-bar" aria-hidden="true">
+                    <span className="browser-dot" />
+                    <span className="browser-dot" />
+                    <span className="browser-dot" />
+                  </div>
+                  <div className="work-stack">
+                    <WorkMedia project={project} active={index === active} armed />
+                  </div>
+                </div>
                 <button
                   type="button"
                   className="work-slide-trigger"
@@ -212,18 +248,9 @@ function WorkMobileCarousel() {
                     setSelected(project);
                   }}
                 >
-                  <div className="work-frame" data-tone={project.tone}>
-                    <div className="browser-bar" aria-hidden="true">
-                      <span className="browser-dot" />
-                      <span className="browser-dot" />
-                      <span className="browser-dot" />
-                    </div>
-                    <div className="work-stack">
-                      <WorkMedia project={project} active={index === active} armed />
-                    </div>
-                  </div>
                   <p className="caption">{project.caption}</p>
                 </button>
+                <ProjectMetaSlots project={project} />
                 <div className="work-slide-foot">
                   <WorkLinks project={project} />
                   <button
@@ -239,7 +266,7 @@ function WorkMobileCarousel() {
                 </div>
               </div>
             </div>
-          </article>
+          </div>
         ))}
       </div>
 
@@ -299,6 +326,7 @@ function WorkStage({
       </div>
       <div className="work-stage-meta">
         <p className="work-desc">{project.caption}</p>
+        <ProjectMetaSlots project={project} />
         <div className="work-stage-actions">
           <p className="work-count">{project.numeral} / {countLabel}</p>
           <WorkLinks project={project} />

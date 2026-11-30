@@ -30,6 +30,20 @@ export function CaseStudy({ project }: { project: Project }) {
             </header>
             <div className="project-copy study-project-copy">
               <p className="caption">{project.caption}</p>
+              {project.role || project.outcome ? (
+                <div className="work-meta-slots">
+                  {project.role ? (
+                    <p className="work-slot">
+                      <span className="work-slot-label">Role</span> {project.role}
+                    </p>
+                  ) : null}
+                  {project.outcome ? (
+                    <p className="work-slot">
+                      <span className="work-slot-label">Outcome</span> {project.outcome}
+                    </p>
+                  ) : null}
+                </div>
+              ) : null}
             </div>
           </div>
         </article>

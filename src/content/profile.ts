@@ -1,4 +1,18 @@
-export const profile = {
+export type Profile = {
+  name: string;
+  given: string;
+  family: string;
+  title: string;
+  specialty?: string;
+  availability: string;
+  email: string;
+  domain: string;
+  github: string;
+  city: string;
+  image: string;
+};
+
+export const profile: Profile = {
   name: "Priyansu Pattanaik",
   given: "Priyansu",
   family: "Pattanaik",
@@ -9,4 +23,4 @@ export const profile = {
   github: "https://github.com/priyansupattanaik",
   city: "Bhubaneswar",
   image: "/priyansu.webp",
-} as const;
+};
