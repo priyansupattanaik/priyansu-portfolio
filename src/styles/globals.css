@@ -1350,6 +1350,7 @@ article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
   .hero-btn { animation: rise var(--dur-700) var(--ease-haunt) var(--dur-400) both; }
   .hero-btn-2 { animation-delay: var(--dur-500); }
   .hero-btn-3 { animation-delay: var(--dur-600); }
+  .hero-feature-row { animation: rise var(--dur-700) var(--ease-haunt) var(--dur-600) both; }
   /* badge stays in place so the photo can be LCP without render delay */
   .lanyard path { animation: draw var(--dur-1200) var(--ease-haunt) var(--dur-160) both; }
   .badge-sway { transform-origin: top center; }
@@ -1861,12 +1862,12 @@ html[data-theme="dark"] .nav-theme .icon-moon { opacity: 0; transform: rotate(90
     white-space: nowrap;
     pointer-events: none;
     opacity: 0;
-    transform: translate3d(6px, -50%, 0);
+    transform: translate3d(6px, -50%, 0) scale(0.96);
     transition: opacity var(--d-fast) var(--ease-out), transform var(--d-fast) var(--ease-out);
   }
   .rail-float[data-show="true"] {
     opacity: 1;
-    transform: translate3d(0, -50%, 0);
+    transform: translate3d(0, -50%, 0) scale(1);
   }
   .rail-nav {
     position: relative;
@@ -1875,6 +1876,7 @@ html[data-theme="dark"] .nav-theme .icon-moon { opacity: 0; transform: rotate(90
     flex-direction: column;
     align-items: center;
     padding: 0;
+    scroll-padding-block: var(--space-12);
     min-height: 0;
     overflow-y: auto;
     overscroll-behavior-y: contain;
@@ -2189,8 +2191,10 @@ html.theme-p::view-transition-new(root) {
   width: 40px;
   height: 40px;
 }
-:root:not([data-theme="dark"]) .project-logo:not(.project-logo-light) {
+:root:not([data-theme="dark"]) .project-mark {
   filter: invert(1) hue-rotate(180deg);
+}
+:root:not([data-theme="dark"]) .project-logo:not(.project-logo-light) {
   border: var(--border-hair) solid var(--dot);
 }
 :root[data-theme="dark"] .project-logo:not(.project-logo-light) {
@@ -2454,6 +2458,14 @@ html.theme-p::view-transition-new(root) {
   min-width: 0;
   scroll-snap-align: center;
 }
+@media (prefers-reduced-motion: no-preference) {
+  .work-slide {
+    transition: transform var(--d-fast) var(--ease-out);
+  }
+  .work-slide[data-active="false"] {
+    transform: scale(0.985);
+  }
+}
 .work-slide-trigger {
   display: flex;
   flex-direction: column;
@@ -2714,12 +2726,21 @@ input, select, textarea {
   button:active,
   a.lift:active,
   .work-details-pill:active,
+  .hero-feature-cta:active,
+  .work-slide-trigger:active,
+  .connect-row:active,
   .nav-link:active,
   .nav-brand:active,
   .nav-theme:active,
   .nav-menu:active {
     transform: scale(0.97);
     transition: transform 100ms var(--ease-out);
+  }
+}
+@media (pointer: coarse) {
+  a.lift:active .lift-f,
+  button.lift:active .lift-f {
+    transform: none;
   }
 }
 html[data-low-end="true"] body::after,

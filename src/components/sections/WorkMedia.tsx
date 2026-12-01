@@ -97,10 +97,9 @@ function MotionPane({
       {inView ? (
         <iframe
           ref={frameRef}
-          className="work-motion cover-motion"
+          className={`work-motion cover-motion ${tone}`.trim()}
           src={src}
           title={title}
-          loading="lazy"
           tabIndex={-1}
           sandbox="allow-scripts"
         />
@@ -118,6 +117,20 @@ export function WorkMedia({
   active: boolean;
   armed: boolean;
 }) {
+  if (project.preview) {
+    return (
+      <Image
+        className="work-shot"
+        src={project.preview}
+        alt={`${project.name} preview`}
+        width={1440}
+        height={640}
+        sizes="(min-width: 1024px) 58vw, 100vw"
+        loading={project.numeral === "01" ? "eager" : "lazy"}
+      />
+    );
+  }
+
   if (typeof project.cover !== "string") {
     return armed ? <ProjectWorkflow project={project} steps={project.cover} active={active} /> : null;
   }
@@ -131,6 +144,7 @@ export function WorkMedia({
         width={1440}
         height={640}
         sizes="(min-width: 1024px) 58vw, 100vw"
+        loading={project.numeral === "01" ? "eager" : "lazy"}
       />
     );
   }

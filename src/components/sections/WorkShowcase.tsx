@@ -455,7 +455,9 @@ function WorkIndex({
           aria-controls="work-project-list"
           onClick={() => {
             const list = listRef.current;
-            if (list) list.scrollTo({ top: atEnd ? 0 : list.scrollHeight });
+            if (!list) return;
+            onSelect(atEnd ? 0 : projects.length - 1, false);
+            list.scrollTo({ top: atEnd ? 0 : list.scrollHeight });
           }}
         >
           <span aria-hidden="true">{atEnd ? "↑" : "↓"}</span>

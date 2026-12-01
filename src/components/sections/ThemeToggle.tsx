@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useSyncExternalStore, type MouseEvent } from "react";
+import { triggerHaptic } from "@/lib/haptics";
 import { resolveTheme, themeTransition, type Theme, type ThemeState } from "@/lib/machines/theme";
 
 const KEY = "theme";
@@ -197,6 +198,7 @@ export function ThemeToggle() {
   }, []);
 
   const toggle = (event: MouseEvent<HTMLButtonElement>) => {
+    triggerHaptic(8);
     const prev = machine.current ?? resolveTheme(stored(), current() === "dark");
     const next = themeTransition(prev, { type: "toggle" });
     machine.current = next;

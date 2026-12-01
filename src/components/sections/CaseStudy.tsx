@@ -1,4 +1,5 @@
 import { createElement } from "react";
+import Image from "next/image";
 import type { Project } from "@/content/projects";
 import { projects } from "@/content/projects";
 import { CoverCopilot } from "@/components/covers/CoverCopilot";
@@ -50,21 +51,27 @@ export function CaseStudy({ project }: { project: Project }) {
         </Reveal>
         <div className="study">
           <div className="study-media">
-            {typeof project.cover === "string"
-              ? createElement(covers[project.cover])
-              : <ProjectWorkflow project={project} steps={project.cover} />}
-            {project.slug === "forestguard" ? (
-              <p className="study-preview-credit">
-                Waveform and spectrogram derived from <a href="https://freesound.org/people/nfrae/sounds/100032/">rose_bark.wav by nfrae</a>,
-                via <a href="https://github.com/karolpiczak/ESC-50">ESC-10</a>.
-              </p>
-            ) : null}
-            {project.slug === "job-mapper" ? (
-              <p className="study-preview-credit">
-                Preview map uses <a href="https://www.naturalearthdata.com/downloads/10m-physical-vectors/10m-land/">Natural Earth</a> coastline
-                and <a href="https://www.geonames.org/1275339/mumbai.html">GeoNames</a> for the Mumbai reference point.
-              </p>
-            ) : null}
+            {project.preview ? (
+              <div className="work-frame" data-tone={project.tone}>
+                <div className="browser-bar" aria-hidden="true">
+                  <span className="browser-dot" />
+                  <span className="browser-dot" />
+                  <span className="browser-dot" />
+                </div>
+                <Image
+                  className="work-shot"
+                  src={project.preview}
+                  alt={`${project.name} preview`}
+                  width={1440}
+                  height={640}
+                  sizes="(min-width: 1024px) 58vw, 100vw"
+                />
+              </div>
+            ) : typeof project.cover === "string" ? (
+              createElement(covers[project.cover])
+            ) : (
+              <ProjectWorkflow project={project} steps={project.cover} />
+            )}
           </div>
           <div className="study-copy">
             {project.scenes.map((scene, index) => (

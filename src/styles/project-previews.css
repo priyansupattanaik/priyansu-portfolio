@@ -287,12 +287,16 @@
 }
 
 .project-mark-detail { transform-box: fill-box; transform-origin: center; }
-.project-mark[data-mark="composio-research-agent"] { --mark-animation: mark-verify; }
+.project-mark[data-mark="career-copilot"] { --mark-animation: mark-map; }
+.project-mark[data-mark="vision-guard-ai"] { --mark-animation: mark-inspect; }
+.project-mark[data-mark="aegisnode"] { --mark-animation: mark-verify; }
+.project-mark[data-mark="resuscanner-ai"] { --mark-animation: mark-cite; }
 .project-mark[data-mark="pdf-qa"] { --mark-animation: mark-cite; }
-.project-mark[data-mark="hr-attrition-prediction"] { --mark-animation: mark-branch; }
-.project-mark[data-mark="forestguard"] { --mark-animation: mark-wave; }
-.project-mark[data-mark="repomind"] { --mark-animation: mark-inspect; }
+.project-mark[data-mark="prompt-lab"] { --mark-animation: mark-inspect; }
+.project-mark[data-mark="stockwise"] { --mark-animation: mark-wave; }
 .project-mark[data-mark="job-mapper"] { --mark-animation: mark-map; }
+.project-mark[data-mark="ai-toolbox"] { --mark-animation: mark-branch; }
+.project-mark[data-mark="composio-research-agent"] { --mark-animation: mark-verify; }
 @media (prefers-reduced-motion: no-preference) {
   .work-tab:is(:hover, :focus-visible) .project-mark-detail,
   .work-slide[data-active="true"] .project-mark-detail,
