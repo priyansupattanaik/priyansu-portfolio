@@ -8,9 +8,10 @@ type Props = {
   play: string;
   pause: string;
   tone?: string;
+  still: "prompt" | "vision";
 };
 
-export function MotionCover({ src, title, play, pause, tone = "" }: Props) {
+export function MotionCover({ src, title, play, pause, tone = "", still }: Props) {
   const boxRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLIFrameElement>(null);
   const [active, setActive] = useState(false);
@@ -56,6 +57,7 @@ export function MotionCover({ src, title, play, pause, tone = "" }: Props) {
         <span className="browser-dot" />
       </div>
       <div className="cover-viewport">
+        <div className="cover-still" data-cover-still={still} role="img" aria-label={title} />
         {active ? (
           <iframe
             ref={frameRef}

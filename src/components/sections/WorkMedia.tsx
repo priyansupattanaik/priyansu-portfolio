@@ -17,7 +17,7 @@ const motion = {
   prompt: {
     src: "/projects/prompt-lab-motion.html",
     title:
-      "Prompt LAB motion graphic. A vague request is rewritten with the details from the project, then sent on, and the graphic loops.",
+      "Prompt LAB reads the open project, flags vague prompts, estimates wasted tokens, and rewrites prompts against real files and symbols, with fallback across OpenRouter, Groq, and NVIDIA.",
     play: "pl-play",
     pause: "pl-pause",
     tone: "cover-motion-lab",
@@ -33,6 +33,7 @@ function MotionPane({
   active,
   armed,
   projectName,
+  still,
 }: {
   src: string;
   title: string;
@@ -42,6 +43,7 @@ function MotionPane({
   active: boolean;
   armed: boolean;
   projectName: string;
+  still: "prompt" | "vision";
 }) {
   const hostRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLIFrameElement>(null);
@@ -86,7 +88,8 @@ function MotionPane({
   if (!armed) return null;
   if (lowEnd) {
     return (
-      <div className={`work-motion cover-motion cover-static ${tone}`.trim()} aria-label={title}>
+      <div className={`work-motion cover-motion cover-static ${tone}`.trim()} role="img" aria-label={title}>
+        <div className="cover-still" data-cover-still={still} aria-hidden="true" />
         <span className="cover-static-label">{projectName}</span>
       </div>
     );
@@ -160,6 +163,7 @@ export function WorkMedia({
       active={active}
       armed={armed}
       projectName={project.name}
+      still={project.cover}
     />
   );
 }

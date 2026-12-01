@@ -46,42 +46,42 @@ svg.lines path{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-dasharray:
 </style>
 </head>
 <body>
-<div class="stage" role="img" aria-label="PromptLAB: an IDE extension. A vague prompt goes to the costly model and it guesses, draining the token budget. With PromptLAB on, a free model scans the project, rewrites the prompt with specifics, and the costly model then fixes the code end to end. It loops.">
+<div class="stage" role="img" aria-label="Prompt LAB reads the open project, flags vague prompts, estimates wasted tokens, and rewrites prompts against real files and symbols, with fallback across OpenRouter, Groq, and NVIDIA.">
   <div class="card" id="ide" style="left:3%;top:6%;width:38%;height:86%">
-    <div class="hd"><span>Your IDE</span><span class="dots"><i></i><i></i><i></i></span></div>
+    <div class="hd"><span>Open project</span><span class="dots"><i></i><i></i><i></i></span></div>
     <div class="ibody"><div class="tree" id="tree"></div><div class="code" id="code"></div></div>
     <div class="chat"><span class="mono"><span id="typed"></span><span class="caret" id="caret"></span></span><b>↑</b></div>
   </div>
   <div class="card" id="plc" style="left:44%;top:20%;width:24%;height:72%">
     <div class="hd"><span>PromptLAB</span><span class="tg"><span id="tgl">Off</span><span class="tt" id="tt"><i id="tk"></i></span></span></div>
-    <div class="chip teal">Free model</div>
-    <div class="sec"><label>Project scan</label><div class="pb"><div id="pbf"></div></div><div id="fnd" style="margin-top:.5cqw;font-size:.95cqw;min-height:1.3cqw"></div></div>
-    <div class="sec"><label>Refined prompt</label><div class="rp mono"><div class="orig" id="orig"></div><div id="rls"></div></div></div>
+    <div class="chip teal">Prompt analysis</div>
+    <div class="sec"><label>Read the open project</label><div class="pb"><div id="pbf"></div></div><div id="fnd" style="margin-top:.5cqw;font-size:.95cqw;min-height:1.3cqw"></div></div>
+    <div class="sec"><label>Rewrite the prompt</label><div class="rp mono"><div class="orig" id="orig"></div><div id="rls"></div></div></div>
   </div>
   <div class="card" id="cmc" style="left:72%;top:20%;width:25%;height:72%">
-    <div class="hd"><span>Costly model</span></div>
-    <div class="chip org">Uses the token budget</div>
+    <div class="hd"><span>Rewrite</span></div>
+    <div class="chip org">Files and symbols</div>
     <div class="sec"><label id="cl">Waiting for a prompt</label><div style="position:relative;height:12cqw"><div id="cA" class="abs" style="inset:0"></div><div id="cB" class="abs" style="inset:0"></div></div></div>
   </div>
   <div class="card meter" style="left:44%;top:5%;width:53%;padding:.9cqw 1.3cqw">
-    <div><div class="row"><b>Monthly token budget</b><span>Renews next month</span></div><div class="track"><div class="fill" id="fill"></div></div></div>
-    <div><div class="row"><b>Token spend, this request</b></div>
-      <div class="lr"><span>Free model</span><div class="track" style="flex:1;margin:0"><div class="fill" id="lf"></div></div></div>
-      <div class="lr"><span>Costly model</span><div class="track" style="flex:1;margin:0"><div class="fill" id="lc" style="background:var(--org)"></div></div></div></div>
+    <div><div class="row"><b>Vague prompt</b><span>Flagged</span></div><div class="track"><div class="fill" id="fill"></div></div></div>
+    <div><div class="row"><b>Wasted token estimate</b></div>
+      <div class="lr"><span>Rewrite</span><div class="track" style="flex:1;margin:0"><div class="fill" id="lf"></div></div></div>
+      <div class="lr"><span>Vague prompt</span><div class="track" style="flex:1;margin:0"><div class="fill" id="lc" style="background:var(--org)"></div></div></div></div>
   </div>
   <svg class="lines" id="svg" viewBox="0 0 100 56.25" preserveAspectRatio="none"></svg>
   <div class="pk mono" id="pk1" style="background:#fff;border:1.5px solid var(--ink)"></div>
-  <div class="pk mono" id="pk2" style="background:var(--teal);color:#fff">Specific prompt</div>
-  <div class="pk mono" id="pk3" style="background:var(--org);color:#fff">Fix</div>
+  <div class="pk mono" id="pk2" style="background:var(--teal);color:#fff">Rewritten prompt</div>
+  <div class="pk mono" id="pk3" style="background:var(--org);color:#fff">Rewrite</div>
 </div>
 <script>
 /* ---- EDIT THESE to match your real product (file names and prompt text are examples) ---- */
-var VAGUE="fix this, fix that";
-var FILES=["src/auth/login.ts","src/auth/session.ts","src/api/client.ts","src/ui/Form.tsx","tests/login.test.ts","package.json"];
-var HIT=[0,3], BUG=[4,5,6];
-var REFINED=[["Where","auth/login.ts, Form.tsx"],["Issue","form submits twice"],["Expected","one request per click"]];
-var DONE=["Problem located","Fix applied","Matches expected result"];
-var GUESS=["Maybe this file?","Or this function?","Try again…"];
+var VAGUE="Vague prompt";
+var FILES=["Project files","Project symbols"];
+var HIT=[0,1], BUG=[4,5,6];
+var REFINED=[["Context","Open project"],["Files","Real files"],["Symbols","Real symbols"]];
+var DONE=["OpenRouter","Groq","NVIDIA"];
+var GUESS=["Flag vague prompt","Estimate wasted tokens"];
 /* ------------------------------------------------------------------------------------- */
 var LOOP=24,TEAL=[14,159,142],ORG=[232,89,12],LINE=[203,213,225],INK=[15,23,42];
 var clamp=function(x){return Math.min(1,Math.max(0,x))},ease=function(x){return x<.5?4*x*x*x:1-Math.pow(-2*x+2,3)/2};
@@ -128,7 +128,7 @@ function draw(t){
   scan.style.top=(sp*100)+"%";scan.style.opacity=(sp>0&&sp<1)?1:0;
   files.forEach(function(f,i){var h=HIT.indexOf(i)>=0&&sp>(i+.5)/files.length;f.style.background=h?"rgba(14,159,142,.15)":"transparent";f.style.color=h?"#0f172a":""});
   $("pbf").style.width=(sp*100*(1-ramp(t,22.8,23.4)))+"%";
-  $("fnd").textContent=sp>=1&&t<23?HIT.length+" relevant files found":"";
+  $("fnd").textContent=sp>=1&&t<23?"Files and symbols":"";
   // code lines: bug -> fixed
   var fx=ramp(t,20.3,21.1)*rs,hl=ramp(t,12.4,13.2)*(1-fx)*rs;
   code.forEach(function(c,i){var b=BUG.indexOf(i)>=0;c.style.background=b?mix([251,217,196],[191,232,226],fx):"#e2e8f0";c.style.outline=b&&hl>.01?"1.5px solid rgba(14,159,142,"+hl+")":"none"});
@@ -139,7 +139,7 @@ function draw(t){
   // costly body
   var ga=win(t,5.4,9,.3);$("cA").style.opacity=ga;$("cB").style.opacity=win(t,16.9,22.5,.3);
   gA.forEach(function(g,i){g.style.opacity=.45+.45*Math.sin(t*3+i*2)});
-  $("cl").textContent=ga>.3?"Guessing: no specifics given":(t>=16.9&&t<22.5?"Applying the fix":"Waiting for a prompt");
+  $("cl").textContent=ga>.3?"Estimate wasted tokens":(t>=16.9&&t<22.5?"Provider fallback":"Waiting for a prompt");
   gB.forEach(function(r,i){var c=ramp(t,17.5+i*.8,17.9+i*.8),b=r.firstChild;b.style.background=mix([255,255,255],TEAL,c);b.style.borderColor=mix(LINE,TEAL,c);b.firstChild.style.opacity=c;r.lastChild.style.color=mix([100,116,139],INK,c)});
 }
 var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;

@@ -25,7 +25,7 @@ export const projects: Project[] = [
     caption:
       "Private career workspace for resume section checks, job-description scoring with exact keyword evidence, mock interviews, and skill-gap learning paths.",
     tone: "cobalt",
-    stack: ["React 19", "TypeScript", "Tailwind", "FastAPI", "Supabase", "Groq", "NVIDIA LLMs", "CrewAI"],
+    stack: ["React 19", "TypeScript", "Tailwind", "FastAPI", "Supabase", "Groq", "NVIDIA LLMs", "Optional CrewAI agents"],
     repo: "https://github.com/priyansupattanaik/career-copilot",
     live: "https://careercopilotai.vercel.app/",
     caseStudy: true,
@@ -48,7 +48,7 @@ export const projects: Project[] = [
     numeral: "02",
     name: "Vision Guard AI",
     caption:
-      "Search CCTV footage in plain English using YOLO11 detection, BoT-SORT tracking, an event graph, and timestamped frames that refuse unsupported claims.",
+      "Search CCTV footage in plain English using YOLO11 detection, BoT-SORT tracking, and an event graph. Vision Guard AI returns timestamped frames or clips and refuses when the evidence doesn't support the claim.",
     tone: "ice",
     stack: ["Python", "PyTorch", "Flask", "YOLO11", "BoT-SORT", "LangGraph"],
     repo: "https://github.com/priyansupattanaik/visionguard-VideoRAG",
@@ -73,7 +73,7 @@ export const projects: Project[] = [
     numeral: "03",
     name: "AegisNode",
     caption:
-      "Windows CLI that checks npm install before packages are fetched, using a ~219,000-package OSV blocklist and a Next.js service to block malicious or invented packages.",
+      "Windows CLI that checks npm install before packages are fetched. The local blocklist covers ~219,000 known-malicious packages refreshed from OSV. A Next.js service flags nonexistent, brand-new, or typo-squatted packages.",
     tone: "mint",
     stack: ["aegisnode-cli", "Next.js", "npm", "OSV"],
     repo: "https://github.com/priyansupattanaik/aegis-node",
@@ -97,7 +97,7 @@ export const projects: Project[] = [
     numeral: "04",
     name: "ResuScanner.AI",
     caption:
-      "Installable web app that reads a PDF resume in the browser and scores ATS fit and skill coverage in code via server-side vector search.",
+      "Installable web app that reads a PDF resume in the browser, scores it against ATS and role criteria via server-side vector search, and computes the score in code.",
     tone: "cobalt",
     stack: ["React", "TypeScript", "Vite", "Netlify Functions", "Upstash Vector"],
     repo: "https://github.com/priyansupattanaik/resuscanner.ai",
@@ -196,7 +196,7 @@ export const projects: Project[] = [
     caption:
       "Map-first job search aggregating Greenhouse, Lever, Remotive, Arbeitnow, and USAJobs with deduplicated, geocoded listings and checked Leaflet filters.",
     tone: "ice",
-    stack: ["Next.js", "TypeScript", "Zod", "Leaflet", "Postgres", "SQLite"],
+    stack: ["Next.js", "TypeScript", "Zod", "Leaflet", "Postgres or SQLite"],
     repo: "https://github.com/priyansupattanaik/jobmapper",
     live: null,
     caseStudy: true,
@@ -255,7 +255,7 @@ export const projects: Project[] = [
         label: "How it works",
         lines: [
           "Checked 100 SaaS apps across 10 categories for integration feasibility: API style, login method, self-serve credentials, and MCP support.",
-          "Every finding links to its source and is published as an interactive report with included tests.",
+          "Every finding links to its source. The project includes tests, and the findings are published as an interactive report.",
         ],
       },
       { label: "Links", lines: [] },
