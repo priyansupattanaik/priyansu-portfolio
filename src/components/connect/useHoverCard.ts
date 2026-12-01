@@ -55,24 +55,23 @@ export function useHoverCard() {
     const vh = window.innerHeight;
     const width = Math.min(maxW, Math.max(0, vw - MARGIN * 2));
     const rect = row.getBoundingClientRect();
+    const alignRight = vw >= 768 && rect.left + rect.width / 2 > vw / 2;
+    const left = Math.max(MARGIN, Math.floor(Math.min(vw - width - MARGIN, alignRight ? rect.right - width : rect.left)));
+    const nav = document.querySelector(".nav-bar")?.getBoundingClientRect();
+    const topLimit = nav && nav.height > 0 && left < nav.right && left + width > nav.left
+      ? Math.max(MARGIN, Math.ceil(nav.bottom) + Math.max(gap, 10))
+      : MARGIN;
+    const maxHeight = Math.max(0, vh - MARGIN - topLimit);
     card.style.width = `${width}px`;
-    card.style.maxHeight = `${Math.max(0, vh - MARGIN * 2)}px`;
-    const height = Math.min(card.offsetHeight || 380, vh - MARGIN * 2);
+    card.style.maxHeight = `${maxHeight}px`;
+    const height = Math.min(card.offsetHeight || 380, maxHeight);
     let placement: "above" | "below" = "above";
     let top = rect.top - height - gap;
-    if (top < MARGIN) {
+    if (top < topLimit) {
       top = rect.bottom + gap;
       placement = "below";
     }
-    if (top + height > vh - MARGIN) top = Math.max(MARGIN, vh - height - MARGIN);
-    const alignRight = vw >= 768 && rect.left + rect.width / 2 > vw / 2;
-    let left = alignRight ? rect.right - width : rect.left;
-    left = Math.min(Math.max(MARGIN, left), Math.max(MARGIN, vw - width - MARGIN));
-    // Floor so subpixels cannot fail the 16px viewport check after layout.
-    top = Math.max(MARGIN, Math.floor(top));
-    left = Math.max(MARGIN, Math.floor(left));
-    if (top + height > vh - MARGIN) top = Math.max(MARGIN, Math.floor(vh - height - MARGIN));
-    if (left + width > vw - MARGIN) left = Math.max(MARGIN, Math.floor(vw - width - MARGIN));
+    top = Math.max(topLimit, Math.floor(Math.min(top, vh - MARGIN - height)));
     const triggerCenter = rect.left + rect.width / 2;
     const originX = Math.round(Math.min(width - 16, Math.max(16, triggerCenter - left)));
     setBoxes((prev) => {

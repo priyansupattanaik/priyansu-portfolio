@@ -10,6 +10,7 @@
 
   --paper: #e9edf3;
   --paper-2: #dde3ec;
+  --band-2: var(--paper-2);
   --card: #ffffff;
   --ink: #000000;
   --text-secondary: #4a5262;
@@ -287,6 +288,7 @@
   color-scheme: dark;
   --paper: #000000;
   --paper-2: #000000;
+  --band-2: #0b0e14;
   --card: #161b25;
   --ink: #e7ebf2;
   --text-secondary: #aab2c0;

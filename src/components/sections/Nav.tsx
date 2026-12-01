@@ -139,12 +139,20 @@ export function Nav() {
 
     const clear = () => {
       nav.style.setProperty("--nav-opacity", "0");
-      nav.style.setProperty("--nav-w", "0px");
+      nav.style.setProperty("--nav-middle", "0");
       nav.removeAttribute("data-active");
       for (const el of host.querySelectorAll<HTMLElement>("[data-nav]")) {
         el.dataset.active = "false";
         el.removeAttribute("aria-current");
       }
+    };
+
+    const moveIndicator = (left: number, width: number) => {
+      const middle = Math.max(0, width - nav.offsetHeight);
+      nav.style.setProperty("--nav-x", `${left}px`);
+      nav.style.setProperty("--nav-middle", String(middle));
+      nav.style.setProperty("--nav-opacity", "1");
+      nav.dataset.active = "true";
     };
 
     const brand = host.querySelector<HTMLElement>(".nav-brand");
@@ -160,10 +168,7 @@ export function Nav() {
       brand?.removeAttribute("aria-current");
       const activeTab = tabs.find((t) => t.dataset.nav === activeId);
       if (wide && activeTab) {
-        nav.style.setProperty("--nav-x", `${activeTab.offsetLeft}px`);
-        nav.style.setProperty("--nav-w", `${activeTab.offsetWidth}px`);
-        nav.style.setProperty("--nav-opacity", "1");
-        nav.dataset.active = "true";
+        moveIndicator(activeTab.offsetLeft, activeTab.offsetWidth);
       } else {
         nav.style.setProperty("--nav-opacity", "0");
       }
@@ -197,10 +202,7 @@ export function Nav() {
     brand?.removeAttribute("aria-current");
     const current = points[index];
     if (wide) {
-      nav.style.setProperty("--nav-x", `${current.left}px`);
-      nav.style.setProperty("--nav-w", `${current.width}px`);
-      nav.style.setProperty("--nav-opacity", "1");
-      nav.dataset.active = "true";
+      moveIndicator(current.left, current.width);
     } else {
       nav.style.setProperty("--nav-opacity", "0");
       nav.removeAttribute("data-active");
