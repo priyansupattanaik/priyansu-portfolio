@@ -5,17 +5,41 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { profile } from "@/content/profile";
-import { navItems } from "@/lib/sections";
+import { navItems, type SectionId } from "@/lib/sections";
 import { cancelPageScroll, installSectionHistory, pushSectionUrl, scrollPageTo } from "@/lib/scrollPage";
 import { PixelLogo } from "@/components/ui/PixelLogo";
-import { Button } from "@/components/ui/Button";
 import { triggerHaptic } from "@/lib/haptics";
 import { ThemeToggle } from "./ThemeToggle";
+
+type ActiveId = SectionId | "hero";
+
+const READOUT: Record<ActiveId, { code: string; label: string }> = {
+  hero: { code: "00", label: "HOME" },
+  work: { code: "01", label: "WORK" },
+  experience: { code: "02", label: "EXPERIENCE" },
+  education: { code: "03", label: "EDUCATION" },
+  certifications: { code: "04", label: "CERTS" },
+  skills: { code: "05", label: "SKILLS" },
+  connect: { code: "06", label: "CONNECT" },
+  contact: { code: "07", label: "CONTACT" },
+};
+
+const COMPACT_LABELS: Partial<Record<SectionId, string>> = {
+  certifications: "Certs",
+};
 
 function ArrowIcon() {
   return (
     <svg className="nav-row-arrow" viewBox="0 0 16 16" aria-hidden="true" focusable="false">
       <path d="M5 3l5 5-5 5" />
+    </svg>
+  );
+}
+
+function ChevronIcon() {
+  return (
+    <svg className="nav-sections-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+      <path d="M4 6l4 4 4-4" />
     </svg>
   );
 }
@@ -30,17 +54,20 @@ function MailIcon() {
 }
 
 const sectionHref = (id: string) => (id === "hero" ? "/" : `/${id}`);
-const MOBILE_RAIL_MQ = "(max-width: 768px), (max-width: 960px) and (max-height: 500px)";
-const MobileGooeyRail = dynamic(
-  () => import("./MobileGooeyRail").then((mod) => mod.MobileGooeyRail),
+const MOBILE_RAIL_MQ = "(max-width: 767px), (max-width: 960px) and (max-height: 500px)";
+const MobileBottomDock = dynamic(
+  () => import("./MobileBottomDock").then((mod) => mod.MobileBottomDock),
   { ssr: false },
 );
 
 export function Nav() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
-  const [mobileRail, setMobileRail] = useState(false);
+  const [mobileDock, setMobileDock] = useState(false);
+  const [activeId, setActiveId] = useState<ActiveId>(() => (pathname.startsWith("/work/") ? "work" : "hero"));
+  const [lanyardX, setLanyardX] = useState<number | null>(null);
   const root = useRef<HTMLElement>(null);
+  const barRef = useRef<HTMLDivElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
   const links = useRef<HTMLElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
@@ -57,7 +84,6 @@ export function Nav() {
     if (restoreFocus) menuButton.current?.focus();
   }, []);
 
-  // Open/close side effects: scroll lock and initial focus.
   useEffect(() => {
     lockScroll(open);
     if (open) {
@@ -66,7 +92,7 @@ export function Nav() {
     }
   }, [open]);
 
-  // Leaving the collapsed layout closes the sheet.
+  // Leaving the tablet collapsed layout closes the sections dropdown.
   useEffect(() => {
     const mq = window.matchMedia("(max-width: 1023px)");
     const onChange = () => {
@@ -80,11 +106,10 @@ export function Nav() {
     installSectionHistory();
   }, []);
 
-  // Gate the mobile gooey rail to <= 768px and landscape phones so desktop never loads it.
   useEffect(() => {
     const mq = window.matchMedia(MOBILE_RAIL_MQ);
     const update = () => {
-      setMobileRail(mq.matches);
+      setMobileDock(mq.matches);
       if (mq.matches) close(false);
     };
     update();
@@ -116,6 +141,35 @@ export function Nav() {
     return () => window.removeEventListener("keydown", onKey);
   }, [open, close]);
 
+  // Align the desktop hardware lanyard clip bracket with .badge-drop center X.
+  useEffect(() => {
+    const syncClip = () => {
+      if (window.innerWidth < 1024) {
+        setLanyardX(null);
+        return;
+      }
+      const drop = document.querySelector<HTMLElement>(".badge-drop");
+      const bar = barRef.current;
+      if (!drop || !bar) {
+        setLanyardX(null);
+        return;
+      }
+      const dropRect = drop.getBoundingClientRect();
+      const barRect = bar.getBoundingClientRect();
+      setLanyardX(Math.round(dropRect.left + dropRect.width / 2 - barRect.left));
+    };
+    syncClip();
+    const ro = new ResizeObserver(syncClip);
+    if (barRef.current) ro.observe(barRef.current);
+    const drop = document.querySelector<HTMLElement>(".badge-drop");
+    if (drop) ro.observe(drop);
+    window.addEventListener("resize", syncClip);
+    return () => {
+      ro.disconnect();
+      window.removeEventListener("resize", syncClip);
+    };
+  }, [pathname]);
+
   // Highlight active section cleanly based on scroll position (or route on subpages).
   const placeIndicator = useCallback(() => {
     const nav = links.current;
@@ -125,7 +179,7 @@ export function Nav() {
     const wide = window.matchMedia("(min-width: 1024px)").matches && nav.offsetParent !== null;
     const tabs = [...nav.querySelectorAll<HTMLElement>(".nav-link")];
     const points = tabs.flatMap((link) => {
-      const id = link.dataset.nav;
+      const id = link.dataset.nav as SectionId | undefined;
       const section = id ? document.getElementById(id) : null;
       if (!id || !section) return [];
       return [{
@@ -139,7 +193,8 @@ export function Nav() {
 
     const clear = () => {
       nav.style.setProperty("--nav-opacity", "0");
-      nav.style.setProperty("--nav-middle", "0");
+      nav.style.setProperty("--nav-x", "0px");
+      nav.style.setProperty("--nav-w", "0px");
       nav.removeAttribute("data-active");
       for (const el of host.querySelectorAll<HTMLElement>("[data-nav]")) {
         el.dataset.active = "false";
@@ -148,9 +203,8 @@ export function Nav() {
     };
 
     const moveIndicator = (left: number, width: number) => {
-      const middle = Math.max(0, width - nav.offsetHeight);
       nav.style.setProperty("--nav-x", `${left}px`);
-      nav.style.setProperty("--nav-middle", String(middle));
+      nav.style.setProperty("--nav-w", `${width}px`);
       nav.style.setProperty("--nav-opacity", "1");
       nav.dataset.active = "true";
     };
@@ -159,21 +213,22 @@ export function Nav() {
 
     // Subpages like `/work/[slug]` do not have home sections in the DOM.
     if (!points.length) {
-      const activeId = pathname.startsWith("/work/") ? "work" : null;
-      if (!activeId) {
+      const subActive: ActiveId | null = pathname.startsWith("/work/") ? "work" : null;
+      setActiveId(subActive ?? "hero");
+      if (!subActive) {
         clear();
         brand?.removeAttribute("aria-current");
         return;
       }
       brand?.removeAttribute("aria-current");
-      const activeTab = tabs.find((t) => t.dataset.nav === activeId);
+      const activeTab = tabs.find((t) => t.dataset.nav === subActive);
       if (wide && activeTab) {
         moveIndicator(activeTab.offsetLeft, activeTab.offsetWidth);
       } else {
         nav.style.setProperty("--nav-opacity", "0");
       }
       for (const el of host.querySelectorAll<HTMLElement>("[data-nav]")) {
-        const here = el.dataset.nav === activeId;
+        const here = el.dataset.nav === subActive;
         el.dataset.active = here ? "true" : "false";
         if (here) el.setAttribute("aria-current", "true");
         else el.removeAttribute("aria-current");
@@ -194,6 +249,7 @@ export function Nav() {
     }
 
     if (index < 0) {
+      setActiveId("hero");
       clear();
       brand?.setAttribute("aria-current", "true");
       return;
@@ -201,6 +257,7 @@ export function Nav() {
 
     brand?.removeAttribute("aria-current");
     const current = points[index];
+    setActiveId(current.id);
     if (wide) {
       moveIndicator(current.left, current.width);
     } else {
@@ -281,56 +338,96 @@ export function Nav() {
     placeIndicator();
   };
 
+  const readout = READOUT[activeId];
+
   return (
     <>
-      {mobileRail ? <MobileGooeyRail /> : null}
+      {mobileDock ? <MobileBottomDock /> : null}
       <div ref={progressRef} className="scroll-progress" aria-hidden="true" />
       <header ref={root} className="nav-root" data-menu={open ? "open" : "closed"}>
         <div className="nav-scrim" data-open={open ? "true" : "false"} aria-hidden="true" onClick={() => close(true)} />
-        <div className="lift nav-bar" data-sh="4" data-r="pill">
-          <span className="lift-s" data-shadow="" aria-hidden="true" />
-          <div className="lift-f nav-face">
-            <Link className="nav-brand" href={sectionHref("hero")} prefetch={false} aria-label="Priyansu Pattanaik, home" aria-current={pathname === "/" ? "true" : undefined} onClick={(e) => handleNavClick(e, "hero")}>
+        <div ref={barRef} className="nav-bar">
+          <div className="nav-island nav-island-brand">
+            <Link
+              className="nav-brand"
+              href={sectionHref("hero")}
+              prefetch={false}
+              aria-label="Priyansu Pattanaik, home"
+              aria-current={pathname === "/" && activeId === "hero" ? "true" : undefined}
+              onClick={(e) => handleNavClick(e, "hero")}
+            >
               <PixelLogo className="nav-mark" />
             </Link>
             <span className="nav-sep" aria-hidden="true" />
+            <div className="nav-live-index" aria-live="polite">
+              <span className="nav-live-dot" aria-hidden="true" />
+              <span key={activeId} className="nav-live-text">
+                {readout.code} / {readout.label}
+              </span>
+            </div>
+          </div>
+
+          {lanyardX !== null && activeId === "hero" ? (
+            <div
+              className="nav-lanyard-clip"
+              data-lanyard-hook=""
+              aria-hidden="true"
+              style={{ left: `${lanyardX}px` }}
+            >
+              <span className="nav-lanyard-pin" />
+            </div>
+          ) : null}
+
+          <div className="nav-island nav-island-dock">
             <nav ref={links} className="nav-links" aria-label="Sections">
               <span className="nav-indicator" aria-hidden="true" />
               {navItems.map((item) => (
-                <Link key={item.id} className="nav-link" href={sectionHref(item.id)} prefetch={false} data-nav={item.id} onClick={(e) => handleNavClick(e, item.id)}>
-                  {item.label}
+                <Link
+                  key={item.id}
+                  className="nav-link"
+                  href={sectionHref(item.id)}
+                  prefetch={false}
+                  data-nav={item.id}
+                  onClick={(e) => handleNavClick(e, item.id)}
+                >
+                  {COMPACT_LABELS[item.id] ?? item.label}
                 </Link>
               ))}
             </nav>
-            <div className="nav-actions">
-              <ThemeToggle />
-              <Button href={`mailto:${profile.email}`} tone="cobalt" className="nav-email">
-                <MailIcon />
-                <span className="nav-email-label">Email me</span>
-              </Button>
-              <button
-                ref={menuButton}
-                className="nav-menu"
-                type="button"
-                aria-controls="mobile-nav"
-                aria-expanded={open}
-                aria-label={open ? "Close menu" : "Open menu"}
-                onClick={() => {
-                  triggerHaptic(8);
-                  if (open) close(false);
-                  else setOpen(true);
-                }}
-              >
-                <span />
-                <span />
-                <span />
-              </button>
-            </div>
+
+            <button
+              ref={menuButton}
+              className="nav-sections-btn"
+              type="button"
+              aria-controls="tablet-nav-sheet"
+              aria-expanded={open}
+              aria-label={open ? "Close sections menu" : "Open sections menu"}
+              onClick={() => {
+                triggerHaptic(8);
+                if (open) close(false);
+                else setOpen(true);
+              }}
+            >
+              <span>Sections</span>
+              <ChevronIcon />
+            </button>
+
+            <span className="nav-sep nav-sep-dock" aria-hidden="true" />
+            <ThemeToggle />
+            <a
+              className="nav-email-cta"
+              href={`mailto:${profile.email}`}
+              onClick={() => triggerHaptic(8)}
+            >
+              <MailIcon />
+              <span>Email me</span>
+            </a>
           </div>
         </div>
+
         <div
           ref={sheet}
-          id="mobile-nav"
+          id="tablet-nav-sheet"
           className="nav-sheet"
           data-open={open ? "true" : "false"}
           role="dialog"
@@ -339,7 +436,14 @@ export function Nav() {
           inert={open ? undefined : true}
         >
           {navItems.map((item, index) => (
-            <Link key={item.id} className="nav-row" href={sectionHref(item.id)} prefetch={false} data-nav={item.id} onClick={(e) => handleNavClick(e, item.id)}>
+            <Link
+              key={item.id}
+              className="nav-row"
+              href={sectionHref(item.id)}
+              prefetch={false}
+              data-nav={item.id}
+              onClick={(e) => handleNavClick(e, item.id)}
+            >
               <span className="nav-row-index" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
               <span className="nav-row-label">{item.label}</span>
               <ArrowIcon />

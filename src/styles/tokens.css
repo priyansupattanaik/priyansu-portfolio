@@ -254,6 +254,17 @@
   --merge-shift: 5rem;
   --contact-pad: clamp(1.5rem, 5vw, 4.5rem);
 
+  --nav-surface: #ffffff;
+  --nav-border: rgba(11, 14, 20, 0.14);
+  --nav-shadow: 0 4px 16px -4px rgba(11, 14, 20, 0.1), 0 1px 3px rgba(11, 14, 20, 0.06);
+  --nav-divider: rgba(11, 14, 20, 0.12);
+  --nav-hover: rgba(11, 14, 20, 0.06);
+  --nav-cta-bg: #0b0e14;
+  --nav-cta-ink: #ffffff;
+  --nav-clip-bg: #dde3ec;
+  --nav-clip-border: rgba(11, 14, 20, 0.22);
+  --nav-clip-pin: #4a5262;
+
   --z-shadow: -1;
   --z-base: 0;
   --z-content: 1;
@@ -307,6 +318,17 @@
   --accent-text: #9fadff;
   --scrim: rgba(0, 0, 0, 0.55);
   --avatar-fallback: #232a3a;
+
+  --nav-surface: #131824;
+  --nav-border: rgba(231, 235, 242, 0.14);
+  --nav-shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.52), 0 1px 4px rgba(0, 0, 0, 0.36);
+  --nav-divider: rgba(231, 235, 242, 0.12);
+  --nav-hover: rgba(231, 235, 242, 0.08);
+  --nav-cta-bg: #ffffff;
+  --nav-cta-ink: #0b0e14;
+  --nav-clip-bg: #1c2333;
+  --nav-clip-border: rgba(231, 235, 242, 0.22);
+  --nav-clip-pin: #98a1b2;
 }
 
 @media (min-width: 1680px) {
