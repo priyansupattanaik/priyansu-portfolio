@@ -46,6 +46,16 @@ export function CertsControls({ target }: { target: string }) {
     let handsTimer = 0;
     let touching = false;
     let pointerFocus = false;
+    let dragging = false;
+    let dragPointerId = -1;
+    let dragStartX = 0;
+    let dragStartScroll = 0;
+    let dragMoved = 0;
+    let lastDragX = 0;
+    let lastDragT = 0;
+    let dragVx = 0;
+    let momentumFrame = 0;
+    let suppressClickUntil = 0;
     let interactFrom: "wheel" | "arrow" | null = null;
     let state: CarouselState = { kind: "static" };
 
@@ -215,20 +225,105 @@ export function CertsControls({ target }: { target: string }) {
         send({ type: "release", reason: "interact" });
       }
     };
+    const stopMomentum = () => {
+      if (momentumFrame) cancelAnimationFrame(momentumFrame);
+      momentumFrame = 0;
+      dragVx = 0;
+      el.style.setProperty("--cert-tilt", "0deg");
+    };
     const onDown = (e: PointerEvent) => {
       if (e.pointerType === "mouse") {
         pointerFocus = true;
+        if (e.button !== 0 || dragging) return;
+        stopMomentum();
+        dragging = true;
+        dragPointerId = e.pointerId;
+        dragStartX = e.clientX;
+        dragStartScroll = el.scrollLeft;
+        pos = el.scrollLeft;
+        dragMoved = 0;
+        lastDragX = e.clientX;
+        lastDragT = performance.now();
+        dragVx = 0;
+        handsOff = true;
+        vel = 0;
+        el.dataset.dragging = "true";
+        send({ type: "hold", reason: "interact" });
+        el.setPointerCapture(e.pointerId);
         return;
       }
       touching = true;
       toggle("touch", true);
     };
-    const onUp = () => {
+    const onMove = (e: PointerEvent) => {
+      if (!dragging || e.pointerId !== dragPointerId) return;
+      const dx = e.clientX - dragStartX;
+      dragMoved = Math.max(dragMoved, Math.abs(dx));
+      pos = dragStartScroll - dx;
+      if (loopW) {
+        while (pos >= loopW) pos -= loopW;
+        while (pos < 0) pos += loopW;
+      }
+      paint();
+      const now = performance.now();
+      const dt = Math.max(4, now - lastDragT);
+      const instVx = ((lastDragX - e.clientX) / dt) * 16.67;
+      dragVx = dragVx * 0.4 + instVx * 0.6;
+      lastDragX = e.clientX;
+      lastDragT = now;
+      const tilt = reduceQ.matches ? 0 : Math.max(-2, Math.min(2, -dragVx * 0.08));
+      el.style.setProperty("--cert-tilt", `${tilt.toFixed(2)}deg`);
+    };
+    const onUp = (e: PointerEvent) => {
       pointerFocus = false;
+      if (dragging && e.pointerId === dragPointerId) {
+        dragging = false;
+        dragPointerId = -1;
+        delete el.dataset.dragging;
+        if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId);
+        if (dragMoved > 6) suppressClickUntil = performance.now() + 250;
+        if (!reduceQ.matches && Math.abs(dragVx) > 0.6) {
+          const stepMomentum = () => {
+            momentumFrame = 0;
+            pos += dragVx;
+            dragVx *= 0.92;
+            if (loopW) {
+              while (pos >= loopW) pos -= loopW;
+              while (pos < 0) pos += loopW;
+            }
+            paint();
+            const tilt = Math.max(-2, Math.min(2, -dragVx * 0.08));
+            el.style.setProperty("--cert-tilt", `${tilt.toFixed(2)}deg`);
+            if (Math.abs(dragVx) >= 0.4) {
+              momentumFrame = requestAnimationFrame(stepMomentum);
+            } else {
+              dragVx = 0;
+              el.style.setProperty("--cert-tilt", "0deg");
+              handsOff = false;
+              holdFor(RESUME_MS, "arrow");
+            }
+          };
+          momentumFrame = requestAnimationFrame(stepMomentum);
+        } else {
+          el.style.setProperty("--cert-tilt", "0deg");
+          handsOff = false;
+          holdFor(RESUME_MS, "arrow");
+        }
+        return;
+      }
       if (!touching) return;
       touching = false;
       holdFor(RESUME_MS, "arrow");
       toggle("touch", false);
+    };
+    const onClickCapture = (e: MouseEvent) => {
+      if (performance.now() < suppressClickUntil) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    };
+    const onDragStart = (e: DragEvent) => {
+      if (e.target instanceof HTMLElement && e.target.closest(".cert-card")) e.preventDefault();
     };
     const onFocusIn = () => {
       if (pointerFocus) return;
@@ -292,8 +387,11 @@ export function CertsControls({ target }: { target: string }) {
     el.addEventListener("pointerenter", onEnter);
     el.addEventListener("pointerleave", onLeave);
     el.addEventListener("pointerdown", onDown);
+    window.addEventListener("pointermove", onMove);
     window.addEventListener("pointerup", onUp);
     window.addEventListener("pointercancel", onUp);
+    el.addEventListener("click", onClickCapture, true);
+    el.addEventListener("dragstart", onDragStart);
     el.addEventListener("touchstart", onDown as unknown as EventListener, { passive: true });
     el.addEventListener("focusin", onFocusIn);
     el.addEventListener("focusout", onFocusOut);
@@ -303,6 +401,7 @@ export function CertsControls({ target }: { target: string }) {
 
     return () => {
       stop();
+      stopMomentum();
       window.clearTimeout(holdTimer);
       window.clearTimeout(handsTimer);
       if (readId) cancelAnimationFrame(readId);
@@ -313,8 +412,11 @@ export function CertsControls({ target }: { target: string }) {
       el.removeEventListener("pointerenter", onEnter);
       el.removeEventListener("pointerleave", onLeave);
       el.removeEventListener("pointerdown", onDown);
+      window.removeEventListener("pointermove", onMove);
       window.removeEventListener("pointerup", onUp);
       window.removeEventListener("pointercancel", onUp);
+      el.removeEventListener("click", onClickCapture, true);
+      el.removeEventListener("dragstart", onDragStart);
       el.removeEventListener("touchstart", onDown as unknown as EventListener);
       el.removeEventListener("focusin", onFocusIn);
       el.removeEventListener("focusout", onFocusOut);
@@ -324,6 +426,7 @@ export function CertsControls({ target }: { target: string }) {
       removeClones();
       delete el.dataset.state;
       delete el.dataset.holds;
+      delete el.dataset.dragging;
     };
   }, [target]);
 
