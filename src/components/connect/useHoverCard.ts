@@ -38,7 +38,7 @@ export function useHoverCard() {
   // Timers are effects of the opening/closing states, so a transition or an
   // unmount always cancels the pending one.
   const pendingDelay =
-    state.kind === "opening" ? (state.via === "focus" ? 0 : 120) : state.kind === "closing" ? 160 : -1;
+    state.kind === "opening" ? (state.via === "focus" ? 0 : 40) : state.kind === "closing" ? 160 : -1;
   useEffect(() => {
     if (pendingDelay < 0) return;
     const id = window.setTimeout(() => send({ type: "timer" }), pendingDelay);

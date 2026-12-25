@@ -538,6 +538,14 @@ export function WorkShowcase() {
   const [wide, setWide] = useState<boolean | null>(null);
 
   useEffect(() => {
+    for (const src of ["/projects/vision-guard-still.webp", "/projects/prompt-lab-still.webp"]) {
+      const img = new window.Image();
+      img.decoding = "sync";
+      img.src = src;
+    }
+  }, []);
+
+  useEffect(() => {
     const query = window.matchMedia("(min-width: 769px)");
     const apply = () => setWide(query.matches);
     apply();

@@ -48,6 +48,7 @@ function MotionPane({
   const hostRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLIFrameElement>(null);
   const [inView, setInView] = useState(false);
+  const [loaded, setLoaded] = useState(false);
   const [lowEnd] = useState(() => {
     if (typeof window === "undefined") return false;
     const cores = navigator.hardwareConcurrency ?? 8;
@@ -86,10 +87,12 @@ function MotionPane({
   }, [active, armed, inView, lowEnd, pause, play]);
 
   if (!armed) return null;
+  const stillSrc = still === "vision" ? "/projects/vision-guard-still.webp" : "/projects/prompt-lab-still.webp";
   if (lowEnd) {
     return (
       <div className={`work-motion cover-motion cover-static ${tone}`.trim()} role="img" aria-label={title}>
-        <div className="cover-still" data-cover-still={still} aria-hidden="true" />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img className="cover-still" src={stillSrc} alt="" aria-hidden="true" decoding="sync" loading="eager" />
         <span className="cover-static-label">{projectName}</span>
       </div>
     );
@@ -97,12 +100,20 @@ function MotionPane({
 
   return (
     <div ref={hostRef} className={`work-motion cover-motion ${tone}`.trim()}>
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img className="cover-still" src={stillSrc} alt="" aria-hidden="true" decoding="sync" loading="eager" />
       {inView ? (
         <iframe
           ref={frameRef}
-          className={`work-motion cover-motion ${tone}`.trim()}
+          className="cover-motion-frame"
           src={src}
           title={title}
+          data-loaded={loaded ? "true" : "false"}
+          onLoad={() => {
+            requestAnimationFrame(() => {
+              requestAnimationFrame(() => setLoaded(true));
+            });
+          }}
           tabIndex={-1}
           sandbox="allow-scripts"
         />

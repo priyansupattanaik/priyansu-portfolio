@@ -50,6 +50,8 @@ export function MotionCover({ src, title, play, pause, tone = "", still }: Props
     };
   }, [active, play, pause]);
 
+  const stillSrc = still === "vision" ? "/projects/vision-guard-still.webp" : "/projects/prompt-lab-still.webp";
+
   return (
     <div className={`cover-frame cover-motion ${tone}`.trim()} data-cover="" ref={boxRef}>
       <div className="browser-bar" aria-hidden="true">
@@ -58,7 +60,14 @@ export function MotionCover({ src, title, play, pause, tone = "", still }: Props
         <span className="browser-dot" />
       </div>
       <div className="cover-viewport">
-        <div className="cover-still" data-cover-still={still} role="img" aria-label={title} />
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          className="cover-still"
+          src={stillSrc}
+          alt={title}
+          decoding="sync"
+          loading="eager"
+        />
         {active ? (
           <iframe
             ref={frameRef}
@@ -66,7 +75,11 @@ export function MotionCover({ src, title, play, pause, tone = "", still }: Props
             src={src}
             title={title}
             data-loaded={loaded ? "true" : "false"}
-            onLoad={() => setLoaded(true)}
+            onLoad={() => {
+              requestAnimationFrame(() => {
+                requestAnimationFrame(() => setLoaded(true));
+              });
+            }}
             tabIndex={-1}
             sandbox="allow-scripts"
           />
