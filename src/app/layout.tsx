@@ -7,6 +7,10 @@ import { Nav } from "@/components/sections/Nav";
 import { profile } from "@/content/profile";
 import { siteDescription, siteTitle, structuredData } from "@/lib/seo";
 import "@/styles/globals.css";
+import "@/styles/motion-copilot.css";
+import "@/styles/motion-aegis.css";
+import "@/styles/motion-sections.css";
+import "@/styles/motion-ambient.css";
 
 const display = Bricolage_Grotesque({
   weight: "800",

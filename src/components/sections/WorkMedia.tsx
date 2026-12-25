@@ -3,7 +3,19 @@
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import type { Project } from "@/content/projects";
+import { AegisNodeFilm } from "@/components/covers/AegisNodeFilm";
+import { CopilotFilm } from "@/components/covers/CopilotFilm";
 import { ProjectWorkflow } from "./ProjectWorkflow";
+
+function useLowEndDevice() {
+  const [lowEnd] = useState(() => {
+    if (typeof window === "undefined") return false;
+    const cores = navigator.hardwareConcurrency ?? 8;
+    const mem = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8;
+    return cores <= 4 || mem <= 4 || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  });
+  return lowEnd;
+}
 
 const motion = {
   vision: {
@@ -49,12 +61,7 @@ function MotionPane({
   const frameRef = useRef<HTMLIFrameElement>(null);
   const [inView, setInView] = useState(false);
   const [loaded, setLoaded] = useState(false);
-  const [lowEnd] = useState(() => {
-    if (typeof window === "undefined") return false;
-    const cores = navigator.hardwareConcurrency ?? 8;
-    const mem = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8;
-    return cores <= 4 || mem <= 4 || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-  });
+  const lowEnd = useLowEndDevice();
 
   useEffect(() => {
     const host = hostRef.current;
@@ -131,6 +138,16 @@ export function WorkMedia({
   active: boolean;
   armed: boolean;
 }) {
+  const lowEnd = useLowEndDevice();
+
+  if (project.slug === "aegisnode" && armed && !lowEnd) {
+    return (
+      <div className="work-film-wrap">
+        <AegisNodeFilm active={active} />
+      </div>
+    );
+  }
+
   if (project.preview) {
     return (
       <Image
@@ -150,6 +167,13 @@ export function WorkMedia({
   }
 
   if (project.cover === "copilot") {
+    if (armed && !lowEnd) {
+      return (
+        <div className="work-film-wrap">
+          <CopilotFilm active={active} />
+        </div>
+      );
+    }
     return (
       <Image
         className="work-shot"

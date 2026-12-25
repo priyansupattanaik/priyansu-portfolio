@@ -75,13 +75,13 @@ export function Hero() {
                 <circle cx="2" cy="2" r="1.5" fill="var(--ink)" opacity="0.16" />
               </pattern>
             </defs>
-            <rect x="360" y="40" width="140" height="140" fill="url(#hero-dots)" />
-            <rect x="40" y="200" width="100" height="120" fill="url(#hero-dots)" />
-            <path d="M 40 40 A 140 140 0 0 1 180 180 L 40 180 Z" fill="var(--cobalt)" />
-            <circle cx="450" cy="110" r="55" fill="var(--ice)" />
-            <path d="M 430 310 A 80 80 0 0 1 430 470 Z" fill="var(--mint)" />
-            <rect x="50" y="350" width="100" height="100" rx="20" fill="var(--lilac)" />
-            <g fill="var(--ink)">
+            <rect x="360" y="40" width="140" height="140" fill="url(#hero-dots)" data-cluster-layer="1" />
+            <rect x="40" y="200" width="100" height="120" fill="url(#hero-dots)" data-cluster-layer="1" />
+            <path d="M 40 40 A 140 140 0 0 1 180 180 L 40 180 Z" fill="var(--cobalt)" data-cluster-layer="2" />
+            <circle cx="450" cy="110" r="55" fill="var(--ice)" data-cluster-layer="3" />
+            <path d="M 430 310 A 80 80 0 0 1 430 470 Z" fill="var(--mint)" data-cluster-layer="3" />
+            <rect x="50" y="350" width="100" height="100" rx="20" fill="var(--lilac)" data-cluster-layer="2" />
+            <g fill="var(--ink)" data-cluster-layer="1">
               <rect x="60" y="230" width="50" height="8" rx="4" />
               <rect x="60" y="250" width="38" height="8" rx="4" />
               <rect x="60" y="270" width="58" height="8" rx="4" />

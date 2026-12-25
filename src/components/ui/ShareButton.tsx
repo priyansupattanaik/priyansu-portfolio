@@ -25,6 +25,9 @@ export function ShareButton({ className = "" }: Props) {
 
   async function share() {
     triggerHaptic(10);
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new Event("carddesk:contact-action"));
+    }
     const id = ++attempt.current;
     const url = typeof window !== "undefined" ? window.location.href : `https://${profile.domain}`;
     let nextStatus: "shared" | "copied" | "failed" = "failed";

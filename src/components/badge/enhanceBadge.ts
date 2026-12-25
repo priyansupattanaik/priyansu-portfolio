@@ -22,6 +22,8 @@ export function enhanceBadge() {
   const drop = document.querySelector<HTMLElement>(".badge-drop");
   if (!drag || !drop) return () => undefined;
 
+  const cluster = document.querySelector<SVGSVGElement>(".hero-cluster");
+
   const sheens = [...drag.querySelectorAll<HTMLElement>(".badge-sheen")];
   const frontFace = drag.querySelector<HTMLElement>(".badge-front");
   const backFace = drag.querySelector<HTMLElement>(".badge-back");
@@ -64,9 +66,26 @@ export function enhanceBadge() {
     return Math.max(-rot, Math.min(rot, value / div));
   }
 
+  function setCluster(nx: number, ny: number) {
+    if (!cluster || prefersReducedMotion()) return;
+    const cx = Math.max(-6, Math.min(6, nx));
+    const cy = Math.max(-6, Math.min(6, ny));
+    cluster.style.setProperty("--cluster-x", `${cx.toFixed(2)}px`);
+    cluster.style.setProperty("--cluster-y", `${cy.toFixed(2)}px`);
+  }
+
+  function resetCluster() {
+    if (!cluster) return;
+    cluster.style.setProperty("--cluster-x", "0px");
+    cluster.style.setProperty("--cluster-y", "0px");
+  }
+
   function apply() {
     if (x === 0 && y === 0) drag!.style.removeProperty("transform");
-    else drag!.style.transform = `translate(${x}px, ${y}px) rotate(${rotateOf(x)}deg)`;
+    else {
+      drag!.style.transform = `translate(${x}px, ${y}px) rotate(${rotateOf(x)}deg)`;
+      setCluster((x / (dragXMax() || 80)) * 6, (y / (limits().y || 120)) * 6);
+    }
     window.dispatchEvent(new Event("carddesk:badge-move"));
   }
 
@@ -114,6 +133,7 @@ export function enhanceBadge() {
     drop!.removeAttribute("data-live");
     drag!.removeAttribute("data-live");
     clearTilt();
+    resetCluster();
     for (const s of sheens) {
       s.style.backgroundPositionX = "50%";
       s.style.backgroundPositionY = "20%";
@@ -140,6 +160,7 @@ export function enhanceBadge() {
     const flipped = drag!.dataset.flipped === "true";
     drag!.style.setProperty("--tilt-x", `${(py * 2 * max).toFixed(2)}deg`);
     drag!.style.setProperty("--tilt-y", `${((flipped ? px : -px) * 2 * max).toFixed(2)}deg`);
+    setCluster(px * 12, py * 12);
     for (const s of sheens) {
       s.style.backgroundPositionX = `${(px + 0.5) * 100}%`;
       s.style.backgroundPositionY = `${(py + 0.5) * 100}%`;

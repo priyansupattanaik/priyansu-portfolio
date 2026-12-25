@@ -4,6 +4,7 @@ import { Reveal } from "@/components/motion/Reveal";
 import { SectionHeading } from "@/components/motion/SectionHeading";
 import { SectionDoodles } from "@/components/ui/SectionDoodles";
 import { SectionTab } from "@/components/ui/SectionTab";
+import "@/styles/motion-sections.css";
 
 const tones = ["lilac", "ice"] as const;
 
@@ -32,8 +33,11 @@ export function Education() {
               <article className="lift edu-card" data-sh="6" data-r="16">
                 <span className="lift-s" data-shadow="" aria-hidden="true" />
                 <div className="lift-f card-face">
-                  <header className="card-bar" data-tone={tones[index]}>
+                  <header className="card-bar milestone-bar" data-tone={tones[index]}>
                     <span className="bar-dates">{item.dates}</span>
+                    {index === 0 ? (
+                      <span className="milestone-live-dot" aria-hidden="true" />
+                    ) : null}
                   </header>
                   <div className="card-pad edu-body">
                     <Image

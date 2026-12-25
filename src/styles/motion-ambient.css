@@ -1,0 +1,120 @@
+/* Ambient motion: Hero Bauhaus counter-parallax & scroll-scrubbed corner marks */
+
+/* 1. Hero Bauhaus Counter-Parallax */
+.hero-cluster [data-cluster-layer] {
+  transition: transform 240ms ease-out;
+  will-change: transform;
+}
+
+.hero-cluster [data-cluster-layer="1"] {
+  transform: translate3d(
+    calc(var(--cluster-x, 0px) * -0.5),
+    calc(var(--cluster-y, 0px) * -0.5),
+    0
+  );
+}
+
+.hero-cluster [data-cluster-layer="2"] {
+  transform: translate3d(
+    calc(var(--cluster-x, 0px) * 0.8),
+    calc(var(--cluster-y, 0px) * 0.8),
+    0
+  );
+}
+
+.hero-cluster [data-cluster-layer="3"] {
+  transform: translate3d(
+    calc(var(--cluster-x, 0px) * -1),
+    calc(var(--cluster-y, 0px) * -1),
+    0
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-cluster [data-cluster-layer] {
+    transition: none;
+    transform: none;
+    will-change: auto;
+  }
+}
+
+/* 2. Scroll-Scrubbed Section Corner Marks */
+@supports (animation-timeline: view()) {
+  @media (prefers-reduced-motion: no-preference) {
+    @keyframes decor-dial-rotate {
+      from {
+        transform: rotate(0deg);
+      }
+      to {
+        transform: rotate(55deg);
+      }
+    }
+
+    @keyframes decor-float-y {
+      from {
+        transform: translate3d(0, 10px, 0);
+      }
+      to {
+        transform: translate3d(0, -10px, 0);
+      }
+    }
+
+    @keyframes decor-bar-slide-a {
+      from {
+        transform: translate3d(-6px, 0, 0);
+      }
+      to {
+        transform: translate3d(6px, 0, 0);
+      }
+    }
+
+    @keyframes decor-bar-slide-b {
+      from {
+        transform: translate3d(6px, 0, 0);
+      }
+      to {
+        transform: translate3d(-6px, 0, 0);
+      }
+    }
+
+    .decor-experience {
+      transform-origin: center;
+      animation: decor-dial-rotate linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+
+    .decor-certifications {
+      animation: decor-float-y linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+
+    .decor-skills rect:nth-child(1) {
+      animation: decor-bar-slide-a linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+
+    .decor-skills rect:nth-child(2) {
+      animation: decor-bar-slide-b linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+
+    .decor-skills rect:nth-child(3) {
+      animation: decor-bar-slide-a linear both;
+      animation-timeline: view();
+      animation-range: entry 0% exit 100%;
+    }
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .decor-experience,
+  .decor-certifications,
+  .decor-skills rect {
+    animation: none;
+    transform: none;
+  }
+}

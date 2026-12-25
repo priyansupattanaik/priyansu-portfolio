@@ -27,6 +27,9 @@ export function CopyButton({ className = "" }: Props) {
 
   async function copy() {
     triggerHaptic(10);
+    if (typeof window !== "undefined") {
+      window.dispatchEvent(new Event("carddesk:contact-action"));
+    }
     const id = ++attempt.current;
     let ok = true;
     try {

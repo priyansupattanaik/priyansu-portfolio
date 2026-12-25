@@ -5,6 +5,7 @@ import { SectionHeading } from "@/components/motion/SectionHeading";
 import { Card } from "@/components/ui/Card";
 import { SectionDoodles } from "@/components/ui/SectionDoodles";
 import { SectionTab } from "@/components/ui/SectionTab";
+import "@/styles/motion-sections.css";
 
 export function Experience() {
   return (
@@ -28,7 +29,7 @@ export function Experience() {
         <Reveal anim="pop" extrude bar>
           <Card
             header={
-              <header className="card-bar" data-tone="cobalt">
+              <header className="card-bar milestone-bar" data-tone="cobalt">
                 <span className="bar-dates">{experience.dates}</span>
               </header>
             }
