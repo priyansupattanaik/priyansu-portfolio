@@ -1,4 +1,5 @@
 import { badgeHeld, badgeTransition, type BadgeEvent, type BadgePhase } from "@/lib/machines/badge";
+import { triggerHaptic } from "@/lib/haptics";
 
 function tokenNumber(name: string) {
   const raw = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -21,7 +22,9 @@ export function enhanceBadge() {
   const drop = document.querySelector<HTMLElement>(".badge-drop");
   if (!drag || !drop) return () => undefined;
 
-  const sheen = drag.querySelector<HTMLElement>(".badge-sheen");
+  const sheens = [...drag.querySelectorAll<HTMLElement>(".badge-sheen")];
+  const frontFace = drag.querySelector<HTMLElement>(".badge-front");
+  const backFace = drag.querySelector<HTMLElement>(".badge-back");
   const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
   let x = 0;
   let y = 0;
@@ -30,6 +33,8 @@ export function enhanceBadge() {
   let pendingTouch = false;
   let startX = 0;
   let startY = 0;
+  let maxTravel = 0;
+  let lastTapTime = 0;
   let originX = 0;
   let originY = 0;
   let springId = 0;
@@ -109,10 +114,19 @@ export function enhanceBadge() {
     drop!.removeAttribute("data-live");
     drag!.removeAttribute("data-live");
     clearTilt();
-    if (sheen) {
-      sheen.style.backgroundPositionX = "50%";
-      sheen.style.backgroundPositionY = "20%";
+    for (const s of sheens) {
+      s.style.backgroundPositionX = "50%";
+      s.style.backgroundPositionY = "20%";
     }
+  }
+
+  function toggleFlip() {
+    const next = drag!.dataset.flipped !== "true";
+    drag!.dataset.flipped = next ? "true" : "false";
+    frontFace?.setAttribute("aria-hidden", next ? "true" : "false");
+    backFace?.setAttribute("aria-hidden", next ? "false" : "true");
+    triggerHaptic(10);
+    window.dispatchEvent(new Event("carddesk:badge-flip"));
   }
 
   function trackTilt(event: PointerEvent) {
@@ -123,11 +137,12 @@ export function enhanceBadge() {
     const px = Math.max(-0.5, Math.min(0.5, (event.clientX - box.left) / box.width - 0.5));
     const py = Math.max(-0.5, Math.min(0.5, (event.clientY - box.top) / box.height - 0.5));
     const max = tokenNumber("--badge-tilt") || 12;
+    const flipped = drag!.dataset.flipped === "true";
     drag!.style.setProperty("--tilt-x", `${(py * 2 * max).toFixed(2)}deg`);
-    drag!.style.setProperty("--tilt-y", `${(-px * 2 * max).toFixed(2)}deg`);
-    if (sheen) {
-      sheen.style.backgroundPositionX = `${(px + 0.5) * 100}%`;
-      sheen.style.backgroundPositionY = `${(py + 0.5) * 100}%`;
+    drag!.style.setProperty("--tilt-y", `${((flipped ? px : -px) * 2 * max).toFixed(2)}deg`);
+    for (const s of sheens) {
+      s.style.backgroundPositionX = `${(px + 0.5) * 100}%`;
+      s.style.backgroundPositionY = `${(py + 0.5) * 100}%`;
     }
     pingRope();
   }
@@ -175,9 +190,11 @@ export function enhanceBadge() {
   }
 
   function onPointerDown(event: PointerEvent) {
-    if (prefersReducedMotion() || event.button !== 0 || pointerId !== null || !event.isPrimary) return;
+    if (event.button !== 0 || pointerId !== null || !event.isPrimary) return;
     startX = event.clientX;
     startY = event.clientY;
+    maxTravel = 0;
+    if (prefersReducedMotion()) return;
     originX = x;
     originY = y;
     pointerId = event.pointerId;
@@ -191,6 +208,9 @@ export function enhanceBadge() {
   }
 
   function onPointerMove(event: PointerEvent) {
+    if (event.pointerId === pointerId) {
+      maxTravel = Math.max(maxTravel, Math.hypot(event.clientX - startX, event.clientY - startY));
+    }
     if (pendingTouch && event.pointerId === pointerId) {
       const dx = event.clientX - startX;
       const dy = event.clientY - startY;
@@ -220,6 +240,15 @@ export function enhanceBadge() {
   }
 
   function onPointerUp(event: PointerEvent) {
+    if (event.pointerType === "touch" && event.type === "pointerup" && maxTravel <= 6) {
+      const now = performance.now();
+      if (now - lastTapTime < 300) {
+        lastTapTime = 0;
+        toggleFlip();
+      } else {
+        lastTapTime = now;
+      }
+    }
     if (pendingTouch && event.pointerId === pointerId) {
       pendingTouch = false;
       pointerId = null;
@@ -229,6 +258,12 @@ export function enhanceBadge() {
     releasePointer();
     send({ type: "pointerUp" });
     springHome();
+  }
+
+  function onDoubleClick(event: MouseEvent) {
+    if (maxTravel > 6) return;
+    event.preventDefault();
+    toggleFlip();
   }
 
   // Escape: snap home and end any drag, wherever focus is.
@@ -296,7 +331,10 @@ export function enhanceBadge() {
   }
 
   function onKeyUp(event: KeyboardEvent) {
-    if (event.key === "Enter" || event.key === " ") drag!.removeAttribute("data-press");
+    if (event.key === "Enter" || event.key === " ") {
+      drag!.removeAttribute("data-press");
+      toggleFlip();
+    }
     if (phase === "nudging" && (event.key === "ArrowLeft" || event.key === "ArrowRight" || event.key === "ArrowUp" || event.key === "ArrowDown")) {
       send({ type: "release" });
       springHome();
@@ -317,6 +355,7 @@ export function enhanceBadge() {
   drag.addEventListener("pointercancel", onPointerUp);
   drag.addEventListener("lostpointercapture", onPointerUp);
   drag.addEventListener("pointerleave", onPointerLeave);
+  drag.addEventListener("dblclick", onDoubleClick);
   drag.addEventListener("keydown", onKeyDown);
   drag.addEventListener("keyup", onKeyUp);
   drag.addEventListener("blur", onBlur);
@@ -335,6 +374,7 @@ export function enhanceBadge() {
     drag.removeEventListener("pointercancel", onPointerUp);
     drag.removeEventListener("lostpointercapture", onPointerUp);
     drag.removeEventListener("pointerleave", onPointerLeave);
+    drag.removeEventListener("dblclick", onDoubleClick);
     drag.removeEventListener("keydown", onKeyDown);
     drag.removeEventListener("keyup", onKeyUp);
     drag.removeEventListener("blur", onBlur);

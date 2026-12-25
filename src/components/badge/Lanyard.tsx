@@ -52,6 +52,7 @@ function staticPath(a: Anchors) {
 }
 
 export function Lanyard() {
+  const shadowRef = useRef<SVGPathElement>(null);
   const strapRef = useRef<SVGPathElement>(null);
   const weaveRef = useRef<SVGPathElement>(null);
   const ribbonRef = useRef<SVGPathElement>(null);
@@ -78,6 +79,8 @@ export function Lanyard() {
     let quiet = 0;
     let lastD = "";
     let lastAnchors: Anchors | null = null;
+    let swivelTwist = 0;
+    let flipDir = 1;
 
     const active = () => !document.hidden && window.innerWidth >= 1024;
 
@@ -127,15 +130,38 @@ export function Lanyard() {
       });
     };
 
-    const paint = (d: string, a: Anchors) => {
-      if (d === lastD) return;
-      lastD = d;
-      strapRef.current?.setAttribute("d", d);
-      weaveRef.current?.setAttribute("d", d);
-      ribbonRef.current?.setAttribute("d", d);
-      stitchRef.current?.setAttribute("d", d);
-      hookRef.current?.setAttribute("transform", `translate(${a.hookX.toFixed(2)}, ${a.hookY.toFixed(2)})`);
-      clipRef.current?.setAttribute("transform", `translate(${a.slotX.toFixed(2)}, ${a.slotY.toFixed(2)})`);
+    const paint = (d: string, a: Anchors, pts: Pt[] | null) => {
+      const n = pts?.length ?? 0;
+      const p0 = n >= 2 ? pts![0] : { x: a.hookX, y: a.hookY };
+      const p1 = n >= 2 ? pts![1] : { x: a.slotX, y: a.slotY };
+      const pPrev = n >= 2 ? pts![n - 2] : { x: a.hookX, y: a.hookY };
+      const pEnd = n >= 2 ? pts![n - 1] : { x: a.slotX, y: a.slotY };
+
+      const hookDeg = Math.max(-35, Math.min(35, (Math.atan2(p1.y - p0.y, p1.x - p0.x) * 180) / Math.PI - 90));
+      const clipDeg = Math.max(
+        -45,
+        Math.min(45, (Math.atan2(pEnd.y - pPrev.y, pEnd.x - pPrev.x) * 180) / Math.PI - 90 + swivelTwist),
+      );
+
+      if (d !== lastD) {
+        lastD = d;
+        shadowRef.current?.setAttribute("d", d);
+        strapRef.current?.setAttribute("d", d);
+        weaveRef.current?.setAttribute("d", d);
+        ribbonRef.current?.setAttribute("d", d);
+        stitchRef.current?.setAttribute("d", d);
+      }
+
+      const shadowDx = 4 + (a.slotX - a.hookX) * 0.06;
+      shadowRef.current?.setAttribute("transform", `translate(${shadowDx.toFixed(1)}, 6)`);
+      hookRef.current?.setAttribute(
+        "transform",
+        `translate(${a.hookX.toFixed(2)}, ${a.hookY.toFixed(2)}) rotate(${hookDeg.toFixed(2)})`,
+      );
+      clipRef.current?.setAttribute(
+        "transform",
+        `translate(${a.slotX.toFixed(2)}, ${a.slotY.toFixed(2)}) rotate(${clipDeg.toFixed(2)})`,
+      );
     };
 
     // One fixed step. Returns the largest interior displacement in px.
@@ -221,8 +247,9 @@ export function Lanyard() {
       }
       if (reduceQ.matches) {
         points = null;
+        swivelTwist = 0;
         asleep = true;
-        paint(staticPath(a), a);
+        paint(staticPath(a), a, null);
         mark("static");
         return;
       }
@@ -258,7 +285,13 @@ export function Lanyard() {
       pts[0].y = a.hookY;
       pts[SEGMENTS - 1].x = a.slotX;
       pts[SEGMENTS - 1].y = a.slotY;
-      paint(catmullRomPath(pts), a);
+      if (Math.abs(swivelTwist) > 0.05) {
+        swivelTwist *= Math.pow(0.88, Math.max(1, steps));
+        moved = Math.max(moved, Math.abs(swivelTwist));
+      } else {
+        swivelTwist = 0;
+      }
+      paint(catmullRomPath(pts), a, pts);
       if (steps > 0) quiet = moved < SLEEP_PX ? quiet + steps : 0;
       if (quiet < SLEEP_STEPS) {
         frame = requestAnimationFrame(tick);
@@ -292,6 +325,17 @@ export function Lanyard() {
       syncNow();
     };
 
+    const onFlip = () => {
+      if (reduceQ.matches || !active()) return;
+      flipDir *= -1;
+      swivelTwist = flipDir * 14;
+      if (points && points.length >= 4) {
+        const n = points.length;
+        points[n - 3].ox -= flipDir * 4.5;
+        points[n - 2].ox -= flipDir * 6.5;
+      }
+      wake();
+    };
     const onVisibility = () => {
       if (document.hidden) {
         if (frame) cancelAnimationFrame(frame);
@@ -318,6 +362,7 @@ export function Lanyard() {
     window.addEventListener("resize", relayout);
     window.addEventListener("scroll", wake, { passive: true });
     window.addEventListener("carddesk:badge-move", syncNow);
+    window.addEventListener("carddesk:badge-flip", onFlip);
     document.addEventListener("visibilitychange", onVisibility);
     reduceQ.addEventListener("change", relayout);
 
@@ -329,6 +374,7 @@ export function Lanyard() {
       window.removeEventListener("resize", relayout);
       window.removeEventListener("scroll", wake);
       window.removeEventListener("carddesk:badge-move", syncNow);
+      window.removeEventListener("carddesk:badge-flip", onFlip);
       document.removeEventListener("visibilitychange", onVisibility);
       reduceQ.removeEventListener("change", relayout);
     };
@@ -337,32 +383,43 @@ export function Lanyard() {
   return (
     <svg ref={svgRef} className="lanyard" data-lanyard="" aria-hidden="true">
       <defs>
-        <pattern id="lanyard-weave" width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(28)">
-          <rect width="8" height="8" fill="var(--cobalt)" />
-          <path d="M0 8 L8 0" stroke="var(--ink)" strokeWidth="0.7" fill="none" />
-          <path d="M-2 4 L4 -2" stroke="var(--ice)" strokeWidth="0.5" fill="none" />
+        <pattern id="lanyard-weave" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
+          <rect width="6" height="6" fill="var(--cobalt)" />
+          <path d="M0 6 L6 0" stroke="rgba(0, 0, 0, 0.24)" strokeWidth="1" fill="none" />
+          <path d="M-1 3 L3 -1" stroke="rgba(255, 255, 255, 0.16)" strokeWidth="0.7" fill="none" />
         </pattern>
+        <linearGradient id="lanyard-metal" x1="0%" y1="0%" x2="100%" y2="100%">
+          <stop offset="0%" stopColor="var(--clip-metal-1)" />
+          <stop offset="52%" stopColor="var(--clip-metal-2)" />
+          <stop offset="100%" stopColor="var(--clip-metal-3)" />
+        </linearGradient>
+        <linearGradient id="lanyard-metal-dark" x1="0%" y1="0%" x2="0%" y2="100%">
+          <stop offset="0%" stopColor="var(--clip-metal-dark-1)" />
+          <stop offset="100%" stopColor="var(--clip-metal-dark-2)" />
+        </linearGradient>
       </defs>
+      <path ref={shadowRef} className="lanyard-shadow" />
       <path ref={strapRef} className="lanyard-strap" pathLength={1} />
       <path ref={weaveRef} className="lanyard-weave" pathLength={1} />
       <path ref={ribbonRef} className="lanyard-ribbon" pathLength={1} />
       <path ref={stitchRef} className="lanyard-stitch" />
       <g ref={hookRef} className="lanyard-hook">
-        <rect x="-11" y="-5" width="22" height="7" rx="1.5" className="clip-metal" />
-        <rect x="-8" y="-4" width="10" height="2" rx="1" className="clip-shine" />
-        <circle cx="0" cy="6" r="4.5" className="clip-ring" />
-        <circle cx="0" cy="6" r="2.2" className="clip-metal" />
-        <circle cx="-0.6" cy="5.2" r="0.8" className="clip-shine" />
+        <rect x="-12" y="-6" width="24" height="8" rx="2" className="clip-metal" />
+        <rect x="-9" y="-4.5" width="12" height="2" rx="1" className="clip-shine" />
+        <circle cx="0" cy="6" r="5" className="clip-ring" />
+        <circle cx="0" cy="6" r="2.4" className="clip-metal-dark" />
+        <circle cx="-0.8" cy="5" r="0.9" className="clip-shine" />
       </g>
       <g ref={clipRef} className="lanyard-clip">
-        <circle cx="0" cy="-17" r="5" className="clip-ring" />
-        <circle cx="0" cy="-17" r="2.4" className="clip-metal" />
-        <circle cx="-0.7" cy="-18" r="0.8" className="clip-shine" />
-        <rect x="-9" y="-13" width="18" height="11" rx="2" className="clip-metal" />
-        <rect x="-7" y="-12" width="12" height="3" rx="1" className="clip-shine" />
-        <path d="M -4.5 -3 L -4.5 3 Q -4.5 6.5 0 7.5 Q 4.5 6.5 4.5 3 L 4.5 -3 Z" className="clip-metal" />
-        <circle cx="0" cy="-7" r="1.8" className="clip-rivet" />
-        <circle cx="-0.5" cy="-7.6" r="0.7" className="clip-shine" />
+        <circle cx="0" cy="-18" r="5.2" className="clip-ring" />
+        <circle cx="0" cy="-18" r="2.4" className="clip-metal-dark" />
+        <circle cx="-0.8" cy="-19" r="0.9" className="clip-shine" />
+        <rect x="-9.5" y="-14" width="19" height="11.5" rx="2.5" className="clip-metal" />
+        <rect x="-7.5" y="-12.5" width="13" height="2.6" rx="1" className="clip-shine" />
+        <path d="M -5 -3 L -5 3.5 Q -5 7.5 0 8.5 Q 5 7.5 5 3.5 L 5 -3 Z" className="clip-metal-dark" />
+        <path d="M -3 -1 L -3 3 Q -3 5.5 0 6 Q 3 5.5 3 3 L 3 -1 Z" className="clip-metal" />
+        <circle cx="0" cy="-8" r="2" className="clip-rivet" />
+        <circle cx="-0.6" cy="-8.6" r="0.8" className="clip-shine" />
         <circle className="lanyard-end" cx="0" cy="0" r="1" fill="none" />
       </g>
     </svg>

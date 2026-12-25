@@ -264,6 +264,11 @@
   --nav-clip-bg: #dde3ec;
   --nav-clip-border: rgba(11, 14, 20, 0.22);
   --nav-clip-pin: #4a5262;
+  --clip-metal-1: #eef2f7;
+  --clip-metal-2: #b8c2d1;
+  --clip-metal-3: #d6dde9;
+  --clip-metal-dark-1: #8c96a8;
+  --clip-metal-dark-2: #5a6475;
 
   --z-shadow: -1;
   --z-base: 0;
@@ -329,6 +334,11 @@
   --nav-clip-bg: #1c2333;
   --nav-clip-border: rgba(231, 235, 242, 0.22);
   --nav-clip-pin: #98a1b2;
+  --clip-metal-1: #434d63;
+  --clip-metal-2: #1f2634;
+  --clip-metal-3: #313a4d;
+  --clip-metal-dark-1: #232a3a;
+  --clip-metal-dark-2: #111622;
 }
 
 @media (min-width: 1680px) {
