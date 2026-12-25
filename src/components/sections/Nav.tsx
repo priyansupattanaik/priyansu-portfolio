@@ -182,7 +182,7 @@ export function Nav() {
     }
 
     const pad = Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
-    const marker = window.scrollY + pad;
+    const marker = window.scrollY + pad + Math.min(window.innerHeight * 0.35, 280);
     const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
     let index = -1;
     if (atEnd) {

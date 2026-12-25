@@ -15,6 +15,7 @@ export function MotionCover({ src, title, play, pause, tone = "", still }: Props
   const boxRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLIFrameElement>(null);
   const [active, setActive] = useState(false);
+  const [loaded, setLoaded] = useState(false);
 
   useEffect(() => {
     const box = boxRef.current;
@@ -64,7 +65,8 @@ export function MotionCover({ src, title, play, pause, tone = "", still }: Props
             className="cover-motion-frame"
             src={src}
             title={title}
-            loading="lazy"
+            data-loaded={loaded ? "true" : "false"}
+            onLoad={() => setLoaded(true)}
             tabIndex={-1}
             sandbox="allow-scripts"
           />

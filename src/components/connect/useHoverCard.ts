@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useReducer, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useReducer, useRef, useState } from "react";
 import { tokenNumber } from "@/components/motion/config";
 import { hoverInitial, hoverLabel, hoverTransition, shownCard } from "@/lib/machines/hoverCard";
 
@@ -45,7 +45,7 @@ export function useHoverCard() {
     return () => window.clearTimeout(id);
   }, [state, pendingDelay]);
 
-  function place(id: string) {
+  const place = useCallback((id: string) => {
     const row = rows.current[id];
     const card = cards.current[id];
     if (!row || !card) return;
@@ -88,7 +88,7 @@ export function useHoverCard() {
       }
       return { ...prev, [id]: { top, left, width, placement, originX } };
     });
-  }
+  }, []);
 
   function canPreview() {
     return window.matchMedia("(hover: hover) and (pointer: fine)").matches;
@@ -106,24 +106,21 @@ export function useHoverCard() {
     send({ type: "enterCard" });
   }
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (!open) return;
-    const frame = requestAnimationFrame(() => place(open));
+    place(open);
     const card = cards.current[open];
-    if (!card || typeof ResizeObserver === "undefined") return () => {
-      cancelAnimationFrame(frame);
-    };
+    if (!card || typeof ResizeObserver === "undefined") return;
     const ro = new ResizeObserver(() => place(open));
     ro.observe(card);
     const imgs = [...card.querySelectorAll("img")];
     const onLoad = () => place(open);
     imgs.forEach((img) => img.addEventListener("load", onLoad));
     return () => {
-      cancelAnimationFrame(frame);
       ro.disconnect();
       imgs.forEach((img) => img.removeEventListener("load", onLoad));
     };
-  }, [open]);
+  }, [open, place]);
 
   useEffect(() => {
     const onResizeOrScroll = () => {
@@ -136,7 +133,7 @@ export function useHoverCard() {
       window.removeEventListener("resize", onResizeOrScroll);
       window.removeEventListener("scroll", onResizeOrScroll);
     };
-  }, []);
+  }, [place]);
 
   useEffect(() => {
     if (!open) return;

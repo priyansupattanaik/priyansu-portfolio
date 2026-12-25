@@ -16,6 +16,7 @@
   --text-secondary: #4a5262;
   --text-tertiary: #5c6474;
   --cobalt: #2f4bff;
+  --on-cobalt: #ffffff;
   --ice: #a8dcff;
   --mint: #9ff0d2;
   --lilac: #c9c4ff;
@@ -258,8 +259,8 @@
   --z-content: 1;
   --z-raised: 2;
   --z-nav: 50;
-  --z-popover: 60;
-  --z-skip: 100;
+  --z-popover: 120;
+  --z-skip: 130;
 
   --font-display: var(--font-display-face, "Bricolage Grotesque"), system-ui, sans-serif;
   --font-body: var(--font-body-face, "Hanken Grotesk"), system-ui, sans-serif;
