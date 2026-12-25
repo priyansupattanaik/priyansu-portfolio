@@ -191,6 +191,7 @@ export function enhanceBadge() {
 
   function onPointerDown(event: PointerEvent) {
     if (event.button !== 0 || pointerId !== null || !event.isPrimary) return;
+    drag!.dataset.pointerFocus = "true";
     drag!.focus({ preventScroll: true });
     startX = event.clientX;
     startY = event.clientY;
@@ -279,6 +280,7 @@ export function enhanceBadge() {
   }
 
   function onBlur() {
+    delete drag!.dataset.pointerFocus;
     drag!.removeAttribute("data-press");
     if (phase === "nudging") {
       send({ type: "release" });
@@ -299,6 +301,7 @@ export function enhanceBadge() {
   }
 
   function onKeyDown(event: KeyboardEvent) {
+    delete drag!.dataset.pointerFocus;
     if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
       drag!.setAttribute("data-press", "true");
