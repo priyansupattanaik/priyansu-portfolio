@@ -103,8 +103,8 @@ export function Lanyard() {
         const cs = getComputedStyle(nav);
         const top = Number.parseFloat(cs.top);
         navBottomDoc = cs.position === "fixed" || cs.position === "sticky"
-          ? (Number.isFinite(top) ? top : 0) + nav.offsetHeight + 10
-          : nav.getBoundingClientRect().bottom + window.scrollY + 10;
+          ? (Number.isFinite(top) ? top : 0) + nav.offsetHeight + 15
+          : nav.getBoundingClientRect().bottom + window.scrollY + 15;
       }
       const heroDocTop = c.heroTop + window.scrollY;
       hook = { x: hookX, y: Math.max(8, navBottomDoc - heroDocTop) };

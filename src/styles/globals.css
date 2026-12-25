@@ -750,7 +750,7 @@ article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
   height: var(--browser-dot);
   border-radius: var(--radius-pill);
   border: 0;
-  background: var(--card);
+  background: color-mix(in srgb, var(--ink) 28%, transparent);
   flex: none;
 }
 .cover-viewport {
@@ -822,12 +822,16 @@ article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
   height: 100%;
   flex: 1 1 100%;
 }
-.card > .lift-f, .note > .lift-f, .ticket > .lift-f, .connect-row > .lift-f {
+.card > .lift-f, .note > .lift-f, .ticket > .lift-f {
   display: flex;
   flex-direction: column;
   flex: 1 1 100%;
   min-height: 100%;
   height: 100%;
+  background: var(--elev-raised);
+  box-shadow: var(--bevel-top), var(--shadow-elev-sm);
+}
+.connect-row > .lift-f {
   background: var(--elev-raised);
   box-shadow: var(--bevel-top), var(--shadow-elev-sm);
 }
@@ -1018,7 +1022,8 @@ article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
 .ticket-face.tone-lilac .cert-verify { color: var(--ink); }
 .cert-verify svg { width: 0.75rem; height: 0.75rem; flex: none; }
 .cert-card .ticket-main { justify-content: flex-start; }
-.cert-card .ticket-face { flex-direction: column; }
+.cert-card .ticket-face { flex-direction: column; overflow: hidden; }
+.cert-card .punch { background: var(--elev-base); }
 .cert-card .ticket-stub { border-left: 0; border-top: 0; min-width: 0; }
 .cert-card .punch-top { left: 0; top: 0; transform: translate(-50%, -50%); }
 .cert-card .punch-bottom { right: 0; top: 0; bottom: auto; left: auto; transform: translate(50%, -50%); }
@@ -1891,7 +1896,7 @@ article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
 .nav-lanyard-clip {
   display: none;
   position: absolute;
-  top: 100%;
+  top: calc(100% + 4px);
   transform: translateX(-50%);
   width: 28px;
   height: 14px;
@@ -2937,10 +2942,11 @@ button:not(:disabled):active,
 .work-details-pill {
   min-height: 44px;
   padding: 0 var(--space-12);
-  border: 0;
+  border: var(--border-hair) solid color-mix(in srgb, var(--ink) 18%, transparent);
   border-radius: var(--radius-pill);
-  background: var(--paper-2);
+  background: var(--elev-raised);
   color: var(--ink);
+  box-shadow: var(--bevel-top), var(--shadow-elev-sm);
   font-family: var(--font-mono), monospace;
   font-size: var(--text-mono);
   letter-spacing: var(--track-mono);
