@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
 import Link from "next/link";
 import type { Project } from "@/content/projects";
 import { projects } from "@/content/projects";
@@ -291,11 +291,13 @@ function WorkMobileCarousel() {
 
 function WorkStage({
   active,
+  dir,
   motionOn,
   seen,
   onOpen,
 }: {
   active: number;
+  dir: 1 | -1;
   motionOn: boolean;
   seen: readonly number[];
   onOpen: () => void;
@@ -303,25 +305,29 @@ function WorkStage({
   const project = projects[active];
   return (
     <div className="work-stage">
-      <div className="work-frame" data-tone={project.tone}>
-        <div className="browser-bar" aria-hidden="true">
-          <span className="browser-dot" />
-          <span className="browser-dot" />
-          <span className="browser-dot" />
-          <span className="work-chrome-title">{project.name}</span>
-        </div>
-        <div className="work-stack">
-          {projects.map((item, index) => (
-            <WorkPanel
-              key={item.slug}
-              project={item}
-              active={index === active}
-              motionOn={motionOn}
-              armed={seen.includes(index)}
-              panelId={`work-panel-${item.slug}`}
-              tabId={`work-tab-${item.slug}`}
-            />
-          ))}
+      <div className="work-monitor-well">
+        <div className="work-frame" data-tone={project.tone}>
+          <div className="browser-bar" aria-hidden="true">
+            <span className="browser-dot" />
+            <span className="browser-dot" />
+            <span className="browser-dot" />
+            <span className="work-chrome-title">{project.name}</span>
+            <span className="work-chrome-readout">{project.numeral} / {project.slug}</span>
+          </div>
+          <div className="work-stack">
+            {projects.map((item, index) => (
+              <WorkPanel
+                key={item.slug}
+                project={item}
+                active={index === active}
+                dir={dir}
+                motionOn={motionOn}
+                armed={seen.includes(index)}
+                panelId={`work-panel-${item.slug}`}
+                tabId={`work-tab-${item.slug}`}
+              />
+            ))}
+          </div>
         </div>
       </div>
       <div className="work-stage-meta">
@@ -342,6 +348,7 @@ function WorkStage({
 function WorkPanel({
   project,
   active,
+  dir,
   motionOn,
   armed,
   panelId,
@@ -349,6 +356,7 @@ function WorkPanel({
 }: {
   project: Project;
   active: boolean;
+  dir: 1 | -1;
   motionOn: boolean;
   armed: boolean;
   panelId: string;
@@ -366,6 +374,7 @@ function WorkPanel({
       <div
         className="work-visual"
         data-active={active ? "true" : "false"}
+        data-dir={dir > 0 ? "down" : "up"}
         data-motion={motionOn && active ? "true" : "false"}
       >
         <WorkMedia project={project} active={active} armed={armed || project.cover === "copilot"} />
@@ -386,7 +395,17 @@ function WorkIndex({
   tabRef: (index: number, node: HTMLButtonElement | null) => void;
 }) {
   const listRef = useRef<HTMLDivElement>(null);
+  const rowRefs = useRef<Array<HTMLDivElement | null>>([]);
+  const indicatorRef = useRef<HTMLSpanElement>(null);
   const [atEnd, setAtEnd] = useState(false);
+
+  useLayoutEffect(() => {
+    const row = rowRefs.current[active];
+    const ind = indicatorRef.current;
+    if (!row || !ind) return;
+    ind.style.setProperty("--work-ind-y", `${row.offsetTop}px`);
+    ind.style.setProperty("--work-ind-h", `${row.offsetHeight}px`);
+  }, [active]);
 
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
     const target = event.target;
@@ -417,11 +436,20 @@ function WorkIndex({
           setAtEnd(list.scrollHeight - list.scrollTop - list.clientHeight <= 1);
         }}
       >
+        <span
+          ref={indicatorRef}
+          className="work-list-indicator"
+          data-tone={projects[active]?.tone ?? "cobalt"}
+          aria-hidden="true"
+        />
         {projects.map((project, index) => {
           const selected = index === active;
           return (
             <div
               key={project.slug}
+              ref={(node) => {
+                rowRefs.current[index] = node;
+              }}
               className="work-row"
               data-tone={project.tone}
               data-active={selected ? "true" : "false"}
@@ -470,6 +498,7 @@ function WorkIndex({
 
 function WorkDesktop() {
   const [active, setActive] = useState(0);
+  const [dir, setDir] = useState<1 | -1>(1);
   const [motionOn, setMotionOn] = useState(false);
   const [seen, setSeen] = useState<number[]>([0]);
   const [selected, setSelected] = useState<Project | null>(null);
@@ -503,6 +532,7 @@ function WorkDesktop() {
     clearHover();
     setSeen((current) => (current.includes(index) ? current : [...current, index]));
     if (activeRef.current !== index) {
+      setDir(index > activeRef.current ? 1 : -1);
       activeRef.current = index;
       setMotionOn(true);
       setActive(index);
@@ -528,7 +558,7 @@ function WorkDesktop() {
           tabs.current[index] = node;
         }}
       />
-      <WorkStage active={active} motionOn={motionOn} seen={seen} onOpen={() => setSelected(projects[active] ?? null)} />
+      <WorkStage active={active} dir={dir} motionOn={motionOn} seen={seen} onOpen={() => setSelected(projects[active] ?? null)} />
       <WorkDetails project={selected} onClose={() => setSelected(null)} />
     </div>
   );

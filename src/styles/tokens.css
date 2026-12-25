@@ -270,6 +270,25 @@
   --clip-metal-dark-1: #8c96a8;
   --clip-metal-dark-2: #5a6475;
 
+  --elev-recessed: #e6ebf2;
+  --elev-base: var(--paper);
+  --elev-raised: #ffffff;
+  --elev-float: #ffffff;
+  --bevel-top: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+  --bevel-top-strong: inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --shadow-elev-sm:
+    0 1px 2px -0.5px rgba(15, 23, 42, 0.06),
+    0 2px 6px -1px rgba(15, 23, 42, 0.05),
+    0 4px 12px -2px rgba(15, 23, 42, 0.04);
+  --shadow-elev-md:
+    1px 2px 4px -1px rgba(15, 23, 42, 0.07),
+    4px 8px 16px -4px rgba(15, 23, 42, 0.07),
+    8px 16px 28px -8px rgba(15, 23, 42, 0.05);
+  --shadow-elev-lg:
+    1px 2px 4px -1px rgba(15, 23, 42, 0.08),
+    4px 8px 18px -4px rgba(15, 23, 42, 0.1),
+    12px 24px 40px -10px rgba(15, 23, 42, 0.12);
+
   --z-shadow: -1;
   --z-base: 0;
   --z-content: 1;
@@ -339,6 +358,22 @@
   --clip-metal-3: #313a4d;
   --clip-metal-dark-1: #232a3a;
   --clip-metal-dark-2: #111622;
+
+  --elev-recessed: #07090e;
+  --elev-base: #0b0e14;
+  --elev-raised: #131824;
+  --elev-float: #1a2233;
+  --bevel-top: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+  --bevel-top-strong: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  --shadow-elev-sm:
+    0 1px 2px rgba(0, 0, 0, 0.45),
+    0 4px 10px -2px rgba(0, 0, 0, 0.4);
+  --shadow-elev-md:
+    1px 2px 4px rgba(0, 0, 0, 0.5),
+    4px 8px 18px -4px rgba(0, 0, 0, 0.48);
+  --shadow-elev-lg:
+    1px 2px 6px rgba(0, 0, 0, 0.58),
+    6px 14px 28px -6px rgba(0, 0, 0, 0.62);
 }
 
 @media (min-width: 1680px) {
