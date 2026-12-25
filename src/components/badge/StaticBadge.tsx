@@ -115,6 +115,7 @@ export function StaticBadge() {
             <div className="lanyard-barcode-wrap">
               <Barcode name={profile.name} />
             </div>
+            <p className="lanyard-hint" aria-hidden="true">HOVER TO TILT · CLICK TO SWING</p>
           </div>
         </div>
       </div>

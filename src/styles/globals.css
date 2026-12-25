@@ -257,10 +257,19 @@ button, a, [role="button"] {
   background: var(--surface-2);
   transform: translateY(-1px);
 }
+.btn-github {
+  color: #d4d4d8;
+  border-color: rgba(255, 255, 255, 0.15);
+}
+.btn-github:hover {
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.3);
+}
 .btn-dark-glass svg {
   width: 1rem;
   height: 1rem;
   flex-shrink: 0;
+  fill: currentColor;
 }
 
 .btn-sm {
@@ -303,9 +312,9 @@ button, a, [role="button"] {
   gap: 0.75rem;
   padding: 0.45rem 0.65rem 0.45rem 1.1rem;
   border-radius: var(--radius-pill);
-  background: var(--surface-glass);
-  backdrop-filter: blur(18px);
-  -webkit-backdrop-filter: blur(18px);
+  background: rgba(8, 8, 10, 0.88);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
   border: 1px solid var(--border-subtle);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.45);
 }
@@ -844,6 +853,22 @@ html[data-mode="designer"] .hero-ambient {
   display: block;
 }
 
+.lanyard-hint {
+  margin-top: 0.45rem;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.08em;
+  color: var(--text-muted);
+  text-align: center;
+  opacity: 0.72;
+  transition: opacity 200ms ease, color 200ms ease;
+}
+
+.lanyard-card:hover .lanyard-hint {
+  opacity: 1;
+  color: var(--text-secondary);
+}
+
 @media (max-width: 900px) {
   .hero-grid {
     grid-template-columns: 1fr;
@@ -988,26 +1013,59 @@ html[data-mode="designer"] .hero-ambient {
 
 .work-card-head {
   display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.55rem;
+}
+
+.work-card-meta-row {
+  display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 0.75rem;
 }
 
-.work-card-id {
+.work-category-pill {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.work-card-title-row {
   display: flex;
   align-items: center;
   gap: 0.6rem;
   min-width: 0;
 }
 
+.project-logo {
+  width: 28px;
+  height: 28px;
+  object-fit: contain;
+  flex-shrink: 0;
+}
+
+.project-logo-light {
+  width: 32px;
+  height: 32px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 8px;
+  padding: 4px;
+}
+
 .work-card-title {
-  font-size: 1.1rem;
+  font-size: 1.125rem;
   font-weight: 600;
+  line-height: 1.3;
   color: var(--text-primary);
   letter-spacing: -0.015em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  min-width: 0;
+}
+
+.work-mobile-expand {
+  display: flex;
+  justify-content: center;
+  margin-top: 1.25rem;
 }
 
 .work-preview-shell {
@@ -1042,19 +1100,15 @@ html[data-mode="designer"] .hero-ambient {
 
 .work-preview-media {
   position: relative;
-  aspect-ratio: 16 / 9;
-  background: var(--surface-1);
-  overflow: hidden;
-}
-
-.work-preview-compact .work-preview-media {
   aspect-ratio: 16 / 10;
+  background: #0d0d12;
+  overflow: hidden;
 }
 
 .work-shot {
   width: 100%;
   height: 100%;
-  object-fit: cover;
+  object-fit: contain;
   object-position: top center;
   display: block;
 }
@@ -1170,7 +1224,7 @@ dialog::backdrop {
   display: flex;
   align-items: center;
   justify-content: flex-end;
-  padding: 0.75rem 1rem 0.25rem;
+  padding: 0.85rem 1.25rem 0.25rem;
   position: relative;
 }
 
@@ -1234,9 +1288,9 @@ dialog::backdrop {
 
 .work-sheet-head {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 0.75rem;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 0.6rem;
   padding-bottom: 1rem;
   border-bottom: 1px solid var(--border-subtle);
 }

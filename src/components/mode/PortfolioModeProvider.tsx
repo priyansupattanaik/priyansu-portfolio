@@ -79,6 +79,9 @@ export function PortfolioModeProvider({ children }: { children: ReactNode }) {
       // ignore storage errors
     }
     syncUrlMode(next);
+    if (typeof window !== "undefined") {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
   }, []);
 
   return (

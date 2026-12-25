@@ -89,6 +89,10 @@ export function Nav() {
     setMode(next);
   };
 
+  const visibleNav = mode === "designer"
+    ? PRIMARY_NAV.filter((item) => item.id === "contact")
+    : PRIMARY_NAV;
+
   return (
     <header className="glass-nav-root" data-menu={open ? "open" : "closed"}>
       <div className="glass-nav-bar">
@@ -132,7 +136,7 @@ export function Nav() {
 
         <div className="glass-nav-right">
           <nav className="glass-nav-links" aria-label="Sections">
-            {PRIMARY_NAV.map((item) => (
+            {visibleNav.map((item) => (
               <Link
                 key={item.id}
                 className="glass-nav-link"
@@ -177,7 +181,7 @@ export function Nav() {
           aria-label="Navigation menu"
         >
           <nav className="glass-mobile-links" aria-label="Mobile sections">
-            {PRIMARY_NAV.map((item, idx) => (
+            {visibleNav.map((item, idx) => (
               <Link
                 key={item.id}
                 className="glass-mobile-link"

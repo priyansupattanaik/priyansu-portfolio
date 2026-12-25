@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useState, useSyncExternalStore } from "react";
 import Link from "next/link";
 import type { Project, ProjectCategory } from "@/content/projects";
 import { projects } from "@/content/projects";
@@ -19,6 +19,20 @@ const FILTERS: { id: FilterOption; label: string }[] = [
   { id: "Security & Tools", label: "Security & Tools" },
 ];
 
+function subscribeMobile(onChange: () => void) {
+  const mq = window.matchMedia("(max-width: 767px)");
+  mq.addEventListener("change", onChange);
+  return () => mq.removeEventListener("change", onChange);
+}
+
+function getMobileSnapshot() {
+  return window.matchMedia("(max-width: 767px)").matches;
+}
+
+function getMobileServerSnapshot() {
+  return false;
+}
+
 function WorkLinks({ project }: { project: Project }) {
   return (
     <div className="work-card-links" onClick={(event) => event.stopPropagation()}>
@@ -27,7 +41,7 @@ function WorkLinks({ project }: { project: Project }) {
           href={project.repo}
           target="_blank"
           rel="noopener noreferrer"
-          className="btn-dark-glass btn-sm btn-icon-only"
+          className="btn-dark-glass btn-github btn-sm btn-icon-only"
           aria-label={`${project.name} on GitHub`}
         >
           <GitHubMark />
@@ -60,12 +74,16 @@ function WorkDetails({ project, onClose }: { project: Project | null; onClose: (
       {project ? (
         <div className="work-sheet-content">
           <header className="work-sheet-head">
-            <span className="mono-num">{project.numeral}</span>
-            <ProjectLogo project={project} />
-            <h2 id={`sheet-title-${project.slug}`} className="work-sheet-title">
-              {project.name}
-            </h2>
-            <span className="mono-tag">{project.category}</span>
+            <div className="work-card-meta-row">
+              <span className="mono-num">{project.numeral}</span>
+              <span className="mono-tag work-category-pill">{project.category}</span>
+            </div>
+            <div className="work-card-title-row">
+              <ProjectLogo project={project} />
+              <h2 id={`sheet-title-${project.slug}`} className="work-sheet-title">
+                {project.name}
+              </h2>
+            </div>
           </header>
           <div className="work-sheet-body">
             <div className="work-preview-shell">
@@ -76,7 +94,7 @@ function WorkDetails({ project, onClose }: { project: Project | null; onClose: (
                 <span className="work-preview-url">{project.name}</span>
               </div>
               <div className="work-preview-media">
-                <WorkMedia project={project} active armed />
+                <WorkMedia key={`modal-${project.slug}`} project={project} active armed />
               </div>
             </div>
 
@@ -111,7 +129,7 @@ function WorkDetails({ project, onClose }: { project: Project | null; onClose: (
                   className="btn-primary-white btn-sm"
                   onClick={onClose}
                 >
-                  Case study →
+                  Case Study →
                 </Link>
               ) : null}
             </div>
@@ -124,7 +142,13 @@ function WorkDetails({ project, onClose }: { project: Project | null; onClose: (
 
 export function WorkShowcase() {
   const [filter, setFilter] = useState<FilterOption>("All");
+  const [showAllMobile, setShowAllMobile] = useState(false);
   const [selected, setSelected] = useState<Project | null>(null);
+  const isMobile = useSyncExternalStore(
+    subscribeMobile,
+    getMobileSnapshot,
+    getMobileServerSnapshot,
+  );
 
   const visible =
     filter === "All"
@@ -132,7 +156,9 @@ export function WorkShowcase() {
       : projects.filter((p) => p.category === filter);
 
   const featured = visible.filter((p) => p.featured);
-  const rest = visible.filter((p) => !p.featured);
+  const restAll = visible.filter((p) => !p.featured);
+  const hideRestOnMobile = isMobile && filter === "All" && !showAllMobile;
+  const rest = hideRestOnMobile ? [] : restAll;
 
   const openDetails = (project: Project) => {
     triggerHaptic(10);
@@ -167,12 +193,14 @@ export function WorkShowcase() {
           {featured.map((project) => (
             <article key={project.slug} className="glass-card work-featured-card">
               <div className="work-card-head">
-                <div className="work-card-id">
+                <div className="work-card-meta-row">
                   <span className="mono-num">{project.numeral}</span>
+                  <span className="mono-tag work-category-pill">{project.category}</span>
+                </div>
+                <div className="work-card-title-row">
                   <ProjectLogo project={project} />
                   <h3 className="work-card-title">{project.name}</h3>
                 </div>
-                <span className="mono-tag">{project.category}</span>
               </div>
 
               <div className="work-preview-shell">
@@ -183,7 +211,7 @@ export function WorkShowcase() {
                   <span className="work-preview-url">{project.slug}</span>
                 </div>
                 <div className="work-preview-media">
-                  <WorkMedia project={project} active armed />
+                  <WorkMedia key={`${project.slug}-${filter}`} project={project} active armed />
                 </div>
               </div>
 
@@ -225,16 +253,18 @@ export function WorkShowcase() {
           {rest.map((project) => (
             <article key={project.slug} className="glass-card work-archive-card">
               <div className="work-card-head">
-                <div className="work-card-id">
+                <div className="work-card-meta-row">
                   <span className="mono-num">{project.numeral}</span>
+                  <span className="mono-tag work-category-pill">{project.category}</span>
+                </div>
+                <div className="work-card-title-row">
                   <h3 className="work-card-title">{project.name}</h3>
                 </div>
-                <span className="mono-tag">{project.category}</span>
               </div>
 
               <div className="work-preview-shell work-preview-compact">
                 <div className="work-preview-media">
-                  <WorkMedia project={project} active armed />
+                  <WorkMedia key={`${project.slug}-${filter}`} project={project} active armed />
                 </div>
               </div>
 
@@ -265,6 +295,21 @@ export function WorkShowcase() {
               </div>
             </article>
           ))}
+        </div>
+      ) : null}
+
+      {hideRestOnMobile && restAll.length > 0 ? (
+        <div className="work-mobile-expand">
+          <button
+            type="button"
+            className="btn-dark-glass"
+            onClick={() => {
+              triggerHaptic(8);
+              setShowAllMobile(true);
+            }}
+          >
+            Show all {projects.length} projects
+          </button>
         </div>
       ) : null}
 

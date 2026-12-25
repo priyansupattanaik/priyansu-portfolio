@@ -55,7 +55,7 @@ export function Hero() {
               <span>Resume</span>
             </a>
             <a
-              className="btn-dark-glass btn-icon-only"
+              className="btn-dark-glass btn-github btn-icon-only"
               href={profile.github}
               target="_blank"
               rel="noopener noreferrer"

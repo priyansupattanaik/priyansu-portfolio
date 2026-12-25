@@ -15,7 +15,7 @@ export function Footer() {
   return (
     <footer className="glass-footer">
       <div className="wrap glass-footer-row">
-        <p className="glass-footer-copy">© {new Date().getFullYear()} {profile.name}</p>
+        <p className="glass-footer-copy">© 2026 {profile.name}</p>
         <nav className="glass-footer-nav" aria-label="Social links">
           {links.map((item) =>
             item.href ? (

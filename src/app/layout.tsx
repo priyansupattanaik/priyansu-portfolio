@@ -43,9 +43,6 @@ export const viewport: Viewport = {
   colorScheme: "dark",
 };
 
-const MODE_INIT_SCRIPT =
-  "(function(){try{var r=document.documentElement;r.dataset.theme='dark';r.style.colorScheme='dark';var p=new URLSearchParams(location.search).get('mode');var m=p==='designer'?'designer':p==='engineer'?'engineer':(localStorage.getItem('portfolio-mode')==='designer'?'designer':'engineer');r.dataset.mode=m;}catch(e){}})()";
-
 export const metadata: Metadata = {
   metadataBase: new URL(`https://${profile.domain}`),
   title: { default: siteTitle, template: "%s" },
@@ -80,7 +77,6 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       suppressHydrationWarning
     >
       <head>
-        <script dangerouslySetInnerHTML={{ __html: MODE_INIT_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: "window.__sectionPush=history.pushState.bind(history)" }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData()) }} />
         <link rel="preload" as="image" href="/priyansu.webp" type="image/webp" fetchPriority="high" />
