@@ -903,7 +903,7 @@ article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
 .ticket-face { display: flex; flex-direction: row; min-height: var(--note-min); }
 .ticket-main { flex: 1; padding: var(--space-16); min-width: 0; }
 .ticket-stub { position: relative; display: flex; align-items: center; justify-content: center; min-width: var(--space-96); padding: var(--space-16); border-left: 0; }
-.punch { position: absolute; width: 12px; height: 12px; border-radius: var(--radius-pill); background: var(--elev-base); border: 0; box-sizing: border-box; }
+.punch { position: absolute; width: 12px; height: 12px; border-radius: var(--radius-pill); background: var(--paper); border: 0; box-sizing: border-box; }
 .punch-top { left: 0; top: 8px; transform: translate(-50%, 0); }
 .punch-bottom { left: 0; bottom: 8px; transform: translate(-50%, 0); }
 .ticket-stub::before {
@@ -1023,7 +1023,7 @@ article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
 .cert-verify svg { width: 0.75rem; height: 0.75rem; flex: none; }
 .cert-card .ticket-main { justify-content: flex-start; }
 .cert-card .ticket-face { flex-direction: column; overflow: hidden; }
-.cert-card .punch { background: var(--elev-base); }
+.cert-card .punch { background: var(--paper); }
 .cert-card .ticket-stub { border-left: 0; border-top: 0; min-width: 0; }
 .cert-card .punch-top { left: 0; top: 0; transform: translate(-50%, -50%); }
 .cert-card .punch-bottom { right: 0; top: 0; bottom: auto; left: auto; transform: translate(50%, -50%); }
