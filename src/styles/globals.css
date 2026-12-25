@@ -624,7 +624,7 @@ article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
 .badge-drag[data-pointer-focus="true"] {
   outline: none;
 }
-.badge-drag:focus-visible {
+.badge-drag:focus-visible:not([data-pointer-focus="true"]) {
   outline: var(--focus) solid var(--focus-ring);
   outline-offset: 4px;
   border-radius: var(--radius-24);
