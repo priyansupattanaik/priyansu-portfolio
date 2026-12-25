@@ -2,9 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { profile } from "@/content/profile";
-import { tokenMs } from "@/components/motion/config";
 import { triggerHaptic } from "@/lib/haptics";
-import { Button } from "./Button";
 
 type Props = {
   className?: string;
@@ -18,10 +16,8 @@ export function CopyButton({ className = "" }: Props) {
   useEffect(() => {
     const attempts = attempt;
     return () => {
-      attempts.current += 1; // a copy still in flight must not start a timer after unmount
-      if (timerRef.current) {
-        clearTimeout(timerRef.current);
-      }
+      attempts.current += 1;
+      if (timerRef.current) clearTimeout(timerRef.current);
     };
   }, []);
 
@@ -34,29 +30,24 @@ export function CopyButton({ className = "" }: Props) {
     } catch {
       ok = false;
     }
-    // Only the latest click may set the status and own the reset timer.
     if (id !== attempt.current) return;
     if (timerRef.current) clearTimeout(timerRef.current);
     setStatus(ok ? "copied" : "failed");
 
-    const resetMs = tokenMs("--dur-1200") || 1200;
     timerRef.current = setTimeout(() => {
       setStatus("idle");
       timerRef.current = null;
-    }, resetMs);
+    }, 1500);
   }
 
-  const mergedClassName = `copy-btn ${className}`.trim();
-
   return (
-    <Button
-      tone="card"
-      className={mergedClassName}
+    <button
+      type="button"
+      className={`btn-primary-white ${className}`.trim()}
       onClick={copy}
-      ariaLabel={status === "copied" ? "Email copied" : status === "failed" ? "Copy failed" : "Copy email"}
+      aria-label={status === "copied" ? "Email copied" : status === "failed" ? "Copy failed" : "Copy Email"}
     >
-      {status === "copied" ? "Copied" : status === "failed" ? "Try again" : "Copy"}
-    </Button>
+      {status === "copied" ? "Copied ✓" : status === "failed" ? "Try again" : "Copy Email"}
+    </button>
   );
 }
-

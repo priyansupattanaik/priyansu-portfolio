@@ -48,6 +48,7 @@ function MotionPane({
   const hostRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLIFrameElement>(null);
   const [inView, setInView] = useState(false);
+  const [loaded, setLoaded] = useState(false);
   const [lowEnd] = useState(() => {
     if (typeof window === "undefined") return false;
     const cores = navigator.hardwareConcurrency ?? 8;
@@ -96,15 +97,16 @@ function MotionPane({
   }
 
   return (
-    <div ref={hostRef} className={`work-motion cover-motion ${tone}`.trim()}>
+    <div ref={hostRef} className={`work-motion cover-motion work-motion-surface ${tone}`.trim()}>
       {inView ? (
         <iframe
           ref={frameRef}
-          className={`work-motion cover-motion ${tone}`.trim()}
+          className={`work-motion cover-motion work-motion-iframe ${loaded ? "is-loaded" : ""} ${tone}`.trim()}
           src={src}
           title={title}
           tabIndex={-1}
           sandbox="allow-scripts"
+          onLoad={() => setLoaded(true)}
         />
       ) : null}
     </div>

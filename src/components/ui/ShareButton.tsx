@@ -2,9 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { profile } from "@/content/profile";
-import { tokenMs } from "@/components/motion/config";
 import { triggerHaptic } from "@/lib/haptics";
-import { Button } from "./Button";
 
 type Props = {
   className?: string;
@@ -55,11 +53,10 @@ export function ShareButton({ className = "" }: Props) {
     if (timerRef.current) clearTimeout(timerRef.current);
     setStatus(nextStatus);
 
-    const resetMs = tokenMs("--dur-1200") || 1200;
     timerRef.current = setTimeout(() => {
       setStatus("idle");
       timerRef.current = null;
-    }, resetMs);
+    }, 1500);
   }
 
   const label =
@@ -72,11 +69,11 @@ export function ShareButton({ className = "" }: Props) {
           : "Share";
 
   return (
-    <Button
-      tone="card"
-      className={`share-btn ${className}`.trim()}
+    <button
+      type="button"
+      className={`btn-dark-glass ${className}`.trim()}
       onClick={share}
-      ariaLabel={status === "idle" ? "Share portfolio link" : label}
+      aria-label={status === "idle" ? "Share portfolio link" : label}
     >
       <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
         <circle cx="18" cy="5" r="2.5" stroke="currentColor" strokeWidth="2" />
@@ -84,7 +81,7 @@ export function ShareButton({ className = "" }: Props) {
         <circle cx="18" cy="19" r="2.5" stroke="currentColor" strokeWidth="2" />
         <path d="m8.2 10.9 7.6-4.8M8.2 13.1l7.6 4.8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
       </svg>
-      {label}
-    </Button>
+      <span>{label}</span>
+    </button>
   );
 }
