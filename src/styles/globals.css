@@ -474,6 +474,7 @@ article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
 .clip-rivet { fill: var(--clip-metal-dark-2); stroke: color-mix(in srgb, var(--ink) 30%, transparent); stroke-width: 1; }
 .clip-shine { fill: rgba(255, 255, 255, 0.55); stroke: none; }
 .badge-drop { position: relative; width: var(--badge-w-sm); height: var(--badge-h-sm); }
+.badge-sway { width: 100%; height: 100%; }
 .badge { position: relative; isolation: isolate; width: 100%; height: 100%; border-radius: var(--radius-24); perspective: 1200px; }
 .badge .lift-s { transform: none; }
 .badge-flipper {
@@ -489,9 +490,8 @@ article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
   transform: rotateY(180deg) scale(1.015);
 }
 .badge-face {
-  position: absolute;
-  inset: 0;
   z-index: var(--z-content);
+  width: 100%;
   height: 100%;
   border: 0;
   border-radius: inherit;
@@ -503,9 +503,12 @@ article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
   -webkit-backface-visibility: hidden;
 }
 .badge-front {
+  position: relative;
   transform: rotateY(0deg);
 }
 .badge-back {
+  position: absolute;
+  inset: 0;
   transform: rotateY(180deg);
   background: var(--card);
   color: var(--ink);

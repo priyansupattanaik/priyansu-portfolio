@@ -191,6 +191,7 @@ export function enhanceBadge() {
 
   function onPointerDown(event: PointerEvent) {
     if (event.button !== 0 || pointerId !== null || !event.isPrimary) return;
+    drag!.focus({ preventScroll: true });
     startX = event.clientX;
     startY = event.clientY;
     maxTravel = 0;
@@ -240,9 +241,9 @@ export function enhanceBadge() {
   }
 
   function onPointerUp(event: PointerEvent) {
-    if (event.pointerType === "touch" && event.type === "pointerup" && maxTravel <= 6) {
+    if (event.type === "pointerup" && maxTravel <= 6) {
       const now = performance.now();
-      if (now - lastTapTime < 300) {
+      if (now - lastTapTime < 350) {
         lastTapTime = 0;
         toggleFlip();
       } else {
@@ -258,12 +259,6 @@ export function enhanceBadge() {
     releasePointer();
     send({ type: "pointerUp" });
     springHome();
-  }
-
-  function onDoubleClick(event: MouseEvent) {
-    if (maxTravel > 6) return;
-    event.preventDefault();
-    toggleFlip();
   }
 
   // Escape: snap home and end any drag, wherever focus is.
@@ -355,7 +350,6 @@ export function enhanceBadge() {
   drag.addEventListener("pointercancel", onPointerUp);
   drag.addEventListener("lostpointercapture", onPointerUp);
   drag.addEventListener("pointerleave", onPointerLeave);
-  drag.addEventListener("dblclick", onDoubleClick);
   drag.addEventListener("keydown", onKeyDown);
   drag.addEventListener("keyup", onKeyUp);
   drag.addEventListener("blur", onBlur);
@@ -374,7 +368,6 @@ export function enhanceBadge() {
     drag.removeEventListener("pointercancel", onPointerUp);
     drag.removeEventListener("lostpointercapture", onPointerUp);
     drag.removeEventListener("pointerleave", onPointerLeave);
-    drag.removeEventListener("dblclick", onDoubleClick);
     drag.removeEventListener("keydown", onKeyDown);
     drag.removeEventListener("keyup", onKeyUp);
     drag.removeEventListener("blur", onBlur);
