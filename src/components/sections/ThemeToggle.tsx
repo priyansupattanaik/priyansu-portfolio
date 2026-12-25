@@ -211,7 +211,7 @@ export function ThemeToggle() {
   };
 
   return (
-    <button type="button" className="nav-theme" aria-label="Dark mode" aria-pressed={theme ? theme === "dark" : undefined} onClick={toggle}>
+    <button type="button" className="nav-theme" aria-label={theme === "dark" ? "Switch to light mode" : "Switch to dark mode"} aria-pressed={theme ? theme === "dark" : undefined} onClick={toggle}>
       <svg className="icon-moon" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
         <path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5Z" />
       </svg>

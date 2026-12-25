@@ -15,14 +15,14 @@ const sectionHref = (id: string) => (id === "hero" ? "/" : `/${id}`);
 type ActiveId = SectionId | "hero";
 
 const READOUT: Record<ActiveId, { code: string; label: string }> = {
-  hero: { code: "00", label: "HOME" },
-  work: { code: "01", label: "WORK" },
-  experience: { code: "02", label: "EXPERIENCE" },
-  education: { code: "03", label: "EDUCATION" },
-  certifications: { code: "04", label: "CERTS" },
-  skills: { code: "05", label: "SKILLS" },
-  connect: { code: "06", label: "CONNECT" },
-  contact: { code: "07", label: "CONTACT" },
+  hero: { code: "01", label: "HOME" },
+  work: { code: "02", label: "WORK" },
+  experience: { code: "03", label: "EXPERIENCE" },
+  education: { code: "04", label: "EDUCATION" },
+  certifications: { code: "05", label: "CERTS" },
+  skills: { code: "06", label: "SKILLS" },
+  connect: { code: "07", label: "CONNECT" },
+  contact: { code: "08", label: "CONTACT" },
 };
 
 const QUICK_ITEMS: ReadonlyArray<{ id: SectionId; label: string }> = [
@@ -302,7 +302,7 @@ export function MobileBottomDock() {
                 onClick={(e) => handleNav(e, item.id)}
               >
                 <span className="nav-row-index" aria-hidden="true">
-                  {String(idx + 1).padStart(2, "0")}
+                  {String(idx + 2).padStart(2, "0")}
                 </span>
                 <span className="nav-row-label">{item.label}</span>
               </Link>

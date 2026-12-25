@@ -14,14 +14,14 @@ import { ThemeToggle } from "./ThemeToggle";
 type ActiveId = SectionId | "hero";
 
 const READOUT: Record<ActiveId, { code: string; label: string }> = {
-  hero: { code: "00", label: "HOME" },
-  work: { code: "01", label: "WORK" },
-  experience: { code: "02", label: "EXPERIENCE" },
-  education: { code: "03", label: "EDUCATION" },
-  certifications: { code: "04", label: "CERTS" },
-  skills: { code: "05", label: "SKILLS" },
-  connect: { code: "06", label: "CONNECT" },
-  contact: { code: "07", label: "CONTACT" },
+  hero: { code: "01", label: "HOME" },
+  work: { code: "02", label: "WORK" },
+  experience: { code: "03", label: "EXPERIENCE" },
+  education: { code: "04", label: "EDUCATION" },
+  certifications: { code: "05", label: "CERTS" },
+  skills: { code: "06", label: "SKILLS" },
+  connect: { code: "07", label: "CONNECT" },
+  contact: { code: "08", label: "CONTACT" },
 };
 
 const COMPACT_LABELS: Partial<Record<SectionId, string>> = {
@@ -444,7 +444,7 @@ export function Nav() {
               data-nav={item.id}
               onClick={(e) => handleNavClick(e, item.id)}
             >
-              <span className="nav-row-index" aria-hidden="true">{String(index + 1).padStart(2, "0")}</span>
+              <span className="nav-row-index" aria-hidden="true">{String(index + 2).padStart(2, "0")}</span>
               <span className="nav-row-label">{item.label}</span>
               <ArrowIcon />
             </Link>

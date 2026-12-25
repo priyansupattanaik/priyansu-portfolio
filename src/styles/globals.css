@@ -1592,9 +1592,17 @@ article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
   min-height: var(--nav-h);
   padding: 6px 8px;
   background: var(--nav-surface);
+  background-color: var(--nav-surface);
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
   border: var(--border-hair) solid var(--nav-border);
   border-radius: 14px;
   box-shadow: var(--nav-shadow);
+}
+.nav-island-brand,
+.nav-island-dock {
+  background: var(--nav-surface);
+  background-color: var(--nav-surface);
 }
 .nav-island-brand {
   padding-inline: 10px 14px;
@@ -1913,6 +1921,9 @@ html[data-theme="dark"] .nav-theme .icon-moon { opacity: 0; transform: rotate(90
     justify-content: space-between;
     gap: var(--space-8);
     background: var(--nav-surface);
+    background-color: var(--nav-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
     border: var(--border-hair) solid var(--nav-border);
     border-radius: 14px;
     box-shadow: var(--nav-shadow);
@@ -2045,6 +2056,9 @@ html[data-theme="dark"] .nav-theme .icon-moon { opacity: 0; transform: rotate(90
     grid-template-columns: repeat(5, 1fr);
     gap: 4px;
     background: var(--nav-surface);
+    background-color: var(--nav-surface);
+    -webkit-backdrop-filter: none;
+    backdrop-filter: none;
     border: var(--border-hair) solid var(--nav-border);
     border-radius: 18px;
     box-shadow: var(--nav-shadow);
