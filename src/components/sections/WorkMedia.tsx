@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import type { Project } from "@/content/projects";
 import { ProjectWorkflow } from "./ProjectWorkflow";
@@ -24,20 +24,6 @@ const motion = {
   },
 } as const;
 
-function subscribeReducedMotion(onChange: () => void) {
-  const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-  mq.addEventListener("change", onChange);
-  return () => mq.removeEventListener("change", onChange);
-}
-
-function getReducedMotionSnapshot() {
-  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-}
-
-function getReducedMotionServerSnapshot() {
-  return false;
-}
-
 function MotionPane({
   src,
   title,
@@ -59,17 +45,32 @@ function MotionPane({
   projectName: string;
   still: "prompt" | "vision";
 }) {
+  const hostRef = useRef<HTMLDivElement>(null);
   const frameRef = useRef<HTMLIFrameElement>(null);
-  const [loaded, setLoaded] = useState(false);
-  const reduceMotion = useSyncExternalStore(
-    subscribeReducedMotion,
-    getReducedMotionSnapshot,
-    getReducedMotionServerSnapshot,
-  );
+  const [inView, setInView] = useState(false);
+  const [lowEnd] = useState(() => {
+    if (typeof window === "undefined") return false;
+    const cores = navigator.hardwareConcurrency ?? 8;
+    const mem = (navigator as Navigator & { deviceMemory?: number }).deviceMemory ?? 8;
+    return cores <= 4 || mem <= 4 || window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  });
+
+  useEffect(() => {
+    const host = hostRef.current;
+    if (!host || !armed || typeof IntersectionObserver !== "function") return;
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) setInView(entry.isIntersecting);
+      },
+      { rootMargin: "150px", threshold: 0.05 },
+    );
+    io.observe(host);
+    return () => io.disconnect();
+  }, [armed]);
 
   useEffect(() => {
     const frame = frameRef.current;
-    if (!frame || !armed || reduceMotion) return;
+    if (!frame || !armed || !inView || lowEnd) return;
     const send = () => {
       const shouldPlay = active && !document.hidden;
       frame.contentWindow?.postMessage(shouldPlay ? play : pause, "*");
@@ -82,10 +83,10 @@ function MotionPane({
       document.removeEventListener("visibilitychange", send);
       frame.contentWindow?.postMessage(pause, "*");
     };
-  }, [active, armed, reduceMotion, pause, play]);
+  }, [active, armed, inView, lowEnd, pause, play]);
 
   if (!armed) return null;
-  if (reduceMotion) {
+  if (lowEnd) {
     return (
       <div className={`work-motion cover-motion cover-static ${tone}`.trim()} role="img" aria-label={title}>
         <div className="cover-still" data-cover-still={still} aria-hidden="true" />
@@ -95,17 +96,17 @@ function MotionPane({
   }
 
   return (
-    <div className={`work-motion cover-motion work-motion-surface ${tone}`.trim()}>
-      <iframe
-        ref={frameRef}
-        className={`work-motion cover-motion work-motion-iframe ${loaded ? "is-loaded" : ""} ${tone}`.trim()}
-        src={src}
-        title={title}
-        tabIndex={-1}
-        loading="eager"
-        sandbox="allow-scripts"
-        onLoad={() => setLoaded(true)}
-      />
+    <div ref={hostRef} className={`work-motion cover-motion ${tone}`.trim()}>
+      {inView ? (
+        <iframe
+          ref={frameRef}
+          className={`work-motion cover-motion ${tone}`.trim()}
+          src={src}
+          title={title}
+          tabIndex={-1}
+          sandbox="allow-scripts"
+        />
+      ) : null}
     </div>
   );
 }

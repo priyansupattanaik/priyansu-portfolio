@@ -129,30 +129,6 @@ const films: Record<string, { title: string; detail: string; scene: ReactNode | 
       </div>
     ),
   },
-  stockwise: {
-    title: "Risk & equity analytics",
-    detail: "Deterministic engine",
-    scene: (
-      <div className="film-grid mapper-grid">
-        <div className="film-card mapper-search">
-          <p className="film-label">Computed metrics</p>
-          <div className="mapper-query" data-beat="1">Beta 1.14 · Sharpe 1.82 · VaR 95%</div>
-          <div className="mapper-filters" data-beat="2">
-            <span className="film-chip">SEC Filings</span>
-            <span className="film-chip">Monte Carlo</span>
-            <span className="film-chip">Backtest</span>
-          </div>
-        </div>
-        <div className="film-card research-record" data-beat="3">
-          <div className="film-card-heading">
-            <div><p className="film-label">Grounded AI</p><strong>TypeScript Risk Engine</strong></div>
-            <span className="film-chip">Verified</span>
-          </div>
-          <div className="film-callout"><span>Source</span><code>@stockwise/risk</code></div>
-        </div>
-      </div>
-    ),
-  },
   "job-mapper": {
     title: "Job Mapper",
     detail: "Example search",

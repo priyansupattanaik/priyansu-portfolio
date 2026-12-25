@@ -1,73 +1,96 @@
-"use client";
-
-import { usePortfolioMode } from "@/components/mode/PortfolioModeProvider";
-import { StaticBadge } from "@/components/badge/StaticBadge";
-import { DocumentIcon, GitHubMark } from "@/components/connect/glyphs";
 import { profile } from "@/content/profile";
-import { scrollPageTo } from "@/lib/scrollPage";
+import { projects } from "@/content/projects";
+import { StaticBadge } from "@/components/badge/StaticBadge";
+import { BadgeEnhancer } from "@/components/badge/BadgeEnhancer";
+import { LanyardStage } from "@/components/badge/LanyardStage";
+import { DocumentIcon } from "@/components/connect/glyphs";
+import { Button } from "@/components/ui/Button";
+import { Pill } from "@/components/ui/Pill";
+import { SectionDoodles } from "@/components/ui/SectionDoodles";
 
 export function Hero() {
-  const { mode } = usePortfolioMode();
-  const isDesigner = mode === "designer";
-
-  const handleExplore = (e: React.MouseEvent<HTMLAnchorElement>) => {
-    const targetId = isDesigner ? "designer-preview" : "work";
-    const el = document.getElementById(targetId);
-    if (!el) return;
-    e.preventDefault();
-    scrollPageTo(el, "nav");
-  };
-
+  const featured = projects[0];
   return (
-    <section id="hero" className="hero" data-hero="" data-mode={mode}>
-      <div className="hero-ambient" aria-hidden="true" />
+    <section id="hero" className="hero band" data-hero="">
+      <SectionDoodles section="hero" />
+      <LanyardStage />
       <div className="wrap hero-grid">
         <div className="hero-copy">
-          <p className="hero-kicker">
-            {isDesigner
-              ? "VISUAL & PRODUCT DESIGNER · BHUBANESWAR, IN"
-              : "AI ENGINEER & BUILDER · BHUBANESWAR, IN"}
-          </p>
-          <h1 className={`hero-name ${isDesigner ? "hero-name-serif" : ""}`}>
-            {profile.name}
-          </h1>
-          <p className="hero-subtitle">
-            {isDesigner
-              ? "Designing high-contrast interfaces, tactile motion systems, and software that feels effortless."
-              : "AI Engineer building language models, vision systems, and software that feels effortless."}
-          </p>
-          <div className="hero-actions">
-            <a
-              className="btn-primary-white"
-              href={isDesigner ? "#designer-preview" : "#work"}
-              onClick={handleExplore}
-            >
-              <span>{isDesigner ? "Explore Design" : "Explore Work"}</span>
-              <span aria-hidden="true">→</span>
-            </a>
-            <a
-              className="btn-dark-glass"
-              href="/Priyansu_Pattanaik_CV.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-            >
-              <DocumentIcon />
-              <span>Resume</span>
-            </a>
-            <a
-              className="btn-dark-glass btn-github btn-icon-only"
-              href={profile.github}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label="GitHub profile"
-            >
-              <GitHubMark />
-            </a>
+          <div className="hero-chip">
+            <Pill tone="mint" shadow>
+              <span className="ink-sq" aria-hidden="true" />
+              {profile.availability}
+            </Pill>
           </div>
+          <h1 className="hero-name" data-hero-name="">
+            <span className="hero-given">{profile.given}</span>
+            <span className="sr-only"> </span>
+            <span className="hero-family">{profile.family}</span>
+            <span className="sr-only">, {profile.title}</span>
+          </h1>
+          <div className="hero-pill">
+            <Pill tone="cobalt" shadow className="title-pill">
+              {profile.title}
+            </Pill>
+          </div>
+          {profile.specialty ? <p className="hero-specialty">{profile.specialty}</p> : null}
+          <div className="hero-actions">
+            <div className="hero-btn">
+              <Button href={`mailto:${profile.email}`} tone="cobalt">Email me</Button>
+            </div>
+            <div className="hero-btn hero-btn-2">
+              <Button href={profile.github} external tone="card">GitHub</Button>
+            </div>
+            <div className="hero-btn hero-btn-3">
+              <Button href="/Priyansu_Pattanaik_CV.pdf" external tone="card">
+                <DocumentIcon />
+                Resume
+              </Button>
+            </div>
+          </div>
+          {featured ? (
+            <div className="hero-feature-row">
+              <div className="hero-feature-meta">
+                <span className="hero-feature-kicker">{featured.numeral} / Featured Work</span>
+                <span className="hero-feature-title">{featured.name}</span>
+                <span className="hero-feature-desc">{featured.caption}</span>
+              </div>
+              <a className="work-details-pill hero-feature-cta" href="#work">
+                View work
+              </a>
+            </div>
+          ) : null}
         </div>
-
         <div className="hero-badge-col">
-          <StaticBadge />
+          <svg
+            className="hero-cluster"
+            viewBox="0 0 560 560"
+            data-decor=""
+            aria-hidden="true"
+            focusable="false"
+            style={{ pointerEvents: "none", zIndex: "var(--z-base)" }}
+          >
+            <defs>
+              <pattern id="hero-dots" width="20" height="20" patternUnits="userSpaceOnUse">
+                <circle cx="2" cy="2" r="1.5" fill="var(--ink)" opacity="0.16" />
+              </pattern>
+            </defs>
+            <rect x="360" y="40" width="140" height="140" fill="url(#hero-dots)" />
+            <rect x="40" y="200" width="100" height="120" fill="url(#hero-dots)" />
+            <path d="M 40 40 A 140 140 0 0 1 180 180 L 40 180 Z" fill="var(--cobalt)" />
+            <circle cx="450" cy="110" r="55" fill="var(--ice)" />
+            <path d="M 430 310 A 80 80 0 0 1 430 470 Z" fill="var(--mint)" />
+            <rect x="50" y="350" width="100" height="100" rx="20" fill="var(--lilac)" />
+            <g fill="var(--ink)">
+              <rect x="60" y="230" width="50" height="8" rx="4" />
+              <rect x="60" y="250" width="38" height="8" rx="4" />
+              <rect x="60" y="270" width="58" height="8" rx="4" />
+            </g>
+          </svg>
+          <div className="badge-parallax" data-parallax="">
+            <StaticBadge />
+            <BadgeEnhancer />
+          </div>
         </div>
       </div>
     </section>

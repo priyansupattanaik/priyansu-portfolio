@@ -1,5 +1,5 @@
 :root {
-  color-scheme: dark;
+  color-scheme: light;
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
 
@@ -8,38 +8,30 @@
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
 
-  /* Cinematic High-Contrast Dark Palette */
-  --bg-base: #08080a;
-  --surface-1: #101014;
-  --surface-2: #15151b;
-  --surface-glass: rgba(12, 12, 16, 0.72);
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-hover: rgba(255, 255, 255, 0.18);
+  --paper: #e9edf3;
+  --paper-2: #dde3ec;
+  --band-2: var(--paper-2);
+  --card: #ffffff;
+  --ink: #000000;
+  --text-secondary: #4a5262;
+  --text-tertiary: #5c6474;
+  --cobalt: #2f4bff;
+  --ice: #a8dcff;
+  --mint: #9ff0d2;
+  --lilac: #c9c4ff;
+  --white: #ffffff;
+  --dot: rgba(0, 0, 0, 0.16);
+  --profile: #0b0e14;
+  --profile-surface: rgba(255, 255, 255, 0.035);
+  --profile-text: #f3f5f8;
+  --profile-muted: #98a1b2;
+  --profile-line: rgba(255, 255, 255, 0.11);
+  --profile-badge: rgba(11, 14, 20, 0.68);
+  --shadow-c: #000000;
+  --accent-text: #2f4bff;
+  --night: #000000;
+  --scrim: rgba(0, 0, 0, 0.32);
 
-  --text-primary: #fafafa;
-  --text-secondary: #a1a1aa;
-  --text-muted: #71717a;
-
-  --accent-indigo: rgba(67, 56, 202, 0.24);
-  --accent-blue: rgba(30, 58, 138, 0.18);
-  --accent-amber: rgba(217, 119, 6, 0.22);
-  --accent-amber-deep: rgba(120, 53, 15, 0.16);
-  --status-green: #22c55e;
-
-  /* Compatibility aliases for shared components (CaseStudy, ProjectWorkflow, etc.) */
-  --paper: var(--bg-base);
-  --paper-2: var(--surface-1);
-  --band-2: var(--bg-base);
-  --card: var(--surface-1);
-  --ink: var(--text-primary);
-  --text-tertiary: var(--text-muted);
-  --white: #fafafa;
-  --cobalt: #4338ca;
-  --ice: #1e293b;
-  --mint: #14332a;
-  --lilac: #272244;
-
-  /* Spacing & Layout */
   --space-4: 0.25rem;
   --space-8: 0.5rem;
   --space-12: 0.75rem;
@@ -50,36 +42,274 @@
   --space-48: 3rem;
   --space-64: 4rem;
   --space-96: 6rem;
+  --space-128: 8rem;
 
-  --pad: clamp(1rem, 4vw, 2.75rem);
+  --pad: clamp(1.25rem, 5vw, 3rem);
   --page-pad-left: max(var(--pad), var(--safe-left));
   --page-pad-right: max(var(--pad), var(--safe-right));
-  --section-y: clamp(3.5rem, 7vw, 5.5rem);
-  --max: 76rem;
+  --section-y: clamp(3rem, 7vw, 5.5rem);
+  --max: 80rem;
+  --gutter: 1.25rem;
+  --gutter-sm: 0.75rem;
 
   --radius-8: 8px;
-  --radius-12: 12px;
   --radius-16: 16px;
   --radius-24: 24px;
   --radius-pill: 9999px;
 
-  --scroll-pad: calc(5.5rem + var(--safe-top));
+  --border: 2px;
+  --border-hair: 1px;
+  --avatar-outline: 1.5px;
+  --dash: 2px;
+  --focus: 3px;
+  --focus-ring: var(--ink);
+  --dot-size: 1.5px;
+  --dot-step: 24px;
+  --doodle-opacity: 0.11;
 
-  /* Typography */
-  --font-display: var(--font-inter-face, "Inter"), system-ui, -apple-system, sans-serif;
-  --font-body: var(--font-inter-face, "Inter"), system-ui, -apple-system, sans-serif;
-  --font-mono: var(--font-mono-face, "JetBrains Mono"), ui-monospace, Consolas, monospace;
-  --font-serif: var(--font-serif-face, "Instrument Serif"), Georgia, serif;
+  --shadow-4: 4px;
+  --shadow-6: 6px;
+  --shadow-8: 8px;
+  --nudge: 2px;
+  --lift: -2px;
+  --press: 2px;
 
-  /* Motion */
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
-  --ease-spring: cubic-bezier(0.34, 1.3, 0.64, 1);
-  --d-fast: 150ms;
-  --d-ui: 240ms;
+  --text-hero: clamp(3rem, 10vw, 10rem);
+  --text-section: clamp(2rem, 4.6vw, 3.625rem);
+  --text-display-sm: clamp(1.375rem, 2.6vw, 2rem);
+  --text-hello: clamp(3rem, 7vw, 7.5rem);
+  --text-mail: clamp(1.375rem, 3.4vw, 2.75rem);
+  --text-issuer: clamp(1.25rem, 2vw, 1.75rem);
+  --text-h3: 1.0625rem;
+  --text-body: 1rem;
+  --text-small: 0.875rem;
+  --text-mono: 0.75rem;
+  --text-num: 1.75rem;
+  --text-badge-role: 1.5rem;
+  --text-ticker: 2rem;
+  --text-row: 1.25rem;
+
+  --leading-hero: 0.92;
+  --leading-section: 1;
+  --leading-display: 1.1;
+  --leading-h3: 1.4;
+  --leading-body: 1.6;
+  --leading-small: 1.5;
+  --leading-mono: 1.4;
+  --track-tight: -0.03em;
+  --track-mono: 0.04em;
+
+  --bar: 3rem;
+  --ticker-h: 4rem;
+  --row-h: 5rem;
+  --note-min: 5.5rem;
+  --chip-h: 2.25rem;
+  --stack-h: 2rem;
+  --tile-h: 6.5rem;
+  --header-bar-h: 3.5rem;
+  --mark: 3rem;
+  --avatar: 4rem;
+  --badge-w: 18.75rem;
+  --badge-h: 27.5rem;
+  --badge-w-sm: 15rem;
+  --badge-h-sm: 22rem;
+  --photo-h: 15.75rem;
+  --photo-h-sm: 12.5rem;
+  --slot-w: 4rem;
+  --slot-h: 0.75rem;
+  --photo-mark: 5rem;
+  --badge-photo-w: 7rem;
+  --badge-photo-h: 8.5rem;
+  --badge-photo-w-sm: 6rem;
+  --badge-photo-h-sm: 7.25rem;
+  --barcode-h: 1.5rem;
+  --nav-top: 1rem;
+  --nav-h: 3.75rem;
+  --nav-logo-w: 2.75rem;
+  --nav-logo-h: 1.75rem;
+  --hero-min: 45rem;
+  --hit: 2.75rem;
+  --btn-h: 2.5rem;
+  --btn-h-touch: 2.75rem;
+  --btn-pad-x: 1.125rem;
+  --btn-icon: 1.125rem;
+  --btn-gap: 0.5rem;
+  --btn-weight: 600;
+  --btn-track: 0.02em;
+  --btn-sh: var(--shadow-4);
+  --cover-bar: 1rem;
+  --lane-sq: 1.25rem;
+  --merge-sq: 2.5rem;
+  --frame-arm: 0.75rem;
+  --prompt-bar: 0.75rem;
+  --notch: 1rem;
+  --browser-bar: 1.75rem;
+  --browser-dot: 0.5rem;
+  --ink-square: 0.5rem;
+  --gap-badge: 3rem;
+  --card-pop: 22.5rem;
+  --banner-h: 7rem;
+  --platform-badge: 1.75rem;
+  --ring: 3px;
+
+  --drag-x: 80px;
+  --drag-y: 120px;
+  --sway: 1.5deg;
+  --drag-rot: 8deg;
+
+  --dur-40: 40ms;
+  --dur-48: 48ms;
+  --dur-90: 90ms;
+  --dur-100: 100ms;
+  --dur-120: 120ms;
+  --dur-160: 160ms;
+  --dur-200: 200ms;
+  --dur-240: 240ms;
+  --dur-280: 280ms;
+  --dur-300: 300ms;
+  --dur-320: 320ms;
+  --dur-400: 400ms;
+  --dur-480: 480ms;
+  --dur-500: 500ms;
+  --dur-600: 600ms;
+  --dur-700: 700ms;
+  --dur-1000: 1000ms;
   --dur-1200: 1200ms;
+  --dur-1600: 1600ms;
+  --dur-sway: 6s;
+  --dur-loop: 4s;
+  --head: 2.5rem;
+  --dur-ticker: 60s;
 
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-standard: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-pop: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --ease-haunt: cubic-bezier(0.22, 1, 0.36, 1);
+
+  --d-fast: 120ms;
+  --d-ui: 240ms;
+  --d-theme-p: 480ms;
+  --d-scene: 480ms;
+  --d-hero: 700ms;
+  --d-boot: 1100ms;
+  --stagger: 48ms;
+  --d-line: 90ms;
+  --d-pill: 500ms;
+  --d-actions: 600ms;
+  --d-badge: 300ms;
+  --d-extrude-delay: 160ms;
+  --d-bar-delay: 120ms;
+  --d-tile: 24ms;
+
+  --drop: -7.5rem;
+  --pop-y: 1rem;
+  --parallax-max: 3rem;
+  --nav-scroll: 0.5rem;
+  --bp-split: 768px;
+  --bp-desk: 1024px;
+  --bp-nav-collapse: 768px;
+  --gap-drop: 8.5rem;
+
+  --spring-stiff: 220;
+  --spring-damp: 18;
+  --spring-ui-stiff: 400;
+  --spring-ui-damp: 30;
+  --spring-ui-mass: 1;
+  --spring-gentle-stiff: 260;
+  --spring-gentle-damp: 28;
+  --spring-gentle-mass: 1;
+  --spring-scrub-stiff: 120;
+  --spring-scrub-damp: 30;
+  --spring-scrub-mass: 1;
+  --spring-rest: 0.001;
+  --stagger-dense: 24ms;
+
+  --rise: 110%;
+  --nav-scale: 0.94;
+  --scrub-shift: 4rem;
+  --scrub-scale: 0.94;
+  --edu-shift-a: 1.5rem;
+  --edu-shift-b: 3rem;
+  --ticket-tilt: -14deg;
+  --badge-tilt: 16deg;
+  --badge-perspective: 50rem;
+  --perspective: 1200px;
+  --contact-from: 0.92;
+  --hello-from: 0.85;
+  --tile-from: 0.8;
+  --tile-hover: 1.06;
+  --tile-press: 0.97;
+  --drift: 0.12;
+  --scroll-line: 0.35;
+  --scroll-pad: calc(var(--nav-top) + var(--nav-h) + var(--space-16) + var(--safe-top));
+  --drag-elastic: 0.35;
+  --drag-div: 12;
+  --curve: 0.45;
+  --pop-from: 0.9;
+  --photo-span: 56%;
+  --avatar-fallback: #000000;
+  --avatar-overlap: 2rem;
+  --merge-shift: 5rem;
+  --contact-pad: clamp(1.5rem, 5vw, 4.5rem);
+
+  --z-shadow: -1;
   --z-base: 0;
   --z-content: 1;
+  --z-raised: 2;
   --z-nav: 50;
+  --z-popover: 60;
   --z-skip: 100;
+
+  --font-display: var(--font-display-face, "Bricolage Grotesque"), system-ui, sans-serif;
+  --font-body: var(--font-body-face, "Hanken Grotesk"), system-ui, sans-serif;
+  --font-mono: var(--font-mono-face, "JetBrains Mono"), ui-monospace, Consolas, monospace;
+
+  --lane-1: 34px;
+  --lane-2: 80px;
+  --lane-3: 126px;
+  --merge-x: 160px;
+  --merge-y: 70px;
+  --merge-end: 240px;
+  --pulse-x: 250px;
+  --pulse-y: 90px;
+  --find-x1: 24px;
+  --find-y1: 18px;
+  --find-x2: 124px;
+  --find-y2: 98px;
+  --find-x3: 224px;
+}
+
+/* Dark theme: OLED black page. Pastel tones become deep tones so ink text
+   on them keeps AA contrast. Cobalt stays (white text on it is 5.9:1).
+   Cards and bands stay one step above the page so they still separate
+   after the ink frames are gone. */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --paper: #000000;
+  --paper-2: #000000;
+  --band-2: #0b0e14;
+  --card: #161b25;
+  --ink: #e7ebf2;
+  --text-secondary: #aab2c0;
+  --text-tertiary: #98a0ae;
+  --ice: #173a57;
+  --mint: #12423a;
+  --lilac: #2f2b5e;
+  --dot: rgba(231, 235, 242, 0.09);
+  --doodle-opacity: 0.085;
+  --profile: #131824;
+  --profile-surface: rgba(255, 255, 255, 0.04);
+  --night: #000000;
+  --shadow-c: #000000;
+  --profile-line: rgba(255, 255, 255, 0.14);
+  --accent-text: #9fadff;
+  --scrim: rgba(0, 0, 0, 0.55);
+  --avatar-fallback: #232a3a;
+}
+
+@media (min-width: 1680px) {
+  :root {
+    --max: 90rem;
+  }
 }
