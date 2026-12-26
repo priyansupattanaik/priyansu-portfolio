@@ -33,6 +33,7 @@ export function enhanceBadge() {
   let phase: BadgePhase = "idle";
   let pointerId: number | null = null;
   let pendingTouch = false;
+  let holdTimer = 0;
   let startX = 0;
   let startY = 0;
   let maxTravel = 0;
@@ -43,6 +44,11 @@ export function enhanceBadge() {
   let tiltFrame = 0;
   let vx = 0;
   let vy = 0;
+  let pvx = 0;
+  let pvy = 0;
+  let lastMoveX = 0;
+  let lastMoveY = 0;
+  let lastMoveTime = 0;
   let last = 0;
 
   function limits() {
@@ -173,12 +179,14 @@ export function enhanceBadge() {
     springId = 0;
   }
 
-  function springHome() {
+  function springHome(initVx = 0, initVy = 0) {
     stopSpring();
-    vx = 0;
-    vy = 0;
+    vx = initVx;
+    vy = initVy;
     last = performance.now();
-    const { stiff, damp } = limits();
+    const { stiff, damp, y: maxY } = limits();
+    const boundX = dragXMax() + 28;
+    const boundY = maxY + 28;
     const step = (now: number) => {
       const dt = Math.min(0.032, (now - last) / 1000);
       last = now;
@@ -186,6 +194,10 @@ export function enhanceBadge() {
       vy += (-stiff * y - damp * vy) * dt;
       x += vx * dt;
       y += vy * dt;
+      if (x > boundX) { x = boundX; vx *= -0.35; }
+      else if (x < -boundX) { x = -boundX; vx *= -0.35; }
+      if (y > boundY) { y = boundY; vy *= -0.35; }
+      else if (y < -24) { y = -24; vy *= -0.35; }
       if (Math.hypot(x, y) < 0.4 && Math.hypot(vx, vy) < 0.4) {
         x = 0;
         y = 0;
@@ -201,13 +213,33 @@ export function enhanceBadge() {
     springId = requestAnimationFrame(step);
   }
 
+  function clearHoldTimer() {
+    if (holdTimer) {
+      window.clearTimeout(holdTimer);
+      holdTimer = 0;
+    }
+  }
+
   function beginDrag(event: PointerEvent) {
+    clearHoldTimer();
     stopSpring();
     clearTilt();
     send({ type: "pointerDown" });
     pointerId = event.pointerId;
+    pvx = 0;
+    pvy = 0;
+    lastMoveX = event.clientX;
+    lastMoveY = event.clientY;
+    lastMoveTime = performance.now();
+    if (event.pointerType === "touch") {
+      drag!.style.touchAction = "none";
+    }
     armLive();
-    drag!.setPointerCapture(event.pointerId);
+    try {
+      drag!.setPointerCapture(event.pointerId);
+    } catch {
+      // Ignore if pointer was already released before hold timer fired
+    }
   }
 
   function onPointerDown(event: PointerEvent) {
@@ -221,9 +253,17 @@ export function enhanceBadge() {
     originX = x;
     originY = y;
     pointerId = event.pointerId;
-    // A vertical finger movement scrolls the page. A sideways one drags the card.
+    // Vertical swipe scrolls the page; horizontal pull (>= 8px) or 110ms hold grabs the badge.
     if (event.pointerType === "touch") {
       pendingTouch = true;
+      clearHoldTimer();
+      holdTimer = window.setTimeout(() => {
+        holdTimer = 0;
+        if (!pendingTouch || pointerId !== event.pointerId) return;
+        pendingTouch = false;
+        triggerHaptic(8);
+        beginDrag(event);
+      }, 110);
       return;
     }
     beginDrag(event);
@@ -237,9 +277,10 @@ export function enhanceBadge() {
     if (pendingTouch && event.pointerId === pointerId) {
       const dx = event.clientX - startX;
       const dy = event.clientY - startY;
-      if (Math.hypot(dx, dy) < 10) return;
+      if (Math.hypot(dx, dy) < 8) return;
+      clearHoldTimer();
       pendingTouch = false;
-      if (Math.abs(dy) >= Math.abs(dx)) {
+      if (Math.abs(dx) <= Math.abs(dy) * 0.85) {
         pointerId = null;
         return;
       }
@@ -250,20 +291,42 @@ export function enhanceBadge() {
       trackTilt(event);
       return;
     }
+    const now = performance.now();
+    const dt = Math.max(0.004, (now - lastMoveTime) / 1000);
+    const ivx = Math.max(-1600, Math.min(1600, (event.clientX - lastMoveX) / dt));
+    const ivy = Math.max(-1600, Math.min(1600, (event.clientY - lastMoveY) / dt));
+    pvx = pvx * 0.55 + ivx * 0.45;
+    pvy = pvy * 0.55 + ivy * 0.45;
+    lastMoveX = event.clientX;
+    lastMoveY = event.clientY;
+    lastMoveTime = now;
+
     const next = clamp(originX + event.clientX - startX, originY + event.clientY - startY);
     x = next.x;
     y = next.y;
+
+    // Subtle 3D tilt following finger during touch drag
+    if (event.pointerType === "touch") {
+      const maxT = 8;
+      const nx = x / (dragXMax() || 80);
+      const ny = (y / (limits().y || 120)) - 0.3;
+      drag!.style.setProperty("--tilt-x", `${(-ny * maxT).toFixed(2)}deg`);
+      drag!.style.setProperty("--tilt-y", `${(nx * maxT).toFixed(2)}deg`);
+    }
+
     apply();
   }
 
   function releasePointer() {
+    clearHoldTimer();
+    drag!.style.removeProperty("touch-action");
     const released = pointerId;
     pointerId = null;
     if (released !== null && drag!.hasPointerCapture(released)) drag!.releasePointerCapture(released);
   }
 
   function onPointerUp(event: PointerEvent) {
-    if (event.type === "pointerup" && maxTravel <= 6) {
+    if (event.type === "pointerup" && maxTravel <= 8) {
       const now = performance.now();
       if (now - lastTapTime < 350) {
         lastTapTime = 0;
@@ -273,6 +336,7 @@ export function enhanceBadge() {
       }
     }
     if (pendingTouch && event.pointerId === pointerId) {
+      clearHoldTimer();
       pendingTouch = false;
       pointerId = null;
       return;
@@ -280,16 +344,20 @@ export function enhanceBadge() {
     if (phase !== "dragging" || event.pointerId !== pointerId) return;
     releasePointer();
     send({ type: "pointerUp" });
-    springHome();
+    const stale = performance.now() - lastMoveTime > 65;
+    springHome(stale ? 0 : pvx, stale ? 0 : pvy);
   }
 
   // Escape: snap home and end any drag, wherever focus is.
   function cancel() {
+    clearHoldTimer();
     pendingTouch = false;
     stopSpring();
     releasePointer();
     x = 0;
     y = 0;
+    pvx = 0;
+    pvy = 0;
     drag!.removeAttribute("data-press");
     apply();
     send({ type: "escape" });

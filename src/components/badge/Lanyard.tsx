@@ -3,17 +3,18 @@
 import { useEffect, useRef } from "react";
 
 /*
- * Verlet rope, hero-local coordinates.
- * - Fixed 120 Hz timestep with an accumulator; frame time is clamped so a long
- *   frame (tab switch, GC pause) never injects a huge step.
- * - Hook is anchored to the hero (layout position of the nav, transform-free),
- *   so scrolling or the nav hide/show transform can't yank it.
- * - Rope length tracks the hook-to-clip distance (taut lanyard holding a badge,
- *   capped slack) so slack can't fold back past the clip.
- * - Path is written straight to the DOM only when it changes; the loop sleeps
- *   once the rope is at rest and wakes on badge, scroll or layout events.
+ * Verlet rope + high-DPI woven cloth ribbon & machined hardware clasp.
+ * - Fixed 120 Hz timestep with accumulator; frame time is clamped so a long
+ *   frame never injects a huge step.
+ * - Desktop (>= 1024px): hook anchors to the bottom of .nav-root aligned with
+ *   the badge column. Tablet/Mobile (< 1024px): hook anchors cleanly above
+ *   .badge-drop inside .hero-badge-col so it never overlaps the hero copy.
+ * - Canvas renders a tangent-aligned woven cobalt ribbon with selvedge bevels,
+ *   directional twill ribs, stitched hems, dynamic drop shadow, and a 3D twist
+ *   wave on card flip. SVG renders the multi-part machined metal hardware.
  */
 const SEGMENTS = 10;
+const CURVE_SAMPLES = 48;
 const STEP = 1 / 120;
 const MAX_FRAME = 1 / 20;
 const GRAVITY = 900;
@@ -25,48 +26,127 @@ const SLEEP_STEPS = 48;
 
 type Pt = { x: number; y: number; ox: number; oy: number };
 type Anchors = { hookX: number; hookY: number; slotX: number; slotY: number };
+type Sample = {
+  x: number;
+  y: number;
+  tx: number;
+  ty: number;
+  nx: number;
+  ny: number;
+  t: number;
+  halfW: number;
+  underside: boolean;
+};
 
 function hypot(ax: number, ay: number, bx: number, by: number) {
   return Math.hypot(bx - ax, by - ay);
 }
 
-function catmullRomPath(pts: Pt[]) {
-  if (pts.length < 2) return "";
-  let d = `M ${pts[0].x.toFixed(2)} ${pts[0].y.toFixed(2)}`;
-  for (let i = 0; i < pts.length - 1; i++) {
-    const p0 = pts[i - 1] ?? pts[i];
-    const p1 = pts[i];
-    const p2 = pts[i + 1];
-    const p3 = pts[i + 2] ?? p2;
-    const c1x = p1.x + (p2.x - p0.x) / 6;
-    const c1y = p1.y + (p2.y - p0.y) / 6;
-    const c2x = p2.x - (p3.x - p1.x) / 6;
-    const c2y = p2.y - (p3.y - p1.y) / 6;
-    d += ` C ${c1x.toFixed(2)} ${c1y.toFixed(2)} ${c2x.toFixed(2)} ${c2y.toFixed(2)} ${p2.x.toFixed(2)} ${p2.y.toFixed(2)}`;
-  }
-  return d;
+function catmullPoint(p0: Pt, p1: Pt, p2: Pt, p3: Pt, u: number) {
+  const u2 = u * u;
+  const u3 = u2 * u;
+  const x =
+    0.5 *
+    (2 * p1.x +
+      (-p0.x + p2.x) * u +
+      (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * u2 +
+      (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * u3);
+  const y =
+    0.5 *
+    (2 * p1.y +
+      (-p0.y + p2.y) * u +
+      (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * u2 +
+      (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * u3);
+  const dx =
+    0.5 *
+    ((-p0.x + p2.x) +
+      2 * (2 * p0.x - 5 * p1.x + 4 * p2.x - p3.x) * u +
+      3 * (-p0.x + 3 * p1.x - 3 * p2.x + p3.x) * u2);
+  const dy =
+    0.5 *
+    ((-p0.y + p2.y) +
+      2 * (2 * p0.y - 5 * p1.y + 4 * p2.y - p3.y) * u +
+      3 * (-p0.y + 3 * p1.y - 3 * p2.y + p3.y) * u2);
+  return { x, y, dx, dy };
 }
 
-function staticPath(a: Anchors) {
-  return `M ${a.hookX.toFixed(2)} ${a.hookY.toFixed(2)} L ${a.slotX.toFixed(2)} ${a.slotY.toFixed(2)}`;
+function sampleRibbon(
+  pts: Pt[] | null,
+  a: Anchors,
+  baseHalfW: number,
+  twistWave: number,
+): Sample[] {
+  const samples: Sample[] = [];
+  const nPts = pts?.length ?? 0;
+
+  for (let i = 0; i < CURVE_SAMPLES; i++) {
+    const t = i / (CURVE_SAMPLES - 1);
+    let x: number;
+    let y: number;
+    let dx: number;
+    let dy: number;
+
+    if (pts && nPts >= 2) {
+      const segF = t * (nPts - 1);
+      const seg = Math.min(nPts - 2, Math.floor(segF));
+      const u = segF - seg;
+      const p0 = pts[seg - 1] ?? pts[seg];
+      const p1 = pts[seg];
+      const p2 = pts[seg + 1];
+      const p3 = pts[seg + 2] ?? p2;
+      const res = catmullPoint(p0, p1, p2, p3, u);
+      x = res.x;
+      y = res.y;
+      dx = res.dx;
+      dy = res.dy;
+    } else {
+      x = a.hookX + (a.slotX - a.hookX) * t;
+      y = a.hookY + (a.slotY - a.hookY) * t;
+      dx = a.slotX - a.hookX;
+      dy = a.slotY - a.hookY;
+    }
+
+    const len = Math.hypot(dx, dy) || 1;
+    const tx = dx / len;
+    const ty = dy / len;
+    const nx = -ty;
+    const ny = tx;
+
+    // Physical 3D twist wave along the lower half of the ribbon during card flip.
+    let halfW = baseHalfW;
+    let underside = false;
+    if (Math.abs(twistWave) > 0.005 && t > 0.32) {
+      const localT = (t - 0.32) / 0.68;
+      const angle = twistWave * Math.sin(localT * Math.PI * 0.85) * Math.PI;
+      const c = Math.cos(angle);
+      halfW = Math.max(1.4, baseHalfW * Math.abs(c));
+      underside = c < 0;
+    }
+
+    samples.push({ x, y, tx, ty, nx, ny, t, halfW, underside });
+  }
+
+  return samples;
 }
 
 export function Lanyard() {
-  const shadowRef = useRef<SVGPathElement>(null);
-  const strapRef = useRef<SVGPathElement>(null);
-  const weaveRef = useRef<SVGPathElement>(null);
-  const ribbonRef = useRef<SVGPathElement>(null);
-  const stitchRef = useRef<SVGPathElement>(null);
+  const containerRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const svgRef = useRef<SVGSVGElement>(null);
   const clipRef = useRef<SVGGElement>(null);
   const hookRef = useRef<SVGGElement>(null);
-  const svgRef = useRef<SVGSVGElement>(null);
 
   useEffect(() => {
     const hero = document.getElementById("hero");
     const slot = document.getElementById("badge-slot");
     const drop = document.querySelector<HTMLElement>(".badge-drop");
+    const badgeCol = document.querySelector<HTMLElement>(".hero-badge-col");
     const nav = document.querySelector<HTMLElement>(".nav-root");
-    if (!hero || !slot) return;
+    const canvas = canvasRef.current;
+    if (!hero || !slot || !canvas) return;
+
+    const ctx = canvas.getContext("2d");
+    if (!ctx) return;
 
     const reduceQ = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
@@ -77,37 +157,67 @@ export function Lanyard() {
     let lastTime = 0;
     let acc = 0;
     let quiet = 0;
-    let lastD = "";
     let lastAnchors: Anchors | null = null;
     let swivelTwist = 0;
+    let twistWave = 0;
     let flipDir = 1;
+    let canvasW = 0;
+    let canvasH = 0;
+    let dpr = 1;
 
-    const active = () => !document.hidden && window.innerWidth >= 1024;
+    const active = () => !document.hidden;
+
+    const syncCanvasSize = () => {
+      dpr = Math.min(2, window.devicePixelRatio || 1);
+      canvasW = hero.offsetWidth;
+      canvasH = hero.offsetHeight;
+      canvas.width = Math.max(1, Math.round(canvasW * dpr));
+      canvas.height = Math.max(1, Math.round(canvasH * dpr));
+      canvas.style.width = `${canvasW}px`;
+      canvas.style.height = `${canvasH}px`;
+    };
 
     const slotCenter = () => {
       const h = hero.getBoundingClientRect();
       const r = slot.getBoundingClientRect();
-      return { x: r.left + r.width / 2 - h.left, y: r.top + r.height / 2 - h.top, heroTop: h.top, heroLeft: h.left };
+      return {
+        x: r.left + r.width / 2 - h.left,
+        y: r.top + r.height / 2 - h.top,
+        heroTop: h.top,
+        heroLeft: h.left,
+      };
     };
 
     // Hook position from layout values only (no transforms), in hero coordinates.
     const layout = () => {
+      syncCanvasSize();
       const c = slotCenter();
+      const isDesktop = window.innerWidth >= 1024;
       let hookX = c.x;
       if (drop) {
         const d = drop.getBoundingClientRect();
         hookX = d.left + d.width / 2 - c.heroLeft;
       }
-      let navBottomDoc = 8;
-      if (nav) {
-        const cs = getComputedStyle(nav);
-        const top = Number.parseFloat(cs.top);
-        navBottomDoc = cs.position === "fixed" || cs.position === "sticky"
-          ? (Number.isFinite(top) ? top : 0) + nav.offsetHeight + 15
-          : nav.getBoundingClientRect().bottom + window.scrollY + 15;
+
+      if (isDesktop) {
+        let navBottomDoc = 8;
+        if (nav) {
+          const cs = getComputedStyle(nav);
+          const top = Number.parseFloat(cs.top);
+          navBottomDoc =
+            cs.position === "fixed" || cs.position === "sticky"
+              ? (Number.isFinite(top) ? top : 0) + nav.offsetHeight + 15
+              : nav.getBoundingClientRect().bottom + window.scrollY + 15;
+        }
+        const heroDocTop = c.heroTop + window.scrollY;
+        hook = { x: hookX, y: Math.max(8, navBottomDoc - heroDocTop) };
+      } else {
+        // Mobile & Tablet: anchor cleanly at the top of .hero-badge-col above .badge-drop
+        const colTop = badgeCol ? badgeCol.getBoundingClientRect().top - c.heroTop + 6 : c.y - 68;
+        const dropTop = drop ? drop.getBoundingClientRect().top - c.heroTop - 48 : c.y - 64;
+        hook = { x: hookX, y: Math.max(8, Math.min(colTop, dropTop)) };
       }
-      const heroDocTop = c.heroTop + window.scrollY;
-      hook = { x: hookX, y: Math.max(8, navBottomDoc - heroDocTop) };
+
       const dragging = document.querySelector("[data-badge]")?.hasAttribute("data-dragging");
       if (!dragging || !restTotal) restTotal = Math.max(1, hypot(hook.x, hook.y, c.x, c.y));
       points = null;
@@ -130,7 +240,154 @@ export function Lanyard() {
       });
     };
 
-    const paint = (d: string, a: Anchors, pts: Pt[] | null) => {
+    const paintRibbon = (a: Anchors, pts: Pt[] | null) => {
+      const isDesktop = window.innerWidth >= 1024;
+      const baseHalfW = isDesktop ? 11 : 9;
+      const samples = sampleRibbon(pts, a, baseHalfW, twistWave);
+      const isDark = document.documentElement.dataset.theme === "dark";
+
+      ctx.save();
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      ctx.clearRect(0, 0, canvasW, canvasH);
+
+      // Trim ribbon slightly at hook & ferrule so it seats cleanly inside the metal hardware
+      const startIdx = 1;
+      const endIdx = samples.length - 2;
+      if (endIdx <= startIdx) {
+        ctx.restore();
+        return;
+      }
+
+      // 1. Dynamic physical drop shadow scaling with badge displacement
+      const disp = Math.hypot(a.slotX - a.hookX, Math.max(0, a.slotY - a.hookY - restTotal));
+      const shadowDx = 4 + (a.slotX - a.hookX) * 0.06 + disp * 0.03;
+      const shadowDy = 6 + disp * 0.04;
+      const shadowBlur = Math.min(16, 5 + disp * 0.07);
+
+      ctx.save();
+      ctx.beginPath();
+      for (let i = startIdx; i <= endIdx; i++) {
+        const s = samples[i];
+        const px = s.x + s.nx * s.halfW + shadowDx;
+        const py = s.y + s.ny * s.halfW + shadowDy;
+        if (i === startIdx) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      for (let i = endIdx; i >= startIdx; i--) {
+        const s = samples[i];
+        const px = s.x - s.nx * s.halfW + shadowDx;
+        const py = s.y - s.ny * s.halfW + shadowDy;
+        ctx.lineTo(px, py);
+      }
+      ctx.closePath();
+      ctx.shadowColor = isDark ? "rgba(0, 0, 0, 0.62)" : "rgba(15, 23, 42, 0.24)";
+      ctx.shadowBlur = shadowBlur;
+      ctx.fillStyle = isDark ? "rgba(0, 0, 0, 0.35)" : "rgba(15, 23, 42, 0.14)";
+      ctx.fill();
+      ctx.restore();
+
+      // 2. Tangent-aligned woven cloth cross-section shading
+      for (let i = startIdx; i < endIdx; i++) {
+        const s0 = samples[i];
+        const s1 = samples[i + 1];
+        const mx = (s0.x + s1.x) * 0.5;
+        const my = (s0.y + s1.y) * 0.5;
+        const mnx = (s0.nx + s1.nx) * 0.5;
+        const mny = (s0.ny + s1.ny) * 0.5;
+        const mw = (s0.halfW + s1.halfW) * 0.5;
+
+        const grad = ctx.createLinearGradient(
+          mx - mnx * mw,
+          my - mny * mw,
+          mx + mnx * mw,
+          my + mny * mw,
+        );
+        if (s0.underside) {
+          grad.addColorStop(0, "#0d174d");
+          grad.addColorStop(0.25, "#192d8f");
+          grad.addColorStop(0.5, "#233bb5");
+          grad.addColorStop(0.75, "#192d8f");
+          grad.addColorStop(1, "#0d174d");
+        } else {
+          grad.addColorStop(0, "#13226e");
+          grad.addColorStop(0.12, "#1e35a8");
+          grad.addColorStop(0.34, "#4762ff");
+          grad.addColorStop(0.62, "#2f4bff");
+          grad.addColorStop(0.88, "#1d339e");
+          grad.addColorStop(1, "#13226e");
+        }
+
+        // Extend slightly along tangent to eliminate subpixel seams between quads
+        const padX = s1.tx * 0.6;
+        const padY = s1.ty * 0.6;
+        ctx.beginPath();
+        ctx.moveTo(s0.x - s0.nx * s0.halfW, s0.y - s0.ny * s0.halfW);
+        ctx.lineTo(s0.x + s0.nx * s0.halfW, s0.y + s0.ny * s0.halfW);
+        ctx.lineTo(s1.x + s1.nx * s1.halfW + padX, s1.y + s1.ny * s1.halfW + padY);
+        ctx.lineTo(s1.x - s1.nx * s1.halfW + padX, s1.y - s1.ny * s1.halfW + padY);
+        ctx.closePath();
+        ctx.fillStyle = grad;
+        ctx.fill();
+      }
+
+      // 3. Directional twill/herringbone weave micro-ribs oriented to each tangent
+      let arcAcc = 0;
+      let ribStep = 0;
+      ctx.lineCap = "butt";
+      for (let i = startIdx; i < endIdx; i++) {
+        const s0 = samples[i];
+        const s1 = samples[i + 1];
+        const segLen = Math.hypot(s1.x - s0.x, s1.y - s0.y);
+        arcAcc += segLen;
+        while (arcAcc >= 4.2) {
+          arcAcc -= 4.2;
+          ribStep++;
+          const u = 1 - arcAcc / Math.max(0.01, segLen);
+          const cx = s0.x + (s1.x - s0.x) * u;
+          const cy = s0.y + (s1.y - s0.y) * u;
+          const w = (s0.halfW + (s1.halfW - s0.halfW) * u) * 0.82;
+          if (w < 2.2) continue;
+
+          // Herringbone chevron rib across the cloth width
+          ctx.beginPath();
+          ctx.moveTo(cx - s0.nx * w - s0.tx * 1.4, cy - s0.ny * w - s0.ty * 1.4);
+          ctx.lineTo(cx + s0.tx * 1.4, cy + s0.ty * 1.4);
+          ctx.lineTo(cx + s0.nx * w - s0.tx * 1.4, cy + s0.ny * w - s0.ty * 1.4);
+          ctx.strokeStyle = ribStep % 2 === 0 ? "rgba(255, 255, 255, 0.09)" : "rgba(0, 0, 0, 0.16)";
+          ctx.lineWidth = 1.05;
+          ctx.stroke();
+        }
+      }
+
+      // 4. Crisp micro-dashed stitched hem lines inset 2.5px from both edges
+      ctx.save();
+      ctx.strokeStyle = "rgba(255, 255, 255, 0.28)";
+      ctx.lineWidth = 1;
+      ctx.setLineDash([3, 3]);
+      for (const side of [-1, 1] as const) {
+        ctx.beginPath();
+        let started = false;
+        for (let i = startIdx; i <= endIdx; i++) {
+          const s = samples[i];
+          const inset = Math.max(0, s.halfW - 2.5);
+          if (inset < 1) continue;
+          const hx = s.x + side * s.nx * inset;
+          const hy = s.y + side * s.ny * inset;
+          if (!started) {
+            ctx.moveTo(hx, hy);
+            started = true;
+          } else {
+            ctx.lineTo(hx, hy);
+          }
+        }
+        if (started) ctx.stroke();
+      }
+      ctx.restore();
+
+      ctx.restore();
+    };
+
+    const paint = (a: Anchors, pts: Pt[] | null) => {
       const n = pts?.length ?? 0;
       const p0 = n >= 2 ? pts![0] : { x: a.hookX, y: a.hookY };
       const p1 = n >= 2 ? pts![1] : { x: a.slotX, y: a.slotY };
@@ -143,17 +400,8 @@ export function Lanyard() {
         Math.min(45, (Math.atan2(pEnd.y - pPrev.y, pEnd.x - pPrev.x) * 180) / Math.PI - 90 + swivelTwist),
       );
 
-      if (d !== lastD) {
-        lastD = d;
-        shadowRef.current?.setAttribute("d", d);
-        strapRef.current?.setAttribute("d", d);
-        weaveRef.current?.setAttribute("d", d);
-        ribbonRef.current?.setAttribute("d", d);
-        stitchRef.current?.setAttribute("d", d);
-      }
+      paintRibbon(a, pts);
 
-      const shadowDx = 4 + (a.slotX - a.hookX) * 0.06;
-      shadowRef.current?.setAttribute("transform", `translate(${shadowDx.toFixed(1)}, 6)`);
       hookRef.current?.setAttribute(
         "transform",
         `translate(${a.hookX.toFixed(2)}, ${a.hookY.toFixed(2)}) rotate(${hookDeg.toFixed(2)})`,
@@ -214,7 +462,11 @@ export function Lanyard() {
         }
         moved = Math.max(moved, Math.abs(p.x - p.ox), Math.abs(p.y - p.oy));
       }
-      moved = Math.max(moved, hypot(prev.slotX, prev.slotY, a.slotX, a.slotY), hypot(prev.hookX, prev.hookY, a.hookX, a.hookY));
+      moved = Math.max(
+        moved,
+        hypot(prev.slotX, prev.slotY, a.slotX, a.slotY),
+        hypot(prev.hookX, prev.hookY, a.hookX, a.hookY),
+      );
       return moved;
     };
 
@@ -223,6 +475,7 @@ export function Lanyard() {
     const mark = (next: string) => {
       if (next === mode) return;
       mode = next;
+      if (containerRef.current) containerRef.current.dataset.state = next;
       if (svgRef.current) svgRef.current.dataset.state = next;
     };
 
@@ -248,8 +501,9 @@ export function Lanyard() {
       if (reduceQ.matches) {
         points = null;
         swivelTwist = 0;
+        twistWave = 0;
         asleep = true;
-        paint(staticPath(a), a, null);
+        paint(a, null);
         mark("static");
         return;
       }
@@ -285,13 +539,22 @@ export function Lanyard() {
       pts[0].y = a.hookY;
       pts[SEGMENTS - 1].x = a.slotX;
       pts[SEGMENTS - 1].y = a.slotY;
+
       if (Math.abs(swivelTwist) > 0.05) {
         swivelTwist *= Math.pow(0.88, Math.max(1, steps));
         moved = Math.max(moved, Math.abs(swivelTwist));
       } else {
         swivelTwist = 0;
       }
-      paint(catmullRomPath(pts), a, pts);
+
+      if (Math.abs(twistWave) > 0.005) {
+        twistWave *= Math.pow(0.955, Math.max(1, steps));
+        moved = Math.max(moved, Math.abs(twistWave) * 10);
+      } else {
+        twistWave = 0;
+      }
+
+      paint(a, pts);
       if (steps > 0) quiet = moved < SLEEP_PX ? quiet + steps : 0;
       if (quiet < SLEEP_STEPS) {
         frame = requestAnimationFrame(tick);
@@ -308,9 +571,6 @@ export function Lanyard() {
       frame = requestAnimationFrame(tick);
     };
 
-    // The badge spring and the scroll parallax move the clip from their own rAF
-    // callbacks. Re-solve synchronously right after they write, so the clip is
-    // painted in the same frame as the badge instead of one frame behind.
     const syncNow = () => {
       if (!running) return;
       if (frame) cancelAnimationFrame(frame);
@@ -321,21 +581,22 @@ export function Lanyard() {
 
     const relayout = () => {
       layout();
-      lastD = "";
       syncNow();
     };
 
     const onFlip = () => {
       if (reduceQ.matches || !active()) return;
       flipDir *= -1;
-      swivelTwist = flipDir * 14;
+      swivelTwist = flipDir * 16;
+      twistWave = flipDir * 1.15;
       if (points && points.length >= 4) {
         const n = points.length;
-        points[n - 3].ox -= flipDir * 4.5;
-        points[n - 2].ox -= flipDir * 6.5;
+        points[n - 3].ox -= flipDir * 5;
+        points[n - 2].ox -= flipDir * 7.5;
       }
       wake();
     };
+
     const onVisibility = () => {
       if (document.hidden) {
         if (frame) cancelAnimationFrame(frame);
@@ -346,6 +607,14 @@ export function Lanyard() {
       }
       wake();
     };
+
+    const themeWatcher = new MutationObserver(() => {
+      if (lastAnchors) paint(lastAnchors, points);
+    });
+    themeWatcher.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-theme"],
+    });
 
     layout();
     syncNow();
@@ -369,6 +638,7 @@ export function Lanyard() {
     return () => {
       running = false;
       if (frame) cancelAnimationFrame(frame);
+      themeWatcher.disconnect();
       watcher.disconnect();
       resize.disconnect();
       window.removeEventListener("resize", relayout);
@@ -381,47 +651,77 @@ export function Lanyard() {
   }, []);
 
   return (
-    <svg ref={svgRef} className="lanyard" data-lanyard="" aria-hidden="true">
-      <defs>
-        <pattern id="lanyard-weave" width="6" height="6" patternUnits="userSpaceOnUse" patternTransform="rotate(32)">
-          <rect width="6" height="6" fill="var(--cobalt)" />
-          <path d="M0 6 L6 0" stroke="rgba(0, 0, 0, 0.24)" strokeWidth="1" fill="none" />
-          <path d="M-1 3 L3 -1" stroke="rgba(255, 255, 255, 0.16)" strokeWidth="0.7" fill="none" />
-        </pattern>
-        <linearGradient id="lanyard-metal" x1="0%" y1="0%" x2="100%" y2="100%">
-          <stop offset="0%" stopColor="var(--clip-metal-1)" />
-          <stop offset="52%" stopColor="var(--clip-metal-2)" />
-          <stop offset="100%" stopColor="var(--clip-metal-3)" />
-        </linearGradient>
-        <linearGradient id="lanyard-metal-dark" x1="0%" y1="0%" x2="0%" y2="100%">
-          <stop offset="0%" stopColor="var(--clip-metal-dark-1)" />
-          <stop offset="100%" stopColor="var(--clip-metal-dark-2)" />
-        </linearGradient>
-      </defs>
-      <path ref={shadowRef} className="lanyard-shadow" />
-      <path ref={strapRef} className="lanyard-strap" pathLength={1} />
-      <path ref={weaveRef} className="lanyard-weave" pathLength={1} />
-      <path ref={ribbonRef} className="lanyard-ribbon" pathLength={1} />
-      <path ref={stitchRef} className="lanyard-stitch" />
-      <g ref={hookRef} className="lanyard-hook">
-        <rect x="-12" y="-6" width="24" height="8" rx="2" className="clip-metal" />
-        <rect x="-9" y="-4.5" width="12" height="2" rx="1" className="clip-shine" />
-        <circle cx="0" cy="6" r="5" className="clip-ring" />
-        <circle cx="0" cy="6" r="2.4" className="clip-metal-dark" />
-        <circle cx="-0.8" cy="5" r="0.9" className="clip-shine" />
-      </g>
-      <g ref={clipRef} className="lanyard-clip">
-        <circle cx="0" cy="-18" r="5.2" className="clip-ring" />
-        <circle cx="0" cy="-18" r="2.4" className="clip-metal-dark" />
-        <circle cx="-0.8" cy="-19" r="0.9" className="clip-shine" />
-        <rect x="-9.5" y="-14" width="19" height="11.5" rx="2.5" className="clip-metal" />
-        <rect x="-7.5" y="-12.5" width="13" height="2.6" rx="1" className="clip-shine" />
-        <path d="M -5 -3 L -5 3.5 Q -5 7.5 0 8.5 Q 5 7.5 5 3.5 L 5 -3 Z" className="clip-metal-dark" />
-        <path d="M -3 -1 L -3 3 Q -3 5.5 0 6 Q 3 5.5 3 3 L 3 -1 Z" className="clip-metal" />
-        <circle cx="0" cy="-8" r="2" className="clip-rivet" />
-        <circle cx="-0.6" cy="-8.6" r="0.8" className="clip-shine" />
-        <circle className="lanyard-end" cx="0" cy="0" r="1" fill="none" />
-      </g>
-    </svg>
+    <div ref={containerRef} className="lanyard" data-lanyard="" aria-hidden="true">
+      <canvas ref={canvasRef} className="lanyard-canvas" />
+      <svg ref={svgRef} className="lanyard-hw">
+        <defs>
+          <linearGradient id="lanyard-metal" x1="0%" y1="0%" x2="100%" y2="0%">
+            <stop offset="0%" stopColor="var(--clip-metal-dark-1)" />
+            <stop offset="22%" stopColor="var(--clip-metal-1)" />
+            <stop offset="50%" stopColor="var(--clip-metal-3)" />
+            <stop offset="78%" stopColor="var(--clip-metal-2)" />
+            <stop offset="100%" stopColor="var(--clip-metal-dark-2)" />
+          </linearGradient>
+          <linearGradient id="lanyard-metal-dark" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="var(--clip-metal-dark-1)" />
+            <stop offset="100%" stopColor="var(--clip-metal-dark-2)" />
+          </linearGradient>
+          <linearGradient id="lanyard-ring-grad" x1="0%" y1="0%" x2="100%" y2="100%">
+            <stop offset="0%" stopColor="var(--clip-metal-1)" />
+            <stop offset="55%" stopColor="var(--clip-metal-2)" />
+            <stop offset="100%" stopColor="var(--clip-metal-dark-2)" />
+          </linearGradient>
+        </defs>
+
+        {/* Top Anchor Plate + Split Ring */}
+        <g ref={hookRef} className="lanyard-hook">
+          <rect x="-13" y="-7" width="26" height="9" rx="2.5" className="clip-metal" />
+          <rect x="-10" y="-5.2" width="14" height="2" rx="1" className="clip-shine" />
+          <circle cx="-8.5" cy="-2.5" r="1.1" className="clip-rivet" />
+          <circle cx="8.5" cy="-2.5" r="1.1" className="clip-rivet" />
+          <circle cx="0" cy="6" r="5.4" className="clip-ring" />
+          <circle cx="0" cy="6" r="2.6" className="clip-metal-dark" />
+          <circle cx="-1" cy="4.8" r="0.9" className="clip-shine" />
+        </g>
+
+        {/* Bottom Machined Clasp Assembly: Crimped Ferrule -> Swivel Barrel -> Split D-Ring -> Lobster Jaw */}
+        <g ref={clipRef} className="lanyard-clip">
+          {/* Contact shadow directly over the punched card slot */}
+          <ellipse cx="0" cy="2.5" rx="6.5" ry="2.2" fill="rgba(0, 0, 0, 0.28)" />
+
+          {/* 1. Crimped metal strap ferrule (20x10) with vertical crimp grooves */}
+          <rect x="-10" y="-33" width="20" height="10" rx="2" className="clip-metal" />
+          <rect x="-8" y="-31.5" width="16" height="2" rx="0.8" className="clip-shine" />
+          <line x1="-6" y1="-32" x2="-6" y2="-24" className="clip-groove" />
+          <line x1="-2" y1="-32" x2="-2" y2="-24" className="clip-groove" />
+          <line x1="2" y1="-32" x2="2" y2="-24" className="clip-groove" />
+          <line x1="6" y1="-32" x2="6" y2="-24" className="clip-groove" />
+
+          {/* 2. Swivel barrel + oval split D-ring */}
+          <rect x="-4.5" y="-23.5" width="9" height="4.5" rx="1.5" className="clip-metal-dark" />
+          <rect x="-3" y="-22.8" width="4" height="1.2" rx="0.6" className="clip-shine" />
+          <ellipse cx="0" cy="-14.5" rx="5.5" ry="4.5" className="clip-ring" />
+          <ellipse cx="0" cy="-14.5" rx="3" ry="2.1" className="clip-metal-dark" />
+          <circle cx="-1.5" cy="-16.5" r="0.9" className="clip-shine" />
+
+          {/* 3. Curved spring-loaded lobster clasp jaw + thumb tab */}
+          <path
+            d="M -3.5 -10.5 L 3.5 -10.5 L 4.5 -5.5 C 5.8 -2 5.4 4.5 0 6.5 C -5.4 4.5 -5.8 -2 -4.5 -5.5 Z"
+            className="clip-metal-dark"
+          />
+          <path
+            d="M -2.2 -9.5 L 2.2 -9.5 L 3 -5 C 4 -2 3.8 2.8 0 4.4 C -3.8 2.8 -4 -2 -3 -5 Z"
+            className="clip-metal"
+          />
+          {/* Thumb-tab lever on right side */}
+          <rect x="3.5" y="-7.5" width="3.2" height="3.2" rx="1" className="clip-metal" />
+          {/* Inner jaw cutout */}
+          <ellipse cx="0" cy="-0.5" rx="1.8" ry="2.6" fill="var(--cobalt)" opacity="0.88" />
+          <circle cx="0" cy="-7" r="1.4" className="clip-rivet" />
+          <circle cx="-0.6" cy="-7.6" r="0.6" className="clip-shine" />
+          <circle className="lanyard-end" cx="0" cy="0" r="1" fill="none" />
+        </g>
+      </svg>
+    </div>
   );
 }
