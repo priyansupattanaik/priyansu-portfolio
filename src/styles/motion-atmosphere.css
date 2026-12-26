@@ -177,7 +177,8 @@
 
 .hero-atmosphere .hero-frost-rim {
   position: absolute;
-  bottom: 0;
+  bottom: -30px;
+  z-index: 3;
   left: 0;
   width: 100%;
   height: 44px;
@@ -185,8 +186,13 @@
 }
 
 .hero-atmosphere:has(.hero-frost-rim) {
+  overflow: visible;
   -webkit-mask-image: none;
   mask-image: none;
+}
+
+#hero:has(.hero-frost-rim) {
+  z-index: 2;
 }
 
 .hero-atmosphere:has(.hero-frost-rim) > :not(.hero-frost-rim) {

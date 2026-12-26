@@ -1,15 +1,14 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { drawOccasionAccent, drawSeasonAccent } from "@/lib/atmosphere-art";
-import type { AtmosphereState, OccasionId, Season } from "@/lib/atmosphere";
+import { drawSeasonAccent } from "@/lib/atmosphere-art";
+import type { AtmosphereState, Season } from "@/lib/atmosphere";
 import type { SolarPhase } from "@/lib/solar";
 
 type Props = {
   state: AtmosphereState | null;
   phase: SolarPhase;
   season: Season;
-  occasion: OccasionId | null;
   paused: boolean;
 };
 
@@ -18,7 +17,7 @@ function seeded(index: number, salt: number): number {
   return x - Math.floor(x);
 }
 
-export function SiteAmbient({ state, phase, season, occasion, paused }: Props) {
+export function SiteAmbient({ state, phase, season, paused }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const wrapperRef = useRef<HTMLDivElement>(null);
   const opacityRef = useRef(0);
@@ -141,7 +140,7 @@ export function SiteAmbient({ state, phase, season, occasion, paused }: Props) {
             ctx.stroke();
           }
           ctx.globalAlpha = 1;
-        } else if (state === "snow" || season === "winter" || occasion === "christmas") {
+        } else if (state === "snow" || season === "winter") {
           for (const flake of flakes) {
             flake.y += flake.speed * dt;
             flake.phase += dt;
@@ -172,7 +171,6 @@ export function SiteAmbient({ state, phase, season, occasion, paused }: Props) {
           ctx.globalAlpha = 1;
         }
         if (state !== "rain" && state !== "snow") drawSeasonAccent(ctx, width, height, now / 1000, season);
-        drawOccasionAccent(ctx, width, height, now / 1000, occasion);
       }
       raf = window.requestAnimationFrame(tick);
     };
@@ -191,7 +189,7 @@ export function SiteAmbient({ state, phase, season, occasion, paused }: Props) {
       if (wakeRef.current === wake) wakeRef.current = null;
       ro.disconnect();
     };
-  }, [paused, phase, state, season, occasion]);
+  }, [paused, phase, state, season]);
 
   return (
     <div ref={wrapperRef} className="site-ambient" data-atmosphere={state ?? "sun"} aria-hidden="true">

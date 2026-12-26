@@ -808,16 +808,20 @@ export function HeroAtmosphere() {
         drawOccasionAccent(ctx, width, height, 0.7, occasionId);
       } else if (payload.state === "rain") {
         drawRain(dt, isDark);
-      } else if (payload.state === "snow" || season === "winter" || occasionId === "christmas") {
-        drawSnow(dt, isDark, payload.state === "snow" ? 0 : melt);
+      } else if (payload.state === "snow") {
+        drawSnow(dt, isDark, 0);
       } else {
         if (nightWeight > 0.02) {
           drawNight(dt, isDark, nightWeight);
         }
-        const sunStrength = Math.max(0, 1 - nightWeight) * (1 - cloudAttenRef.current * 0.7);
-        if (payload.state === "sun" && sunStrength > 0.05) {
+        const winterSky = season === "winter" || occasionId === "christmas";
+        const sunStrength = winterSky
+          ? Math.min(dayWeightRef.current, Math.max(0, 1 - nightWeight)) * (1 - cloudAttenRef.current * 0.7)
+          : Math.max(0, 1 - nightWeight) * (1 - cloudAttenRef.current * 0.7);
+        if (winterSky ? sunStrength > 0.02 : payload.state === "sun" && sunStrength > 0.05) {
           drawSunMotes(dt, isDark, sunStrength);
         }
+        if (winterSky) drawSnow(dt, isDark, melt);
       }
 
       if (!reducedMotion) {
@@ -907,7 +911,6 @@ export function HeroAtmosphere() {
               state={payload.state}
               phase={solarPhase}
               season={season}
-              occasion={occasionId}
               paused={reducedMotion || tabHidden}
             />,
             document.body,
