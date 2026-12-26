@@ -4,8 +4,8 @@
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 86%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, #000 86%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 140px), transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 140px), transparent 100%);
 
   --sun-core: rgba(255, 214, 138, 0.34);
   --sun-mid: rgba(255, 236, 190, 0.16);
@@ -29,6 +29,10 @@
   width: 100%;
   height: 100%;
   pointer-events: none;
+}
+.hero-atmo-canvas {
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
 }
 
 /* Physical 6-stop Rayleigh/Mie sky dome */

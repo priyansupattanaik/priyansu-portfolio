@@ -29,8 +29,9 @@ export function SiteAmbient({ state, phase, paused }: Props) {
         return;
       }
       const bottom = hero.getBoundingClientRect().bottom;
-      const start = window.innerHeight * 0.78;
-      const span = Math.max(window.innerHeight * 0.42, 1);
+      const view = window.innerHeight;
+      const start = view * 0.86;
+      const span = Math.max(view * 0.36, 220);
       const t = Math.min(1, Math.max(0, (start - bottom) / span));
       const opacity = t <= 0 ? 0 : 0.22 + t * 0.04;
       root.style.setProperty("--ambient-opacity", opacity.toFixed(3));

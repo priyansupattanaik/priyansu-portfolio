@@ -76,20 +76,14 @@ export function CopilotFilm({ active }: { active: boolean }) {
           </header>
 
           <div className="cf-resume-body">
-            <div className="cf-scanline" />
-            {RESUME_SECTIONS.map((sec, idx) => (
-              <div key={sec.id} className={`cf-resume-sec cf-resume-sec--${idx + 1}`}>
-                <div className="cf-sec-top">
-                  <span className="cf-sec-title">{sec.label}</span>
-                  <span className="cf-sec-check" />
-                </div>
-                {sec.kind === "pills" ? (
-                  <div className="cf-skel-pills">
-                    <span className="cf-skel-pill" />
-                    <span className="cf-skel-pill" />
-                    <span className="cf-skel-pill" />
+            <div className="cf-scan-zone">
+              <div className="cf-scanline" />
+              {RESUME_SECTIONS.slice(0, 3).map((sec, idx) => (
+                <div key={sec.id} className={`cf-resume-sec cf-resume-sec--${idx + 1}`}>
+                  <div className="cf-sec-top">
+                    <span className="cf-sec-title">{sec.label}</span>
+                    <span className="cf-sec-check" />
                   </div>
-                ) : (
                   <div className="cf-skel-lines">
                     <span className="cf-skel-line cf-skel-line--full" />
                     <span
@@ -98,9 +92,20 @@ export function CopilotFilm({ active }: { active: boolean }) {
                       }`}
                     />
                   </div>
-                )}
+                </div>
+              ))}
+            </div>
+            <div className="cf-resume-sec cf-resume-sec--4">
+              <div className="cf-sec-top">
+                <span className="cf-sec-title">Skills</span>
+                <span className="cf-sec-check" />
               </div>
-            ))}
+              <div className="cf-skel-pills">
+                <span className="cf-skel-pill" />
+                <span className="cf-skel-pill" />
+                <span className="cf-skel-pill" />
+              </div>
+            </div>
           </div>
         </section>
 

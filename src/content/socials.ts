@@ -85,10 +85,6 @@ export const socials: Social[] = [
       bannerAlt: "Priyansu Pattanaik, X profile banner",
       bio: "Hiding under the shadows",
       joined: "Joined February 2024",
-      stats: [
-        { value: "97", label: "Following" },
-        { value: "8", label: "Followers" },
-      ],
       footer: "Open X profile",
     },
   },
@@ -123,11 +119,6 @@ export const socials: Social[] = [
       avatar: "/socials/medium-avatar.jpg",
       avatarAlt: "Priyansu, Medium avatar",
       bio: "\"Exploring science, tech, AI, and psychology. Unraveling the universe and human behavior. Join me! 🌍🧠🔬 #Science #Tech #AI #Psychology\"",
-      stats: [
-        { value: "18", label: "followers" },
-        { value: "1", label: "following" },
-        { value: "46", label: "stories" },
-      ],
       storyLabel: "LATEST STORY",
       story: {
         date: "Nov 16, 2023",

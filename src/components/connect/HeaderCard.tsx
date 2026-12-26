@@ -14,7 +14,7 @@ export function HeaderCard({ social }: { social: Social }) {
         <span className="head-mark">
           {isWellfound ? <span className="w-mark">w:</span> : <Brand id={social.mark} />}
         </span>
-        <span className="head-handle">{card.headerHandle}</span>
+        <span className="head-handle">{social.id === "email" ? "Direct Email" : card.headerHandle}</span>
         {card.headerLabel ? <span className="head-label">{card.headerLabel}</span> : null}
       </div>
       <div className="identity">

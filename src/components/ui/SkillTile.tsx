@@ -7,7 +7,7 @@ export function SkillTile({ name, tone }: { name: string; tone: string }) {
     <div className="skill-tile" data-tone={tone} data-name={name}>
       <svg
         className="logo"
-        viewBox={name === "Scikit-learn" ? "1 4 22 13" : mark.viewBox}
+        viewBox={mark.viewBox}
         width="24"
         height="24"
         aria-hidden="true"

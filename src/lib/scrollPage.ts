@@ -63,7 +63,9 @@ export function scrollPageTo(target: HTMLElement, feel: ScrollFeel = "nav") {
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const pad = scrollPaddingTop();
   if (activeLenis && !reduce) {
-    activeLenis.scrollTo(target, { offset: -pad, duration: 1.05 });
+    // Lenis already subtracts scroll-padding and scroll-margin. Adding the
+    // padding back leaves the section scroll-margin as the only clearance.
+    activeLenis.scrollTo(target, { offset: pad, duration: 1.05 });
     return;
   }
   const to = sectionTop(target);
@@ -125,7 +127,7 @@ export function installSectionHistory() {
       const target = id ? document.getElementById(id) : null;
       if (!target) return;
       if (activeLenis) {
-        activeLenis.scrollTo(target, { offset: -scrollPaddingTop(), immediate: true });
+        activeLenis.scrollTo(target, { offset: scrollPaddingTop(), immediate: true });
       } else {
         window.scrollTo(0, sectionTop(target));
       }

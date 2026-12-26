@@ -68,17 +68,16 @@ export function useHoverCard() {
     const topLimit = nav && nav.height > 0 && left < nav.right && left + width > nav.left
       ? Math.max(MARGIN, Math.ceil(nav.bottom) + Math.max(gap, 10))
       : MARGIN;
-    const maxHeight = Math.max(0, vh - MARGIN - topLimit);
+    const spaceAbove = Math.max(0, rect.top - gap - topLimit);
+    const spaceBelow = Math.max(0, vh - MARGIN - rect.bottom - gap);
+    const placement: "above" | "below" = spaceBelow > spaceAbove ? "below" : "above";
+    const cap = Math.min(280, Math.floor(placement === "above" ? spaceAbove : spaceBelow));
     card.style.width = `${width}px`;
-    card.style.maxHeight = `${maxHeight}px`;
-    const height = Math.min(card.offsetHeight || 380, maxHeight);
-    let placement: "above" | "below" = "above";
-    let top = rect.top - height - gap;
-    if (top < topLimit) {
-      top = rect.bottom + gap;
-      placement = "below";
-    }
-    top = Math.max(topLimit, Math.floor(Math.min(top, vh - MARGIN - height)));
+    card.style.maxHeight = `${cap}px`;
+    const height = Math.min(card.offsetHeight || cap, cap);
+    const top = placement === "above"
+      ? Math.max(topLimit, rect.top - gap - height)
+      : rect.bottom + gap;
     const triggerCenter = rect.left + rect.width / 2;
     const originX = Math.round(Math.min(width - 16, Math.max(16, triggerCenter - left)));
     setBoxes((prev) => {

@@ -76,6 +76,23 @@
   --film-rule: #2b3549;
   --film-accent: #9ff0d2;
   --film-wash: #12332e;
+  height: 100%;
+}
+.workflow-preview[data-film="stockwise"] .film-canvas {
+  height: 100%;
+  justify-content: stretch;
+  gap: clamp(0.4rem, 1.4cqw, 0.7rem);
+}
+.workflow-preview[data-film="stockwise"] .film-grid {
+  flex: 1 1 auto;
+  min-height: 0;
+  height: 100%;
+}
+.workflow-preview[data-film="stockwise"] .film-card {
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
 }
 
 .film-canvas {
