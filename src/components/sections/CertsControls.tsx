@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { carouselLabel, carouselTransition, type CarouselEvent, type CarouselState, type HoldReason } from "@/lib/machines/carousel";
 
 const SPEED = 40; // px per second, constant while running
-const EASE_S = 0.16; // velocity eases in and out so hover doesn't jerk
+const EASE_S = 0.04; // snappy ease-in/out so hover and release feel crisp
 const RESUME_MS = 2500;
 
 function Arrow({ dir }: { dir: "prev" | "next" }) {
@@ -118,10 +118,10 @@ export function CertsControls({ target }: { target: string }) {
       el.style.setProperty("--cert-frac", `${-frac}px`);
       writing = false;
     };
-    // Loop only while running, or for the short ease-out after a hover pause.
-    // Off-screen, hidden, touch, and keyboard focus stop immediately.
+    // Loop only while running, or for the short ease-out after interact.
+    // Hover, off-screen, hidden, touch, and keyboard focus stop immediately.
     const hardStop = (s: CarouselState) =>
-      s.kind === "static" || (s.kind === "paused" && s.holds.some((h) => h === "offscreen" || h === "tab" || h === "touch" || h === "focus"));
+      s.kind === "static" || (s.kind === "paused" && s.holds.some((h) => h === "hover" || h === "offscreen" || h === "tab" || h === "touch" || h === "focus"));
     const tick = (now: number) => {
       frame = 0;
       const dt = Math.min(0.05, (now - last) / 1000);
@@ -214,6 +214,12 @@ export function CertsControls({ target }: { target: string }) {
 
     const onEnter = (e: PointerEvent) => {
       if (e.pointerType === "mouse") toggle("hover", true);
+    };
+    const onOver = (e: PointerEvent) => {
+      if (e.pointerType !== "mouse") return;
+      if (e.target instanceof HTMLElement && (e.target === el || e.target.closest(".cert-item, a"))) {
+        toggle("hover", true);
+      }
     };
     const onLeave = (e: PointerEvent) => {
       if (e.pointerType !== "mouse") return;
@@ -373,7 +379,9 @@ export function CertsControls({ target }: { target: string }) {
     enable();
     read();
     const io = new IntersectionObserver((entries) => {
-      toggle("offscreen", !entries.some((entry) => entry.isIntersecting));
+      const visible = entries.some((entry) => entry.isIntersecting);
+      toggle("offscreen", !visible);
+      if (visible && el.matches(":hover")) toggle("hover", true);
     });
     io.observe(el);
     const ro = new ResizeObserver(() => {
@@ -385,6 +393,7 @@ export function CertsControls({ target }: { target: string }) {
     el.addEventListener("scroll", onScroll, { passive: true });
     el.addEventListener("scrollend", onScrollEnd);
     el.addEventListener("pointerenter", onEnter);
+    el.addEventListener("pointerover", onOver);
     el.addEventListener("pointerleave", onLeave);
     el.addEventListener("pointerdown", onDown);
     window.addEventListener("pointermove", onMove);
@@ -410,6 +419,7 @@ export function CertsControls({ target }: { target: string }) {
       el.removeEventListener("scroll", onScroll);
       el.removeEventListener("scrollend", onScrollEnd);
       el.removeEventListener("pointerenter", onEnter);
+      el.removeEventListener("pointerover", onOver);
       el.removeEventListener("pointerleave", onLeave);
       el.removeEventListener("pointerdown", onDown);
       window.removeEventListener("pointermove", onMove);

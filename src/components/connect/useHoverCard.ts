@@ -36,9 +36,16 @@ export function useHoverCard() {
   }, [open]);
 
   // Timers are effects of the opening/closing states, so a transition or an
-  // unmount always cancels the pending one.
+  // unmount always cancels the pending one. Switch immediately when another
+  // card is already shown so fast pointer movement between rows feels snappy.
   const pendingDelay =
-    state.kind === "opening" ? (state.via === "focus" ? 0 : 40) : state.kind === "closing" ? 160 : -1;
+    state.kind === "opening"
+      ? state.via === "focus" || state.shown !== null
+        ? 0
+        : 30
+      : state.kind === "closing"
+        ? 100
+        : -1;
   useEffect(() => {
     if (pendingDelay < 0) return;
     const id = window.setTimeout(() => send({ type: "timer" }), pendingDelay);

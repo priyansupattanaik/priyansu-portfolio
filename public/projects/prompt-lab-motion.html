@@ -24,8 +24,8 @@ body{display:block}
 .tt i{position:absolute;top:.2cqw;width:1.3cqw;height:1.3cqw;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25)}
 .dots{display:flex;gap:.4cqw;align-items:center;font-size:1cqw;color:var(--mute);font-weight:500}.dots i{width:.8cqw;height:.8cqw;border-radius:50%;background:var(--line)}
 .ibody{display:flex;gap:1cqw;margin-top:1cqw;height:62%}
-.tree{width:34%;border-right:1px solid var(--line);padding-right:.8cqw;position:relative}
-.file{padding:.45cqw .6cqw;border-radius:.4cqw;color:var(--mute);font-size:.9cqw;margin-bottom:.15cqw;white-space:nowrap}
+.tree{width:36%;border-right:1px solid var(--line);padding-right:.8cqw;position:relative}
+.file{padding:.45cqw .7cqw;border-radius:.4cqw;color:var(--mute);font-size:.9cqw;margin-bottom:.15cqw;white-space:nowrap}
 .scan{position:absolute;left:0;right:.8cqw;height:.18cqw;background:var(--teal);box-shadow:0 0 .8cqw var(--teal);opacity:0}
 .code{flex:1;padding-top:.3cqw}.cl{height:.85cqw;border-radius:9px;margin:.62cqw 0}
 .chat{position:absolute;left:1.3cqw;right:1.3cqw;bottom:1.3cqw;min-height:3.8cqw;border:1.5px solid var(--line);border-radius:.9cqw;padding:.9cqw 1.1cqw;background:#f8fafc;display:flex;justify-content:space-between;align-items:center;font-size:1.15cqw}
@@ -47,7 +47,7 @@ svg.lines path{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-dasharray:
 </head>
 <body>
 <div class="stage" role="img" aria-label="Prompt LAB reads the open project, flags vague prompts, estimates wasted tokens, and rewrites prompts against real files and symbols, with fallback across OpenRouter, Groq, and NVIDIA.">
-  <div class="card" id="ide" style="left:3%;top:6%;width:38%;height:86%">
+  <div class="card" id="ide" style="left:4%;top:6%;width:37%;height:86%;padding:1.1cqw 1.5cqw">
     <div class="hd"><span>Open project</span><span class="dots"><i></i><i></i><i></i></span></div>
     <div class="ibody"><div class="tree" id="tree"></div><div class="code" id="code"></div></div>
     <div class="chat"><span class="mono"><span id="typed"></span><span class="caret" id="caret"></span></span><b>↑</b></div>
@@ -58,12 +58,12 @@ svg.lines path{fill:none;stroke-width:1.8;stroke-linecap:round;stroke-dasharray:
     <div class="sec"><label>Read the open project</label><div class="pb"><div id="pbf"></div></div><div id="fnd" style="margin-top:.5cqw;font-size:.95cqw;min-height:1.3cqw"></div></div>
     <div class="sec"><label>Rewrite the prompt</label><div class="rp mono"><div class="orig" id="orig"></div><div id="rls"></div></div></div>
   </div>
-  <div class="card" id="cmc" style="left:72%;top:20%;width:25%;height:72%">
+  <div class="card" id="cmc" style="left:72%;top:20%;width:24%;height:72%">
     <div class="hd"><span>Rewrite</span></div>
     <div class="chip org">Files and symbols</div>
     <div class="sec"><label id="cl">Waiting for a prompt</label><div style="position:relative;height:12cqw"><div id="cA" class="abs" style="inset:0"></div><div id="cB" class="abs" style="inset:0"></div></div></div>
   </div>
-  <div class="card meter" style="left:44%;top:5%;width:53%;padding:.9cqw 1.3cqw">
+  <div class="card meter" style="left:44%;top:5%;width:52%;padding:.9cqw 1.3cqw">
     <div><div class="row"><b>Vague prompt</b><span>Flagged</span></div><div class="track"><div class="fill" id="fill"></div></div></div>
     <div><div class="row"><b>Wasted token estimate</b></div>
       <div class="lr"><span>Rewrite</span><div class="track" style="flex:1;margin:0"><div class="fill" id="lf"></div></div></div>

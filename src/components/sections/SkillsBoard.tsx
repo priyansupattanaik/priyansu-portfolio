@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { skillGroups } from "@/content/skills";
 import { skillLogos } from "@/lib/skillLogos";
 import { Reveal } from "@/components/motion/Reveal";
@@ -9,6 +9,25 @@ import { SkillTile } from "@/components/ui/SkillTile";
 
 export function SkillsBoard({ groups }: { groups: typeof skillGroups }) {
   const [selected, setSelected] = useState<string | null>(null);
+  const cardRefs = useRef<Record<string, HTMLElement | null>>({});
+
+  useEffect(() => {
+    if (!selected) return;
+    const card = cardRefs.current[selected];
+    if (!card) return;
+
+    const nav = document.querySelector(".nav-bar");
+    const headerBottom = nav ? Math.ceil(nav.getBoundingClientRect().bottom) : 0;
+    const topMargin = headerBottom + 12;
+    const bottomMargin = window.innerHeight - 12;
+    const rect = card.getBoundingClientRect();
+
+    if (rect.top < topMargin || rect.bottom > bottomMargin) {
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      card.style.scrollMarginTop = `${topMargin}px`;
+      card.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" });
+    }
+  }, [selected]);
 
   return (
     <>
@@ -46,7 +65,10 @@ export function SkillsBoard({ groups }: { groups: typeof skillGroups }) {
           return (
             <Reveal key={group.id} anim="pop" i={index} extrude bar tiles>
               <article
-                className="lift card"
+                ref={(node) => {
+                  cardRefs.current[group.title] = node;
+                }}
+                className="lift card skill-card"
                 data-sh="6"
                 data-r="16"
                 data-skill-group={group.title}

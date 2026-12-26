@@ -1204,6 +1204,8 @@ article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
 .connect-row:hover > .lift-f::after,
 .connect-row:focus-visible > .lift-f::after { opacity: 1; }
 .connect-row:focus-visible .arrow { transform: translate(3px, -3px); }
+#connect .wrap { position: relative; z-index: var(--z-content); }
+.decor-connect { z-index: var(--z-base); }
 .connect-item { position: relative; min-width: 0; }
 .connect-item:has([data-open="true"]) { z-index: var(--z-popover); }
 
@@ -1226,6 +1228,7 @@ article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
   will-change: transform, opacity;
 }
 .profile-card[data-open="true"] {
+  z-index: calc(var(--z-popover) + 1);
   visibility: visible;
   pointer-events: auto;
   opacity: 1;
@@ -1724,14 +1727,14 @@ article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
   .badge-drag[data-dragging="true"] .badge-sway, #hero[data-visible="false"] .badge-sway, html[data-tab-hidden="true"] .badge-sway { animation-play-state: paused; }
   .profile-card {
     transition:
-      opacity 150ms var(--ease-standard),
-      transform 150ms var(--ease-standard),
-      visibility 0s linear 150ms;
+      opacity 90ms var(--ease-standard),
+      transform 90ms var(--ease-standard),
+      visibility 0s linear 90ms;
   }
   .profile-card[data-open="true"] {
     transition:
-      opacity 80ms var(--ease-out),
-      transform 140ms var(--ease-out),
+      opacity 70ms var(--ease-out),
+      transform 120ms var(--ease-out),
       visibility 0s linear 0s;
   }
   [data-motion="in"][data-anim="rise"] { animation: rise var(--d-scene) var(--ease-out) both; animation-delay: calc(var(--i, 0) * var(--stagger)); }

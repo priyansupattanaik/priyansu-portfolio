@@ -391,7 +391,11 @@ export function enhanceBadge() {
 
   function onKeyDown(event: KeyboardEvent) {
     delete drag!.dataset.pointerFocus;
-    if (event.key === "Enter" || event.key === " ") {
+    if (event.key === "Enter") {
+      event.preventDefault();
+      drag!.setAttribute("data-press", "true");
+      if (!event.repeat) toggleFlip();
+    } else if (event.key === " ") {
       event.preventDefault();
       drag!.setAttribute("data-press", "true");
     }
@@ -418,7 +422,9 @@ export function enhanceBadge() {
   }
 
   function onKeyUp(event: KeyboardEvent) {
-    if (event.key === "Enter" || event.key === " ") {
+    if (event.key === "Enter") {
+      drag!.removeAttribute("data-press");
+    } else if (event.key === " ") {
       drag!.removeAttribute("data-press");
       toggleFlip();
     }

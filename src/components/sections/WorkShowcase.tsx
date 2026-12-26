@@ -385,8 +385,8 @@ function WorkIndex({
           onClick={() => {
             const list = listRef.current;
             if (!list) return;
-            onSelect(atEnd ? 0 : projects.length - 1, false);
-            list.scrollTo({ top: atEnd ? 0 : list.scrollHeight });
+            const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+            list.scrollTo({ top: atEnd ? 0 : list.scrollHeight, behavior: reduce ? "auto" : "smooth" });
           }}
         >
           <span aria-hidden="true">{atEnd ? "↑" : "↓"}</span>
