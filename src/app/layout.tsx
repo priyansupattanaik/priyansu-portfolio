@@ -42,15 +42,15 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#e9edf3" },
-    { media: "(prefers-color-scheme: dark)", color: "#000000" },
+    { media: "(prefers-color-scheme: light)", color: "#f7f9fc" },
+    { media: "(prefers-color-scheme: dark)", color: "#06080d" },
   ],
   colorScheme: "light dark",
 };
 
 // Runs before first paint so the stored or system theme never flashes.
 const THEME_SCRIPT =
-  "(function(){try{var s=localStorage.getItem('theme');var k=s==='dark'||s==='light';var d=k?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;var r=document.documentElement;var t=d?'dark':'light';r.dataset.theme=t;r.dataset.themeSource=k?'stored':'system';r.style.colorScheme=t;if(k){var c=d?'#000000':'#e9edf3';document.querySelectorAll('meta[name=\"theme-color\"]').forEach(function(m){m.setAttribute('content',c)})}}catch(e){}})()";
+  "(function(){try{var s=localStorage.getItem('theme');var k=s==='dark'||s==='light';var d=k?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;var r=document.documentElement;var t=d?'dark':'light';r.dataset.theme=t;r.dataset.themeSource=k?'stored':'system';r.style.colorScheme=t;if(k){var c=d?'#06080d':'#f7f9fc';document.querySelectorAll('meta[name=\"theme-color\"]').forEach(function(m){m.setAttribute('content',c)})}}catch(e){}})()";
 
 export const metadata: Metadata = {
   metadataBase: new URL(`https://${profile.domain}`),
@@ -90,6 +90,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <style>{"[data-motion]{opacity:1!important;transform:none!important;animation:none!important}"}</style>
         </noscript>
         <a className="skip" href="#main">Skip to content</a>
+        <div className="surface-grain" aria-hidden="true" />
+        <div className="arch-rails" aria-hidden="true" />
         <MotionRoot />
         <RouteScroll />
         <Nav />

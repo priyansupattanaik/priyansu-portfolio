@@ -5,7 +5,7 @@ import { triggerHaptic } from "@/lib/haptics";
 import { resolveTheme, themeTransition, type Theme, type ThemeState } from "@/lib/machines/theme";
 
 const KEY = "theme";
-const META = { light: "#e9edf3", dark: "#000000" } as const;
+const META = { light: "#f7f9fc", dark: "#06080d" } as const;
 const STYLE_ID = "theme-p-style";
 
 /* Letter hangs down from the toggle. Origin is the top centre.

@@ -13,3 +13,4 @@ lh-*.json
 .codex/
 .impeccable/
 .audit/
+.claude/skills/

@@ -8,9 +8,15 @@
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
 
-  --paper: #e9edf3;
-  --paper-2: #dde3ec;
+  --paper: #f7f9fc;
+  --paper-2: #edf1f7;
   --band-2: var(--paper-2);
+  --grain-opacity: 0.032;
+  --grid-dot: color-mix(in srgb, var(--ink) 7%, transparent);
+  --skylight: rgba(47, 75, 255, 0.045);
+  --rail-line: color-mix(in srgb, var(--ink) 7%, transparent);
+  --seam-dark: rgba(15, 23, 42, 0.11);
+  --seam-highlight: rgba(255, 255, 255, 0.85);
   --card: #ffffff;
   --ink: #000000;
   --text-secondary: #4a5262;
@@ -322,9 +328,15 @@
    after the ink frames are gone. */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --paper: #000000;
-  --paper-2: #000000;
-  --band-2: #0b0e14;
+  --paper: #06080d;
+  --paper-2: #0c1018;
+  --band-2: #0c1018;
+  --grain-opacity: 0.028;
+  --grid-dot: color-mix(in srgb, var(--ink) 5%, transparent);
+  --skylight: rgba(47, 75, 255, 0.09);
+  --rail-line: color-mix(in srgb, var(--ink) 7%, transparent);
+  --seam-dark: rgba(0, 0, 0, 0.72);
+  --seam-highlight: rgba(255, 255, 255, 0.055);
   --card: #161b25;
   --ink: #e7ebf2;
   --text-secondary: #aab2c0;

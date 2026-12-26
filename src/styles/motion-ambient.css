@@ -118,3 +118,91 @@
     transform: none;
   }
 }
+
+/* 3. Background Depth System: Micro-grain, Masked 28px Grid, Skylight, Seams & Rails */
+.surface-grain {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 1;
+  opacity: var(--grain-opacity);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)'/%3E%3C/svg%3E");
+  background-repeat: repeat;
+  background-size: 200px 200px;
+}
+
+#hero {
+  background-image: radial-gradient(ellipse 75% 45% at 50% -8%, var(--skylight), transparent 72%);
+}
+
+#hero.band::before,
+.section.band::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  z-index: var(--z-base);
+  background-image: radial-gradient(circle, var(--grid-dot) 1px, transparent 1px);
+  background-size: 28px 28px;
+  background-position: 14px 14px;
+  -webkit-mask-image: radial-gradient(ellipse 88% 78% at 50% 45%, #000 30%, transparent 100%);
+  mask-image: radial-gradient(ellipse 88% 78% at 50% 45%, #000 30%, transparent 100%);
+}
+
+.section.band,
+.section.band-2,
+.footer.band {
+  border-top: 1px solid var(--seam-dark);
+  box-shadow: inset 0 1px 0 var(--seam-highlight);
+}
+
+.arch-rails {
+  display: none;
+}
+
+@media (min-width: 1024px) {
+  .arch-rails {
+    display: block;
+    position: fixed;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    transform: translateX(-50%);
+    width: min(var(--max), calc(100% - var(--page-pad-left) - var(--page-pad-right)));
+    pointer-events: none;
+    z-index: 1;
+    border-left: 1px solid var(--rail-line);
+    border-right: 1px solid var(--rail-line);
+  }
+
+  .section.band::after,
+  .section.band-2::after,
+  .footer.band::after {
+    content: "";
+    position: absolute;
+    top: -4.5px;
+    left: 50%;
+    transform: translateX(-50%);
+    width: calc(min(var(--max), calc(100% - var(--page-pad-left) - var(--page-pad-right))) + 8px);
+    height: 8px;
+    pointer-events: none;
+    z-index: var(--z-raised);
+    background-image:
+      linear-gradient(var(--ink), var(--ink)),
+      linear-gradient(var(--ink), var(--ink)),
+      linear-gradient(var(--ink), var(--ink)),
+      linear-gradient(var(--ink), var(--ink));
+    background-size:
+      8px 1px,
+      1px 8px,
+      8px 1px,
+      1px 8px;
+    background-position:
+      0 3.5px,
+      4px 0,
+      right 0 top 3.5px,
+      right 4px top 0;
+    background-repeat: no-repeat;
+    opacity: 0.24;
+  }
+}
