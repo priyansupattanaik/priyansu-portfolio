@@ -451,6 +451,32 @@ article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
 .title-pill .pill { font-family: var(--font-display), sans-serif; font-weight: 800; font-size: var(--text-display-sm); line-height: var(--leading-display); }
 .section-tab { display: inline-flex; width: fit-content; align-items: center; margin: 0; padding: var(--space-8) var(--space-16); border: 0; border-radius: var(--radius-pill); font-family: var(--font-mono), monospace; font-size: var(--text-mono); line-height: var(--leading-mono); letter-spacing: var(--track-mono); text-transform: uppercase; }
 .lanyard { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: var(--z-raised); overflow: visible; }
+.lanyard-3d-layer {
+  grid-area: hero-badge-stack;
+  position: relative;
+  width: min(26rem, 100%);
+  height: clamp(26rem, 56vh, 34rem);
+  z-index: calc(var(--z-content) + 1);
+  pointer-events: auto;
+  opacity: 0;
+  transition: opacity 220ms ease-out;
+}
+.lanyard-3d-layer[data-ready="true"] {
+  opacity: 1;
+}
+[data-badge3d="ready"] .lanyard {
+  display: none;
+}
+[data-badge3d="ready"] .badge-parallax .badge-drop {
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 220ms ease-out;
+}
+.badge-parallax:has([data-badge]:focus-visible) {
+  outline: 2px solid var(--cobalt);
+  outline-offset: 6px;
+  border-radius: var(--radius-24);
+}
 .lanyard-canvas,
 .lanyard-hw { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
 .lanyard-clip, .lanyard-hook { pointer-events: none; }

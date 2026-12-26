@@ -2,6 +2,7 @@ import { profile } from "@/content/profile";
 import { projects } from "@/content/projects";
 import { StaticBadge } from "@/components/badge/StaticBadge";
 import { BadgeEnhancer } from "@/components/badge/BadgeEnhancer";
+import { Lanyard } from "@/components/badge/Lanyard";
 import { LanyardStage } from "@/components/badge/LanyardStage";
 import { DocumentIcon } from "@/components/connect/glyphs";
 import { Button } from "@/components/ui/Button";
@@ -11,7 +12,7 @@ export function Hero() {
   const featured = projects[0];
   return (
     <section id="hero" className="hero band" data-hero="">
-      <LanyardStage />
+      <Lanyard />
       <div className="wrap hero-grid">
         <div className="hero-copy">
           <div className="hero-chip">
@@ -89,6 +90,7 @@ export function Hero() {
             <StaticBadge />
             <BadgeEnhancer />
           </div>
+          <LanyardStage />
         </div>
       </div>
     </section>
