@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect } from "react";
+import { triggerHaptic } from "@/lib/haptics";
 import { tokenNumber } from "./config";
 
 type Stats = { hidden: number; in: number; done: number; forced: number };
@@ -198,6 +199,9 @@ export function MotionRoot() {
       const wide = window.innerWidth >= tokenNumber("--bp-desk");
       const y = !wide || reduceQ.matches ? 0 : Math.min(latest * tokenNumber("--drift"), tokenNumber("--parallax-max"));
       document.documentElement.dataset.scrolled = latest > tokenNumber("--nav-scroll") ? "true" : "false";
+      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      const progress = maxScroll > 0 ? Math.min(1, Math.max(0, latest / maxScroll)) : 0;
+      document.documentElement.style.setProperty("--scroll-progress", progress.toFixed(4));
       document.querySelectorAll<HTMLElement>("[data-parallax]").forEach((el) => {
         el.style.transform = y > 0 ? `translateY(${y}px)` : "";
       });
@@ -212,6 +216,16 @@ export function MotionRoot() {
     applyScroll();
     publish();
 
+    const onPointerDown = (event: PointerEvent) => {
+      if (reduceQ.matches) return;
+      const target = event.target;
+      if (!(target instanceof Element)) return;
+      const interactive = target.closest(".btn, .nav-link, .mobile-dock-btn");
+      if (!interactive || interactive.matches(":disabled, .is-disabled")) return;
+      triggerHaptic(8);
+    };
+    document.addEventListener("pointerdown", onPointerDown, { passive: true });
+
     return () => {
       if (armFrame) cancelAnimationFrame(armFrame);
       window.clearTimeout(loadTimer);
@@ -225,6 +239,7 @@ export function MotionRoot() {
       window.removeEventListener("beforeprint", forceAll);
       reduceQ.removeEventListener("change", onReduce);
       window.removeEventListener("scroll", onScroll);
+      document.removeEventListener("pointerdown", onPointerDown);
     };
   }, []);
 

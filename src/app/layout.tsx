@@ -4,6 +4,7 @@ import { MotionRoot } from "@/components/motion/MotionRoot";
 import { RouteScroll } from "@/components/route/RouteScroll";
 import { Footer } from "@/components/sections/Footer";
 import { Nav } from "@/components/sections/Nav";
+import { CommandPalette } from "@/components/ui/CommandPalette";
 import { profile } from "@/content/profile";
 import { siteDescription, siteTitle, structuredData } from "@/lib/seo";
 import "@/styles/globals.css";
@@ -95,6 +96,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <MotionRoot />
         <RouteScroll />
         <Nav />
+        <CommandPalette />
         {children}
         <Footer />
       </body>

@@ -162,6 +162,54 @@ html[data-tab-hidden="true"] .milestone-live-dot {
   animation-play-state: paused;
 }
 
+/* ── 3. Machined Depth on Experience & Education Cards ───────────────────── */
+
+.exp-card > .lift-f,
+.edu-card > .lift-f {
+  position: relative;
+  transition: transform var(--d-fast) var(--ease-out);
+}
+
+.exp-card > .lift-f::before,
+.edu-card > .lift-f::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 1.5px;
+  z-index: 3;
+  pointer-events: none;
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    color-mix(in srgb, var(--cobalt) 85%, white) 25%,
+    rgba(255, 255, 255, 0.9) 50%,
+    color-mix(in srgb, var(--cobalt) 85%, white) 75%,
+    transparent 100%
+  );
+  opacity: 0;
+  transition: opacity var(--d-fast) var(--ease-out);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .exp-card:hover > .lift-f,
+  .edu-card:hover > .lift-f {
+    transform: translate3d(0, -2px, 0);
+  }
+
+  .exp-card:hover > .lift-f::before,
+  .edu-card:hover > .lift-f::before {
+    opacity: 1;
+  }
+}
+
+.exp-card:active > .lift-f,
+.edu-card:active > .lift-f {
+  transform: scale(0.992);
+  transition-timing-function: var(--ease-standard);
+}
+
 /* ── Reduced Motion & No-JS Fallbacks ────────────────────────────────────── */
 
 @media (prefers-reduced-motion: reduce) {
@@ -184,6 +232,14 @@ html[data-tab-hidden="true"] .milestone-live-dot {
     animation: none !important;
     transform: none !important;
     opacity: 1 !important;
+  }
+
+  .exp-card > .lift-f,
+  .edu-card > .lift-f,
+  .exp-card > .lift-f::before,
+  .edu-card > .lift-f::before {
+    transition: none !important;
+    transform: none !important;
   }
 }
 

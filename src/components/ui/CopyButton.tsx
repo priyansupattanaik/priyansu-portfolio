@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { profile } from "@/content/profile";
 import { tokenMs } from "@/components/motion/config";
 import { triggerHaptic } from "@/lib/haptics";
+import { playConfirm } from "@/lib/sound";
 import { Button } from "./Button";
 
 type Props = {
@@ -41,6 +42,7 @@ export function CopyButton({ className = "" }: Props) {
     if (id !== attempt.current) return;
     if (timerRef.current) clearTimeout(timerRef.current);
     setStatus(ok ? "copied" : "failed");
+    if (ok) playConfirm();
 
     const resetMs = tokenMs("--dur-1200") || 1200;
     timerRef.current = setTimeout(() => {

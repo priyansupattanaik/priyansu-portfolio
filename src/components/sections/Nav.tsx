@@ -8,6 +8,7 @@ import { profile } from "@/content/profile";
 import { navItems, type SectionId } from "@/lib/sections";
 import { cancelPageScroll, installSectionHistory, pushSectionUrl, scrollPageTo } from "@/lib/scrollPage";
 import { PixelLogo } from "@/components/ui/PixelLogo";
+import { SoundToggle } from "@/components/ui/SoundToggle";
 import { triggerHaptic } from "@/lib/haptics";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -413,6 +414,18 @@ export function Nav() {
             </button>
 
             <span className="nav-sep nav-sep-dock" aria-hidden="true" />
+            <button
+              type="button"
+              className="nav-cmd-pill"
+              aria-label="Open command palette"
+              onClick={() => {
+                triggerHaptic(8);
+                window.dispatchEvent(new Event("carddesk:open-palette"));
+              }}
+            >
+              <span className="nav-cmd-kbd">⌘K</span>
+            </button>
+            <SoundToggle />
             <ThemeToggle />
             <a
               className="nav-email-cta"

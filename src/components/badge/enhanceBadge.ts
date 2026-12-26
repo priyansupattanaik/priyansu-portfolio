@@ -1,5 +1,6 @@
 import { badgeHeld, badgeTransition, type BadgeEvent, type BadgePhase } from "@/lib/machines/badge";
 import { triggerHaptic } from "@/lib/haptics";
+import { playFlip } from "@/lib/sound";
 
 function tokenNumber(name: string) {
   const raw = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -152,6 +153,7 @@ export function enhanceBadge() {
     frontFace?.setAttribute("aria-hidden", next ? "true" : "false");
     backFace?.setAttribute("aria-hidden", next ? "false" : "true");
     triggerHaptic(10);
+    playFlip();
     window.dispatchEvent(new Event("carddesk:badge-flip"));
   }
 
@@ -441,6 +443,10 @@ export function enhanceBadge() {
     apply();
   }
 
+  function onFlipEvent() {
+    toggleFlip();
+  }
+
   drag.dataset.state = phase;
   drag.addEventListener("pointerdown", onPointerDown);
   drag.addEventListener("pointermove", onPointerMove);
@@ -454,10 +460,12 @@ export function enhanceBadge() {
   window.addEventListener("resize", onResize);
   window.addEventListener("blur", cancel);
   window.addEventListener("keydown", onWindowKey);
+  window.addEventListener("carddesk:flip-badge", onFlipEvent);
   reducedMotion.addEventListener("change", onMotionChange);
 
   return () => {
     window.removeEventListener("keydown", onWindowKey);
+    window.removeEventListener("carddesk:flip-badge", onFlipEvent);
     cancel();
     if (tiltFrame) cancelAnimationFrame(tiltFrame);
     drag.removeEventListener("pointerdown", onPointerDown);

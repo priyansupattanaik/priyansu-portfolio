@@ -3,6 +3,7 @@
 import { useEffect, useRef, useSyncExternalStore, type MouseEvent } from "react";
 import { triggerHaptic } from "@/lib/haptics";
 import { resolveTheme, themeTransition, type Theme, type ThemeState } from "@/lib/machines/theme";
+import { playThock } from "@/lib/sound";
 
 const KEY = "theme";
 const META = { light: "#f7f9fc", dark: "#06080d" } as const;
@@ -135,7 +136,7 @@ function abortWipe() {
   clearClip();
 }
 
-function reveal(button: HTMLButtonElement, commitFn: () => void) {
+function reveal(button: HTMLButtonElement, commitFn: () => void, origin?: { x: number; y: number }) {
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const canWipe = !reduce && typeof document.startViewTransition === "function";
   if (!canWipe || wipeVt) {
@@ -144,8 +145,8 @@ function reveal(button: HTMLButtonElement, commitFn: () => void) {
     return;
   }
   const rect = button.getBoundingClientRect();
-  const x = rect.left + rect.width / 2;
-  const y = rect.top + rect.height / 2;
+  const x = origin?.x ?? rect.left + rect.width / 2;
+  const y = origin?.y ?? rect.top + rect.height / 2;
   const root = document.documentElement;
   const ms = themeMs();
   writeClip(x, y, ms);
@@ -199,6 +200,7 @@ export function ThemeToggle() {
 
   const toggle = (event: MouseEvent<HTMLButtonElement>) => {
     triggerHaptic(8);
+    playThock();
     const prev = machine.current ?? resolveTheme(stored(), current() === "dark");
     const next = themeTransition(prev, { type: "toggle" });
     machine.current = next;
@@ -207,7 +209,12 @@ export function ThemeToggle() {
     } catch {
       /* storage unavailable: theme still applies for this visit */
     }
-    reveal(event.currentTarget, () => commit(next));
+    const hasCoords =
+      Number.isFinite(event.clientX) &&
+      Number.isFinite(event.clientY) &&
+      !(event.clientX === 0 && event.clientY === 0);
+    const origin = hasCoords ? { x: event.clientX, y: event.clientY } : undefined;
+    reveal(event.currentTarget, () => commit(next), origin);
   };
 
   return (

@@ -6,6 +6,7 @@ import { projects } from "@/content/projects";
 import { GitHubMark } from "@/components/connect/glyphs";
 import { Button } from "@/components/ui/Button";
 import { triggerHaptic } from "@/lib/haptics";
+import { playTick } from "@/lib/sound";
 import { ProjectLogo } from "./ProjectLogo";
 import { WorkMedia } from "./WorkMedia";
 
@@ -43,6 +44,19 @@ function ProjectMetaSlots({ project }: { project: Project }) {
         </p>
       ) : null}
     </div>
+  );
+}
+
+function ProjectStackStrip({ stack }: { stack: readonly string[] }) {
+  if (!stack.length) return null;
+  return (
+    <ul className="work-stack-strip" aria-label="Tech stack">
+      {stack.map((tech) => (
+        <li key={tech} className="work-stack-pill">
+          {tech}
+        </li>
+      ))}
+    </ul>
   );
 }
 
@@ -127,6 +141,7 @@ function WorkMobileCarousel() {
     const track = trackRef.current;
     const slide = track?.children[index] as HTMLElement | undefined;
     if (!track || !slide) return;
+    if (index !== activeRef.current) playTick();
     triggerHaptic(8);
     activeRef.current = index;
     setActive(index);
@@ -134,6 +149,26 @@ function WorkMobileCarousel() {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     track.scrollTo({ left: Math.max(0, targetLeft), behavior: reduce ? "auto" : "smooth" });
   };
+
+  useEffect(() => {
+    const onSelectProject = (event: Event) => {
+      const slug = (event as CustomEvent<{ slug?: string }>).detail?.slug;
+      if (!slug) return;
+      const index = projects.findIndex((p) => p.slug === slug);
+      if (index === -1) return;
+      const track = trackRef.current;
+      const slide = track?.children[index] as HTMLElement | undefined;
+      if (!track || !slide) return;
+      if (index !== activeRef.current) playTick();
+      activeRef.current = index;
+      setActive(index);
+      const targetLeft = slide.offsetLeft - (track.clientWidth - slide.offsetWidth) / 2;
+      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      track.scrollTo({ left: Math.max(0, targetLeft), behavior: reduce ? "auto" : "smooth" });
+    };
+    window.addEventListener("carddesk:select-project", onSelectProject);
+    return () => window.removeEventListener("carddesk:select-project", onSelectProject);
+  }, []);
 
   return (
     <div className="work-carousel" data-work-layout="carousel" role="region" aria-roledescription="carousel" aria-label="Projects">
@@ -169,6 +204,7 @@ function WorkMobileCarousel() {
                 </div>
                 <p className="caption">{project.caption}</p>
                 <ProjectMetaSlots project={project} />
+                <ProjectStackStrip stack={project.stack} />
                 <div className="work-slide-foot">
                   <WorkLinks project={project} />
                 </div>
@@ -237,6 +273,7 @@ function WorkStage({
       <div className="work-stage-meta">
         <p className="work-desc">{project.caption}</p>
         <ProjectMetaSlots project={project} />
+        <ProjectStackStrip stack={project.stack} />
         <div className="work-stage-actions">
           <p className="work-count">{project.numeral} / {countLabel}</p>
           <WorkLinks project={project} />
@@ -313,8 +350,8 @@ function WorkIndex({
     if (!(target instanceof HTMLElement) || !target.classList.contains("work-tab")) return;
     const last = projects.length - 1;
     let next = active;
-    if (event.key === "ArrowDown") next = active === last ? 0 : active + 1;
-    else if (event.key === "ArrowUp") next = active === 0 ? last : active - 1;
+    if (event.key === "ArrowDown" || event.key === "ArrowRight") next = active === last ? 0 : active + 1;
+    else if (event.key === "ArrowUp" || event.key === "ArrowLeft") next = active === 0 ? last : active - 1;
     else if (event.key === "Home") next = 0;
     else if (event.key === "End") next = last;
     else return;
@@ -436,11 +473,35 @@ function WorkDesktop() {
       activeRef.current = index;
       setMotionOn(true);
       setActive(index);
+      playTick();
     }
     if (focus) {
       window.requestAnimationFrame(() => tabs.current[index]?.focus());
     }
   };
+
+  useEffect(() => {
+    const onSelectProject = (event: Event) => {
+      const slug = (event as CustomEvent<{ slug?: string }>).detail?.slug;
+      if (!slug) return;
+      const index = projects.findIndex((p) => p.slug === slug);
+      if (index === -1) return;
+      clearHover();
+      setSeen((current) => (current.includes(index) ? current : [...current, index]));
+      if (activeRef.current !== index) {
+        setDir(index > activeRef.current ? 1 : -1);
+        activeRef.current = index;
+        setMotionOn(true);
+        setActive(index);
+        playTick();
+      }
+      window.requestAnimationFrame(() => {
+        tabs.current[index]?.scrollIntoView({ block: "nearest" });
+      });
+    };
+    window.addEventListener("carddesk:select-project", onSelectProject);
+    return () => window.removeEventListener("carddesk:select-project", onSelectProject);
+  }, []);
 
   const hover = (index: number | null) => {
     clearHover();

@@ -26,6 +26,7 @@ export function Experience() {
         <SectionHeading>Experience</SectionHeading>
         <Reveal anim="pop" extrude bar>
           <Card
+            className="exp-card"
             header={
               <header className="card-bar milestone-bar" data-tone="cobalt">
                 <span className="bar-dates">{experience.dates}</span>
