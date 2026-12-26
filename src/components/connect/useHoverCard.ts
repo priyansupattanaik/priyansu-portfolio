@@ -71,9 +71,10 @@ export function useHoverCard() {
     const spaceAbove = Math.max(0, rect.top - gap - topLimit);
     const spaceBelow = Math.max(0, vh - MARGIN - rect.bottom - gap);
     const placement: "above" | "below" = spaceBelow > spaceAbove ? "below" : "above";
-    const cap = Math.min(280, Math.floor(placement === "above" ? spaceAbove : spaceBelow));
+    const maxH = Math.min(380, vh - 120);
+    const cap = Math.min(maxH, Math.floor(placement === "above" ? spaceAbove : spaceBelow));
     card.style.width = `${width}px`;
-    card.style.maxHeight = `${cap}px`;
+    card.style.maxHeight = `${Math.max(0, cap)}px`;
     const height = Math.min(card.offsetHeight || cap, cap);
     const top = placement === "above"
       ? Math.max(topLimit, rect.top - gap - height)

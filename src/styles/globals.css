@@ -1311,7 +1311,7 @@ article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
   isolation: isolate;
   z-index: var(--z-popover);
   width: min(var(--card-pop), calc(100vw - 2rem));
-  max-height: 280px;
+  max-height: min(380px, calc(100vh - 120px));
   border-radius: var(--radius-16);
   pointer-events: none;
   visibility: hidden;
@@ -1443,7 +1443,7 @@ article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
 }
 .profile-card[data-hover-card="medium"] .profile-detail {
   display: -webkit-box;
-  -webkit-line-clamp: 3;
+  -webkit-line-clamp: 2;
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
@@ -1502,7 +1502,16 @@ article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
 .pinned .join-line { padding-inline: 0; }
 .pin-label { padding-inline: var(--space-16); color: var(--profile-muted); font-size: 0.6875rem; letter-spacing: 0.08em; }
 .profile-muted { color: var(--profile-muted); font-size: var(--text-small); line-height: var(--leading-small); }
-.profile-detail { padding-inline: var(--space-16); color: rgba(243, 245, 248, 0.84); font-size: var(--text-small); line-height: var(--leading-small); }
+.profile-detail {
+  padding-inline: var(--space-16);
+  color: rgba(243, 245, 248, 0.84);
+  font-size: var(--text-small);
+  line-height: var(--leading-small);
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
 .profile-inner > p { padding-inline: var(--space-16); }
 .profile-foot {
   display: flex;
@@ -1736,7 +1745,13 @@ article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
 .profile-stat { font-family: var(--font-mono), monospace; font-size: var(--text-mono); letter-spacing: var(--track-mono); }
 .story-box { margin-inline: var(--space-16); display: flex; flex-direction: column; gap: var(--space-8); padding: var(--space-12); border: var(--border-hair) solid var(--profile-line); border-radius: var(--radius-8); }
 .story-label, .story-date { font-family: var(--font-mono), monospace; font-size: var(--text-mono); letter-spacing: var(--track-mono); text-transform: uppercase; color: var(--profile-muted); }
-.story-title { font-weight: 600; }
+.story-title {
+  font-weight: 600;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
 
 .hero-name, .mail-link, .nav-email, .ticket-title, .bento-meta, .bento-desc,
 .role-title, .org-name, .cred-title, .profile-bio, .profile-name, .project-meta,
@@ -2152,7 +2167,14 @@ code, pre, kbd, samp { font-variant-numeric: tabular-nums slashed-zero; }
   border-top: 0;
   place-items: center;
   pointer-events: none;
+  z-index: 0;
+  opacity: 1;
   box-shadow: 0 3px 8px color-mix(in srgb, var(--shadow-c) 16%, transparent);
+  transition: opacity var(--d-fast) var(--ease-out), transform var(--d-fast) var(--ease-out);
+}
+.nav-lanyard-clip[data-visible="false"] {
+  opacity: 0;
+  transform: translateX(-50%) translateY(-4px);
 }
 .nav-lanyard-pin {
   width: 10px;
@@ -3256,6 +3278,9 @@ button:not(:disabled):active,
 .work-film-media {
   position: relative;
   aspect-ratio: 16 / 10;
+  width: 100%;
+  max-width: 100%;
+  min-width: 0;
   height: auto;
   background: var(--elev-recessed);
   border-bottom: 2px solid var(--ink);
@@ -3281,6 +3306,9 @@ button:not(:disabled):active,
   gap: var(--space-12);
   padding: var(--space-16);
   background: var(--card);
+  min-width: 0;
+  position: relative;
+  z-index: 1;
 }
 .work-film-id { min-width: 0; display: flex; flex-direction: column; gap: var(--space-8); }
 .work-film-title {
@@ -3337,20 +3365,26 @@ button:not(:disabled):active,
     max-height: clamp(380px, 52vh, 470px);
   }
   .work-film-media {
-    aspect-ratio: 16 / 10;
+    width: 100%;
+    max-width: 100%;
+    min-width: 0;
     height: 100%;
-    max-height: 100%;
-    min-height: 0;
+    aspect-ratio: auto;
+    overflow: hidden;
     border-bottom: 0;
   }
   .work-film-foot {
     flex-direction: column;
     align-items: stretch;
     justify-content: space-between;
+    min-width: 0;
     min-height: 0;
     padding: var(--space-24);
     border-left: 2px solid var(--ink);
     border-top: 0;
+    position: relative;
+    z-index: 1;
+    background: var(--card);
   }
   .work-film-actions { justify-content: flex-start; }
 }

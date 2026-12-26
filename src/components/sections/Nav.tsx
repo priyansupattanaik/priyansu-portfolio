@@ -65,6 +65,7 @@ export function Nav() {
   const [mobileDock, setMobileDock] = useState(false);
   const [activeId, setActiveId] = useState<ActiveId>(() => (pathname.startsWith("/work/") ? "work" : "hero"));
   const [lanyardX, setLanyardX] = useState<number | null>(null);
+  const [heroAtTop, setHeroAtTop] = useState(true);
   const root = useRef<HTMLElement>(null);
   const barRef = useRef<HTMLDivElement>(null);
   const menuButton = useRef<HTMLButtonElement>(null);
@@ -148,6 +149,7 @@ export function Nav() {
       }
       const drop = document.querySelector<HTMLElement>(".badge-drop");
       const bar = barRef.current;
+      const hero = document.getElementById("hero");
       if (!drop || !bar) {
         setLanyardX(null);
         return;
@@ -155,6 +157,13 @@ export function Nav() {
       const dropRect = drop.getBoundingClientRect();
       const barRect = bar.getBoundingClientRect();
       setLanyardX(Math.round(dropRect.left + dropRect.width / 2 - barRect.left));
+      if (hero) {
+        const heroRect = hero.getBoundingClientRect();
+        const pad = Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+        setHeroAtTop(heroRect.top <= pad + 24 && heroRect.bottom > pad + 120);
+      } else {
+        setHeroAtTop(false);
+      }
     };
     syncClip();
     const ro = new ResizeObserver(syncClip);
@@ -162,9 +171,11 @@ export function Nav() {
     const drop = document.querySelector<HTMLElement>(".badge-drop");
     if (drop) ro.observe(drop);
     window.addEventListener("resize", syncClip);
+    window.addEventListener("scroll", syncClip, { passive: true });
     return () => {
       ro.disconnect();
       window.removeEventListener("resize", syncClip);
+      window.removeEventListener("scroll", syncClip);
     };
   }, [pathname]);
 
@@ -366,6 +377,7 @@ export function Nav() {
             <div
               className="nav-lanyard-clip"
               data-lanyard-hook=""
+              data-visible={heroAtTop ? "true" : "false"}
               aria-hidden="true"
               style={{ left: `${lanyardX}px` }}
             >
