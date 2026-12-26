@@ -192,24 +192,7 @@
 }
 
 .arch-rails {
-  display: block;
-  position: fixed;
-  top: 0;
-  left: 0;
-  right: 0;
-  height: 2px;
-  pointer-events: none;
-  z-index: var(--z-nav);
-}
-
-.arch-rails::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--cobalt);
-  transform-origin: left center;
-  transform: scaleX(var(--scroll-progress, 0));
-  will-change: transform;
+  display: none;
 }
 
 @media (min-width: 1024px) {
@@ -227,17 +210,6 @@
     z-index: 1;
     border-left: 1px solid var(--rail-line);
     border-right: 1px solid var(--rail-line);
-  }
-
-  .arch-rails::before {
-    top: 0;
-    bottom: 0;
-    left: -1px;
-    right: auto;
-    width: 2px;
-    height: auto;
-    transform-origin: top center;
-    transform: scaleY(var(--scroll-progress, 0));
   }
 
   .section.band::after,

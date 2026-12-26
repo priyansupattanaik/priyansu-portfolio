@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useMemo, useRef, useState, type SVGProps } from "react";
 import { profile } from "@/content/profile";
 import { PixelLogo } from "@/components/ui/PixelLogo";
-import { SoundToggle } from "@/components/ui/SoundToggle";
 import { triggerHaptic } from "@/lib/haptics";
 import { navItems, sectionIdFromPath, type SectionId } from "@/lib/sections";
 import { cancelPageScroll, pushSectionUrl, scrollPageTo } from "@/lib/scrollPage";
@@ -91,15 +90,6 @@ function MailIcon() {
     <svg className="mobile-mail-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <rect x="3" y="5" width="18" height="14" rx="2" />
       <path d="m4 7 8 6 8-6" />
-    </svg>
-  );
-}
-
-function SearchIcon() {
-  return (
-    <svg className="mobile-search-ico" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.85" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-      <circle cx="11" cy="11" r="7" />
-      <path d="m20 20-3.5-3.5" />
     </svg>
   );
 }
@@ -268,18 +258,6 @@ export function MobileBottomDock() {
           </div>
         </div>
         <div className="mobile-top-right">
-          <button
-            type="button"
-            className="mobile-top-cmd"
-            aria-label="Open command palette"
-            onClick={() => {
-              triggerHaptic(8);
-              closeTray(false);
-              window.dispatchEvent(new Event("carddesk:open-palette"));
-            }}
-          >
-            <SearchIcon />
-          </button>
           <ThemeToggle />
           <a
             className="mobile-top-email"
@@ -330,22 +308,6 @@ export function MobileBottomDock() {
               </Link>
             );
           })}
-        </div>
-        <div className="mobile-tray-tools">
-          <button
-            type="button"
-            className="mobile-tray-cmd"
-            onClick={() => {
-              triggerHaptic(8);
-              closeTray(false);
-              window.dispatchEvent(new Event("carddesk:open-palette"));
-            }}
-          >
-            <SearchIcon />
-            <span>Search</span>
-            <span className="mobile-tray-kbd">⌘K</span>
-          </button>
-          <SoundToggle />
         </div>
         <div className="mobile-tray-actions">
           <a

@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { skillGroups } from "@/content/skills";
 import { skillLogos } from "@/lib/skillLogos";
-import { playTick } from "@/lib/sound";
 import { Reveal } from "@/components/motion/Reveal";
 import { SkillChip } from "@/components/ui/SkillChip";
 import { SkillTile } from "@/components/ui/SkillTile";
@@ -30,26 +29,8 @@ export function SkillsBoard({ groups }: { groups: typeof skillGroups }) {
     }
   }, [selected]);
 
-  const totalSkills = groups.reduce((sum, group) => sum + group.items.length, 0);
-  const focusedCount =
-    selected === null
-      ? totalSkills
-      : (groups.find((group) => group.title === selected)?.items.length ?? 0);
-
   return (
     <>
-      <div className="skills-telemetry" role="status" aria-live="polite">
-        <span
-          className="skills-telemetry-dot"
-          data-filtered={selected !== null ? "true" : "false"}
-          aria-hidden="true"
-        />
-        <span>
-          {selected === null
-            ? `${groups.length} CATEGORIES · ${totalSkills} SKILLS`
-            : `FOCUSED: ${selected.toUpperCase()} · ${focusedCount} SKILLS`}
-        </span>
-      </div>
       <div className="skill-filter-bar" role="group" aria-label="Filter skill categories">
         <button
           type="button"
@@ -57,7 +38,6 @@ export function SkillsBoard({ groups }: { groups: typeof skillGroups }) {
           aria-pressed={selected === null}
           data-active={selected === null ? "true" : "false"}
           onClick={() => {
-            playTick();
             setSelected(null);
           }}
         >
@@ -73,7 +53,6 @@ export function SkillsBoard({ groups }: { groups: typeof skillGroups }) {
               aria-pressed={active}
               data-active={active ? "true" : "false"}
               onClick={() => {
-                playTick();
                 setSelected((cur) => (cur === group.title ? null : group.title));
               }}
             >

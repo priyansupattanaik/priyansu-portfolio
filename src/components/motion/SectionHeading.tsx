@@ -3,9 +3,9 @@ import type { CSSProperties } from "react";
 export function SectionHeading({ children }: { children: string }) {
   const words = children.split(" ");
   return (
-    <h2 className="section-title" aria-label={children} data-nav-heading="">
+    <h2 className="section-title section-heading" aria-label={children} data-nav-heading="">
       {words.map((word, index) => (
-        <span className="word-mask" key={`${word}-${index}`}>
+        <span className="word-mask line-mask" key={`${word}-${index}`}>
           <span
             className="word"
             data-reveal=""

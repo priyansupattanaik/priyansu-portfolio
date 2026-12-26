@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect } from "react";
+import Lenis from "lenis";
 import { triggerHaptic } from "@/lib/haptics";
+import { setLenisInstance } from "@/lib/scrollPage";
 import { tokenNumber } from "./config";
 
 type Stats = { hidden: number; in: number; done: number; forced: number };
@@ -187,8 +189,74 @@ export function MotionRoot() {
     document.addEventListener("visibilitychange", onVisible);
     window.addEventListener("pageshow", forceReached);
     window.addEventListener("beforeprint", forceAll);
+    let lenis: Lenis | null = null;
+    let lenisRaf = 0;
+    let lenisPaused = false;
+    let overlayObserver: MutationObserver | null = null;
+
+    const isOverlayOpen = () =>
+      Boolean(
+        document.querySelector('dialog[open], #mobile-dock-tray[data-open="true"]') ||
+          document.documentElement.classList.contains("nav-open"),
+      );
+
+    const syncLenisPause = () => {
+      if (!lenis) return;
+      const shouldPause = isOverlayOpen();
+      if (shouldPause && !lenisPaused) {
+        lenisPaused = true;
+        lenis.stop();
+      } else if (!shouldPause && lenisPaused) {
+        lenisPaused = false;
+        lenis.start();
+      }
+    };
+
+    const stopLenis = () => {
+      if (lenisRaf) cancelAnimationFrame(lenisRaf);
+      lenisRaf = 0;
+      overlayObserver?.disconnect();
+      overlayObserver = null;
+      if (lenis) {
+        lenis.destroy();
+        lenis = null;
+      }
+      lenisPaused = false;
+      setLenisInstance(null);
+    };
+
+    const startLenis = () => {
+      if (lenis || reduceQ.matches) return;
+      lenis = new Lenis({
+        duration: 1.1,
+        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        smoothWheel: true,
+        touchMultiplier: 1.2,
+      });
+      setLenisInstance(lenis);
+      syncLenisPause();
+      overlayObserver = new MutationObserver(syncLenisPause);
+      overlayObserver.observe(document.documentElement, {
+        subtree: true,
+        attributes: true,
+        attributeFilter: ["open", "data-open", "class"],
+      });
+      const tick = (time: number) => {
+        lenis?.raf(time);
+        lenisRaf = requestAnimationFrame(tick);
+      };
+      lenisRaf = requestAnimationFrame(tick);
+    };
+
+    startLenis();
+
     const onReduce = () => {
-      if (reduceQ.matches) forceAll();
+      if (reduceQ.matches) {
+        forceAll();
+        stopLenis();
+      } else {
+        startLenis();
+      }
     };
     reduceQ.addEventListener("change", onReduce);
 
@@ -204,24 +272,14 @@ export function MotionRoot() {
     refreshParallax();
     let queued = false;
     let latest = window.scrollY;
-    let lastProgress = "";
     const applyScroll = () => {
       queued = false;
       // Read layout once, then write once (no interleaved reads after writes).
       const innerW = window.innerWidth;
-      const innerH = window.innerHeight;
-      const scrollH = root.scrollHeight;
       const wide = innerW >= bpDesk;
       const y = !wide || reduceQ.matches ? 0 : Math.min(latest * drift, parallaxMax);
-      const maxScroll = Math.max(0, scrollH - innerH);
-      const progress = maxScroll > 0 ? Math.min(1, Math.max(0, latest / maxScroll)) : 0;
-      const progressText = progress.toFixed(4);
       const scrolled = latest > navScroll ? "true" : "false";
       if (root.dataset.scrolled !== scrolled) root.dataset.scrolled = scrolled;
-      if (progressText !== lastProgress) {
-        lastProgress = progressText;
-        root.style.setProperty("--scroll-progress", progressText);
-      }
       const transform = y > 0 ? `translateY(${y}px)` : "";
       for (const el of parallaxEls) {
         if (el.style.transform !== transform) el.style.transform = transform;
@@ -249,6 +307,7 @@ export function MotionRoot() {
     document.addEventListener("pointerdown", onPointerDown, { passive: true });
 
     return () => {
+      stopLenis();
       if (armFrame) cancelAnimationFrame(armFrame);
       window.clearTimeout(loadTimer);
       revealIo?.disconnect();

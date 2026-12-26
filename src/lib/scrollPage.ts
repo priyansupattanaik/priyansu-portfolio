@@ -1,3 +1,4 @@
+import type Lenis from "lenis";
 import { sectionIdFromPath } from "@/lib/sections";
 
 declare global {
@@ -11,6 +12,15 @@ type ScrollFeel = "nav" | "rail";
 let frame = 0;
 let stopListeners: (() => void) | null = null;
 let historyBound = false;
+let activeLenis: Lenis | null = null;
+
+export function setLenisInstance(instance: Lenis | null) {
+  activeLenis = instance;
+}
+
+export function getLenisInstance(): Lenis | null {
+  return activeLenis;
+}
 
 function easeInOutCubic(t: number) {
   return t < 0.5 ? 4 * t * t * t : 1 - ((-2 * t + 2) ** 3) / 2;
@@ -20,8 +30,12 @@ function easeOutCubic(t: number) {
   return 1 - (1 - t) ** 3;
 }
 
+function scrollPaddingTop() {
+  return Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+}
+
 function sectionTop(target: HTMLElement) {
-  const pad = Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+  const pad = scrollPaddingTop();
   const raw = target.getBoundingClientRect().top + window.scrollY - pad;
   const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
   return Math.max(0, Math.min(max, raw));
@@ -47,6 +61,11 @@ export function pushSectionUrl(path: string) {
 export function scrollPageTo(target: HTMLElement, feel: ScrollFeel = "nav") {
   cancelPageScroll();
   const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const pad = scrollPaddingTop();
+  if (activeLenis && !reduce) {
+    activeLenis.scrollTo(target, { offset: -pad, duration: 1.05 });
+    return;
+  }
   const to = sectionTop(target);
   const from = window.scrollY;
   const distance = Math.abs(to - from);
@@ -105,7 +124,11 @@ export function installSectionHistory() {
       const id = sectionIdFromPath(window.location.pathname);
       const target = id ? document.getElementById(id) : null;
       if (!target) return;
-      window.scrollTo(0, sectionTop(target));
+      if (activeLenis) {
+        activeLenis.scrollTo(target, { offset: -scrollPaddingTop(), immediate: true });
+      } else {
+        window.scrollTo(0, sectionTop(target));
+      }
     };
     go();
     requestAnimationFrame(go);

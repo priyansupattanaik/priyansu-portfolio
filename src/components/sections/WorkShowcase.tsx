@@ -6,7 +6,6 @@ import { projects } from "@/content/projects";
 import { GitHubMark } from "@/components/connect/glyphs";
 import { Button } from "@/components/ui/Button";
 import { triggerHaptic } from "@/lib/haptics";
-import { playTick } from "@/lib/sound";
 import { ProjectLogo } from "./ProjectLogo";
 import { WorkMedia } from "./WorkMedia";
 
@@ -141,7 +140,6 @@ function WorkMobileCarousel() {
     const track = trackRef.current;
     const slide = track?.children[index] as HTMLElement | undefined;
     if (!track || !slide) return;
-    if (index !== activeRef.current) playTick();
     triggerHaptic(8);
     activeRef.current = index;
     setActive(index);
@@ -159,7 +157,6 @@ function WorkMobileCarousel() {
       const track = trackRef.current;
       const slide = track?.children[index] as HTMLElement | undefined;
       if (!track || !slide) return;
-      if (index !== activeRef.current) playTick();
       activeRef.current = index;
       setActive(index);
       const targetLeft = slide.offsetLeft - (track.clientWidth - slide.offsetWidth) / 2;
@@ -233,11 +230,13 @@ function WorkMobileCarousel() {
 
 function WorkStage({
   active,
+  prevActive,
   dir,
   motionOn,
   seen,
 }: {
   active: number;
+  prevActive: number | null;
   dir: 1 | -1;
   motionOn: boolean;
   seen: readonly number[];
@@ -260,6 +259,7 @@ function WorkStage({
                 key={item.slug}
                 project={item}
                 active={index === active}
+                prev={index === prevActive}
                 dir={dir}
                 motionOn={motionOn}
                 armed={seen.includes(index)}
@@ -286,6 +286,7 @@ function WorkStage({
 function WorkPanel({
   project,
   active,
+  prev,
   dir,
   motionOn,
   armed,
@@ -294,6 +295,7 @@ function WorkPanel({
 }: {
   project: Project;
   active: boolean;
+  prev: boolean;
   dir: 1 | -1;
   motionOn: boolean;
   armed: boolean;
@@ -306,12 +308,15 @@ function WorkPanel({
       id={panelId}
       role="tabpanel"
       aria-labelledby={tabId}
+      data-active={active ? "true" : "false"}
+      data-prev={prev ? "true" : "false"}
       inert={active ? undefined : true}
       aria-hidden={active ? undefined : true}
     >
       <div
         className="work-visual"
         data-active={active ? "true" : "false"}
+        data-prev={prev ? "true" : "false"}
         data-dir={dir > 0 ? "down" : "up"}
         data-motion={motionOn && active ? "true" : "false"}
       >
@@ -365,6 +370,7 @@ function WorkIndex({
         ref={listRef}
         id="work-project-list"
         className="work-index"
+        data-lenis-prevent=""
         role="tablist"
         aria-label="Projects"
         aria-orientation="vertical"
@@ -436,6 +442,7 @@ function WorkIndex({
 
 function WorkDesktop() {
   const [active, setActive] = useState(0);
+  const [prevActive, setPrevActive] = useState<number | null>(null);
   const [dir, setDir] = useState<1 | -1>(1);
   const [motionOn, setMotionOn] = useState(false);
   const [seen, setSeen] = useState<number[]>([0]);
@@ -469,11 +476,11 @@ function WorkDesktop() {
     clearHover();
     setSeen((current) => (current.includes(index) ? current : [...current, index]));
     if (activeRef.current !== index) {
+      setPrevActive(activeRef.current);
       setDir(index > activeRef.current ? 1 : -1);
       activeRef.current = index;
       setMotionOn(true);
       setActive(index);
-      playTick();
     }
     if (focus) {
       window.requestAnimationFrame(() => tabs.current[index]?.focus());
@@ -489,11 +496,11 @@ function WorkDesktop() {
       clearHover();
       setSeen((current) => (current.includes(index) ? current : [...current, index]));
       if (activeRef.current !== index) {
+        setPrevActive(activeRef.current);
         setDir(index > activeRef.current ? 1 : -1);
         activeRef.current = index;
         setMotionOn(true);
         setActive(index);
-        playTick();
       }
       window.requestAnimationFrame(() => {
         tabs.current[index]?.scrollIntoView({ block: "nearest" });
@@ -519,7 +526,7 @@ function WorkDesktop() {
           tabs.current[index] = node;
         }}
       />
-      <WorkStage active={active} dir={dir} motionOn={motionOn} seen={seen} />
+      <WorkStage active={active} prevActive={prevActive} dir={dir} motionOn={motionOn} seen={seen} />
     </div>
   );
 }

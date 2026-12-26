@@ -20,7 +20,6 @@ export function Footer() {
     <footer className="footer band">
       <Reveal className="wrap footer-row" anim="fade">
         <p className="footer-copy">© 2026 {profile.name}</p>
-        <p className="footer-place">{profile.city.toUpperCase()}, IN · NEXT.JS</p>
         <div className="footer-actions">
           <nav aria-label="Footer">
             {links.map((item) =>

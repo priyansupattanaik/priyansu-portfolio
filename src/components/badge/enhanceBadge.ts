@@ -1,6 +1,5 @@
 import { badgeHeld, badgeTransition, type BadgeEvent, type BadgePhase } from "@/lib/machines/badge";
 import { triggerHaptic } from "@/lib/haptics";
-import { playFlip } from "@/lib/sound";
 
 function tokenNumber(name: string) {
   const raw = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
@@ -158,7 +157,6 @@ export function enhanceBadge() {
     frontFace?.setAttribute("aria-hidden", next ? "true" : "false");
     backFace?.setAttribute("aria-hidden", next ? "false" : "true");
     triggerHaptic(10);
-    playFlip();
     window.dispatchEvent(new Event("carddesk:badge-flip"));
   }
 

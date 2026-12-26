@@ -8,7 +8,6 @@ import { profile } from "@/content/profile";
 import { navItems, type SectionId } from "@/lib/sections";
 import { cancelPageScroll, installSectionHistory, pushSectionUrl, scrollPageTo } from "@/lib/scrollPage";
 import { PixelLogo } from "@/components/ui/PixelLogo";
-import { SoundToggle } from "@/components/ui/SoundToggle";
 import { triggerHaptic } from "@/lib/haptics";
 import { ThemeToggle } from "./ThemeToggle";
 
@@ -72,7 +71,6 @@ export function Nav() {
   const menuButton = useRef<HTMLButtonElement>(null);
   const links = useRef<HTMLElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
-  const progressRef = useRef<HTMLDivElement>(null);
 
   const lockScroll = (on: boolean) => {
     document.documentElement.classList.toggle("menu-open", on);
@@ -280,28 +278,18 @@ export function Nav() {
     const nav = links.current;
     const host = root.current;
     if (!nav || !host) return;
-    const supportsTimeline = typeof CSS !== "undefined" && CSS.supports("animation-timeline", "scroll()");
     let queued = false;
-
-    const updateProgressFallback = () => {
-      if (supportsTimeline || !progressRef.current) return;
-      const scrollable = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      const pct = Math.min(1, Math.max(0, window.scrollY / scrollable));
-      progressRef.current.style.transform = `scaleX(${pct})`;
-    };
 
     const onScroll = () => {
       if (queued) return;
       queued = true;
       requestAnimationFrame(() => {
         queued = false;
-        updateProgressFallback();
         placeIndicator();
       });
     };
 
     placeIndicator();
-    updateProgressFallback();
 
     const ro = new ResizeObserver(() => {
       placeIndicator();
@@ -344,7 +332,6 @@ export function Nav() {
   return (
     <>
       {mobileDock ? <MobileBottomDock /> : null}
-      <div ref={progressRef} className="scroll-progress" aria-hidden="true" />
       <header ref={root} className="nav-root" data-menu={open ? "open" : "closed"}>
         <div className="nav-scrim" data-open={open ? "true" : "false"} aria-hidden="true" onClick={() => close(true)} />
         <div ref={barRef} className="nav-bar">
@@ -414,18 +401,6 @@ export function Nav() {
             </button>
 
             <span className="nav-sep nav-sep-dock" aria-hidden="true" />
-            <button
-              type="button"
-              className="nav-cmd-pill"
-              aria-label="Open command palette"
-              onClick={() => {
-                triggerHaptic(8);
-                window.dispatchEvent(new Event("carddesk:open-palette"));
-              }}
-            >
-              <span className="nav-cmd-kbd">⌘K</span>
-            </button>
-            <SoundToggle />
             <ThemeToggle />
             <a
               className="nav-email-cta"

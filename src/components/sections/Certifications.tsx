@@ -33,7 +33,13 @@ export function Certifications() {
           <CertsControls target="certs-scroll" />
         </div>
         <Reveal anim="rise">
-          <ul id="certs-scroll" className="certs-scroll" aria-label="Certifications, scroll horizontally" tabIndex={0}>
+          <ul
+            id="certs-scroll"
+            className="certs-scroll"
+            aria-label="Certifications, scroll horizontally"
+            tabIndex={0}
+            data-lenis-prevent=""
+          >
             {certifications.map((item) => {
               const face = (
                 <>
