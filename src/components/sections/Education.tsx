@@ -2,16 +2,14 @@ import Image from "next/image";
 import { education } from "@/content/education";
 import { Reveal } from "@/components/motion/Reveal";
 import { SectionHeading } from "@/components/motion/SectionHeading";
-import { SectionDoodles } from "@/components/ui/SectionDoodles";
 import { SectionTab } from "@/components/ui/SectionTab";
 import "@/styles/motion-sections.css";
 
-const tones = ["lilac", "ice"] as const;
+const tones = ["cobalt", "ice"] as const;
 
 export function Education() {
   return (
     <section id="education" className="section band-2">
-      <SectionDoodles section="education" />
       <svg
         className="corner-decor decor-education"
         data-decor=""
@@ -21,7 +19,7 @@ export function Education() {
         viewBox="0 0 80 80"
         style={{ pointerEvents: "none", zIndex: "var(--z-base)" }}
       >
-        <rect x="6" y="6" width="68" height="68" rx="16" fill="var(--lilac)" />
+        <rect x="6" y="6" width="68" height="68" rx="16" fill="var(--cobalt)" />
         <circle cx="40" cy="40" r="18" fill="var(--ice)" />
       </svg>
       <div className="wrap">

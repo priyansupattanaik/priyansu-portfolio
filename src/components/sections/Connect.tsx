@@ -12,7 +12,6 @@ import { useHoverCard } from "@/components/connect/useHoverCard";
 import { Reveal } from "@/components/motion/Reveal";
 import { SectionHeading } from "@/components/motion/SectionHeading";
 import { BottomSheet } from "@/components/ui/BottomSheet";
-import { SectionDoodles } from "@/components/ui/SectionDoodles";
 import { SectionTab } from "@/components/ui/SectionTab";
 import { triggerHaptic } from "@/lib/haptics";
 
@@ -22,7 +21,6 @@ export function Connect() {
 
   return (
     <section id="connect" className="section band">
-      <SectionDoodles section="connect" />
       <svg
         className="corner-decor decor-connect"
         data-decor=""

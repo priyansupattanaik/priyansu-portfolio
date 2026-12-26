@@ -25,7 +25,7 @@ export const projects: Project[] = [
     caption:
       "Private career workspace for resume section checks, job-description scoring with exact keyword evidence, mock interviews, and skill-gap learning paths.",
     tone: "cobalt",
-    stack: ["React 19", "TypeScript", "Tailwind", "FastAPI", "Supabase", "Groq", "NVIDIA LLMs", "Optional CrewAI agents"],
+    stack: ["React 19", "TypeScript", "Tailwind", "FastAPI", "Supabase", "Groq", "NVIDIA LLMs", "CrewAI"],
     repo: "https://github.com/priyansupattanaik/career-copilot",
     live: "https://careercopilotai.vercel.app/",
     caseStudy: true,
@@ -128,7 +128,6 @@ export const projects: Project[] = [
     live: null,
     caseStudy: true,
     cover: ["Extract text, tables, and figures", "Retrieve and check relevance", "Verify grounding and cite pages"],
-    preview: "/projects/previews/pdf-qa.webp",
     scenes: [
       {
         label: "How it works",
@@ -177,7 +176,6 @@ export const projects: Project[] = [
     live: null,
     caseStudy: true,
     cover: ["Compute beta, Sharpe, VaR, Monte Carlo", "Screen stocks and inspect SEC filings", "Answer AI queries from computed figures"],
-    preview: "/projects/previews/stockwise.webp",
     scenes: [
       {
         label: "How it works",
@@ -196,12 +194,11 @@ export const projects: Project[] = [
     caption:
       "Map-first job search aggregating Greenhouse, Lever, Remotive, Arbeitnow, and USAJobs with deduplicated, geocoded listings and checked Leaflet filters.",
     tone: "ice",
-    stack: ["Next.js", "TypeScript", "Zod", "Leaflet", "Postgres or SQLite"],
+    stack: ["Next.js", "TypeScript", "Zod", "Leaflet", "PostgreSQL", "SQLite"],
     repo: "https://github.com/priyansupattanaik/jobmapper",
     live: null,
     caseStudy: true,
     cover: ["Aggregate and dedupe 5 job boards", "Geocode listings with source links", "Parse queries into checked Leaflet filters"],
-    preview: "/projects/previews/job-mapper.webp",
     scenes: [
       {
         label: "How it works",

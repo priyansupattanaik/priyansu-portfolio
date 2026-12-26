@@ -75,6 +75,23 @@
 
 /* ── 2. Living Milestone Bars ────────────────────────────────────────────── */
 
+/* Education card header strip: clip the colored bar to the exact top corner
+   radius of the card face so no square/notched edge leaks in Dark mode. */
+.edu-card > .card-face {
+  border-radius: inherit;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+.edu-card .milestone-bar {
+  overflow: hidden;
+  border-top-left-radius: inherit;
+  border-top-right-radius: inherit;
+  border-bottom-left-radius: 0;
+  border-bottom-right-radius: 0;
+  background-clip: padding-box;
+}
+
 .milestone-bar {
   position: relative;
   --milestone-trace: var(--cobalt);

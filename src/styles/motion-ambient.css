@@ -149,6 +149,17 @@
   mask-image: radial-gradient(ellipse 88% 78% at 50% 45%, #000 30%, transparent 100%);
 }
 
+/* Dark mode: lift the masked 28px dot matrix and registration crosshairs
+   so the architectural grid reads as crisply as it does in Light mode. */
+:root[data-theme="dark"] #hero.band::before,
+:root[data-theme="dark"] .section.band::before {
+  background-image: radial-gradient(
+    circle,
+    color-mix(in srgb, var(--ink) 8.5%, transparent) 1px,
+    transparent 1px
+  );
+}
+
 .section.band,
 .section.band-2,
 .footer.band {
@@ -204,5 +215,11 @@
       right 4px top 0;
     background-repeat: no-repeat;
     opacity: 0.24;
+  }
+
+  :root[data-theme="dark"] .section.band::after,
+  :root[data-theme="dark"] .section.band-2::after,
+  :root[data-theme="dark"] .footer.band::after {
+    opacity: 0.4;
   }
 }

@@ -1,4 +1,4 @@
-type CertTone = "lilac" | "ice" | "mint" | "card";
+type CertTone = "ice" | "mint" | "card";
 
 export interface Certification {
   issuer: string;
@@ -36,7 +36,7 @@ export const certifications: Certification[] = [
     issuer: "HRCI",
     title: "AI Productivity",
     date: "2024",
-    tone: "lilac",
+    tone: "ice",
   },
   {
     issuer: "PMI",
@@ -61,7 +61,7 @@ export const certifications: Certification[] = [
     issuer: "Accenture / Forage",
     title: "Data Analytics",
     date: "2023",
-    tone: "lilac",
+    tone: "mint",
   },
   {
     issuer: "Great Learning",
@@ -86,7 +86,7 @@ export const certifications: Certification[] = [
     issuer: "NASBA",
     title: "Introduction to AI",
     date: "2024",
-    tone: "lilac",
+    tone: "ice",
   },
   {
     issuer: "Oasis Infobyte",

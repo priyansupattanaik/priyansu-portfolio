@@ -5,6 +5,7 @@ import Image from "next/image";
 import type { Project } from "@/content/projects";
 import { AegisNodeFilm } from "@/components/covers/AegisNodeFilm";
 import { CopilotFilm } from "@/components/covers/CopilotFilm";
+import { JobMapperFilm } from "@/components/covers/JobMapperFilm";
 import { ProjectWorkflow } from "./ProjectWorkflow";
 
 function useLowEndDevice() {
@@ -93,13 +94,12 @@ function MotionPane({
     };
   }, [active, armed, inView, lowEnd, pause, play]);
 
-  if (!armed) return null;
   const stillSrc = still === "vision" ? "/projects/vision-guard-still.webp" : "/projects/prompt-lab-still.webp";
   if (lowEnd) {
     return (
       <div className={`work-motion cover-motion cover-static ${tone}`.trim()} role="img" aria-label={title}>
         {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img className="cover-still" src={stillSrc} alt="" aria-hidden="true" decoding="sync" loading="eager" />
+        <img className="cover-still" src={stillSrc} alt="" aria-hidden="true" decoding="sync" loading="eager" fetchPriority="high" />
         <span className="cover-static-label">{projectName}</span>
       </div>
     );
@@ -107,9 +107,11 @@ function MotionPane({
 
   return (
     <div ref={hostRef} className={`work-motion cover-motion ${tone}`.trim()}>
+      {/* The opaque still stays mounted behind the iframe at all times so a
+          panel switch or iframe load never flashes the black night surface. */}
       {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img className="cover-still" src={stillSrc} alt="" aria-hidden="true" decoding="sync" loading="eager" />
-      {inView ? (
+      <img className="cover-still" src={stillSrc} alt="" aria-hidden="true" decoding="sync" loading="eager" fetchPriority="high" />
+      {armed && inView ? (
         <iframe
           ref={frameRef}
           className="cover-motion-frame"
@@ -144,6 +146,14 @@ export function WorkMedia({
     return (
       <div className="work-film-wrap">
         <AegisNodeFilm active={active} />
+      </div>
+    );
+  }
+
+  if (project.slug === "job-mapper") {
+    return (
+      <div className="work-film-wrap">
+        <JobMapperFilm active={active} />
       </div>
     );
   }

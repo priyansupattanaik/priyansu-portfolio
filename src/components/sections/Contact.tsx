@@ -4,7 +4,6 @@ import { useEffect, useRef, useState } from "react";
 import { profile } from "@/content/profile";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { ShareButton } from "@/components/ui/ShareButton";
-import { SectionDoodles } from "@/components/ui/SectionDoodles";
 import { Reveal } from "@/components/motion/Reveal";
 import "@/styles/motion-sections.css";
 
@@ -35,7 +34,6 @@ export function Contact() {
 
   return (
     <section id="contact" className="section band-2">
-      <SectionDoodles section="contact" />
       <div className="wrap">
         <Reveal anim="pop" extrude>
           <div

@@ -129,6 +129,32 @@ const films: Record<string, { title: string; detail: string; scene: ReactNode | 
       </div>
     ),
   },
+  stockwise: {
+    title: "Risk and screener",
+    detail: "Computed figures",
+    scene: (
+      <div className="film-grid">
+        <div className="film-card film-sidebar">
+          <p className="film-label">Risk package · TypeScript</p>
+          <div className="film-file"><span>01</span><code>beta</code></div>
+          <div className="film-file" data-beat="1"><span>02</span><code>Sharpe</code></div>
+          <div className="film-file" data-beat="2"><span>03</span><code>VaR · Monte Carlo</code></div>
+          <div className="film-code-footer">Tested figures only</div>
+        </div>
+        <div className="film-card">
+          <div className="film-card-heading">
+            <div><p className="film-label">Screener</p><strong>SEC filings + charts</strong></div>
+            <span className="film-chip" data-beat="3">CSV export</span>
+          </div>
+          <dl className="film-fields">
+            <div data-beat="1"><dt>Chart</dt><dd>Candlestick</dd></div>
+            <div data-beat="2"><dt>Watchlists</dt><dd>Alerts · Backtest</dd></div>
+          </dl>
+          <div className="film-callout" data-beat="3"><span>AI answers</span><code>computed figures only</code></div>
+        </div>
+      </div>
+    ),
+  },
   "job-mapper": {
     title: "Job Mapper",
     detail: "Example search",

@@ -97,7 +97,7 @@ export function MotionRoot() {
           for (const entry of entries) handleRevealEntry(entry);
           publish();
         },
-        { threshold: 0.15, rootMargin: "0px" },
+        { threshold: 0.04, rootMargin: "0px 0px -24px 0px" },
       );
 
       tallRevealIo = new IntersectionObserver(

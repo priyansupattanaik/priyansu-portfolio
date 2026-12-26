@@ -51,13 +51,31 @@
   --film-wash: #254653;
 }
 .workflow-preview[data-film="job-mapper"] {
-  --film-bg: #e1eaed;
-  --film-card: #f7fcfd;
-  --film-text: #173741;
-  --film-muted: #415d67;
-  --film-rule: #b3cad0;
-  --film-accent: #135d70;
-  --film-wash: #cbe8ea;
+  --film-bg: #0b1019;
+  --film-card: #141c2b;
+  --film-text: #eef3fb;
+  --film-muted: #aab5c7;
+  --film-rule: #2d394d;
+  --film-accent: #a8dcff;
+  --film-wash: #1a2c44;
+}
+.workflow-preview[data-film="pdf-qa"] {
+  --film-bg: #0c1018;
+  --film-card: #151b29;
+  --film-text: #eef2fb;
+  --film-muted: #aab4c8;
+  --film-rule: #2c364a;
+  --film-accent: #a8dcff;
+  --film-wash: #1a2a44;
+}
+.workflow-preview[data-film="stockwise"] {
+  --film-bg: #0b0f1a;
+  --film-card: #141b2c;
+  --film-text: #eef2fb;
+  --film-muted: #a9b4c9;
+  --film-rule: #2b3549;
+  --film-accent: #9ff0d2;
+  --film-wash: #12332e;
 }
 
 .film-canvas {

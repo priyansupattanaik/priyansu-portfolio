@@ -3,14 +3,12 @@ import { experience } from "@/content/experience";
 import { Reveal } from "@/components/motion/Reveal";
 import { SectionHeading } from "@/components/motion/SectionHeading";
 import { Card } from "@/components/ui/Card";
-import { SectionDoodles } from "@/components/ui/SectionDoodles";
 import { SectionTab } from "@/components/ui/SectionTab";
 import "@/styles/motion-sections.css";
 
 export function Experience() {
   return (
     <section id="experience" className="section band">
-      <SectionDoodles section="experience" />
       <svg
         className="corner-decor decor-experience"
         data-decor=""

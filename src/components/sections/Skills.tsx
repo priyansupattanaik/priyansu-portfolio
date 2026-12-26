@@ -1,13 +1,11 @@
 import { skillGroups } from "@/content/skills";
 import { SectionHeading } from "@/components/motion/SectionHeading";
-import { SectionDoodles } from "@/components/ui/SectionDoodles";
 import { SectionTab } from "@/components/ui/SectionTab";
 import { SkillsBoard } from "./SkillsBoard";
 
 export function Skills() {
   return (
     <section id="skills" className="section band-2">
-      <SectionDoodles section="skills" />
       <svg
         className="corner-decor decor-skills"
         data-decor=""
@@ -22,7 +20,7 @@ export function Skills() {
         <rect x="8" y="54" width="64" height="12" rx="4" fill="var(--mint)" />
       </svg>
       <div className="wrap">
-        <SectionTab tone="lilac">06 / SKILLS</SectionTab>
+        <SectionTab tone="cobalt">06 / SKILLS</SectionTab>
         <SectionHeading>Skills</SectionHeading>
         <SkillsBoard groups={skillGroups} />
       </div>
