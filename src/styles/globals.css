@@ -2553,6 +2553,7 @@ html.theme-p::view-transition-new(root) {
   gap: var(--space-8);
   min-width: 0;
   block-size: var(--work-index-size);
+  padding-bottom: var(--space-12);
   overflow-y: auto;
   overscroll-behavior-y: contain;
   scrollbar-width: none;
@@ -2577,7 +2578,8 @@ html.theme-p::view-transition-new(root) {
 .work-list-indicator[data-tone="ice"] { background-color: var(--ice); }
 .work-list-indicator[data-tone="mint"] { background-color: var(--mint); }
 .work-scroll-cue {
-  display: inline-flex;
+  display: flex;
+  width: fit-content;
   align-items: center;
   gap: var(--space-8);
   min-height: var(--hit);
