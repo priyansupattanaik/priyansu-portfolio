@@ -9,7 +9,6 @@ import { navItems, type SectionId } from "@/lib/sections";
 import { cancelPageScroll, installSectionHistory, pushSectionUrl, scrollPageTo } from "@/lib/scrollPage";
 import { PixelLogo } from "@/components/ui/PixelLogo";
 import { triggerHaptic } from "@/lib/haptics";
-import { ThemeToggle } from "./ThemeToggle";
 
 type ActiveId = SectionId | "hero";
 
@@ -401,7 +400,6 @@ export function Nav() {
             </button>
 
             <span className="nav-sep nav-sep-dock" aria-hidden="true" />
-            <ThemeToggle />
             <a
               className="nav-email-cta"
               href={`mailto:${profile.email}`}

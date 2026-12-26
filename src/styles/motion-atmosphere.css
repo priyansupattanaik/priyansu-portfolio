@@ -6,10 +6,23 @@
   pointer-events: none;
   -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 76%, transparent 100%);
   mask-image: linear-gradient(to bottom, #000 0%, #000 76%, transparent 100%);
+
+  --sun-core: rgba(255, 214, 138, 0.34);
+  --sun-mid: rgba(255, 236, 190, 0.16);
 }
 
-.hero-atmo-wash,
+[data-theme="dark"] .hero-atmosphere,
+:root:not([data-theme="light"]) .hero-atmosphere {
+  --sun-core: rgba(255, 210, 130, 0.22);
+  --sun-mid: rgba(255, 224, 168, 0.09);
+}
+
+.hero-atmo-sky,
+.hero-atmo-aureole,
+.hero-atmo-specular,
+.hero-atmo-clouds,
 .hero-atmo-sunbeams,
+.hero-atmo-sunbeams-svg,
 .hero-atmo-canvas {
   position: absolute;
   inset: 0;
@@ -18,36 +31,82 @@
   pointer-events: none;
 }
 
-.hero-atmo-wash {
-  transition: opacity 480ms cubic-bezier(0.16, 1, 0.3, 1);
+/* Physical 6-stop Rayleigh/Mie sky dome */
+.hero-atmo-sky {
+  background: linear-gradient(
+    180deg,
+    var(--sky-zenith, #080d1a) 0%,
+    color-mix(in srgb, var(--sky-zenith, #080d1a) 74%, var(--sky-mid, #142244)) 22%,
+    var(--sky-mid, #142244) 46%,
+    color-mix(in srgb, var(--sky-mid, #142244) 56%, var(--sky-horizon, #20325e)) 68%,
+    color-mix(in srgb, var(--sky-mid, #142244) 18%, var(--sky-horizon, #20325e)) 86%,
+    var(--sky-horizon, #20325e) 100%
+  );
+  opacity: 0.92;
 }
 
-/* --- SUN: Warm golden-ivory architectural window-light shafts --- */
-.hero-atmosphere[data-atmosphere="sun"] {
-  --sun-core: rgba(255, 214, 138, 0.34);
-  --sun-mid: rgba(255, 236, 190, 0.16);
-}
-
-[data-theme="dark"] .hero-atmosphere[data-atmosphere="sun"],
-:root:not([data-theme="light"]) .hero-atmosphere[data-atmosphere="sun"] {
-  --sun-core: rgba(255, 210, 130, 0.2);
-  --sun-mid: rgba(255, 224, 168, 0.08);
-}
-
-.hero-atmosphere[data-atmosphere="sun"] .hero-atmo-wash {
+/* Solar / lunar Mie scattering aureole */
+.hero-atmo-aureole {
   background:
-    radial-gradient(62% 56% at 86% 4%, rgba(255, 214, 138, 0.24) 0%, rgba(255, 236, 190, 0.08) 48%, transparent 76%),
-    radial-gradient(46% 42% at 62% 0%, rgba(47, 75, 255, 0.05) 0%, transparent 72%);
+    radial-gradient(
+      52% 48% at var(--sun-x, 82%) var(--sun-y, 12%),
+      rgba(255, 214, 146, calc(0.32 * var(--atmo-warmth, 0.2) + 0.14 * var(--day-w, 0))) 0%,
+      rgba(255, 232, 186, calc(0.14 * var(--atmo-warmth, 0.2) + 0.06 * var(--golden-w, 0))) 42%,
+      transparent 76%
+    ),
+    radial-gradient(
+      46% 44% at var(--sun-x, 82%) var(--sun-y, 12%),
+      rgba(168, 220, 255, calc(0.16 * var(--night-w, 0.5) + 0.08 * var(--twilight-w, 0))) 0%,
+      rgba(47, 75, 255, calc(0.12 * var(--night-w, 0.5))) 46%,
+      transparent 78%
+    );
+  opacity: calc(1 - var(--cloud-atten, 0) * 0.65);
 }
 
-[data-theme="dark"] .hero-atmosphere[data-atmosphere="sun"] .hero-atmo-wash,
-:root:not([data-theme="light"]) .hero-atmosphere[data-atmosphere="sun"] .hero-atmo-wash {
+/* Subtle directional architectural specular sheen */
+.hero-atmo-specular {
   background:
-    radial-gradient(58% 54% at 84% 6%, rgba(255, 210, 130, 0.14) 0%, rgba(255, 220, 155, 0.04) 50%, transparent 76%),
-    radial-gradient(48% 42% at 66% 0%, rgba(47, 75, 255, 0.08) 0%, transparent 74%);
+    linear-gradient(
+      128deg,
+      rgba(255, 255, 255, calc(0.08 * var(--day-w, 0) + 0.05 * var(--golden-w, 0))) 0%,
+      rgba(168, 220, 255, calc(0.05 * var(--twilight-w, 0) + 0.03 * var(--night-w, 0))) 38%,
+      transparent 68%
+    );
 }
 
+/* Cloud cover veil driven by --cloud-atten */
+.hero-atmo-clouds {
+  background:
+    radial-gradient(
+      90% 62% at 50% -6%,
+      rgba(148, 168, 198, 0.36) 0%,
+      rgba(120, 142, 178, 0.16) 52%,
+      transparent 84%
+    ),
+    linear-gradient(180deg, rgba(28, 48, 98, 0.14) 0%, transparent 66%);
+  opacity: calc(var(--cloud-atten, 0) * 0.85);
+}
+
+[data-theme="dark"] .hero-atmo-clouds,
+:root:not([data-theme="light"]) .hero-atmo-clouds {
+  background:
+    radial-gradient(
+      92% 64% at 52% -8%,
+      rgba(20, 32, 58, 0.58) 0%,
+      rgba(14, 22, 42, 0.32) 52%,
+      transparent 86%
+    ),
+    linear-gradient(180deg, rgba(8, 14, 28, 0.52) 0%, transparent 68%);
+}
+
+/* Architectural angled window-light shafts */
 .hero-atmo-sunbeams {
+  transform-origin: top right;
+  opacity: calc((1 - var(--cloud-atten, 0) * 0.78) * (1 - var(--night-w, 0) * 0.92));
+  transform: translate3d(calc((var(--sun-x, 82%) - 82%) * -0.22), 0, 0);
+}
+
+.hero-atmo-sunbeams-svg {
   transform-origin: top right;
   animation: sun-louver-breathe 10s ease-in-out infinite alternate;
 }
@@ -63,57 +122,29 @@
   }
 }
 
-/* --- RAIN: Cool atmospheric storm mist wash --- */
-.hero-atmosphere[data-atmosphere="rain"] .hero-atmo-wash {
-  background:
-    radial-gradient(84% 60% at 52% -6%, rgba(47, 75, 255, 0.16) 0%, rgba(28, 48, 98, 0.08) 48%, transparent 78%),
-    linear-gradient(180deg, rgba(28, 48, 98, 0.09) 0%, transparent 62%);
+/* Smooth live Dawn/Dusk transitions after initial mount (disabled during timelapse) */
+:root[data-solar-live="true"] .hero-atmosphere[data-timelapse="false"] .hero-atmo-sky,
+:root[data-solar-live="true"] .hero-atmosphere[data-timelapse="false"] .hero-atmo-aureole,
+:root[data-solar-live="true"] .hero-atmosphere[data-timelapse="false"] .hero-atmo-specular,
+:root[data-solar-live="true"] .hero-atmosphere[data-timelapse="false"] .hero-atmo-clouds,
+:root[data-solar-live="true"] .hero-atmosphere[data-timelapse="false"] .hero-atmo-sunbeams {
+  transition: opacity 900ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-[data-theme="dark"] .hero-atmosphere[data-atmosphere="rain"] .hero-atmo-wash,
-:root:not([data-theme="light"]) .hero-atmosphere[data-atmosphere="rain"] .hero-atmo-wash {
-  background:
-    radial-gradient(84% 62% at 54% -6%, rgba(47, 75, 255, 0.22) 0%, rgba(168, 220, 255, 0.07) 48%, transparent 80%),
-    linear-gradient(180deg, rgba(12, 20, 38, 0.42) 0%, transparent 66%);
-}
-
-/* --- SNOW: Cool #a8dcff winter overhead skylight --- */
-.hero-atmosphere[data-atmosphere="snow"] .hero-atmo-wash {
-  background:
-    radial-gradient(82% 58% at 50% -4%, rgba(168, 220, 255, 0.42) 0%, rgba(168, 220, 255, 0.16) 52%, transparent 82%),
-    radial-gradient(50% 44% at 84% 12%, rgba(47, 75, 255, 0.07) 0%, transparent 74%);
-}
-
-[data-theme="dark"] .hero-atmosphere[data-atmosphere="snow"] .hero-atmo-wash,
-:root:not([data-theme="light"]) .hero-atmosphere[data-atmosphere="snow"] .hero-atmo-wash {
-  background:
-    radial-gradient(82% 60% at 50% -4%, rgba(168, 220, 255, 0.22) 0%, rgba(47, 75, 255, 0.1) 52%, transparent 82%),
-    linear-gradient(180deg, rgba(168, 220, 255, 0.06) 0%, transparent 56%);
-}
-
-/* --- NIGHT: Deep cobalt-obsidian zenith wash --- */
-.hero-atmosphere[data-atmosphere="night"] .hero-atmo-wash {
-  background:
-    radial-gradient(86% 58% at 50% -6%, rgba(47, 75, 255, 0.14) 0%, rgba(12, 16, 24, 0.06) 52%, transparent 80%);
-}
-
-[data-theme="dark"] .hero-atmosphere[data-atmosphere="night"] .hero-atmo-wash,
-:root:not([data-theme="light"]) .hero-atmosphere[data-atmosphere="night"] .hero-atmo-wash {
-  background:
-    radial-gradient(86% 62% at 52% -8%, rgba(47, 75, 255, 0.24) 0%, rgba(12, 20, 44, 0.46) 48%, transparent 80%),
-    linear-gradient(180deg, rgba(6, 10, 22, 0.52) 0%, transparent 58%);
-}
-
-.hero-atmosphere[data-paused="true"] .hero-atmo-sunbeams {
+.hero-atmosphere[data-paused="true"] .hero-atmo-sunbeams-svg {
   animation-play-state: paused;
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero-atmo-wash {
+  :root[data-solar-live="true"] .hero-atmosphere .hero-atmo-sky,
+  :root[data-solar-live="true"] .hero-atmosphere .hero-atmo-aureole,
+  :root[data-solar-live="true"] .hero-atmosphere .hero-atmo-specular,
+  :root[data-solar-live="true"] .hero-atmosphere .hero-atmo-clouds,
+  :root[data-solar-live="true"] .hero-atmosphere .hero-atmo-sunbeams {
     transition: none;
   }
 
-  .hero-atmo-sunbeams {
+  .hero-atmo-sunbeams-svg {
     animation: none;
   }
 

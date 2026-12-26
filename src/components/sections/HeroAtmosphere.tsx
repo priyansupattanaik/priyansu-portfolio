@@ -4,8 +4,15 @@ import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 import {
   fallbackAtmosphere,
   isAtmosphereState,
+  type AtmospherePayload,
   type AtmosphereState,
 } from "@/lib/atmosphere";
+import {
+  computeSolarSample,
+  isSolarPhase,
+  type SolarPhase,
+  type SolarSample,
+} from "@/lib/solar";
 
 type RainDrop = {
   x: number;
@@ -70,6 +77,8 @@ type Meteor = {
 const WIND_RAD = (14 * Math.PI) / 180;
 const WIND_SIN = Math.sin(WIND_RAD);
 const WIND_COS = Math.cos(WIND_RAD);
+const TIMELAPSE_CYCLE_MS = 24_000;
+const SOLAR_INTERVAL_MS = 30_000;
 
 function seeded(index: number, salt: number): number {
   const x = Math.sin(index * 12.9898 + salt * 78.233) * 43758.5453;
@@ -122,7 +131,6 @@ function makeRainDrops(w: number, h: number, count: number): RainDrop[] {
   return Array.from({ length: count }, (_, i) => {
     const layerRoll = seeded(i, 1);
     const layer: 0 | 1 | 2 = layerRoll < 0.28 ? 2 : layerRoll < 0.65 ? 1 : 0;
-    // layer 2 = foreground fast, 1 = mid, 0 = misty background
     const len =
       layer === 2
         ? 92 + seeded(i, 2) * 38
@@ -221,17 +229,83 @@ function makeStars(count: number): StarPoint[] {
   });
 }
 
+function applySolarToDom(
+  root: HTMLDivElement | null,
+  sample: SolarSample,
+): void {
+  const themeColor = sample.theme === "dark" ? "#06080d" : "#f7f9fc";
+  const docEl = document.documentElement;
+  if (docEl.dataset.theme !== sample.theme) {
+    docEl.dataset.theme = sample.theme;
+    docEl.style.colorScheme = sample.theme;
+  }
+  document
+    .querySelectorAll('meta[name="theme-color"]')
+    .forEach((meta) => {
+      if (meta.getAttribute("content") !== themeColor) {
+        meta.setAttribute("content", themeColor);
+      }
+    });
+
+  const applyVars = (el: HTMLElement) => {
+    el.style.setProperty("--sky-zenith", sample.zenithColor);
+    el.style.setProperty("--sky-mid", sample.midColor);
+    el.style.setProperty("--sky-horizon", sample.horizonColor);
+    el.style.setProperty("--sun-x", `${sample.azimuthPct.toFixed(2)}%`);
+    el.style.setProperty("--sun-y", `${sample.sunYPct.toFixed(2)}%`);
+    el.style.setProperty("--atmo-warmth", sample.warmth.toFixed(3));
+    el.style.setProperty("--cloud-atten", sample.cloudAttenuation.toFixed(3));
+    el.style.setProperty("--day-w", sample.dayWeight.toFixed(3));
+    el.style.setProperty("--golden-w", sample.goldenWeight.toFixed(3));
+    el.style.setProperty("--twilight-w", sample.twilightWeight.toFixed(3));
+    el.style.setProperty("--night-w", sample.nightWeight.toFixed(3));
+  };
+
+  if (root) {
+    applyVars(root);
+    const hero = root.closest("#hero");
+    if (hero instanceof HTMLElement) {
+      applyVars(hero);
+    }
+  }
+}
+
 export function HeroAtmosphere() {
   const rootRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const [state, setState] = useState<AtmosphereState>(() => {
+
+  const [payload, setPayload] = useState<AtmospherePayload>(() => {
     if (typeof window !== "undefined") {
       const preview = new URLSearchParams(window.location.search).get("atmosphere");
-      if (isAtmosphereState(preview)) return preview;
+      if (isAtmosphereState(preview)) {
+        return {
+          state: preview,
+          cloudCover: preview === "rain" ? 72 : preview === "snow" ? 60 : 12,
+          sunrise: null,
+          sunset: null,
+          source: "fallback",
+        };
+      }
     }
-    return fallbackAtmosphere();
+    return {
+      state: fallbackAtmosphere(),
+      cloudCover: 10,
+      sunrise: null,
+      sunset: null,
+      source: "fallback",
+    };
   });
+
+  const [solarPhase, setSolarPhase] = useState<SolarPhase>("night");
   const [inView, setInView] = useState(true);
+  const [timelapseParam] = useState(() =>
+    typeof window !== "undefined" &&
+    new URLSearchParams(window.location.search).get("timelapse") === "true",
+  );
+
+  const nightWeightRef = useRef(0);
+  const cloudAttenRef = useRef(0.1);
+  const lockedAtmoRef = useRef<AtmosphereState | null>(null);
 
   const reducedMotion = useSyncExternalStore(
     subscribeReducedMotion,
@@ -242,16 +316,32 @@ export function HeroAtmosphere() {
   const tabHidden = useSyncExternalStore(subscribeHidden, getHidden, () => false);
 
   useEffect(() => {
-    const preview = new URLSearchParams(window.location.search).get("atmosphere");
-    if (isAtmosphereState(preview)) return;
+    const params = new URLSearchParams(window.location.search);
+    const atmoParam = params.get("atmosphere");
+    const locked = isAtmosphereState(atmoParam) ? atmoParam : null;
+    lockedAtmoRef.current = locked;
+
+    if (locked) {
+      return;
+    }
 
     const controller = new AbortController();
     fetch("/api/atmosphere", { signal: controller.signal })
       .then((res) => (res.ok ? res.json() : null))
-      .then((data: { state?: string | null } | null) => {
-        if (typeof data?.state === "string" && isAtmosphereState(data.state)) {
-          setState(data.state);
+      .then((data: Partial<AtmospherePayload> | null) => {
+        if (!data || typeof data.state !== "string" || !isAtmosphereState(data.state)) {
+          return;
         }
+        setPayload({
+          state: data.state,
+          cloudCover:
+            typeof data.cloudCover === "number" && Number.isFinite(data.cloudCover)
+              ? Math.max(0, Math.min(100, data.cloudCover))
+              : 15,
+          sunrise: typeof data.sunrise === "string" ? data.sunrise : null,
+          sunset: typeof data.sunset === "string" ? data.sunset : null,
+          source: data.source === "live" ? "live" : "fallback",
+        });
       })
       .catch(() => {
         // Keep time-of-day fallback silently.
@@ -274,6 +364,61 @@ export function HeroAtmosphere() {
   }, []);
 
   const paused = reducedMotion || tabHidden || !inView;
+  const timelapseActive = timelapseParam && !reducedMotion;
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    const solarParam = params.get("solar");
+    const forcedPhase: SolarPhase | null = isSolarPhase(solarParam) ? solarParam : null;
+
+    const updateSample = (now: Date, timelapseProgress?: number | null) => {
+      const sample = computeSolarSample({
+        now,
+        sunriseIso: payload.sunrise,
+        sunsetIso: payload.sunset,
+        cloudCover: payload.cloudCover,
+        atmosphereState: payload.state,
+        overridePhase: forcedPhase,
+        timelapseProgress,
+      });
+      nightWeightRef.current = sample.nightWeight;
+      cloudAttenRef.current = sample.cloudAttenuation;
+      setSolarPhase((prev) => (prev === sample.phase ? prev : sample.phase));
+      applySolarToDom(rootRef.current, sample);
+    };
+
+    updateSample(new Date());
+
+    const liveFrame = window.requestAnimationFrame(() => {
+      document.documentElement.dataset.solarLive = "true";
+    });
+
+    if (timelapseActive && !paused) {
+      let rafId = 0;
+      const startMs = performance.now();
+
+      const step = (nowMs: number) => {
+        const progress = ((nowMs - startMs) % TIMELAPSE_CYCLE_MS) / TIMELAPSE_CYCLE_MS;
+        updateSample(new Date(), progress);
+        rafId = window.requestAnimationFrame(step);
+      };
+
+      rafId = window.requestAnimationFrame(step);
+      return () => {
+        window.cancelAnimationFrame(liveFrame);
+        window.cancelAnimationFrame(rafId);
+      };
+    }
+
+    const intervalId = window.setInterval(() => {
+      updateSample(new Date());
+    }, SOLAR_INTERVAL_MS);
+
+    return () => {
+      window.cancelAnimationFrame(liveFrame);
+      window.clearInterval(intervalId);
+    };
+  }, [payload, timelapseActive, paused]);
 
   useEffect(() => {
     if (paused) return;
@@ -291,7 +436,7 @@ export function HeroAtmosphere() {
     const dustMotes = makeDustMotes(28);
     const stars = makeStars(56);
     let meteor: Meteor | null = null;
-    let nextMeteorAt = 2.4; // first subtle meteor early, then every 7-11s
+    let nextMeteorAt = 2.4;
 
     const syncSize = () => {
       const rect = canvas.getBoundingClientRect();
@@ -303,10 +448,10 @@ export function HeroAtmosphere() {
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
       const isMobile = width < 768;
-      if (state === "rain") {
+      if (payload.state === "rain") {
         rainDrops = makeRainDrops(width, height, isMobile ? 65 : 110);
         splashes = [];
-      } else if (state === "snow") {
+      } else if (payload.state === "snow") {
         snowFlakes = makeSnowFlakes(width, height, isMobile ? 50 : 85);
       }
     };
@@ -318,9 +463,8 @@ export function HeroAtmosphere() {
     let rafId = 0;
     let lastTime = performance.now();
     let elapsed = 0;
-    const isDark = theme === "dark";
 
-    const drawRain = (dt: number) => {
+    const drawRain = (dt: number, isDark: boolean) => {
       const dxFactor = -WIND_SIN;
       const dyFactor = WIND_COS;
 
@@ -357,7 +501,6 @@ export function HeroAtmosphere() {
         ctx.lineTo(drop.x, drop.y);
         ctx.stroke();
 
-        // Spawn subtle splash micro-ripple on foreground drops in lower Hero band (82%-96%)
         if (
           drop.layer === 2 &&
           drop.y >= height * 0.82 &&
@@ -371,7 +514,7 @@ export function HeroAtmosphere() {
               age: 0,
               duration: 0.28,
               maxRx: 10 + Math.random() * 4,
-              alpha: isDark ? 0.32 : 0.24,
+              alpha: isDark ? 0.34 : 0.42,
             });
           }
           drop.y = -drop.len - Math.random() * 60;
@@ -385,7 +528,6 @@ export function HeroAtmosphere() {
         }
       }
 
-      // Draw & update splash micro-ripples
       for (let i = splashes.length - 1; i >= 0; i -= 1) {
         const s = splashes[i];
         s.age += dt;
@@ -400,18 +542,21 @@ export function HeroAtmosphere() {
         ctx.strokeStyle = isDark
           ? `rgba(195, 225, 255, ${a.toFixed(3)})`
           : `rgba(28, 48, 98, ${a.toFixed(3)})`;
-        ctx.lineWidth = 1;
+        ctx.lineWidth = isDark ? 1 : 1.25;
         ctx.beginPath();
         ctx.ellipse(s.x, s.y, rx, ry, 0, 0, Math.PI * 2);
         ctx.stroke();
       }
     };
 
-    const drawSnow = (dt: number) => {
+    const drawSnow = (dt: number, isDark: boolean) => {
       const gust = Math.sin(elapsed * 0.35) * 26;
       for (const flake of snowFlakes) {
         flake.y += flake.speedY * dt;
-        flake.x += (gust * (0.45 + flake.layer * 0.3) + Math.sin(elapsed * 0.8 + flake.phase) * flake.swayAmp) * dt;
+        flake.x +=
+          (gust * (0.45 + flake.layer * 0.3) +
+            Math.sin(elapsed * 0.8 + flake.phase) * flake.swayAmp) *
+          dt;
 
         if (flake.y > height + 10) {
           flake.y = -10;
@@ -457,8 +602,7 @@ export function HeroAtmosphere() {
       }
     };
 
-    const drawSunMotes = (dt: number) => {
-      // Diagonal sunlight shaft corridor from top-right down toward center-left
+    const drawSunMotes = (dt: number, isDark: boolean, strength: number) => {
       const originX = width * 0.86;
       const originY = -height * 0.06;
       const shaftLen = Math.hypot(width * 0.7, height * 0.95);
@@ -479,7 +623,7 @@ export function HeroAtmosphere() {
 
         const fadeEdge = Math.sin(m.u * Math.PI);
         const pulse = 0.65 + 0.35 * Math.sin(elapsed * 0.9 + m.phase);
-        const a = m.alpha * fadeEdge * pulse;
+        const a = m.alpha * fadeEdge * pulse * strength;
         if (a <= 0.02) continue;
 
         ctx.fillStyle = isDark
@@ -491,12 +635,15 @@ export function HeroAtmosphere() {
       }
     };
 
-    const drawNight = (dt: number) => {
+    const drawNight = (dt: number, isDark: boolean, nightWeight: number) => {
+      if (nightWeight <= 0.02) return;
+
       for (const s of stars) {
         const x = s.xRatio * width;
         const y = s.yRatio * height;
         const twinkle = 0.58 + 0.42 * Math.sin(elapsed * s.speed + s.phase);
-        const a = s.baseAlpha * twinkle * (isDark ? 1 : 0.45);
+        const a = s.baseAlpha * twinkle * nightWeight * (isDark ? 1 : 0.45);
+        if (a <= 0.015) continue;
 
         ctx.fillStyle = isDark
           ? `rgba(224, 236, 255, ${a.toFixed(3)})`
@@ -520,7 +667,7 @@ export function HeroAtmosphere() {
         }
       }
 
-      if (!meteor && elapsed >= nextMeteorAt) {
+      if (!meteor && elapsed >= nextMeteorAt && nightWeight > 0.25) {
         const startX = width * (0.45 + Math.random() * 0.42);
         const startY = height * (0.05 + Math.random() * 0.14);
         meteor = {
@@ -543,7 +690,7 @@ export function HeroAtmosphere() {
           meteor.x += meteor.vx * dt;
           meteor.y += meteor.vy * dt;
           const progress = meteor.age / meteor.duration;
-          const fade = Math.sin(progress * Math.PI);
+          const fade = Math.sin(progress * Math.PI) * nightWeight;
           const mag = Math.hypot(meteor.vx, meteor.vy);
           const tx = meteor.x - (meteor.vx / mag) * meteor.len;
           const ty = meteor.y - (meteor.vy / mag) * meteor.len;
@@ -572,12 +719,29 @@ export function HeroAtmosphere() {
       lastTime = now;
       elapsed += dt;
 
+      const isDark = document.documentElement.dataset.theme !== "light";
+      const nightWeight =
+        lockedAtmoRef.current === "night"
+          ? 1
+          : payload.state === "night"
+            ? Math.max(nightWeightRef.current, 0.85)
+            : nightWeightRef.current;
+
       ctx.clearRect(0, 0, width, height);
 
-      if (state === "rain") drawRain(dt);
-      else if (state === "snow") drawSnow(dt);
-      else if (state === "sun") drawSunMotes(dt);
-      else if (state === "night") drawNight(dt);
+      if (payload.state === "rain") {
+        drawRain(dt, isDark);
+      } else if (payload.state === "snow") {
+        drawSnow(dt, isDark);
+      } else {
+        if (nightWeight > 0.02) {
+          drawNight(dt, isDark, nightWeight);
+        }
+        const sunStrength = Math.max(0, 1 - nightWeight) * (1 - cloudAttenRef.current * 0.7);
+        if (payload.state === "sun" && sunStrength > 0.05) {
+          drawSunMotes(dt, isDark, sunStrength);
+        }
+      }
 
       rafId = window.requestAnimationFrame(tick);
     };
@@ -587,40 +751,56 @@ export function HeroAtmosphere() {
       window.cancelAnimationFrame(rafId);
       resizeObserver.disconnect();
     };
-  }, [state, theme, paused]);
+  }, [payload.state, theme, paused]);
+
+  const showSunbeams =
+    payload.state !== "rain" &&
+    payload.state !== "snow" &&
+    (payload.state === "sun" ||
+      solarPhase === "dawn" ||
+      solarPhase === "golden" ||
+      solarPhase === "day");
 
   return (
     <div
       ref={rootRef}
       className="hero-atmosphere"
-      data-atmosphere={state}
+      data-atmosphere={payload.state}
+      data-solar-phase={solarPhase}
+      data-sunbeams={showSunbeams ? "true" : "false"}
+      data-timelapse={timelapseActive ? "true" : "false"}
       data-paused={paused ? "true" : "false"}
       aria-hidden="true"
     >
-      <div className="hero-atmo-wash" />
+      <div className="hero-atmo-sky" />
+      <div className="hero-atmo-aureole" />
+      <div className="hero-atmo-specular" />
+      <div className="hero-atmo-clouds" />
 
-      {state === "sun" ? (
-        <svg
-          className="hero-atmo-sunbeams"
-          viewBox="0 0 1200 760"
-          preserveAspectRatio="xMaxYMin slice"
-        >
-          <defs>
-            <linearGradient id="sun-shaft-primary" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="var(--sun-core)" stopOpacity="1" />
-              <stop offset="48%" stopColor="var(--sun-mid)" stopOpacity="0.65" />
-              <stop offset="100%" stopColor="var(--sun-mid)" stopOpacity="0" />
-            </linearGradient>
-            <linearGradient id="sun-shaft-secondary" x1="0%" y1="0%" x2="100%" y2="100%">
-              <stop offset="0%" stopColor="var(--sun-mid)" stopOpacity="0.9" />
-              <stop offset="60%" stopColor="var(--sun-mid)" stopOpacity="0.28" />
-              <stop offset="100%" stopColor="var(--sun-mid)" stopOpacity="0" />
-            </linearGradient>
-          </defs>
-          <polygon points="840,-40 1010,-40 610,760 440,760" fill="url(#sun-shaft-primary)" />
-          <polygon points="1045,-40 1190,-40 820,760 675,760" fill="url(#sun-shaft-secondary)" />
-          <polygon points="695,-40 785,-40 365,760 275,760" fill="url(#sun-shaft-secondary)" />
-        </svg>
+      {showSunbeams ? (
+        <div className="hero-atmo-sunbeams">
+          <svg
+            className="hero-atmo-sunbeams-svg"
+            viewBox="0 0 1200 760"
+            preserveAspectRatio="xMaxYMin slice"
+          >
+            <defs>
+              <linearGradient id="sun-shaft-primary" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="var(--sun-core)" stopOpacity="1" />
+                <stop offset="48%" stopColor="var(--sun-mid)" stopOpacity="0.65" />
+                <stop offset="100%" stopColor="var(--sun-mid)" stopOpacity="0" />
+              </linearGradient>
+              <linearGradient id="sun-shaft-secondary" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stopColor="var(--sun-mid)" stopOpacity="0.9" />
+                <stop offset="60%" stopColor="var(--sun-mid)" stopOpacity="0.28" />
+                <stop offset="100%" stopColor="var(--sun-mid)" stopOpacity="0" />
+              </linearGradient>
+            </defs>
+            <polygon points="840,-40 1010,-40 610,760 440,760" fill="url(#sun-shaft-primary)" />
+            <polygon points="1045,-40 1190,-40 820,760 675,760" fill="url(#sun-shaft-secondary)" />
+            <polygon points="695,-40 785,-40 365,760 275,760" fill="url(#sun-shaft-secondary)" />
+          </svg>
+        </div>
       ) : null}
 
       {!reducedMotion ? <canvas ref={canvasRef} className="hero-atmo-canvas" /> : null}

@@ -8,7 +8,6 @@ import { PixelLogo } from "@/components/ui/PixelLogo";
 import { triggerHaptic } from "@/lib/haptics";
 import { navItems, sectionIdFromPath, type SectionId } from "@/lib/sections";
 import { cancelPageScroll, pushSectionUrl, scrollPageTo } from "@/lib/scrollPage";
-import { ThemeToggle } from "./ThemeToggle";
 
 const sectionHref = (id: string) => (id === "hero" ? "/" : `/${id}`);
 
@@ -258,7 +257,6 @@ export function MobileBottomDock() {
           </div>
         </div>
         <div className="mobile-top-right">
-          <ThemeToggle />
           <a
             className="mobile-top-email"
             href={`mailto:${profile.email}`}

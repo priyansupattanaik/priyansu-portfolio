@@ -1,5 +1,15 @@
 export type AtmosphereState = "sun" | "rain" | "snow" | "night";
 
+export type AtmospherePayload = {
+  state: AtmosphereState | null;
+  isDay?: boolean;
+  cloudCover?: number;
+  sunrise?: string | null;
+  sunset?: string | null;
+  utcOffsetSeconds?: number | null;
+  source: "live" | "fallback";
+};
+
 const ATMOSPHERE_STATES: ReadonlySet<string> = new Set<AtmosphereState>([
   "sun",
   "rain",

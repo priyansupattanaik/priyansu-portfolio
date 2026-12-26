@@ -213,7 +213,7 @@ a.lift:active .lift-s, button.lift:active .lift-s { transform: none; }
 .tone-card { background: var(--card); color: var(--ink); }
 .tone-paper { background: var(--paper); color: var(--ink); }
 
-a.lift, button.lift, .btn, .draw-link, a.stretch, .nav-brand, .nav-menu, .nav-theme { cursor: pointer; }
+a.lift, button.lift, .btn, .draw-link, a.stretch, .nav-brand, .nav-menu { cursor: pointer; }
 article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
 .btn-label { gap: var(--space-8); }
 .repo-mark { width: 1rem; height: 1rem; fill: currentColor; display: block; flex: none; }
@@ -1972,7 +1972,7 @@ code, pre, kbd, samp { font-variant-numeric: tabular-nums slashed-zero; }
 /* ── Navigation: Split-Island Hardware Dock ─────────────────────────────────
    Two separated matte floating islands on desktop/tablet (>= 768px):
    Left island: PixelLogo + live monospace section readout + lanyard clip.
-   Right island: 7 section links with sliding cobalt indicator + ThemeToggle + Email CTA.
+   Right island: 7 section links with sliding cobalt indicator + Email CTA.
    Below 768px (and landscape phones): minimal top bar + floating bottom thumb-dock. */
 @keyframes nav-readout-in {
   from { opacity: 0; transform: translateY(3px); }
@@ -2166,28 +2166,6 @@ code, pre, kbd, samp { font-variant-numeric: tabular-nums slashed-zero; }
   transform: rotate(180deg);
 }
 .nav-sections-btn:focus-visible { outline: var(--focus) solid var(--focus-ring); outline-offset: 2px; }
-.nav-theme {
-  position: relative;
-  display: inline-grid;
-  place-items: center;
-  flex: none;
-  width: 2.375rem;
-  height: 2.375rem;
-  min-width: 2.375rem;
-  min-height: 2.375rem;
-  padding: 0;
-  border: var(--border-hair) solid transparent;
-  border-radius: 9px;
-  background: transparent;
-  color: var(--ink);
-  transition: transform var(--d-fast) var(--ease-pop), background-color var(--d-fast) var(--ease-out), border-color var(--d-fast) var(--ease-out);
-}
-.nav-theme:active { transform: scale(0.95); }
-.nav-theme:focus-visible { outline: var(--focus) solid var(--focus-ring); outline-offset: 2px; }
-.nav-theme svg { grid-area: 1 / 1; width: 1.125rem; height: 1.125rem; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; transition: transform var(--dur-160) var(--ease-out), opacity var(--dur-160) var(--ease-out); }
-.nav-theme .icon-sun { opacity: 0; transform: rotate(-90deg) scale(0.6); }
-html[data-theme="dark"] .nav-theme .icon-sun { opacity: 1; transform: none; }
-html[data-theme="dark"] .nav-theme .icon-moon { opacity: 0; transform: rotate(90deg) scale(0.6); }
 .nav-email-ico { width: 1rem; height: 1rem; fill: none; stroke: currentColor; stroke-width: 1.9; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .nav-email-cta {
   display: inline-flex;
@@ -2285,11 +2263,10 @@ html[data-theme="dark"] .nav-theme .icon-moon { opacity: 0; transform: rotate(90
   .nav-link:not([data-active="true"]):hover { background-color: var(--nav-hover); }
   .nav-row:not([data-active="true"]):not(.nav-row-cta):hover { background-color: var(--nav-hover); }
   .nav-sections-btn:hover { background-color: var(--nav-hover); }
-  .nav-theme:hover { background-color: var(--nav-hover); border-color: var(--nav-border); }
   .nav-email-cta:hover { transform: translateY(-1px); box-shadow: 0 4px 12px color-mix(in srgb, var(--shadow-c) 18%, transparent); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .nav-root, .nav-sheet, .nav-scrim, .nav-indicator, .nav-theme svg, .nav-link, .nav-live-text, .nav-email-cta { transition: none !important; animation: none !important; }
+  .nav-root, .nav-sheet, .nav-scrim, .nav-indicator, .nav-link, .nav-live-text, .nav-email-cta { transition: none !important; animation: none !important; }
 }
 
 /* ── Mobile Shell: Minimal Top Bar + Floating Bottom Thumb-Dock ── */
@@ -2535,20 +2512,25 @@ html[data-theme="dark"] .nav-theme .icon-moon { opacity: 0; transform: rotate(90
   }
 }
 
-/* Theme switch: colours snap. The button plays a short P wipe instead of
-   transitioning every node, which is what made the change feel slow.
-   The clip keyframes are written per click so the letter starts on the button. */
-html.theme-p .nav-theme svg { transition: none; }
-html.theme-p::view-transition { pointer-events: none; }
-html.theme-p::view-transition-image-pair(root) { mix-blend-mode: normal; }
-html.theme-p::view-transition-old(root) {
-  animation: none;
-  mix-blend-mode: normal;
-  z-index: 1;
+/* Autonomous solar theme surface transitions (enabled only after hydration). */
+html[data-solar-live="true"] body,
+html[data-solar-live="true"] .band,
+html[data-solar-live="true"] .band-2,
+html[data-solar-live="true"] .card-face,
+html[data-solar-live="true"] .nav-island-brand,
+html[data-solar-live="true"] .nav-island-dock {
+  transition: background-color 1600ms cubic-bezier(0.22, 1, 0.36, 1), color 1200ms ease, border-color 1200ms ease;
 }
-html.theme-p::view-transition-new(root) {
-  mix-blend-mode: normal;
-  z-index: 2;
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-solar-live="true"] body,
+  html[data-solar-live="true"] .band,
+  html[data-solar-live="true"] .band-2,
+  html[data-solar-live="true"] .card-face,
+  html[data-solar-live="true"] .nav-island-brand,
+  html[data-solar-live="true"] .nav-island-dock {
+    transition: none;
+  }
 }
 
 /* Work: bounded project index beside the preview. */
@@ -3365,7 +3347,6 @@ input, select, textarea {
   .connect-row:active,
   .nav-link:active,
   .nav-brand:active,
-  .nav-theme:active,
   .nav-menu:active {
     transform: scale(0.97);
     transition: transform 100ms var(--ease-out);
