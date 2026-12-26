@@ -1,8 +1,10 @@
+import "@/styles/motion-atmosphere.css";
 import { profile } from "@/content/profile";
 import { projects } from "@/content/projects";
 import { StaticBadge } from "@/components/badge/StaticBadge";
 import { BadgeEnhancer } from "@/components/badge/BadgeEnhancer";
 import { LanyardStage } from "@/components/badge/LanyardStage";
+import { HeroAtmosphere } from "@/components/sections/HeroAtmosphere";
 import { DocumentIcon } from "@/components/connect/glyphs";
 import { Button } from "@/components/ui/Button";
 import { Pill } from "@/components/ui/Pill";
@@ -11,6 +13,7 @@ export function Hero() {
   const featured = projects[0];
   return (
     <section id="hero" className="hero band" data-hero="">
+      <HeroAtmosphere />
       <LanyardStage />
       <div className="wrap hero-grid">
         <div className="hero-copy">

@@ -1,0 +1,170 @@
+/* Hero Atmosphere — Ambient weather & daylight layer scoped strictly to #hero */
+
+.hero-atmosphere {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 0;
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 76%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 76%, transparent 100%);
+
+  /* Light mode defaults (#f7f9fc paper) */
+  --atmo-beam-core: rgba(47, 75, 255, 0.085);
+  --atmo-beam-mid: rgba(168, 220, 255, 0.14);
+  --atmo-beam-edge: rgba(159, 240, 210, 0.12);
+}
+
+[data-theme="dark"] .hero-atmosphere {
+  /* Dark mode (#06080d / #0c1018 obsidian) */
+  --atmo-beam-core: rgba(168, 220, 255, 0.11);
+  --atmo-beam-mid: rgba(47, 75, 255, 0.09);
+  --atmo-beam-edge: rgba(159, 240, 210, 0.07);
+}
+
+/* 1. Ambient Skylight Wash (all states) */
+.hero-atmo-wash {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  transition: opacity 400ms ease-out;
+}
+
+/* Sun wash */
+[data-atmosphere="sun"] .hero-atmo-wash {
+  background-image:
+    radial-gradient(ellipse 68% 54% at 82% -6%, rgba(168, 220, 255, 0.22) 0%, transparent 68%),
+    radial-gradient(ellipse 50% 40% at 62% 10%, rgba(47, 75, 255, 0.06) 0%, transparent 70%);
+}
+
+[data-theme="dark"] [data-atmosphere="sun"] .hero-atmo-wash {
+  background-image:
+    radial-gradient(ellipse 68% 54% at 82% -6%, rgba(47, 75, 255, 0.18) 0%, transparent 70%),
+    radial-gradient(ellipse 46% 38% at 74% 8%, rgba(168, 220, 255, 0.1) 0%, transparent 72%);
+}
+
+/* Rain wash */
+[data-atmosphere="rain"] .hero-atmo-wash {
+  background-image:
+    linear-gradient(180deg, rgba(168, 220, 255, 0.14) 0%, rgba(47, 75, 255, 0.04) 48%, transparent 100%);
+}
+
+[data-theme="dark"] [data-atmosphere="rain"] .hero-atmo-wash {
+  background-image:
+    linear-gradient(180deg, rgba(12, 16, 24, 0.72) 0%, rgba(47, 75, 255, 0.09) 42%, transparent 100%);
+}
+
+/* Snow wash */
+[data-atmosphere="snow"] .hero-atmo-wash {
+  background-image:
+    radial-gradient(ellipse 84% 52% at 50% -10%, rgba(168, 220, 255, 0.24) 0%, transparent 74%),
+    linear-gradient(180deg, rgba(247, 249, 252, 0.36) 0%, transparent 65%);
+}
+
+[data-theme="dark"] [data-atmosphere="snow"] .hero-atmo-wash {
+  background-image:
+    radial-gradient(ellipse 84% 52% at 50% -10%, rgba(168, 220, 255, 0.11) 0%, transparent 74%),
+    linear-gradient(180deg, rgba(12, 16, 24, 0.48) 0%, transparent 65%);
+}
+
+/* Night wash */
+[data-atmosphere="night"] .hero-atmo-wash {
+  background-image:
+    linear-gradient(180deg, rgba(6, 8, 13, 0.12) 0%, rgba(47, 75, 255, 0.04) 42%, transparent 82%);
+}
+
+[data-theme="dark"] [data-atmosphere="night"] .hero-atmo-wash {
+  background-image:
+    radial-gradient(ellipse 76% 42% at 50% -8%, rgba(47, 75, 255, 0.14) 0%, transparent 72%),
+    linear-gradient(180deg, rgba(6, 8, 13, 0.52) 0%, transparent 60%);
+}
+
+/* 2. Sun: Architectural Window-Light Shafts (zero JS loop) */
+.hero-atmo-sunbeams {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0.9;
+}
+
+[data-theme="dark"] .hero-atmo-sunbeams {
+  opacity: 0.85;
+}
+
+/* 3. Night: 16 Ultra-Sparse Pinpoint Stars in Top 38% Band */
+.hero-atmo-stars {
+  position: absolute;
+  inset: 0 0 62% 0;
+  pointer-events: none;
+}
+
+.hero-atmo-star {
+  position: absolute;
+  border-radius: 9999px;
+  will-change: opacity;
+  animation-name: atmo-star-breathe;
+  animation-timing-function: ease-in-out;
+  animation-iteration-count: infinite;
+  animation-direction: alternate;
+}
+
+.hero-atmo-star--ice {
+  background-color: #2f4bff;
+}
+
+.hero-atmo-star--paper {
+  background-color: #0c1018;
+}
+
+.hero-atmo-star--cobalt {
+  background-color: #2f4bff;
+}
+
+[data-theme="dark"] .hero-atmo-star--ice {
+  background-color: #a8dcff;
+}
+
+[data-theme="dark"] .hero-atmo-star--paper {
+  background-color: #f7f9fc;
+}
+
+[data-theme="dark"] .hero-atmo-star--cobalt {
+  background-color: #2f4bff;
+}
+
+[data-paused="true"] .hero-atmo-star {
+  animation-play-state: paused;
+}
+
+@keyframes atmo-star-breathe {
+  0% {
+    opacity: 0.22;
+  }
+  100% {
+    opacity: 0.82;
+  }
+}
+
+/* 4. Rain & Snow Canvas */
+.hero-atmo-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+/* 5. Reduced Motion Degradation: Static Ambient Skylight Only */
+@media (prefers-reduced-motion: reduce) {
+  .hero-atmo-star {
+    animation: none;
+    will-change: auto;
+  }
+
+  .hero-atmo-canvas {
+    display: none;
+  }
+}
