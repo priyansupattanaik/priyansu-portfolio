@@ -7,81 +7,94 @@ import {
   type AtmosphereState,
 } from "@/lib/atmosphere";
 
-type ThemeMode = "dark" | "light";
-
-interface StarSpec {
-  left: string;
-  top: string;
-  size: number;
-  baseOpacity: number;
-  duration: string;
-  delay: string;
-  tone: "ice" | "paper" | "cobalt";
-}
-
-// 16 deterministic pinpoint stars strictly inside the top 38% atmospheric band
-const NIGHT_STARS: readonly StarSpec[] = [
-  { left: "6%", top: "14%", size: 1.5, baseOpacity: 0.55, duration: "6.4s", delay: "-1.2s", tone: "ice" },
-  { left: "13%", top: "28%", size: 1, baseOpacity: 0.4, duration: "7.8s", delay: "-3.4s", tone: "paper" },
-  { left: "19%", top: "9%", size: 2, baseOpacity: 0.72, duration: "5.8s", delay: "-0.6s", tone: "ice" },
-  { left: "26%", top: "22%", size: 1.5, baseOpacity: 0.48, duration: "8.2s", delay: "-4.1s", tone: "cobalt" },
-  { left: "33%", top: "11%", size: 1, baseOpacity: 0.42, duration: "6.9s", delay: "-2.3s", tone: "paper" },
-  { left: "41%", top: "31%", size: 1.5, baseOpacity: 0.5, duration: "7.4s", delay: "-5.0s", tone: "ice" },
-  { left: "48%", top: "8%", size: 2, baseOpacity: 0.68, duration: "6.1s", delay: "-1.8s", tone: "paper" },
-  { left: "54%", top: "19%", size: 1, baseOpacity: 0.36, duration: "8.6s", delay: "-3.9s", tone: "cobalt" },
-  { left: "61%", top: "12%", size: 1.5, baseOpacity: 0.62, duration: "5.9s", delay: "-0.9s", tone: "ice" },
-  { left: "67%", top: "34%", size: 1, baseOpacity: 0.38, duration: "7.5s", delay: "-4.7s", tone: "paper" },
-  { left: "73%", top: "16%", size: 2, baseOpacity: 0.75, duration: "6.6s", delay: "-2.5s", tone: "ice" },
-  { left: "79%", top: "26%", size: 1.5, baseOpacity: 0.52, duration: "8.0s", delay: "-1.4s", tone: "cobalt" },
-  { left: "84%", top: "7%", size: 1.5, baseOpacity: 0.64, duration: "6.2s", delay: "-3.1s", tone: "paper" },
-  { left: "89%", top: "21%", size: 1, baseOpacity: 0.45, duration: "7.2s", delay: "-5.3s", tone: "ice" },
-  { left: "93%", top: "13%", size: 2, baseOpacity: 0.7, duration: "5.7s", delay: "-2.0s", tone: "ice" },
-  { left: "96%", top: "35%", size: 1, baseOpacity: 0.4, duration: "8.4s", delay: "-4.2s", tone: "paper" },
-];
-
-const RAIN_ANGLE_RAD = (12 * Math.PI) / 180;
-const RAIN_SLOPE_X = Math.tan(RAIN_ANGLE_RAD);
-const RAIN_COUNT = 40;
-const SNOW_COUNT = 32;
-
-interface RainDrop {
+type RainDrop = {
   x: number;
   y: number;
   len: number;
   speed: number;
   width: number;
-  opacity: number;
-  cobaltTint: boolean;
-}
+  alpha: number;
+  layer: 0 | 1 | 2;
+  cobaltAccent: boolean;
+};
 
-interface SnowFlake {
+type SplashRipple = {
   x: number;
   y: number;
-  radius: number;
-  speed: number;
-  opacity: number;
-  driftAmp: number;
-  driftFreq: number;
+  age: number;
+  duration: number;
+  maxRx: number;
+  alpha: number;
+};
+
+type SnowFlake = {
+  x: number;
+  y: number;
+  r: number;
+  speedY: number;
   phase: number;
-  foreground: boolean;
+  swayAmp: number;
+  alpha: number;
+  layer: 0 | 1 | 2;
+};
+
+type DustMote = {
+  u: number; // position along diagonal shaft (0..1)
+  v: number; // lateral offset across shaft (-1..1)
+  r: number;
+  speedU: number;
+  phase: number;
+  alpha: number;
+};
+
+type StarPoint = {
+  xRatio: number;
+  yRatio: number;
+  r: number;
+  baseAlpha: number;
+  phase: number;
+  speed: number;
+  glint: boolean;
+};
+
+type Meteor = {
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  len: number;
+  age: number;
+  duration: number;
+};
+
+const WIND_RAD = (14 * Math.PI) / 180;
+const WIND_SIN = Math.sin(WIND_RAD);
+const WIND_COS = Math.cos(WIND_RAD);
+
+function seeded(index: number, salt: number): number {
+  const x = Math.sin(index * 12.9898 + salt * 78.233) * 43758.5453;
+  return x - Math.floor(x);
 }
 
-function subscribeReducedMotion(onStoreChange: () => void) {
+function subscribeReducedMotion(cb: () => void): () => void {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+    return () => {};
+  }
   const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
-  mq.addEventListener("change", onStoreChange);
-  return () => mq.removeEventListener("change", onStoreChange);
+  mq.addEventListener("change", cb);
+  return () => mq.removeEventListener("change", cb);
 }
 
-function getReducedMotionSnapshot() {
+function getReducedMotion(): boolean {
+  if (typeof window === "undefined" || typeof window.matchMedia !== "function") {
+    return false;
+  }
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-function getReducedMotionServerSnapshot() {
-  return false;
-}
-
-function subscribeTheme(onStoreChange: () => void) {
-  const observer = new MutationObserver(onStoreChange);
+function subscribeTheme(cb: () => void): () => void {
+  if (typeof document === "undefined") return () => {};
+  const observer = new MutationObserver(cb);
   observer.observe(document.documentElement, {
     attributes: true,
     attributeFilter: ["data-theme"],
@@ -89,185 +102,470 @@ function subscribeTheme(onStoreChange: () => void) {
   return () => observer.disconnect();
 }
 
-function getThemeSnapshot(): ThemeMode {
-  return document.documentElement.dataset.theme === "dark" ? "dark" : "light";
+function getTheme(): "dark" | "light" {
+  if (typeof document === "undefined") return "dark";
+  return document.documentElement.dataset.theme === "light" ? "light" : "dark";
 }
 
-function getThemeServerSnapshot(): ThemeMode {
-  return "light";
+function subscribeHidden(cb: () => void): () => void {
+  if (typeof document === "undefined") return () => {};
+  document.addEventListener("visibilitychange", cb);
+  return () => document.removeEventListener("visibilitychange", cb);
 }
 
-function subscribeVisibility(onStoreChange: () => void) {
-  document.addEventListener("visibilitychange", onStoreChange);
-  return () => document.removeEventListener("visibilitychange", onStoreChange);
-}
-
-function getHiddenSnapshot() {
+function getHidden(): boolean {
+  if (typeof document === "undefined") return false;
   return document.hidden;
 }
 
-function getHiddenServerSnapshot() {
-  return false;
+function makeRainDrops(w: number, h: number, count: number): RainDrop[] {
+  return Array.from({ length: count }, (_, i) => {
+    const layerRoll = seeded(i, 1);
+    const layer: 0 | 1 | 2 = layerRoll < 0.28 ? 2 : layerRoll < 0.65 ? 1 : 0;
+    // layer 2 = foreground fast, 1 = mid, 0 = misty background
+    const len =
+      layer === 2
+        ? 92 + seeded(i, 2) * 38
+        : layer === 1
+          ? 70 + seeded(i, 2) * 28
+          : 55 + seeded(i, 2) * 20;
+    const speed =
+      layer === 2
+        ? 1140 + seeded(i, 3) * 310
+        : layer === 1
+          ? 900 + seeded(i, 3) * 240
+          : 750 + seeded(i, 3) * 160;
+    const width =
+      layer === 2
+        ? 1.55 + seeded(i, 4) * 0.35
+        : layer === 1
+          ? 1.3 + seeded(i, 4) * 0.25
+          : 1.1 + seeded(i, 4) * 0.2;
+    const alpha =
+      layer === 2
+        ? 0.56 + seeded(i, 5) * 0.16
+        : layer === 1
+          ? 0.44 + seeded(i, 5) * 0.14
+          : 0.32 + seeded(i, 5) * 0.12;
+    return {
+      x: seeded(i, 6) * (w + h * 0.35) - h * 0.15,
+      y: seeded(i, 7) * h,
+      len,
+      speed,
+      width,
+      alpha,
+      layer,
+      cobaltAccent: seeded(i, 8) > 0.72,
+    };
+  });
 }
 
-function createRainDrops(width: number, height: number): RainDrop[] {
-  const drops: RainDrop[] = [];
-  for (let i = 0; i < RAIN_COUNT; i++) {
-    const depth = (i % 5) / 4; // 0..1 deterministic depth distribution
-    drops.push({
-      x: Math.random() * (width + 120) - 40,
-      y: Math.random() * height,
-      len: 14 + depth * 18 + Math.random() * 4,
-      speed: 480 + depth * 320 + Math.random() * 40,
-      width: 0.75 + depth * 0.4,
-      opacity: 0.14 + depth * 0.22,
-      cobaltTint: i % 3 === 0,
-    });
-  }
-  return drops;
+function makeSnowFlakes(w: number, h: number, count: number): SnowFlake[] {
+  return Array.from({ length: count }, (_, i) => {
+    const layerRoll = seeded(i, 10);
+    const layer: 0 | 1 | 2 = layerRoll < 0.24 ? 2 : layerRoll < 0.62 ? 1 : 0;
+    const r =
+      layer === 2
+        ? 3.2 + seeded(i, 11) * 2.3
+        : layer === 1
+          ? 1.8 + seeded(i, 11) * 1.2
+          : 1.0 + seeded(i, 11) * 0.6;
+    const speedY =
+      layer === 2
+        ? 44 + seeded(i, 12) * 24
+        : layer === 1
+          ? 28 + seeded(i, 12) * 16
+          : 16 + seeded(i, 12) * 12;
+    const alpha =
+      layer === 2
+        ? 0.55 + seeded(i, 13) * 0.3
+        : layer === 1
+          ? 0.45 + seeded(i, 13) * 0.3
+          : 0.25 + seeded(i, 13) * 0.2;
+    return {
+      x: seeded(i, 14) * w,
+      y: seeded(i, 15) * h,
+      r,
+      speedY,
+      phase: seeded(i, 16) * Math.PI * 2,
+      swayAmp: 12 + seeded(i, 17) * 18,
+      alpha,
+      layer,
+    };
+  });
 }
 
-function createSnowFlakes(width: number, height: number): SnowFlake[] {
-  const flakes: SnowFlake[] = [];
-  for (let i = 0; i < SNOW_COUNT; i++) {
-    const foreground = i < 14;
-    flakes.push({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      radius: foreground ? 1.1 + Math.random() * 0.5 : 0.7 + Math.random() * 0.3,
-      speed: foreground ? 32 + Math.random() * 18 : 18 + Math.random() * 12,
-      opacity: foreground ? 0.44 + Math.random() * 0.28 : 0.2 + Math.random() * 0.18,
-      driftAmp: foreground ? 14 + Math.random() * 10 : 8 + Math.random() * 7,
-      driftFreq: foreground ? 0.75 + Math.random() * 0.45 : 0.5 + Math.random() * 0.35,
-      phase: Math.random() * Math.PI * 2,
-      foreground,
-    });
-  }
-  return flakes;
+function makeDustMotes(count: number): DustMote[] {
+  return Array.from({ length: count }, (_, i) => ({
+    u: seeded(i, 20),
+    v: seeded(i, 21) * 2 - 1,
+    r: 1.1 + seeded(i, 22) * 1.7,
+    speedU: 0.012 + seeded(i, 23) * 0.018,
+    phase: seeded(i, 24) * Math.PI * 2,
+    alpha: 0.25 + seeded(i, 25) * 0.4,
+  }));
+}
+
+function makeStars(count: number): StarPoint[] {
+  return Array.from({ length: count }, (_, i) => {
+    const glint = i < 6;
+    return {
+      xRatio: 0.04 + seeded(i, 30) * 0.92,
+      yRatio: 0.03 + seeded(i, 31) * 0.54,
+      r: glint ? 2.0 + seeded(i, 32) * 0.6 : 1.0 + seeded(i, 32) * 1.1,
+      baseAlpha: glint ? 0.62 + seeded(i, 33) * 0.28 : 0.28 + seeded(i, 33) * 0.42,
+      phase: seeded(i, 34) * Math.PI * 2,
+      speed: 0.45 + seeded(i, 35) * 0.85,
+      glint,
+    };
+  });
 }
 
 export function HeroAtmosphere() {
-  const [state, setState] = useState<AtmosphereState>("sun");
-  const [heroVisible, setHeroVisible] = useState(true);
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
+  const rootRef = useRef<HTMLDivElement>(null);
+  const canvasRef = useRef<HTMLCanvasElement>(null);
+  const [state, setState] = useState<AtmosphereState>(() => {
+    if (typeof window !== "undefined") {
+      const preview = new URLSearchParams(window.location.search).get("atmosphere");
+      if (isAtmosphereState(preview)) return preview;
+    }
+    return fallbackAtmosphere();
+  });
+  const [inView, setInView] = useState(true);
 
   const reducedMotion = useSyncExternalStore(
     subscribeReducedMotion,
-    getReducedMotionSnapshot,
-    getReducedMotionServerSnapshot,
+    getReducedMotion,
+    () => false,
   );
-  const theme = useSyncExternalStore(
-    subscribeTheme,
-    getThemeSnapshot,
-    getThemeServerSnapshot,
-  );
-  const docHidden = useSyncExternalStore(
-    subscribeVisibility,
-    getHiddenSnapshot,
-    getHiddenServerSnapshot,
-  );
+  const theme = useSyncExternalStore(subscribeTheme, getTheme, () => "dark");
+  const tabHidden = useSyncExternalStore(subscribeHidden, getHidden, () => false);
 
-  const paused = reducedMotion || docHidden || !heroVisible;
-
-  // Resolve initial atmosphere state from ?atmosphere= or fallback + /api/atmosphere
   useEffect(() => {
-    let cancelled = false;
-    const param = new URLSearchParams(window.location.search).get("atmosphere");
+    const preview = new URLSearchParams(window.location.search).get("atmosphere");
+    if (isAtmosphereState(preview)) return;
 
-    if (isAtmosphereState(param)) {
-      queueMicrotask(() => {
-        if (!cancelled) setState(param);
-      });
-      return () => {
-        cancelled = true;
-      };
-    }
-
-    queueMicrotask(() => {
-      if (!cancelled) setState(fallbackAtmosphere());
-    });
-
-    fetch("/api/atmosphere")
+    const controller = new AbortController();
+    fetch("/api/atmosphere", { signal: controller.signal })
       .then((res) => (res.ok ? res.json() : null))
-      .then((data: { state?: unknown } | null) => {
-        if (!cancelled && typeof data?.state === "string" && isAtmosphereState(data.state)) {
+      .then((data: { state?: string | null } | null) => {
+        if (typeof data?.state === "string" && isAtmosphereState(data.state)) {
           setState(data.state);
         }
       })
       .catch(() => {
-        // Keep local fallback when offline or endpoint is unavailable
+        // Keep time-of-day fallback silently.
       });
 
-    return () => {
-      cancelled = true;
-    };
+    return () => controller.abort();
   }, []);
 
-  // Pause simulation when #hero scrolls out of viewport
   useEffect(() => {
-    const heroEl = document.getElementById("hero");
-    if (!heroEl) return;
-
+    const hero = rootRef.current?.closest("#hero");
+    if (!hero) return;
     const observer = new IntersectionObserver(
       (entries) => {
-        const entry = entries[0];
-        if (entry) {
-          setHeroVisible(entry.isIntersecting);
-        }
+        setInView(entries[0]?.isIntersecting ?? true);
       },
       { threshold: 0.01 },
     );
-
-    observer.observe(heroEl);
+    observer.observe(hero);
     return () => observer.disconnect();
   }, []);
 
-  // High-DPI dt-normalized canvas loop for rain & snow
+  const paused = reducedMotion || tabHidden || !inView;
+
   useEffect(() => {
+    if (paused) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
-    if (reducedMotion || paused || (state !== "rain" && state !== "snow")) {
-      return;
-    }
-
     const ctx = canvas.getContext("2d");
     if (!ctx) return;
 
     let width = 0;
     let height = 0;
     let dpr = 1;
-    let drops: RainDrop[] = [];
-    let flakes: SnowFlake[] = [];
+    let rainDrops: RainDrop[] = [];
+    let splashes: SplashRipple[] = [];
+    let snowFlakes: SnowFlake[] = [];
+    const dustMotes = makeDustMotes(28);
+    const stars = makeStars(56);
+    let meteor: Meteor | null = null;
+    let nextMeteorAt = 2.4; // first subtle meteor early, then every 7-11s
 
     const syncSize = () => {
-      const parent = canvas.parentElement;
-      const rect = (parent ?? canvas).getBoundingClientRect();
-      width = Math.max(1, Math.floor(rect.width));
-      height = Math.max(1, Math.floor(rect.height));
+      const rect = canvas.getBoundingClientRect();
+      width = Math.max(1, rect.width);
+      height = Math.max(1, rect.height);
       dpr = Math.min(window.devicePixelRatio || 1, 2);
-
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
+      const isMobile = width < 768;
       if (state === "rain") {
-        drops = createRainDrops(width, height);
-      } else {
-        flakes = createSnowFlakes(width, height);
+        rainDrops = makeRainDrops(width, height, isMobile ? 65 : 110);
+        splashes = [];
+      } else if (state === "snow") {
+        snowFlakes = makeSnowFlakes(width, height, isMobile ? 50 : 85);
       }
     };
 
     syncSize();
-
-    const resizeObserver = new ResizeObserver(() => {
-      syncSize();
-    });
-    resizeObserver.observe(canvas.parentElement ?? canvas);
+    const resizeObserver = new ResizeObserver(syncSize);
+    resizeObserver.observe(canvas);
 
     let rafId = 0;
     let lastTime = performance.now();
     let elapsed = 0;
     const isDark = theme === "dark";
+
+    const drawRain = (dt: number) => {
+      const dxFactor = -WIND_SIN;
+      const dyFactor = WIND_COS;
+
+      for (const drop of rainDrops) {
+        drop.x += drop.speed * dxFactor * dt;
+        drop.y += drop.speed * dyFactor * dt;
+
+        const tailX = drop.x - drop.len * dxFactor;
+        const tailY = drop.y - drop.len * dyFactor;
+
+        const grad = ctx.createLinearGradient(tailX, tailY, drop.x, drop.y);
+        if (isDark) {
+          if (drop.cobaltAccent) {
+            grad.addColorStop(0, "rgba(92, 130, 255, 0)");
+            grad.addColorStop(0.65, `rgba(92, 130, 255, ${(drop.alpha * 0.5).toFixed(3)})`);
+            grad.addColorStop(1, `rgba(195, 225, 255, ${Math.min(0.75, drop.alpha + 0.08).toFixed(3)})`);
+          } else {
+            grad.addColorStop(0, "rgba(195, 225, 255, 0)");
+            grad.addColorStop(0.55, `rgba(195, 225, 255, ${(drop.alpha * 0.45).toFixed(3)})`);
+            grad.addColorStop(1, `rgba(220, 238, 255, ${drop.alpha.toFixed(3)})`);
+          }
+        } else {
+          const lightAlpha = drop.alpha * 0.72;
+          grad.addColorStop(0, "rgba(28, 48, 98, 0)");
+          grad.addColorStop(0.55, `rgba(28, 48, 98, ${(lightAlpha * 0.45).toFixed(3)})`);
+          grad.addColorStop(1, `rgba(28, 48, 98, ${lightAlpha.toFixed(3)})`);
+        }
+
+        ctx.strokeStyle = grad;
+        ctx.lineWidth = drop.width;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(tailX, tailY);
+        ctx.lineTo(drop.x, drop.y);
+        ctx.stroke();
+
+        // Spawn subtle splash micro-ripple on foreground drops in lower Hero band (82%-96%)
+        if (
+          drop.layer === 2 &&
+          drop.y >= height * 0.82 &&
+          drop.y <= height * 0.96 &&
+          Math.random() < 0.14
+        ) {
+          if (splashes.length < 18) {
+            splashes.push({
+              x: drop.x,
+              y: drop.y,
+              age: 0,
+              duration: 0.28,
+              maxRx: 10 + Math.random() * 4,
+              alpha: isDark ? 0.32 : 0.24,
+            });
+          }
+          drop.y = -drop.len - Math.random() * 60;
+          drop.x = Math.random() * (width + height * 0.35);
+          continue;
+        }
+
+        if (drop.y - drop.len > height || drop.x < -140) {
+          drop.y = -drop.len - Math.random() * 60;
+          drop.x = Math.random() * (width + height * 0.35);
+        }
+      }
+
+      // Draw & update splash micro-ripples
+      for (let i = splashes.length - 1; i >= 0; i -= 1) {
+        const s = splashes[i];
+        s.age += dt;
+        if (s.age >= s.duration) {
+          splashes.splice(i, 1);
+          continue;
+        }
+        const t = s.age / s.duration;
+        const rx = 3 + (s.maxRx - 3) * t;
+        const ry = rx * 0.34;
+        const a = s.alpha * (1 - t);
+        ctx.strokeStyle = isDark
+          ? `rgba(195, 225, 255, ${a.toFixed(3)})`
+          : `rgba(28, 48, 98, ${a.toFixed(3)})`;
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.ellipse(s.x, s.y, rx, ry, 0, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    };
+
+    const drawSnow = (dt: number) => {
+      const gust = Math.sin(elapsed * 0.35) * 26;
+      for (const flake of snowFlakes) {
+        flake.y += flake.speedY * dt;
+        flake.x += (gust * (0.45 + flake.layer * 0.3) + Math.sin(elapsed * 0.8 + flake.phase) * flake.swayAmp) * dt;
+
+        if (flake.y > height + 10) {
+          flake.y = -10;
+          flake.x = Math.random() * width;
+        } else if (flake.x > width + 14) {
+          flake.x = -14;
+        } else if (flake.x < -14) {
+          flake.x = width + 14;
+        }
+
+        if (flake.layer === 2) {
+          const g = ctx.createRadialGradient(flake.x, flake.y, 0, flake.x, flake.y, flake.r);
+          if (isDark) {
+            g.addColorStop(0, `rgba(247, 249, 252, ${flake.alpha.toFixed(3)})`);
+            g.addColorStop(0.55, `rgba(168, 220, 255, ${(flake.alpha * 0.55).toFixed(3)})`);
+            g.addColorStop(1, "rgba(168, 220, 255, 0)");
+          } else {
+            g.addColorStop(0, `rgba(255, 255, 255, ${Math.min(0.95, flake.alpha + 0.1).toFixed(3)})`);
+            g.addColorStop(0.55, `rgba(110, 155, 215, ${(flake.alpha * 0.65).toFixed(3)})`);
+            g.addColorStop(1, "rgba(110, 155, 215, 0)");
+          }
+          ctx.fillStyle = g;
+          ctx.beginPath();
+          ctx.arc(flake.x, flake.y, flake.r, 0, Math.PI * 2);
+          ctx.fill();
+        } else {
+          if (isDark) {
+            ctx.fillStyle = `rgba(220, 238, 255, ${flake.alpha.toFixed(3)})`;
+          } else {
+            ctx.fillStyle = `rgba(110, 155, 215, ${(flake.alpha * 0.85).toFixed(3)})`;
+          }
+          ctx.beginPath();
+          ctx.arc(flake.x, flake.y, flake.r, 0, Math.PI * 2);
+          ctx.fill();
+
+          if (!isDark && flake.layer === 1) {
+            ctx.fillStyle = `rgba(255, 255, 255, ${(flake.alpha * 0.9).toFixed(3)})`;
+            ctx.beginPath();
+            ctx.arc(flake.x, flake.y, flake.r * 0.48, 0, Math.PI * 2);
+            ctx.fill();
+          }
+        }
+      }
+    };
+
+    const drawSunMotes = (dt: number) => {
+      // Diagonal sunlight shaft corridor from top-right down toward center-left
+      const originX = width * 0.86;
+      const originY = -height * 0.06;
+      const shaftLen = Math.hypot(width * 0.7, height * 0.95);
+      const dirX = -0.52;
+      const dirY = 0.854;
+      const perpX = -dirY;
+      const perpY = dirX;
+      const halfSpread = width * 0.22;
+
+      for (const m of dustMotes) {
+        m.u += m.speedU * dt;
+        if (m.u > 1) m.u -= 1;
+
+        const driftV = m.v + Math.sin(elapsed * 0.45 + m.phase) * 0.06;
+        const dist = m.u * shaftLen;
+        const x = originX + dirX * dist + perpX * driftV * halfSpread;
+        const y = originY + dirY * dist + perpY * driftV * halfSpread;
+
+        const fadeEdge = Math.sin(m.u * Math.PI);
+        const pulse = 0.65 + 0.35 * Math.sin(elapsed * 0.9 + m.phase);
+        const a = m.alpha * fadeEdge * pulse;
+        if (a <= 0.02) continue;
+
+        ctx.fillStyle = isDark
+          ? `rgba(255, 224, 158, ${a.toFixed(3)})`
+          : `rgba(214, 154, 52, ${(a * 0.75).toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(x, y, m.r, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    };
+
+    const drawNight = (dt: number) => {
+      for (const s of stars) {
+        const x = s.xRatio * width;
+        const y = s.yRatio * height;
+        const twinkle = 0.58 + 0.42 * Math.sin(elapsed * s.speed + s.phase);
+        const a = s.baseAlpha * twinkle * (isDark ? 1 : 0.45);
+
+        ctx.fillStyle = isDark
+          ? `rgba(224, 236, 255, ${a.toFixed(3)})`
+          : `rgba(47, 75, 255, ${a.toFixed(3)})`;
+        ctx.beginPath();
+        ctx.arc(x, y, s.r, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (s.glint) {
+          const arm = s.r * 2.6;
+          ctx.strokeStyle = isDark
+            ? `rgba(210, 228, 255, ${(a * 0.6).toFixed(3)})`
+            : `rgba(47, 75, 255, ${(a * 0.5).toFixed(3)})`;
+          ctx.lineWidth = 0.8;
+          ctx.beginPath();
+          ctx.moveTo(x - arm, y);
+          ctx.lineTo(x + arm, y);
+          ctx.moveTo(x, y - arm);
+          ctx.lineTo(x, y + arm);
+          ctx.stroke();
+        }
+      }
+
+      if (!meteor && elapsed >= nextMeteorAt) {
+        const startX = width * (0.45 + Math.random() * 0.42);
+        const startY = height * (0.05 + Math.random() * 0.14);
+        meteor = {
+          x: startX,
+          y: startY,
+          vx: -680,
+          vy: 290,
+          len: 120,
+          age: 0,
+          duration: 0.65,
+        };
+        nextMeteorAt = elapsed + 7 + Math.random() * 4;
+      }
+
+      if (meteor) {
+        meteor.age += dt;
+        if (meteor.age >= meteor.duration) {
+          meteor = null;
+        } else {
+          meteor.x += meteor.vx * dt;
+          meteor.y += meteor.vy * dt;
+          const progress = meteor.age / meteor.duration;
+          const fade = Math.sin(progress * Math.PI);
+          const mag = Math.hypot(meteor.vx, meteor.vy);
+          const tx = meteor.x - (meteor.vx / mag) * meteor.len;
+          const ty = meteor.y - (meteor.vy / mag) * meteor.len;
+
+          const mg = ctx.createLinearGradient(tx, ty, meteor.x, meteor.y);
+          mg.addColorStop(0, "rgba(168, 220, 255, 0)");
+          mg.addColorStop(
+            1,
+            isDark
+              ? `rgba(235, 245, 255, ${(0.85 * fade).toFixed(3)})`
+              : `rgba(47, 75, 255, ${(0.65 * fade).toFixed(3)})`,
+          );
+          ctx.strokeStyle = mg;
+          ctx.lineWidth = 1.6;
+          ctx.lineCap = "round";
+          ctx.beginPath();
+          ctx.moveTo(tx, ty);
+          ctx.lineTo(meteor.x, meteor.y);
+          ctx.stroke();
+        }
+      }
+    };
 
     const tick = (now: number) => {
       const dt = Math.min((now - lastTime) / 1000, 0.05);
@@ -276,82 +574,24 @@ export function HeroAtmosphere() {
 
       ctx.clearRect(0, 0, width, height);
 
-      if (state === "rain") {
-        ctx.lineCap = "round";
-        for (let i = 0; i < drops.length; i++) {
-          const d = drops[i];
-          const dy = d.speed * dt;
-          const dx = -dy * RAIN_SLOPE_X;
-          d.x += dx;
-          d.y += dy;
+      if (state === "rain") drawRain(dt);
+      else if (state === "snow") drawSnow(dt);
+      else if (state === "sun") drawSunMotes(dt);
+      else if (state === "night") drawNight(dt);
 
-          if (d.y - d.len > height || d.x < -60) {
-            d.y = -d.len - Math.random() * 40;
-            d.x = Math.random() * (width + 120) - 20;
-          }
-
-          const endX = d.x - d.len * RAIN_SLOPE_X;
-          const endY = d.y + d.len;
-
-          if (isDark) {
-            ctx.strokeStyle = d.cobaltTint
-              ? `rgba(47, 75, 255, ${(d.opacity * 1.15).toFixed(3)})`
-              : `rgba(168, 220, 255, ${d.opacity.toFixed(3)})`;
-          } else {
-            ctx.strokeStyle = d.cobaltTint
-              ? `rgba(47, 75, 255, ${(d.opacity * 0.9).toFixed(3)})`
-              : `rgba(12, 16, 24, ${(d.opacity * 0.55).toFixed(3)})`;
-          }
-
-          ctx.lineWidth = d.width;
-          ctx.beginPath();
-          ctx.moveTo(d.x, d.y);
-          ctx.lineTo(endX, endY);
-          ctx.stroke();
-        }
-      } else {
-        for (let i = 0; i < flakes.length; i++) {
-          const f = flakes[i];
-          f.y += f.speed * dt;
-          f.x += Math.sin(elapsed * f.driftFreq + f.phase) * f.driftAmp * dt;
-
-          if (f.y - f.radius > height) {
-            f.y = -f.radius - Math.random() * 20;
-            f.x = Math.random() * width;
-          }
-          if (f.x < -8) f.x = width + 8;
-          if (f.x > width + 8) f.x = -8;
-
-          if (isDark) {
-            ctx.fillStyle = f.foreground
-              ? `rgba(247, 249, 252, ${f.opacity.toFixed(3)})`
-              : `rgba(168, 220, 255, ${f.opacity.toFixed(3)})`;
-          } else {
-            ctx.fillStyle = f.foreground
-              ? `rgba(47, 75, 255, ${(f.opacity * 0.52).toFixed(3)})`
-              : `rgba(12, 16, 24, ${(f.opacity * 0.34).toFixed(3)})`;
-          }
-
-          ctx.beginPath();
-          ctx.arc(f.x, f.y, f.radius, 0, Math.PI * 2);
-          ctx.fill();
-        }
-      }
-
-      rafId = requestAnimationFrame(tick);
+      rafId = window.requestAnimationFrame(tick);
     };
 
-    rafId = requestAnimationFrame(tick);
-
+    rafId = window.requestAnimationFrame(tick);
     return () => {
-      cancelAnimationFrame(rafId);
+      window.cancelAnimationFrame(rafId);
       resizeObserver.disconnect();
-      ctx.clearRect(0, 0, width, height);
     };
-  }, [state, paused, reducedMotion, theme]);
+  }, [state, theme, paused]);
 
   return (
     <div
+      ref={rootRef}
       className="hero-atmosphere"
       data-atmosphere={state}
       data-paused={paused ? "true" : "false"}
@@ -362,51 +602,28 @@ export function HeroAtmosphere() {
       {state === "sun" ? (
         <svg
           className="hero-atmo-sunbeams"
-          viewBox="0 0 1440 900"
+          viewBox="0 0 1200 760"
           preserveAspectRatio="xMaxYMin slice"
-          focusable="false"
         >
           <defs>
-            <linearGradient id="atmo-beam-primary" x1="100%" y1="0%" x2="25%" y2="85%">
-              <stop offset="0%" stopColor="var(--atmo-beam-core)" stopOpacity="1" />
-              <stop offset="55%" stopColor="var(--atmo-beam-mid)" stopOpacity="0.45" />
-              <stop offset="100%" stopColor="var(--atmo-beam-mid)" stopOpacity="0" />
+            <linearGradient id="sun-shaft-primary" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="var(--sun-core)" stopOpacity="1" />
+              <stop offset="48%" stopColor="var(--sun-mid)" stopOpacity="0.65" />
+              <stop offset="100%" stopColor="var(--sun-mid)" stopOpacity="0" />
             </linearGradient>
-            <linearGradient id="atmo-beam-secondary" x1="100%" y1="0%" x2="35%" y2="80%">
-              <stop offset="0%" stopColor="var(--atmo-beam-edge)" stopOpacity="0.85" />
-              <stop offset="60%" stopColor="var(--atmo-beam-mid)" stopOpacity="0.25" />
-              <stop offset="100%" stopColor="var(--atmo-beam-mid)" stopOpacity="0" />
+            <linearGradient id="sun-shaft-secondary" x1="0%" y1="0%" x2="100%" y2="100%">
+              <stop offset="0%" stopColor="var(--sun-mid)" stopOpacity="0.9" />
+              <stop offset="60%" stopColor="var(--sun-mid)" stopOpacity="0.28" />
+              <stop offset="100%" stopColor="var(--sun-mid)" stopOpacity="0" />
             </linearGradient>
           </defs>
-          <polygon points="1040,0 1230,0 670,900 450,900" fill="url(#atmo-beam-primary)" />
-          <polygon points="1275,0 1390,0 870,900 735,900" fill="url(#atmo-beam-secondary)" />
-          <polygon points="880,0 960,0 415,900 320,900" fill="url(#atmo-beam-secondary)" />
+          <polygon points="840,-40 1010,-40 610,760 440,760" fill="url(#sun-shaft-primary)" />
+          <polygon points="1045,-40 1190,-40 820,760 675,760" fill="url(#sun-shaft-secondary)" />
+          <polygon points="695,-40 785,-40 365,760 275,760" fill="url(#sun-shaft-secondary)" />
         </svg>
       ) : null}
 
-      {state === "night" ? (
-        <div className="hero-atmo-stars">
-          {NIGHT_STARS.map((star, index) => (
-            <span
-              key={index}
-              className={`hero-atmo-star hero-atmo-star--${star.tone}`}
-              style={{
-                left: star.left,
-                top: star.top,
-                width: `${star.size}px`,
-                height: `${star.size}px`,
-                opacity: star.baseOpacity,
-                animationDuration: star.duration,
-                animationDelay: star.delay,
-              }}
-            />
-          ))}
-        </div>
-      ) : null}
-
-      {(state === "rain" || state === "snow") && !reducedMotion ? (
-        <canvas ref={canvasRef} className="hero-atmo-canvas" />
-      ) : null}
+      {!reducedMotion ? <canvas ref={canvasRef} className="hero-atmo-canvas" /> : null}
     </div>
   );
 }
