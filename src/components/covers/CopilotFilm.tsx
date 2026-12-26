@@ -12,8 +12,6 @@ const RESUME_SECTIONS = [
 
 const KEYWORD_CHIPS = ["PyTorch", "FastAPI", "RAG"] as const;
 
-const SCORE_STOPS = ["0%", "24%", "58%", "81%", "92%"] as const;
-
 const EQ_BARS = [
   "cobalt",
   "mint",
@@ -122,13 +120,7 @@ export function CopilotFilm({ active }: { active: boolean }) {
                   <circle className="cf-ring-progress" cx="44" cy="44" r="34" />
                 </svg>
                 <div className="cf-ring-readout">
-                  <div className="cf-score-window">
-                    <div className="cf-score-reel">
-                      {SCORE_STOPS.map((val) => (
-                        <span key={val}>{val}</span>
-                      ))}
-                    </div>
-                  </div>
+                  <span className="cf-score-value">92%</span>
                   <span className="cf-score-sub">Match</span>
                 </div>
               </div>

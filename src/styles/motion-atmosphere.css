@@ -4,8 +4,8 @@
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 76%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, #000 76%, transparent 100%);
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 86%, transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 86%, transparent 100%);
 
   --sun-core: rgba(255, 214, 138, 0.34);
   --sun-mid: rgba(255, 236, 190, 0.16);
@@ -151,4 +151,22 @@
   .hero-atmo-canvas {
     display: none;
   }
+}
+
+/* Fixed continuation of the hero sky. Opacity is scroll-driven on :root. */
+.site-ambient {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+  opacity: var(--ambient-opacity, 0);
+}
+
+.site-ambient .hero-atmo-sky {
+  opacity: 0.72;
+}
+
+.site-ambient .hero-atmo-canvas {
+  opacity: 0.9;
 }

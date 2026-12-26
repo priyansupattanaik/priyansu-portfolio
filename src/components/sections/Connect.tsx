@@ -43,7 +43,10 @@ export function Connect() {
                 <span className="lift-s" data-shadow="" aria-hidden="true" />
                 <span className="lift-f connect-face">
                   <span className="mark-tile"><Brand id={item.mark} /></span>
-                  <span className="connect-name">{item.name}</span>
+                  <span className="connect-copy">
+                    <span className="connect-name">{item.name}</span>
+                    {item.card?.handle ? <span className="connect-handle">{item.card.handle}</span> : null}
+                  </span>
                   <Arrow />
                 </span>
               </>

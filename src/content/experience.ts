@@ -15,4 +15,8 @@ export const experience: ExperienceItem = {
   logo: "/experience/indoplus-mark.png",
   logoWidth: 176,
   logoHeight: 175,
+  highlights: [
+    "Full-stack development across the interface, application logic, and data access.",
+    "Internship scope at Indoplus, August 2024 to April 2025.",
+  ],
 };

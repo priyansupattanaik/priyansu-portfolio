@@ -8,8 +8,21 @@
   --safe-bottom: env(safe-area-inset-bottom, 0px);
   --safe-left: env(safe-area-inset-left, 0px);
 
-  --paper: #f7f9fc;
-  --paper-2: #edf1f7;
+  --sky-zenith: #dfe9fb;
+  --sky-mid: #eef4fd;
+  --sky-horizon: #f7f9fc;
+  --sun-x: 50%;
+  --sun-y: 18%;
+  --day-w: 1;
+  --twilight-w: 0;
+  --golden-w: 0;
+  --night-w: 0;
+  --cloud-atten: 0;
+  --atmo-warmth: 0;
+  --ambient-opacity: 0;
+  /* Solar horizon tints the sheet. Cards stay opaque white so ink contrast holds. */
+  --paper: color-mix(in srgb, #f7f9fc 90%, var(--sky-horizon));
+  --paper-2: color-mix(in srgb, #edf1f7 88%, var(--sky-horizon));
   --band-2: var(--paper-2);
   --grain-opacity: 0.032;
   --grid-dot: color-mix(in srgb, var(--ink) 7%, transparent);
@@ -327,9 +340,14 @@
    after the ink frames are gone. */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  --paper: #06080d;
-  --paper-2: #0c1018;
-  --band-2: #0c1018;
+  --sky-zenith: #05070c;
+  --sky-mid: #090e18;
+  --sky-horizon: #111a2b;
+  --day-w: 0;
+  --night-w: 1;
+  --paper: color-mix(in srgb, #06080d 90%, var(--sky-zenith, #06080d));
+  --paper-2: color-mix(in srgb, #0c1018 90%, var(--sky-zenith, #06080d));
+  --band-2: var(--paper-2);
   --grain-opacity: 0.028;
   --grid-dot: color-mix(in srgb, var(--ink) 5%, transparent);
   --skylight: rgba(47, 75, 255, 0.09);

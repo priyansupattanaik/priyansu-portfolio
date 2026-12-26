@@ -101,11 +101,20 @@ export function CertsControls({ target }: { target: string }) {
       pos = el.scrollLeft;
     };
 
+    const syncFade = () => {
+      const max = Math.max(0, el.scrollWidth - el.clientWidth);
+      const left = el.scrollLeft;
+      const fadeLeft = left > 8 ? "true" : "false";
+      const fadeRight = left < max - 8 ? "true" : "false";
+      if (el.dataset.fadeLeft !== fadeLeft) el.dataset.fadeLeft = fadeLeft;
+      if (el.dataset.fadeRight !== fadeRight) el.dataset.fadeRight = fadeRight;
+    };
     const read = () => {
       readId = 0;
       const max = el.scrollWidth - el.clientWidth;
       setAtStart(!auto() && el.scrollLeft <= 2);
       setAtEnd(!auto() && el.scrollLeft >= max - 2);
+      syncFade();
     };
     const queueRead = () => {
       if (!readId) readId = requestAnimationFrame(read);
@@ -118,6 +127,7 @@ export function CertsControls({ target }: { target: string }) {
       if (el.scrollLeft !== whole) el.scrollLeft = whole;
       el.style.setProperty("--cert-frac", `${-frac}px`);
       writing = false;
+      syncFade();
     };
     // Loop only while running, or for the short ease-out after interact.
     // Hover, off-screen, hidden, touch, and keyboard focus stop immediately.

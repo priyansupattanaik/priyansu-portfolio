@@ -5,7 +5,6 @@ import { projects } from "@/content/projects";
 import { CoverCopilot } from "@/components/covers/CoverCopilot";
 import { CoverPromptLab } from "@/components/covers/CoverPromptLab";
 import { CoverVision } from "@/components/covers/CoverVision";
-import { JobMapperFilm } from "@/components/covers/JobMapperFilm";
 import { Reveal } from "@/components/motion/Reveal";
 import { Button } from "@/components/ui/Button";
 import { GitHubMark } from "@/components/connect/glyphs";
@@ -52,20 +51,7 @@ export function CaseStudy({ project }: { project: Project }) {
         </Reveal>
         <div className="study">
           <div className="study-media">
-            {project.slug === "job-mapper" ? (
-              <div className="work-frame" data-tone={project.tone}>
-                <div className="browser-bar" aria-hidden="true">
-                  <span className="browser-dot" />
-                  <span className="browser-dot" />
-                  <span className="browser-dot" />
-                </div>
-                <div className="work-stack study-cover-stack">
-                  <div className="work-film-wrap">
-                    <JobMapperFilm active />
-                  </div>
-                </div>
-              </div>
-            ) : project.preview ? (
+            {project.preview ? (
               <div className="work-frame" data-tone={project.tone}>
                 <div className="browser-bar" aria-hidden="true">
                   <span className="browser-dot" />

@@ -236,14 +236,22 @@ export function Nav() {
 
     const pad = Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
     const marker = window.scrollY + pad + Math.min(window.innerHeight * 0.35, 280);
-    const atEnd = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 2;
+    const nearBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 80;
+    const contactBox = document.getElementById("contact")?.getBoundingClientRect();
+    const contactClear = Boolean(
+      contactBox && contactBox.top < window.innerHeight * 0.72 && contactBox.bottom > 80,
+    );
     let index = -1;
-    if (atEnd) {
+    if (nearBottom) {
       index = points.length - 1;
     } else {
       for (let i = 0; i < points.length; i += 1) {
         if (points[i].top <= marker + 0.5) index = i;
       }
+    }
+    if (contactClear) {
+      const contactIndex = points.findIndex((point) => point.id === "contact");
+      if (contactIndex >= 0) index = contactIndex;
     }
 
     if (index < 0) {

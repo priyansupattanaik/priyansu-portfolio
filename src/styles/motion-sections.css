@@ -237,6 +237,7 @@ html[data-tab-hidden="true"] .milestone-live-dot {
   }
 
   a.connect-row:hover .connect-name,
+  a.connect-row:hover .connect-handle,
   a.connect-row:hover .arrow {
     color: var(--on-cobalt);
   }
@@ -256,6 +257,7 @@ a.connect-row:focus-visible .connect-face::before {
 }
 
 a.connect-row:focus-visible .connect-name,
+a.connect-row:focus-visible .connect-handle,
 a.connect-row:focus-visible .arrow {
   color: var(--on-cobalt);
 }
@@ -276,6 +278,7 @@ a.connect-row:focus-visible .arrow {
   }
 
   a.connect-row:active .connect-name,
+  a.connect-row:active .connect-handle,
   a.connect-row:active .arrow {
     color: var(--on-cobalt);
   }

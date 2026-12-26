@@ -1,6 +1,8 @@
 "use client";
 
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
+import { SiteAmbient } from "@/components/sections/SiteAmbient";
 import {
   fallbackAtmosphere,
   isAtmosphereState,
@@ -116,6 +118,52 @@ function getTheme(): "dark" | "light" {
   return document.documentElement.dataset.theme === "light" ? "light" : "dark";
 }
 
+function subscribeClient(): () => void {
+  return () => {};
+}
+
+let lockedAtmosphereSnapshot: AtmospherePayload | null | undefined;
+let timelapseSnapshot: boolean | undefined;
+
+function readLockedAtmosphere(): AtmospherePayload | null {
+  if (lockedAtmosphereSnapshot !== undefined) return lockedAtmosphereSnapshot;
+  const preview = new URLSearchParams(window.location.search).get("atmosphere");
+  if (!isAtmosphereState(preview)) {
+    lockedAtmosphereSnapshot = null;
+    return lockedAtmosphereSnapshot;
+  }
+  lockedAtmosphereSnapshot = {
+    state: preview,
+    cloudCover: preview === "rain" ? 72 : preview === "snow" ? 60 : 12,
+    sunrise: null,
+    sunset: null,
+    source: "fallback",
+  };
+  return lockedAtmosphereSnapshot;
+}
+
+function readTimelapse(): boolean {
+  if (timelapseSnapshot !== undefined) return timelapseSnapshot;
+  timelapseSnapshot = new URLSearchParams(window.location.search).get("timelapse") === "true";
+  return timelapseSnapshot;
+}
+
+function serverLockedAtmosphere(): AtmospherePayload | null {
+  return null;
+}
+
+function serverTimelapse(): boolean {
+  return false;
+}
+
+function clientMounted(): boolean {
+  return true;
+}
+
+function serverMounted(): boolean {
+  return false;
+}
+
 function subscribeHidden(cb: () => void): () => void {
   if (typeof document === "undefined") return () => {};
   document.addEventListener("visibilitychange", cb);
@@ -229,79 +277,50 @@ function makeStars(count: number): StarPoint[] {
   });
 }
 
-function applySolarToDom(
-  root: HTMLDivElement | null,
-  sample: SolarSample,
-): void {
+function applySolarToDom(sample: SolarSample): void {
   const themeColor = sample.theme === "dark" ? "#06080d" : "#f7f9fc";
   const docEl = document.documentElement;
   if (docEl.dataset.theme !== sample.theme) {
     docEl.dataset.theme = sample.theme;
     docEl.style.colorScheme = sample.theme;
   }
-  document
-    .querySelectorAll('meta[name="theme-color"]')
-    .forEach((meta) => {
-      if (meta.getAttribute("content") !== themeColor) {
-        meta.setAttribute("content", themeColor);
-      }
-    });
-
-  const applyVars = (el: HTMLElement) => {
-    el.style.setProperty("--sky-zenith", sample.zenithColor);
-    el.style.setProperty("--sky-mid", sample.midColor);
-    el.style.setProperty("--sky-horizon", sample.horizonColor);
-    el.style.setProperty("--sun-x", `${sample.azimuthPct.toFixed(2)}%`);
-    el.style.setProperty("--sun-y", `${sample.sunYPct.toFixed(2)}%`);
-    el.style.setProperty("--atmo-warmth", sample.warmth.toFixed(3));
-    el.style.setProperty("--cloud-atten", sample.cloudAttenuation.toFixed(3));
-    el.style.setProperty("--day-w", sample.dayWeight.toFixed(3));
-    el.style.setProperty("--golden-w", sample.goldenWeight.toFixed(3));
-    el.style.setProperty("--twilight-w", sample.twilightWeight.toFixed(3));
-    el.style.setProperty("--night-w", sample.nightWeight.toFixed(3));
-  };
-
-  if (root) {
-    applyVars(root);
-    const hero = root.closest("#hero");
-    if (hero instanceof HTMLElement) {
-      applyVars(hero);
+  docEl.dataset.solarPhase = sample.phase;
+  document.querySelectorAll('meta[name="theme-color"]').forEach((meta) => {
+    if (meta.getAttribute("content") !== themeColor) {
+      meta.setAttribute("content", themeColor);
     }
-  }
+  });
+
+  docEl.style.setProperty("--sky-zenith", sample.zenithColor);
+  docEl.style.setProperty("--sky-mid", sample.midColor);
+  docEl.style.setProperty("--sky-horizon", sample.horizonColor);
+  docEl.style.setProperty("--sun-x", `${sample.azimuthPct.toFixed(2)}%`);
+  docEl.style.setProperty("--sun-y", `${sample.sunYPct.toFixed(2)}%`);
+  docEl.style.setProperty("--atmo-warmth", sample.warmth.toFixed(3));
+  docEl.style.setProperty("--cloud-atten", sample.cloudAttenuation.toFixed(3));
+  docEl.style.setProperty("--day-w", sample.dayWeight.toFixed(3));
+  docEl.style.setProperty("--golden-w", sample.goldenWeight.toFixed(3));
+  docEl.style.setProperty("--twilight-w", sample.twilightWeight.toFixed(3));
+  docEl.style.setProperty("--night-w", sample.nightWeight.toFixed(3));
 }
 
 export function HeroAtmosphere() {
   const rootRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
-  const [payload, setPayload] = useState<AtmospherePayload>(() => {
-    if (typeof window !== "undefined") {
-      const preview = new URLSearchParams(window.location.search).get("atmosphere");
-      if (isAtmosphereState(preview)) {
-        return {
-          state: preview,
-          cloudCover: preview === "rain" ? 72 : preview === "snow" ? 60 : 12,
-          sunrise: null,
-          sunset: null,
-          source: "fallback",
-        };
-      }
-    }
-    return {
-      state: fallbackAtmosphere(),
-      cloudCover: 10,
-      sunrise: null,
-      sunset: null,
-      source: "fallback",
-    };
-  });
+  const lockedPayload = useSyncExternalStore(subscribeClient, readLockedAtmosphere, serverLockedAtmosphere);
+  const [livePayload, setPayload] = useState<AtmospherePayload>(() => ({
+    state: fallbackAtmosphere(),
+    cloudCover: 10,
+    sunrise: null,
+    sunset: null,
+    source: "fallback",
+  }));
+  const payload = lockedPayload ?? livePayload;
 
   const [solarPhase, setSolarPhase] = useState<SolarPhase>("night");
   const [inView, setInView] = useState(true);
-  const [timelapseParam] = useState(() =>
-    typeof window !== "undefined" &&
-    new URLSearchParams(window.location.search).get("timelapse") === "true",
-  );
+  const timelapseParam = useSyncExternalStore(subscribeClient, readTimelapse, serverTimelapse);
 
   const nightWeightRef = useRef(0);
   const cloudAttenRef = useRef(0.1);
@@ -384,7 +403,12 @@ export function HeroAtmosphere() {
       nightWeightRef.current = sample.nightWeight;
       cloudAttenRef.current = sample.cloudAttenuation;
       setSolarPhase((prev) => (prev === sample.phase ? prev : sample.phase));
-      applySolarToDom(rootRef.current, sample);
+      if (payload.state) {
+        document.documentElement.dataset.atmosphere = payload.state;
+      } else {
+        delete document.documentElement.dataset.atmosphere;
+      }
+      applySolarToDom(sample);
     };
 
     updateSample(new Date());
@@ -753,6 +777,8 @@ export function HeroAtmosphere() {
     };
   }, [payload.state, theme, paused]);
 
+  const mounted = useSyncExternalStore(subscribeClient, clientMounted, serverMounted);
+
   const showSunbeams =
     payload.state !== "rain" &&
     payload.state !== "snow" &&
@@ -804,6 +830,16 @@ export function HeroAtmosphere() {
       ) : null}
 
       {!reducedMotion ? <canvas ref={canvasRef} className="hero-atmo-canvas" /> : null}
+      {mounted
+        ? createPortal(
+            <SiteAmbient
+              state={payload.state}
+              phase={solarPhase}
+              paused={reducedMotion || tabHidden}
+            />,
+            document.body,
+          )
+        : null}
     </div>
   );
 }

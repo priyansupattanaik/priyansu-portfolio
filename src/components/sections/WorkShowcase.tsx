@@ -1,19 +1,25 @@
 "use client";
 
-import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import type { Project } from "@/content/projects";
 import { projects } from "@/content/projects";
 import { GitHubMark } from "@/components/connect/glyphs";
+import { SectionHeading } from "@/components/motion/SectionHeading";
 import { Button } from "@/components/ui/Button";
+import { SectionTab } from "@/components/ui/SectionTab";
 import { triggerHaptic } from "@/lib/haptics";
 import { ProjectLogo } from "./ProjectLogo";
 import { WorkMedia } from "./WorkMedia";
 
 const countLabel = String(projects.length).padStart(2, "0");
 
-function WorkLinks({ project }: { project: Project }) {
+function prefersReducedMotion(): boolean {
+  return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+}
+
+function WorkActions({ project }: { project: Project }) {
   return (
-    <div className="link-row work-actions" onClick={(event) => event.stopPropagation()}>
+    <div className="work-film-actions">
       {project.repo ? (
         <Button href={project.repo} external tone="card" icon className="repo-btn" ariaLabel={`${project.name} on GitHub`}>
           <GitHubMark />
@@ -24,532 +30,239 @@ function WorkLinks({ project }: { project: Project }) {
           Live
         </Button>
       ) : null}
-    </div>
-  );
-}
-
-function ProjectMetaSlots({ project }: { project: Project }) {
-  if (!project.role && !project.outcome) return null;
-  return (
-    <div className="work-meta-slots">
-      {project.role ? (
-        <p className="work-slot">
-          <span className="work-slot-label">Role</span> {project.role}
-        </p>
-      ) : null}
-      {project.outcome ? (
-        <p className="work-slot">
-          <span className="work-slot-label">Outcome</span> {project.outcome}
-        </p>
+      {project.caseStudy ? (
+        <Button href={`/work/${project.slug}`} tone="cobalt" ariaLabel={`${project.name} case study`}>
+          Case Study
+        </Button>
       ) : null}
     </div>
   );
 }
 
-function ProjectStackStrip({ stack }: { stack: readonly string[] }) {
-  if (!stack.length) return null;
-  return (
-    <ul className="work-stack-strip" aria-label="Tech stack">
-      {stack.map((tech) => (
-        <li key={tech} className="work-stack-pill">
-          {tech}
-        </li>
-      ))}
-    </ul>
-  );
-}
-
-function WorkMobileCarousel() {
+export function WorkShowcase() {
   const trackRef = useRef<HTMLDivElement>(null);
-  const [active, setActive] = useState(0);
-  const [atEnd, setAtEnd] = useState(false);
-  const [statusText, setStatusText] = useState("");
   const activeRef = useRef(0);
+  const [active, setActive] = useState(0);
+  const [statusText, setStatusText] = useState("");
+
+  useEffect(() => {
+    for (const src of ["/projects/vision-guard-still.webp", "/projects/prompt-lab-still.webp"]) {
+      const img = new window.Image();
+      img.decoding = "async";
+      img.src = src;
+    }
+  }, []);
+
+  const goTo = useCallback((index: number) => {
+    const next = Math.min(projects.length - 1, Math.max(0, index));
+    const track = trackRef.current;
+    const slide = track?.children[next] as HTMLElement | undefined;
+    if (!track || !slide) return;
+    triggerHaptic(8);
+    activeRef.current = next;
+    setActive(next);
+    setStatusText(`${projects[next].numeral} / ${countLabel}: ${projects[next].name}`);
+    track.scrollTo({
+      left: slide.offsetLeft,
+      behavior: prefersReducedMotion() ? "auto" : "smooth",
+    });
+  }, []);
+  const goToRef = useRef(goTo);
+  useEffect(() => {
+    goToRef.current = goTo;
+  }, [goTo]);
 
   useEffect(() => {
     const track = trackRef.current;
     if (!track) return;
     let raf = 0;
-    let settleTimer = 0;
 
     const nearestIndex = () => {
       const slides = [...track.children] as HTMLElement[];
       if (!slides.length) return 0;
-      const center = track.scrollLeft + track.clientWidth / 2;
+      const origin = track.scrollLeft;
       let best = 0;
       let bestDist = Infinity;
       for (let i = 0; i < slides.length; i += 1) {
-        const s = slides[i];
-        const sCenter = s.offsetLeft + s.offsetWidth / 2;
-        const d = Math.abs(sCenter - center);
-        if (d < bestDist) {
-          bestDist = d;
+        const dist = Math.abs(slides[i].offsetLeft - origin);
+        if (dist < bestDist) {
+          bestDist = dist;
           best = i;
         }
       }
       return best;
     };
 
-    const hasScrollEnd = "onscrollend" in window;
-
-    const syncEnd = () => {
-      setAtEnd(track.scrollLeft + track.clientWidth >= track.scrollWidth - 2);
+    const sync = () => {
+      raf = 0;
+      const idx = nearestIndex();
+      if (idx !== activeRef.current) {
+        activeRef.current = idx;
+        setActive(idx);
+      }
     };
 
     const onScroll = () => {
-      syncEnd();
-      if (!raf) {
-        raf = requestAnimationFrame(() => {
-          raf = 0;
-          const idx = nearestIndex();
-          if (idx !== activeRef.current) {
-            activeRef.current = idx;
-            setActive(idx);
-          }
-        });
-      }
-      if (!hasScrollEnd) {
-        window.clearTimeout(settleTimer);
-        settleTimer = window.setTimeout(onSettle, 120);
-      }
+      if (!raf) raf = window.requestAnimationFrame(sync);
     };
 
-    const onSettle = () => {
-      syncEnd();
-      const idx = nearestIndex();
-      activeRef.current = idx;
-      setActive(idx);
-      setStatusText(`Slide ${idx + 1} of ${projects.length}: ${projects[idx].name}`);
+    let dragging = false;
+    let startX = 0;
+    let startLeft = 0;
+    let moved = 0;
+
+    const onPointerDown = (event: PointerEvent) => {
+      if (event.pointerType === "touch") return;
+      const target = event.target;
+      if (target instanceof Element && target.closest("a, button")) return;
+      dragging = true;
+      moved = 0;
+      startX = event.clientX;
+      startLeft = track.scrollLeft;
+      track.dataset.dragging = "true";
+      track.setPointerCapture(event.pointerId);
+    };
+
+    const onPointerMove = (event: PointerEvent) => {
+      if (!dragging) return;
+      const dx = event.clientX - startX;
+      moved = Math.max(moved, Math.abs(dx));
+      track.scrollLeft = startLeft - dx;
+    };
+
+    const stopDrag = (event: PointerEvent) => {
+      if (!dragging) return;
+      dragging = false;
+      track.dataset.dragging = "false";
+      if (track.hasPointerCapture(event.pointerId)) track.releasePointerCapture(event.pointerId);
+      if (moved > 6) {
+        const blockClick = (click: Event) => {
+          click.preventDefault();
+          click.stopPropagation();
+          track.removeEventListener("click", blockClick, true);
+        };
+        track.addEventListener("click", blockClick, true);
+      }
+      sync();
     };
 
     track.addEventListener("scroll", onScroll, { passive: true });
-    if (hasScrollEnd) {
-      track.addEventListener("scrollend", onSettle);
-    }
-    return () => {
-      if (raf) cancelAnimationFrame(raf);
-      window.clearTimeout(settleTimer);
-      track.removeEventListener("scroll", onScroll);
-      if (hasScrollEnd) {
-        track.removeEventListener("scrollend", onSettle);
-      }
-    };
-  }, []);
+    track.addEventListener("pointerdown", onPointerDown);
+    track.addEventListener("pointermove", onPointerMove);
+    track.addEventListener("pointerup", stopDrag);
+    track.addEventListener("pointercancel", stopDrag);
 
-  const goTo = (index: number) => {
-    const track = trackRef.current;
-    const slide = track?.children[index] as HTMLElement | undefined;
-    if (!track || !slide) return;
-    triggerHaptic(8);
-    activeRef.current = index;
-    setActive(index);
-    const targetLeft = slide.offsetLeft - (track.clientWidth - slide.offsetWidth) / 2;
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    track.scrollTo({ left: Math.max(0, targetLeft), behavior: reduce ? "auto" : "smooth" });
-  };
-
-  useEffect(() => {
     const onSelectProject = (event: Event) => {
       const slug = (event as CustomEvent<{ slug?: string }>).detail?.slug;
       if (!slug) return;
-      const index = projects.findIndex((p) => p.slug === slug);
-      if (index === -1) return;
-      const track = trackRef.current;
-      const slide = track?.children[index] as HTMLElement | undefined;
-      if (!track || !slide) return;
-      activeRef.current = index;
-      setActive(index);
-      const targetLeft = slide.offsetLeft - (track.clientWidth - slide.offsetWidth) / 2;
-      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      track.scrollTo({ left: Math.max(0, targetLeft), behavior: reduce ? "auto" : "smooth" });
+      const index = projects.findIndex((item) => item.slug === slug);
+      if (index >= 0) goToRef.current(index);
     };
     window.addEventListener("carddesk:select-project", onSelectProject);
-    return () => window.removeEventListener("carddesk:select-project", onSelectProject);
+
+    return () => {
+      if (raf) window.cancelAnimationFrame(raf);
+      track.removeEventListener("scroll", onScroll);
+      track.removeEventListener("pointerdown", onPointerDown);
+      track.removeEventListener("pointermove", onPointerMove);
+      track.removeEventListener("pointerup", stopDrag);
+      track.removeEventListener("pointercancel", stopDrag);
+      window.removeEventListener("carddesk:select-project", onSelectProject);
+    };
   }, []);
 
+  const onKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (event.key === "ArrowRight") {
+      event.preventDefault();
+      goTo(activeRef.current + 1);
+    } else if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      goTo(activeRef.current - 1);
+    } else if (event.key === "Home") {
+      event.preventDefault();
+      goTo(0);
+    } else if (event.key === "End") {
+      event.preventDefault();
+      goTo(projects.length - 1);
+    }
+  };
+
+  const current = projects[active];
+
   return (
-    <div className="work-carousel" data-work-layout="carousel" role="region" aria-roledescription="carousel" aria-label="Projects">
-      <div ref={trackRef} className="work-carousel-track" data-at-end={atEnd ? "true" : "false"} tabIndex={0} role="group" aria-label="Project slides">
-        {projects.map((project, index) => (
-          <div
-            key={project.slug}
-            className="lift work-card work-slide"
-            data-sh="6"
-            data-r="16"
-            data-active={index === active}
-            role="group"
-            aria-roledescription="slide"
-            aria-label={`${index + 1} of ${projects.length}: ${project.name}`}
-          >
-            <span className="lift-s" data-shadow="" aria-hidden="true" />
-            <div className="lift-f card-face">
-              <header className="card-bar" data-tone={project.tone}>
-                <span className="numeral">{project.numeral}</span>
-                <ProjectLogo project={project} />
-                <h3 className="card-name">{project.name}</h3>
-              </header>
-              <div className="work-card-body">
-                <div className="work-frame" data-tone={project.tone}>
-                  <div className="browser-bar" aria-hidden="true">
-                    <span className="browser-dot" />
-                    <span className="browser-dot" />
-                    <span className="browser-dot" />
-                  </div>
-                  <div className="work-stack">
-                    <WorkMedia project={project} active={index === active} armed />
-                  </div>
-                </div>
-                <p className="caption">{project.caption}</p>
-                <ProjectMetaSlots project={project} />
-                <ProjectStackStrip stack={project.stack} />
-                <div className="work-slide-foot">
-                  <WorkLinks project={project} />
-                </div>
-              </div>
-            </div>
-          </div>
-        ))}
-      </div>
-
-      <div className="work-carousel-controls" role="group" aria-label="Choose a project slide">
-        <button type="button" className="work-details-pill" disabled={active === 0} onClick={() => goTo(active - 1)}>
-          Previous
-        </button>
-        <span className="work-count">{projects[active].numeral} / {countLabel}</span>
-        <button type="button" className="work-details-pill" disabled={active === projects.length - 1} onClick={() => goTo(active + 1)}>
-          Next
-        </button>
-      </div>
-
-      <p className="sr-only" role="status" aria-live="polite">
-        {statusText}
-      </p>
-    </div>
-  );
-}
-
-function WorkStage({
-  active,
-  prevActive,
-  dir,
-  motionOn,
-  seen,
-}: {
-  active: number;
-  prevActive: number | null;
-  dir: 1 | -1;
-  motionOn: boolean;
-  seen: readonly number[];
-}) {
-  const project = projects[active];
-  return (
-    <div className="work-stage">
-      <div className="work-monitor-well">
-        <div className="work-frame" data-tone={project.tone}>
-          <div className="browser-bar" aria-hidden="true">
-            <span className="browser-dot" />
-            <span className="browser-dot" />
-            <span className="browser-dot" />
-            <span className="work-chrome-title">{project.name}</span>
-            <span className="work-chrome-readout">{project.numeral} / {project.slug}</span>
-          </div>
-          <div className="work-stack">
-            {projects.map((item, index) => (
-              <WorkPanel
-                key={item.slug}
-                project={item}
-                active={index === active}
-                prev={index === prevActive}
-                dir={dir}
-                motionOn={motionOn}
-                armed={seen.includes(index)}
-                panelId={`work-panel-${item.slug}`}
-                tabId={`work-tab-${item.slug}`}
-              />
+    <>
+      <div className="work-mast">
+        <div className="work-mast-copy">
+          <SectionTab tone="ice">02 / WORK</SectionTab>
+          <SectionHeading>Work</SectionHeading>
+        </div>
+        <div className="work-mast-tools">
+          <span className="work-count">{current.numeral} / {countLabel}</span>
+          <div className="work-jumps" role="group" aria-label="Jump to a project">
+            {projects.map((project, index) => (
+              <button
+                key={project.slug}
+                type="button"
+                className="work-jump"
+                aria-current={index === active ? "true" : undefined}
+                aria-label={`${project.numeral} ${project.name}`}
+                onClick={() => goTo(index)}
+              >
+                {project.numeral}
+              </button>
             ))}
           </div>
+          <button type="button" className="work-step" disabled={active === 0} onClick={() => goTo(active - 1)}>
+            Prev
+          </button>
+          <button type="button" className="work-step" disabled={active === projects.length - 1} onClick={() => goTo(active + 1)}>
+            Next
+          </button>
         </div>
       </div>
-      <div className="work-stage-meta">
-        <p className="work-desc">{project.caption}</p>
-        <ProjectMetaSlots project={project} />
-        <ProjectStackStrip stack={project.stack} />
-        <div className="work-stage-actions">
-          <p className="work-count">{project.numeral} / {countLabel}</p>
-          <WorkLinks project={project} />
-        </div>
-      </div>
-    </div>
-  );
-}
 
-function WorkPanel({
-  project,
-  active,
-  prev,
-  dir,
-  motionOn,
-  armed,
-  panelId,
-  tabId,
-}: {
-  project: Project;
-  active: boolean;
-  prev: boolean;
-  dir: 1 | -1;
-  motionOn: boolean;
-  armed: boolean;
-  panelId: string;
-  tabId: string;
-}) {
-  return (
-    <div
-      className="work-panel"
-      id={panelId}
-      role="tabpanel"
-      aria-labelledby={tabId}
-      data-active={active ? "true" : "false"}
-      data-prev={prev ? "true" : "false"}
-      inert={active ? undefined : true}
-      aria-hidden={active ? undefined : true}
-    >
       <div
-        className="work-visual"
-        data-active={active ? "true" : "false"}
-        data-prev={prev ? "true" : "false"}
-        data-dir={dir > 0 ? "down" : "up"}
-        data-motion={motionOn && active ? "true" : "false"}
-      >
-        <WorkMedia project={project} active={active} armed={armed || project.cover === "copilot"} />
-      </div>
-    </div>
-  );
-}
-
-function WorkIndex({
-  active,
-  onSelect,
-  onHover,
-  tabRef,
-}: {
-  active: number;
-  onSelect: (index: number, focus: boolean) => void;
-  onHover: (index: number | null) => void;
-  tabRef: (index: number, node: HTMLButtonElement | null) => void;
-}) {
-  const listRef = useRef<HTMLDivElement>(null);
-  const rowRefs = useRef<Array<HTMLDivElement | null>>([]);
-  const indicatorRef = useRef<HTMLSpanElement>(null);
-  const [atEnd, setAtEnd] = useState(false);
-
-  useLayoutEffect(() => {
-    const row = rowRefs.current[active];
-    const ind = indicatorRef.current;
-    if (!row || !ind) return;
-    ind.style.setProperty("--work-ind-y", `${row.offsetTop}px`);
-    ind.style.setProperty("--work-ind-h", `${row.offsetHeight}px`);
-  }, [active]);
-
-  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    const target = event.target;
-    if (!(target instanceof HTMLElement) || !target.classList.contains("work-tab")) return;
-    const last = projects.length - 1;
-    let next = active;
-    if (event.key === "ArrowDown" || event.key === "ArrowRight") next = active === last ? 0 : active + 1;
-    else if (event.key === "ArrowUp" || event.key === "ArrowLeft") next = active === 0 ? last : active - 1;
-    else if (event.key === "Home") next = 0;
-    else if (event.key === "End") next = last;
-    else return;
-    event.preventDefault();
-    onSelect(next, true);
-  };
-
-  return (
-    <div className="work-index-column">
-      <div
-        ref={listRef}
-        id="work-project-list"
-        className="work-index"
+        ref={trackRef}
+        className="work-film"
         data-lenis-prevent=""
-        role="tablist"
+        tabIndex={0}
+        role="region"
+        aria-roledescription="carousel"
         aria-label="Projects"
-        aria-orientation="vertical"
         onKeyDown={onKeyDown}
-        onScroll={(event) => {
-          const list = event.currentTarget;
-          setAtEnd(list.scrollHeight - list.scrollTop - list.clientHeight <= 1);
-        }}
       >
-        <span
-          ref={indicatorRef}
-          className="work-list-indicator"
-          data-tone={projects[active]?.tone ?? "cobalt"}
-          aria-hidden="true"
-        />
-        {projects.map((project, index) => {
-          const selected = index === active;
-          return (
-            <div
-              key={project.slug}
-              ref={(node) => {
-                rowRefs.current[index] = node;
-              }}
-              className="work-row"
-              data-tone={project.tone}
-              data-active={selected ? "true" : "false"}
-              role="presentation"
-              onMouseEnter={() => onHover(index)}
-              onMouseLeave={() => onHover(null)}
-            >
-              <button
-                ref={(node) => tabRef(index, node)}
-                id={`work-tab-${project.slug}`}
-                className="work-tab"
-                type="button"
-                role="tab"
-                aria-selected={selected}
-                aria-controls={`work-panel-${project.slug}`}
-                tabIndex={selected ? 0 : -1}
-                onClick={() => onSelect(index, false)}
-              >
-                <span className="numeral">{project.numeral}</span>
-                <ProjectLogo project={project} />
-                <span className="card-name work-title">{project.name}</span>
-              </button>
+        {projects.map((project, index) => (
+          <article
+            key={project.slug}
+            className="work-film-slide"
+            aria-roledescription="slide"
+            aria-label={`${project.numeral} of ${countLabel}: ${project.name}`}
+          >
+            <div className="work-film-card">
+              <div className="work-film-media">
+                <WorkMedia project={project} active={index === active} armed={Math.abs(index - active) <= 1} />
+              </div>
+              <footer className="work-film-foot">
+                <div className="work-film-id">
+                  <div className="work-film-title">
+                    <span className="numeral">{project.numeral}</span>
+                    <ProjectLogo project={project} />
+                    <h3 className="card-name">{project.name}</h3>
+                  </div>
+                  <p className="work-film-caption">{project.caption}</p>
+                  <ul className="work-stack-strip" aria-label={`${project.name} stack`}>
+                    {project.stack.map((tech) => (
+                      <li key={tech} className="work-stack-pill">{tech}</li>
+                    ))}
+                  </ul>
+                </div>
+                <WorkActions project={project} />
+              </footer>
             </div>
-          );
-        })}
+          </article>
+        ))}
       </div>
-      {projects.length > 7 ? (
-        <button
-          type="button"
-          className="work-scroll-cue"
-          aria-controls="work-project-list"
-          onClick={() => {
-            const list = listRef.current;
-            if (!list) return;
-            const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-            list.scrollTo({ top: atEnd ? 0 : list.scrollHeight, behavior: reduce ? "auto" : "smooth" });
-          }}
-        >
-          <span aria-hidden="true">{atEnd ? "↑" : "↓"}</span>
-          {atEnd ? "Back to first projects" : "Scroll for more projects"}
-        </button>
-      ) : null}
-    </div>
+      <p className="sr-only" role="status" aria-live="polite">{statusText}</p>
+    </>
   );
-}
-
-function WorkDesktop() {
-  const [active, setActive] = useState(0);
-  const [prevActive, setPrevActive] = useState<number | null>(null);
-  const [dir, setDir] = useState<1 | -1>(1);
-  const [motionOn, setMotionOn] = useState(false);
-  const [seen, setSeen] = useState<number[]>([0]);
-  const activeRef = useRef(0);
-  const fineHover = useRef(false);
-  const hoverTimer = useRef<number | null>(null);
-  const tabs = useRef<Array<HTMLButtonElement | null>>([]);
-
-  useEffect(() => {
-    const media = window.matchMedia("(hover: hover) and (pointer: fine)");
-    const apply = () => {
-      fineHover.current = media.matches;
-    };
-    apply();
-    media.addEventListener("change", apply);
-    return () => media.removeEventListener("change", apply);
-  }, []);
-
-  useEffect(() => () => {
-    if (hoverTimer.current !== null) window.clearTimeout(hoverTimer.current);
-  }, []);
-
-  const clearHover = () => {
-    if (hoverTimer.current !== null) {
-      window.clearTimeout(hoverTimer.current);
-      hoverTimer.current = null;
-    }
-  };
-
-  const select = (index: number, focus: boolean) => {
-    clearHover();
-    setSeen((current) => (current.includes(index) ? current : [...current, index]));
-    if (activeRef.current !== index) {
-      setPrevActive(activeRef.current);
-      setDir(index > activeRef.current ? 1 : -1);
-      activeRef.current = index;
-      setMotionOn(true);
-      setActive(index);
-    }
-    if (focus) {
-      window.requestAnimationFrame(() => tabs.current[index]?.focus());
-    }
-  };
-
-  useEffect(() => {
-    const onSelectProject = (event: Event) => {
-      const slug = (event as CustomEvent<{ slug?: string }>).detail?.slug;
-      if (!slug) return;
-      const index = projects.findIndex((p) => p.slug === slug);
-      if (index === -1) return;
-      clearHover();
-      setSeen((current) => (current.includes(index) ? current : [...current, index]));
-      if (activeRef.current !== index) {
-        setPrevActive(activeRef.current);
-        setDir(index > activeRef.current ? 1 : -1);
-        activeRef.current = index;
-        setMotionOn(true);
-        setActive(index);
-      }
-      window.requestAnimationFrame(() => {
-        tabs.current[index]?.scrollIntoView({ block: "nearest" });
-      });
-    };
-    window.addEventListener("carddesk:select-project", onSelectProject);
-    return () => window.removeEventListener("carddesk:select-project", onSelectProject);
-  }, []);
-
-  const hover = (index: number | null) => {
-    clearHover();
-    if (index === null || !fineHover.current) return;
-    hoverTimer.current = window.setTimeout(() => select(index, false), 90);
-  };
-
-  return (
-    <div className="work-board" data-work-layout="index">
-      <WorkIndex
-        active={active}
-        onSelect={select}
-        onHover={hover}
-        tabRef={(index, node) => {
-          tabs.current[index] = node;
-        }}
-      />
-      <WorkStage active={active} prevActive={prevActive} dir={dir} motionOn={motionOn} seen={seen} />
-    </div>
-  );
-}
-
-export function WorkShowcase() {
-  const [wide, setWide] = useState<boolean | null>(null);
-
-  useEffect(() => {
-    for (const src of ["/projects/vision-guard-still.webp", "/projects/prompt-lab-still.webp"]) {
-      const img = new window.Image();
-      img.decoding = "sync";
-      img.src = src;
-    }
-  }, []);
-
-  useEffect(() => {
-    const query = window.matchMedia("(min-width: 769px)");
-    const apply = () => setWide(query.matches);
-    apply();
-    query.addEventListener("change", apply);
-    return () => query.removeEventListener("change", apply);
-  }, []);
-
-  if (wide === null) return <div className="work-pending" aria-hidden="true" />;
-  return wide ? <WorkDesktop /> : <WorkMobileCarousel />;
 }

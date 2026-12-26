@@ -5,7 +5,6 @@ import Image from "next/image";
 import type { Project } from "@/content/projects";
 import { AegisNodeFilm } from "@/components/covers/AegisNodeFilm";
 import { CopilotFilm } from "@/components/covers/CopilotFilm";
-import { JobMapperFilm } from "@/components/covers/JobMapperFilm";
 import { ProjectWorkflow } from "./ProjectWorkflow";
 
 function useLowEndDevice() {
@@ -146,14 +145,6 @@ export function WorkMedia({
     return (
       <div className="work-film-wrap">
         <AegisNodeFilm active={active} />
-      </div>
-    );
-  }
-
-  if (project.slug === "job-mapper") {
-    return (
-      <div className="work-film-wrap">
-        <JobMapperFilm active={active} />
       </div>
     );
   }

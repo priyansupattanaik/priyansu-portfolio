@@ -60,7 +60,7 @@ export function MotionRoot() {
           if (el.getBoundingClientRect().top < window.innerHeight) forceEl(el);
         });
         publish();
-      }, 2000);
+      }, 480);
       timers.set(section, id);
     };
 
@@ -75,7 +75,7 @@ export function MotionRoot() {
         return;
       }
       const vh = window.innerHeight;
-      const line = vh * 0.95;
+      const line = vh * 1.05;
       const list = reveals();
       // Batch all reads before any writes to avoid layout thrash
       const rects = list.map((el) => el.getBoundingClientRect());
@@ -100,7 +100,7 @@ export function MotionRoot() {
           for (const entry of entries) handleRevealEntry(entry);
           publish();
         },
-        { threshold: 0.04, rootMargin: "0px 0px -24px 0px" },
+        { threshold: 0, rootMargin: "120px 0px 80px 0px" },
       );
 
       tallRevealIo = new IntersectionObserver(
@@ -187,6 +187,15 @@ export function MotionRoot() {
       if (document.visibilityState === "visible") forceReached();
     };
     document.addEventListener("visibilitychange", onVisible);
+    let revealFrame = 0;
+    const onRevealScroll = () => {
+      if (revealFrame) return;
+      revealFrame = window.requestAnimationFrame(() => {
+        revealFrame = 0;
+        forceReached();
+      });
+    };
+    window.addEventListener("scroll", onRevealScroll, { passive: true });
     window.addEventListener("pageshow", forceReached);
     window.addEventListener("beforeprint", forceAll);
     let lenis: Lenis | null = null;
@@ -316,6 +325,8 @@ export function MotionRoot() {
       for (const timer of timers.values()) window.clearTimeout(timer);
       document.removeEventListener("animationend", onEnd);
       document.removeEventListener("visibilitychange", onVisible);
+      window.removeEventListener("scroll", onRevealScroll);
+      if (revealFrame) window.cancelAnimationFrame(revealFrame);
       window.removeEventListener("pageshow", forceReached);
       window.removeEventListener("beforeprint", forceAll);
       reduceQ.removeEventListener("change", onReduce);
