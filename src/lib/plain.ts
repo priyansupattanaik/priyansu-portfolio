@@ -10,21 +10,24 @@ export function plainPage() {
   const lines = [
     `# ${profile.name}`,
     "",
-    profile.title,
-    "",
-    profile.availability,
+    `> ${profile.title} in ${profile.city}. ${profile.availability}. Builds RAG pipelines, agent workflows, computer vision systems, and full-stack AI applications.`,
     "",
     `Email: ${profile.email}`,
     "",
-    `Location: ${profile.city}`,
+    "## Links",
+    "",
+    `- [Portfolio](https://${profile.domain}/)`,
+    `- [Resume PDF](https://${profile.domain}/Priyansu_Pattanaik_CV.pdf)`,
+    `- [Markdown Version](https://${profile.domain}/markdown)`,
     "",
     "## Work",
     "",
   ];
   for (const project of projects) {
-    lines.push(`### ${project.name}`, "", project.caption);
-    if (project.repo) lines.push(`Repo: ${project.repo}`);
-    if (project.live) lines.push(`Live: ${project.live}`);
+    lines.push(`### ${project.name}`, "", project.caption, "", `Stack: ${project.stack.join(", ")}`);
+    if (project.caseStudy) lines.push(`- [Case Study](https://${profile.domain}/work/${project.slug})`);
+    if (project.repo) lines.push(`- [Repo](${project.repo})`);
+    if (project.live) lines.push(`- [Live](${project.live})`);
     lines.push("");
   }
   lines.push(

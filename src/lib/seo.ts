@@ -1,3 +1,5 @@
+import { certifications } from "@/content/certifications";
+import { education } from "@/content/education";
 import { profile } from "@/content/profile";
 import { skillGroups } from "@/content/skills";
 import { socials } from "@/content/socials";
@@ -12,6 +14,20 @@ const origin = `https://${profile.domain}`;
 export function structuredData() {
   const knowsAbout = skillGroups.flatMap((group) => [...group.items]);
   const sameAs = socials.flatMap((item) => (item.href?.startsWith("http") ? [item.href] : []));
+  const alumniOf = education.map((item) => ({
+    "@type": "EducationalOrganization",
+    name: item.school,
+  }));
+  const hasCredential = certifications.map((cert) => ({
+    "@type": "EducationalOccupationalCredential",
+    name: cert.title,
+    credentialCategory: "certificate",
+    recognizedBy: {
+      "@type": "Organization",
+      name: cert.issuer,
+    },
+    ...(cert.verifyUrl ? { url: cert.verifyUrl } : {}),
+  }));
   return {
     "@context": "https://schema.org",
     "@graph": [
@@ -26,6 +42,8 @@ export function structuredData() {
         homeLocation: { "@type": "Place", name: profile.city },
         sameAs,
         knowsAbout,
+        alumniOf,
+        hasCredential,
       },
       {
         "@type": "WebSite",

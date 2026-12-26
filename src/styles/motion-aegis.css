@@ -593,3 +593,77 @@
     stroke-dashoffset: 0;
   }
 }
+
+@media (max-width: 520px) {
+  .aegis-stage {
+    padding: 0.4rem;
+    gap: 0.3rem;
+  }
+
+  .aegis-term-bar {
+    gap: 0.3rem;
+    padding: 0.22rem 0.4rem;
+  }
+
+  .aegis-term-title {
+    font-size: 0.48rem;
+  }
+
+  .aegis-term-body {
+    gap: 0.3rem;
+    padding: 0.3rem 0.45rem;
+    font-size: 0.55rem;
+  }
+
+  .aegis-intercept-pill {
+    gap: 0.25em;
+    padding: 0.12rem 0.34rem;
+    font-size: 0.4375rem;
+  }
+
+  .aegis-scan-card {
+    padding: 0.32rem 0.45rem;
+    gap: 0.25rem;
+  }
+
+  .aegis-scan-head {
+    gap: 0.3rem;
+    font-size: 0.48rem;
+  }
+
+  .aegis-node-tag {
+    font-size: 0.4375rem;
+  }
+
+  .aegis-verdict {
+    padding: 0.35rem 0.45rem;
+    gap: 0.35rem;
+  }
+
+  .aegis-verdict-left {
+    gap: 0.35rem;
+  }
+
+  .aegis-shield-wrap {
+    width: 1.55rem;
+    height: 1.55rem;
+  }
+
+  .aegis-verdict-copy {
+    gap: 0.12rem;
+  }
+
+  .aegis-verdict-title {
+    font-size: 0.65rem;
+  }
+
+  .aegis-verdict-diff {
+    gap: 0.2rem;
+    font-size: 0.48rem;
+  }
+
+  .aegis-bytes-chip {
+    padding: 0.16rem 0.38rem;
+    font-size: 0.45rem;
+  }
+}

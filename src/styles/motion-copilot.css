@@ -720,3 +720,138 @@
   .cf-eq-bar--8 { transform: scaleY(0.48); }
   .cf-eq-bar--9 { transform: scaleY(0.66); }
 }
+
+@media (max-width: 520px) {
+  .copilot-film {
+    padding: 0.4rem;
+    gap: 0.35rem;
+  }
+
+  .cf-topbar {
+    gap: 0.3rem;
+    padding-bottom: 0.25rem;
+  }
+
+  .cf-brand {
+    gap: 0.3rem;
+    font-size: 0.5rem;
+  }
+
+  .cf-phase-pills {
+    gap: 0.18rem;
+  }
+
+  .cf-phase-pill {
+    font-size: 0.4375rem;
+    padding: 0.1rem 0.32rem;
+  }
+
+  .cf-stage,
+  .cf-right-col {
+    gap: 0.35rem;
+  }
+
+  .cf-card {
+    padding: 0.35rem;
+  }
+
+  .cf-card-head {
+    gap: 0.2rem;
+    margin-bottom: 0.16rem;
+    min-width: 0;
+  }
+
+  .cf-card-label {
+    font-size: 0.38rem;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .cf-status-tag {
+    font-size: 0.35rem;
+    padding: 0.06rem 0.22rem;
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  .cf-resume-body {
+    gap: 0.18rem;
+  }
+
+  .cf-resume-sec {
+    gap: 0.12rem;
+    padding: 0.15rem 0.28rem;
+  }
+
+  .cf-sec-title {
+    font-size: 0.4375rem;
+  }
+
+  .cf-ats-body {
+    gap: 0.35rem;
+  }
+
+  .cf-ring-wrap {
+    width: 42px;
+    height: 42px;
+  }
+
+  .cf-score-window {
+    font-size: 0.72rem;
+  }
+
+  .cf-score-sub {
+    font-size: 0.38rem;
+  }
+
+  .cf-chips-col {
+    gap: 0.18rem;
+  }
+
+  .cf-chips-label {
+    font-size: 0.4rem;
+  }
+
+  .cf-chips-row {
+    gap: 0.18rem;
+  }
+
+  .cf-chip {
+    gap: 0.2rem;
+    padding: 0.12rem 0.3rem;
+    font-size: 0.4375rem;
+  }
+
+  .cf-chip-dot {
+    width: 4px;
+    height: 4px;
+  }
+
+  .cf-interview-body {
+    gap: 0.2rem;
+  }
+
+  .cf-prompt-bar {
+    gap: 0.25rem;
+    padding: 0.2rem 0.32rem;
+  }
+
+  .cf-prompt-text {
+    font-size: 0.5rem;
+  }
+
+  .cf-eq-label {
+    font-size: 0.4rem;
+  }
+
+  .cf-eq-bars {
+    gap: 2px;
+    height: 14px;
+  }
+
+  .cf-eq-bar {
+    width: 2.5px;
+  }
+}

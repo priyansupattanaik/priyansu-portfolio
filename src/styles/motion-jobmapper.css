@@ -748,3 +748,63 @@
     font-size: 0.46rem;
   }
 }
+
+@media (max-width: 520px) {
+  .jm-film {
+    padding: 0.4rem;
+    gap: 0.3rem;
+  }
+
+  .jm-topbar {
+    gap: 0.3rem;
+    padding-bottom: 0.22rem;
+  }
+
+  .jm-brand {
+    gap: 0.28rem;
+    font-size: 0.48rem;
+  }
+
+  .jm-phases {
+    gap: 0.16rem;
+  }
+
+  .jm-phase {
+    padding: 0.12rem 0.3rem;
+    font-size: 0.44rem;
+  }
+
+  .jm-stage,
+  .jm-panels {
+    gap: 0.3rem;
+  }
+
+  .jm-panel {
+    padding: 0.3rem;
+    gap: 0.2rem;
+  }
+
+  .jm-panel-head {
+    padding-bottom: 0.15rem;
+    font-size: 0.44rem;
+  }
+
+  .jm-field {
+    gap: 0.22rem;
+    font-size: 0.46rem;
+  }
+
+  .jm-valid {
+    padding: 0.14rem 0.34rem;
+    font-size: 0.46rem;
+  }
+
+  .jm-db-row {
+    padding-block: 0.1rem;
+    font-size: 0.46rem;
+  }
+
+  .jm-persist-foot {
+    font-size: 0.42rem;
+  }
+}
