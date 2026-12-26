@@ -354,6 +354,7 @@ export function CertsControls({ target }: { target: string }) {
     };
     const onWheel = () => holdFor(RESUME_MS, "wheel");
     const onScroll = () => {
+      if (el.scrollLeft <= 8 && el.dataset.fadeLeft !== "false") el.dataset.fadeLeft = "false";
       if (writing) return;
       // Ignore the integer step we just wrote. A real swipe or arrow move is much larger.
       if (Math.abs(el.scrollLeft - Math.floor(pos)) <= 1) return;

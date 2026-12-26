@@ -157,14 +157,14 @@
   }
 }
 
-/* Fixed continuation of the hero sky. Opacity is scroll-driven on :root. */
+/* Fixed continuation of the hero sky. Opacity is set on this element while scrolling. */
 .site-ambient {
   position: fixed;
   inset: 0;
   z-index: 0;
   pointer-events: none;
   overflow: hidden;
-  opacity: var(--ambient-opacity, 0);
+  opacity: 0;
 }
 
 .site-ambient .hero-atmo-sky {

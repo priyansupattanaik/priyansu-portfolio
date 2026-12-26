@@ -156,19 +156,35 @@ export function Nav() {
       const dropRect = drop.getBoundingClientRect();
       const barRect = bar.getBoundingClientRect();
       setLanyardX(Math.round(dropRect.left + dropRect.width / 2 - barRect.left));
-      setHeroAtTop(window.scrollY < 24);
+    };
+    let atTop = window.scrollY < 24;
+    let scrollFrame = 0;
+    const onScroll = () => {
+      if (scrollFrame) return;
+      scrollFrame = window.requestAnimationFrame(() => {
+        scrollFrame = 0;
+        const next = window.scrollY < 24;
+        if (next === atTop) return;
+        atTop = next;
+        setHeroAtTop(next);
+      });
     };
     syncClip();
+    scrollFrame = window.requestAnimationFrame(() => {
+      scrollFrame = 0;
+      setHeroAtTop(atTop);
+    });
     const ro = new ResizeObserver(syncClip);
     if (barRef.current) ro.observe(barRef.current);
     const drop = document.querySelector<HTMLElement>(".badge-drop");
     if (drop) ro.observe(drop);
     window.addEventListener("resize", syncClip);
-    window.addEventListener("scroll", syncClip, { passive: true });
+    window.addEventListener("scroll", onScroll, { passive: true });
     return () => {
       ro.disconnect();
+      if (scrollFrame) window.cancelAnimationFrame(scrollFrame);
       window.removeEventListener("resize", syncClip);
-      window.removeEventListener("scroll", syncClip);
+      window.removeEventListener("scroll", onScroll);
     };
   }, [pathname]);
 

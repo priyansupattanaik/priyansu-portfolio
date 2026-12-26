@@ -376,7 +376,7 @@ export function HeroAtmosphere() {
       (entries) => {
         setInView(entries[0]?.isIntersecting ?? true);
       },
-      { threshold: 0.01 },
+      { threshold: 0 },
     );
     observer.observe(hero);
     return () => observer.disconnect();

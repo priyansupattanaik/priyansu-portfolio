@@ -42,6 +42,8 @@ function WorkActions({ project }: { project: Project }) {
 export function WorkShowcase() {
   const trackRef = useRef<HTMLDivElement>(null);
   const activeRef = useRef(0);
+  const programmaticRef = useRef(false);
+  const glideRef = useRef(0);
   const [active, setActive] = useState(0);
   const [statusText, setStatusText] = useState("");
 
@@ -62,10 +64,40 @@ export function WorkShowcase() {
     activeRef.current = next;
     setActive(next);
     setStatusText(`${projects[next].numeral} / ${countLabel}: ${projects[next].name}`);
-    track.scrollTo({
-      left: slide.offsetLeft,
-      behavior: prefersReducedMotion() ? "auto" : "smooth",
-    });
+    const target = slide.offsetLeft;
+    if (glideRef.current) cancelAnimationFrame(glideRef.current);
+    glideRef.current = 0;
+    if (prefersReducedMotion()) {
+      programmaticRef.current = false;
+      track.dataset.animating = "false";
+      track.scrollLeft = target;
+      return;
+    }
+    const start = track.scrollLeft;
+    const delta = target - start;
+    if (Math.abs(delta) < 1) {
+      programmaticRef.current = false;
+      track.dataset.animating = "false";
+      track.scrollLeft = target;
+      return;
+    }
+    programmaticRef.current = true;
+    track.dataset.animating = "true";
+    const t0 = performance.now();
+    const ease = (t: number) => 1 - (1 - t) ** 3;
+    const step = (now: number) => {
+      const t = Math.min(1, (now - t0) / 420);
+      track.scrollLeft = start + delta * ease(t);
+      if (t < 1) {
+        glideRef.current = requestAnimationFrame(step);
+        return;
+      }
+      track.scrollLeft = target;
+      track.dataset.animating = "false";
+      programmaticRef.current = false;
+      glideRef.current = 0;
+    };
+    glideRef.current = requestAnimationFrame(step);
   }, []);
   const goToRef = useRef(goTo);
   useEffect(() => {
@@ -95,6 +127,7 @@ export function WorkShowcase() {
 
     const sync = () => {
       raf = 0;
+      if (programmaticRef.current || track.dataset.dragging === "true") return;
       const idx = nearestIndex();
       if (idx !== activeRef.current) {
         activeRef.current = idx;
@@ -110,22 +143,37 @@ export function WorkShowcase() {
     let startX = 0;
     let startLeft = 0;
     let moved = 0;
+    let lastX = 0;
+    let lastT = 0;
+    let velocity = 0;
 
     const onPointerDown = (event: PointerEvent) => {
       if (event.pointerType === "touch") return;
       const target = event.target;
       if (target instanceof Element && target.closest("a, button")) return;
+      if (glideRef.current) cancelAnimationFrame(glideRef.current);
+      glideRef.current = 0;
+      programmaticRef.current = false;
       dragging = true;
       moved = 0;
+      velocity = 0;
       startX = event.clientX;
+      lastX = event.clientX;
+      lastT = performance.now();
       startLeft = track.scrollLeft;
       track.dataset.dragging = "true";
+      track.dataset.animating = "false";
       track.setPointerCapture(event.pointerId);
     };
 
     const onPointerMove = (event: PointerEvent) => {
       if (!dragging) return;
+      const now = performance.now();
       const dx = event.clientX - startX;
+      const dt = now - lastT;
+      if (dt > 0) velocity = (event.clientX - lastX) / dt;
+      lastX = event.clientX;
+      lastT = now;
       moved = Math.max(moved, Math.abs(dx));
       track.scrollLeft = startLeft - dx;
     };
@@ -143,7 +191,18 @@ export function WorkShowcase() {
         };
         track.addEventListener("click", blockClick, true);
       }
-      sync();
+      const slides = [...track.children] as HTMLElement[];
+      const projected = track.scrollLeft - velocity * 220;
+      let best = 0;
+      let bestDist = Infinity;
+      for (let i = 0; i < slides.length; i += 1) {
+        const dist = Math.abs(slides[i].offsetLeft - projected);
+        if (dist < bestDist) {
+          bestDist = dist;
+          best = i;
+        }
+      }
+      goToRef.current(best);
     };
 
     track.addEventListener("scroll", onScroll, { passive: true });
@@ -162,6 +221,7 @@ export function WorkShowcase() {
 
     return () => {
       if (raf) window.cancelAnimationFrame(raf);
+      if (glideRef.current) cancelAnimationFrame(glideRef.current);
       track.removeEventListener("scroll", onScroll);
       track.removeEventListener("pointerdown", onPointerDown);
       track.removeEventListener("pointermove", onPointerMove);

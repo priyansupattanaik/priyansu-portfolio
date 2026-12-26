@@ -72,6 +72,8 @@ export function MotionRoot() {
       const reduce = reduceQ.matches;
       if (reduce || typeof IntersectionObserver !== "function") {
         forceAll();
+        revealArmed = true;
+        detachRevealScroll();
         return;
       }
       const vh = window.innerHeight;
@@ -83,6 +85,8 @@ export function MotionRoot() {
         el.dataset.motion = rects[i].top > line ? "hidden" : "done";
       });
       publish();
+      revealArmed = true;
+      detachRevealScroll();
 
       const handleRevealEntry = (entry: IntersectionObserverEntry) => {
         const el = entry.target as HTMLElement;
@@ -99,6 +103,7 @@ export function MotionRoot() {
         (entries) => {
           for (const entry of entries) handleRevealEntry(entry);
           publish();
+          detachRevealScroll();
         },
         { threshold: 0, rootMargin: "120px 0px 80px 0px" },
       );
@@ -107,6 +112,7 @@ export function MotionRoot() {
         (entries) => {
           for (const entry of entries) handleRevealEntry(entry);
           publish();
+          detachRevealScroll();
         },
         { threshold: 0, rootMargin: "0px" },
       );
@@ -188,11 +194,18 @@ export function MotionRoot() {
     };
     document.addEventListener("visibilitychange", onVisible);
     let revealFrame = 0;
+    let revealArmed = false;
+    const detachRevealScroll = () => {
+      if (!revealArmed) return;
+      if (document.querySelectorAll('[data-motion="hidden"]').length > 0) return;
+      window.removeEventListener("scroll", onRevealScroll);
+    };
     const onRevealScroll = () => {
       if (revealFrame) return;
       revealFrame = window.requestAnimationFrame(() => {
         revealFrame = 0;
         forceReached();
+        detachRevealScroll();
       });
     };
     window.addEventListener("scroll", onRevealScroll, { passive: true });
@@ -205,8 +218,9 @@ export function MotionRoot() {
 
     const isOverlayOpen = () =>
       Boolean(
-        document.querySelector('dialog[open], #mobile-dock-tray[data-open="true"]') ||
-          document.documentElement.classList.contains("nav-open"),
+        document.querySelector(
+          'dialog[open], #mobile-dock-tray[data-open="true"], .nav-sheet[data-open="true"]',
+        ),
       );
 
     const syncLenisPause = () => {
@@ -237,19 +251,25 @@ export function MotionRoot() {
     const startLenis = () => {
       if (lenis || reduceQ.matches) return;
       lenis = new Lenis({
-        duration: 1.1,
-        easing: (t) => Math.min(1, 1.001 - Math.pow(2, -10 * t)),
+        lerp: 0.11,
+        wheelMultiplier: 1.0,
         smoothWheel: true,
-        touchMultiplier: 1.2,
+        syncTouch: false,
       });
       setLenisInstance(lenis);
       syncLenisPause();
       overlayObserver = new MutationObserver(syncLenisPause);
-      overlayObserver.observe(document.documentElement, {
-        subtree: true,
-        attributes: true,
-        attributeFilter: ["open", "data-open", "class"],
-      });
+      const overlayNodes = [
+        ...document.querySelectorAll("dialog"),
+        document.getElementById("mobile-dock-tray"),
+        document.querySelector(".nav-sheet"),
+      ].filter((node): node is Element => node instanceof Element);
+      for (const node of overlayNodes) {
+        overlayObserver.observe(node, {
+          attributes: true,
+          attributeFilter: node.tagName === "DIALOG" ? ["open"] : ["data-open"],
+        });
+      }
       const tick = (time: number) => {
         lenis?.raf(time);
         lenisRaf = requestAnimationFrame(tick);

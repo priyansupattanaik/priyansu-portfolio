@@ -17,24 +17,32 @@ function seeded(index: number, salt: number): number {
 
 export function SiteAmbient({ state, phase, paused }: Props) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const wrapperRef = useRef<HTMLDivElement>(null);
+  const opacityRef = useRef(0);
+  const pastHeroRef = useRef(false);
+  const wakeRef = useRef<(() => void) | null>(null);
 
   useEffect(() => {
-    const root = document.documentElement;
     let frame = 0;
     const apply = () => {
       frame = 0;
       const hero = document.getElementById("hero");
-      if (!hero) {
-        root.style.setProperty("--ambient-opacity", "0.24");
-        return;
+      const wrapper = wrapperRef.current;
+      let opacity = 0.24;
+      let pastHero = true;
+      if (hero) {
+        const bottom = hero.getBoundingClientRect().bottom;
+        const view = window.innerHeight;
+        const start = view * 0.86;
+        const span = Math.max(view * 0.36, 220);
+        const t = Math.min(1, Math.max(0, (start - bottom) / span));
+        opacity = t <= 0 ? 0 : 0.22 + t * 0.04;
+        pastHero = bottom <= 0;
       }
-      const bottom = hero.getBoundingClientRect().bottom;
-      const view = window.innerHeight;
-      const start = view * 0.86;
-      const span = Math.max(view * 0.36, 220);
-      const t = Math.min(1, Math.max(0, (start - bottom) / span));
-      const opacity = t <= 0 ? 0 : 0.22 + t * 0.04;
-      root.style.setProperty("--ambient-opacity", opacity.toFixed(3));
+      opacityRef.current = opacity;
+      pastHeroRef.current = pastHero;
+      if (wrapper) wrapper.style.opacity = opacity.toFixed(3);
+      if (opacity > 0.01 && pastHero) wakeRef.current?.();
     };
     const onScroll = () => {
       if (!frame) frame = window.requestAnimationFrame(apply);
@@ -97,11 +105,19 @@ export function SiteAmbient({ state, phase, paused }: Props) {
     ro.observe(parent);
 
     let raf = 0;
+    let alive = true;
     let last = performance.now();
     const tick = (now: number) => {
+      if (!alive) return;
+      const opacity = opacityRef.current;
+      const show = opacity > 0.01 && pastHeroRef.current;
+      if (!show) {
+        ctx.clearRect(0, 0, width, height);
+        raf = 0;
+        return;
+      }
       const dt = Math.min(0.05, (now - last) / 1000);
       last = now;
-      const opacity = Number.parseFloat(document.documentElement.style.getPropertyValue("--ambient-opacity")) || 0;
       ctx.clearRect(0, 0, width, height);
       if (opacity > 0.02) {
         const night =
@@ -155,15 +171,25 @@ export function SiteAmbient({ state, phase, paused }: Props) {
       }
       raf = window.requestAnimationFrame(tick);
     };
-    raf = window.requestAnimationFrame(tick);
+    const wake = () => {
+      if (!alive || raf) return;
+      if (opacityRef.current > 0.01 && pastHeroRef.current) {
+        last = performance.now();
+        raf = window.requestAnimationFrame(tick);
+      }
+    };
+    wakeRef.current = wake;
+    wake();
     return () => {
-      window.cancelAnimationFrame(raf);
+      alive = false;
+      if (raf) window.cancelAnimationFrame(raf);
+      if (wakeRef.current === wake) wakeRef.current = null;
       ro.disconnect();
     };
   }, [paused, phase, state]);
 
   return (
-    <div className="site-ambient" data-atmosphere={state ?? "sun"} aria-hidden="true">
+    <div ref={wrapperRef} className="site-ambient" data-atmosphere={state ?? "sun"} aria-hidden="true">
       <div className="hero-atmo-sky" />
       <div className="hero-atmo-aureole" />
       <div className="hero-atmo-specular" />
