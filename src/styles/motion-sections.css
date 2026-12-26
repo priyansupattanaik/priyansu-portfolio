@@ -90,19 +90,6 @@
   overflow: hidden;
 }
 
-.edu-card > .card-face {
-  overflow: hidden;
-}
-
-.edu-card .milestone-bar {
-  overflow: hidden;
-  border-top-left-radius: inherit;
-  border-top-right-radius: inherit;
-  border-bottom-left-radius: 0;
-  border-bottom-right-radius: 0;
-  background-clip: padding-box;
-}
-
 .milestone-bar {
   position: relative;
   --milestone-trace: var(--cobalt);

@@ -48,7 +48,7 @@ export const projects: Project[] = [
     numeral: "02",
     name: "Vision Guard AI",
     caption:
-      "Search CCTV footage in plain English using YOLO11 detection, BoT-SORT tracking, and an event graph. Vision Guard AI returns timestamped frames or clips and refuses when the evidence doesn't support the claim.",
+      "Search CCTV footage in plain English with YOLO11 detection, BoT-SORT tracking, and an event graph that refuses unsupported claims.",
     tone: "ice",
     stack: ["Python", "PyTorch", "Flask", "YOLO11", "BoT-SORT", "LangGraph"],
     repo: "https://github.com/priyansupattanaik/visionguard-VideoRAG",

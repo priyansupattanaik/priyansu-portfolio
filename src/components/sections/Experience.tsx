@@ -9,42 +9,28 @@ import "@/styles/motion-sections.css";
 export function Experience() {
   return (
     <section id="experience" className="section band">
-      <svg
-        className="corner-decor decor-experience"
-        data-decor=""
-        data-corner=""
-        aria-hidden="true"
-        focusable="false"
-        viewBox="0 0 80 80"
-        style={{ pointerEvents: "none", zIndex: "var(--z-base)" }}
-      >
-        <circle cx="40" cy="40" r="36" fill="var(--mint)" stroke="var(--ink)" strokeWidth="2" />
-        <circle cx="40" cy="40" r="8" fill="var(--ink)" />
-      </svg>
       <div className="wrap">
         <SectionTab tone="cobalt">03 / EXPERIENCE</SectionTab>
         <SectionHeading>Experience</SectionHeading>
-        <Reveal anim="pop" extrude bar>
-          <Card
-            className="exp-card"
-            header={
-              <header className="card-bar milestone-bar" data-tone="cobalt">
-                <span className="bar-dates">{experience.dates}</span>
-              </header>
-            }
-          >
-            <div className="card-pad role-block">
-              <Image
-                className="role-logo"
-                src={experience.logo}
-                alt=""
-                width={experience.logoWidth}
-                height={experience.logoHeight}
-                unoptimized
-              />
+        <Reveal anim="pop" extrude>
+          <Card className="exp-card">
+            <div className="card-pad exp-row">
+              <div className="exp-meta">
+                <span className="exp-dates">{experience.dates}</span>
+                <div className="exp-org-row">
+                  <Image
+                    className="role-logo"
+                    src={experience.logo}
+                    alt=""
+                    width={experience.logoWidth}
+                    height={experience.logoHeight}
+                    unoptimized
+                  />
+                  <h3 className="display-sm">{experience.org}</h3>
+                </div>
+              </div>
               <div className="role-copy">
-                <h3 className="display-sm">{experience.org}</h3>
-                <p>{experience.role}</p>
+                <p className="exp-role">{experience.role}</p>
                 {experience.highlights && experience.highlights.length > 0 ? (
                   <ul className="role-highlights">
                     {experience.highlights.map((item) => (

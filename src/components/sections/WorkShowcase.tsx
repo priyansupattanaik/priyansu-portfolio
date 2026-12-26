@@ -235,6 +235,7 @@ export function WorkShowcase() {
           <article
             key={project.slug}
             className="work-film-slide"
+            data-active={index === active ? "true" : "false"}
             aria-roledescription="slide"
             aria-label={`${project.numeral} of ${countLabel}: ${project.name}`}
           >
@@ -251,7 +252,7 @@ export function WorkShowcase() {
                   </div>
                   <p className="work-film-caption">{project.caption}</p>
                   <ul className="work-stack-strip" aria-label={`${project.name} stack`}>
-                    {project.stack.map((tech) => (
+                    {project.stack.slice(0, 5).map((tech) => (
                       <li key={tech} className="work-stack-pill">{tech}</li>
                     ))}
                   </ul>

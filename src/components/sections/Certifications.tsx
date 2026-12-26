@@ -15,17 +15,6 @@ function ExternalIcon() {
 export function Certifications() {
   return (
     <section id="certifications" className="section band">
-      <svg
-        className="corner-decor decor-certifications"
-        data-decor=""
-        data-corner=""
-        aria-hidden="true"
-        focusable="false"
-        viewBox="0 0 80 80"
-        style={{ pointerEvents: "none", zIndex: "var(--z-base)" }}
-      >
-        <polygon points="40,8 74,72 6,72" fill="var(--ice)" />
-      </svg>
       <div className="wrap">
         <SectionTab tone="mint">05 / CERTIFICATIONS</SectionTab>
         <div className="certs-head">
