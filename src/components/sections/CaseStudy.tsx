@@ -1,17 +1,11 @@
-import { createElement } from "react";
-import Image from "next/image";
 import type { Project } from "@/content/projects";
 import { projects } from "@/content/projects";
-import { CoverCopilot } from "@/components/covers/CoverCopilot";
-import { CoverPromptLab } from "@/components/covers/CoverPromptLab";
-import { CoverVision } from "@/components/covers/CoverVision";
+import { Project3DStage } from "@/components/covers/Project3DStage";
 import { Reveal } from "@/components/motion/Reveal";
 import { Button } from "@/components/ui/Button";
 import { GitHubMark } from "@/components/connect/glyphs";
 import { ProjectLogo } from "./ProjectLogo";
-import { ProjectWorkflow } from "./ProjectWorkflow";
 
-const covers = { copilot: CoverCopilot, vision: CoverVision, prompt: CoverPromptLab };
 const caseStudies = projects.filter((item) => item.caseStudy);
 
 export function CaseStudy({ project }: { project: Project }) {
@@ -51,27 +45,14 @@ export function CaseStudy({ project }: { project: Project }) {
         </Reveal>
         <div className="study">
           <div className="study-media">
-            {project.preview ? (
-              <div className="work-frame" data-tone={project.tone}>
-                <div className="browser-bar" aria-hidden="true">
-                  <span className="browser-dot" />
-                  <span className="browser-dot" />
-                  <span className="browser-dot" />
-                </div>
-                <Image
-                  className="work-shot"
-                  src={project.preview}
-                  alt={`${project.name} preview`}
-                  width={1440}
-                  height={640}
-                  sizes="(min-width: 1024px) 58vw, 100vw"
-                />
-              </div>
-            ) : typeof project.cover === "string" ? (
-              createElement(covers[project.cover])
-            ) : (
-              <ProjectWorkflow project={project} steps={project.cover} />
-            )}
+            <div className="work-frame study-3d-frame" data-tone={project.tone}>
+              <Project3DStage
+                slug={project.slug}
+                name={project.name}
+                active
+                armed
+              />
+            </div>
           </div>
           <div className="study-copy">
             {project.scenes.map((scene, index) => (

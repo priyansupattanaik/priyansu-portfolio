@@ -73,7 +73,7 @@ export const projects: Project[] = [
     numeral: "03",
     name: "AegisNode",
     caption:
-      "Windows CLI that checks npm install before packages are fetched. The local blocklist covers ~219,000 known-malicious packages refreshed from OSV. A Next.js service flags nonexistent, brand-new, or typo-squatted packages.",
+      "Windows CLI checking npm install pre-fetch against ~219,000 OSV malicious packages, paired with a Next.js typosquatting detector.",
     tone: "mint",
     stack: ["aegisnode-cli", "Next.js", "npm", "OSV"],
     repo: "https://github.com/priyansupattanaik/aegis-node",
