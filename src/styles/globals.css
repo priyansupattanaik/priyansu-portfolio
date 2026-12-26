@@ -3395,6 +3395,10 @@ button:not(:disabled):active,
   .work-film-foot { flex-direction: column; align-items: stretch; }
   .work-film-actions { justify-content: flex-start; }
 }
+@media (max-width: 639px) {
+  .work-film-foot { flex-direction: column; align-items: stretch; }
+  .work-film-actions { justify-content: flex-start; }
+}
 @media (prefers-reduced-motion: reduce) {
   .work-film { scroll-behavior: auto; }
 }

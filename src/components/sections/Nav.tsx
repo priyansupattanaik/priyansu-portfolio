@@ -149,7 +149,6 @@ export function Nav() {
       }
       const drop = document.querySelector<HTMLElement>(".badge-drop");
       const bar = barRef.current;
-      const hero = document.getElementById("hero");
       if (!drop || !bar) {
         setLanyardX(null);
         return;
@@ -157,13 +156,7 @@ export function Nav() {
       const dropRect = drop.getBoundingClientRect();
       const barRect = bar.getBoundingClientRect();
       setLanyardX(Math.round(dropRect.left + dropRect.width / 2 - barRect.left));
-      if (hero) {
-        const heroRect = hero.getBoundingClientRect();
-        const pad = Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
-        setHeroAtTop(heroRect.top <= pad + 24 && heroRect.bottom > pad + 120);
-      } else {
-        setHeroAtTop(false);
-      }
+      setHeroAtTop(window.scrollY < 24);
     };
     syncClip();
     const ro = new ResizeObserver(syncClip);
@@ -247,10 +240,10 @@ export function Nav() {
 
     const pad = Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
     const marker = window.scrollY + pad + Math.min(window.innerHeight * 0.35, 280);
-    const nearBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 80;
+    const nearBottom = window.scrollY + window.innerHeight >= document.documentElement.scrollHeight - 48;
     const contactBox = document.getElementById("contact")?.getBoundingClientRect();
     const contactClear = Boolean(
-      contactBox && contactBox.top < window.innerHeight * 0.72 && contactBox.bottom > 80,
+      contactBox && contactBox.top < window.innerHeight * 0.5 && contactBox.bottom > 80,
     );
     let index = -1;
     if (nearBottom) {
