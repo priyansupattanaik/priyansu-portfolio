@@ -1,7 +1,6 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { drawSeasonAccent } from "@/lib/atmosphere-art";
 import type { AtmosphereState, Season } from "@/lib/atmosphere";
 import type { SolarPhase } from "@/lib/solar";
 
@@ -170,7 +169,6 @@ export function SiteAmbient({ state, phase, season, paused }: Props) {
           }
           ctx.globalAlpha = 1;
         }
-        if (state !== "rain" && state !== "snow") drawSeasonAccent(ctx, width, height, now / 1000, season);
       }
       raf = window.requestAnimationFrame(tick);
     };

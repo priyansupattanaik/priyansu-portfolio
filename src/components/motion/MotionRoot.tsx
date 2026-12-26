@@ -72,8 +72,6 @@ export function MotionRoot() {
       const reduce = reduceQ.matches;
       if (reduce || typeof IntersectionObserver !== "function") {
         forceAll();
-        revealArmed = true;
-        detachRevealScroll();
         return;
       }
       const vh = window.innerHeight;
@@ -85,8 +83,6 @@ export function MotionRoot() {
         el.dataset.motion = rects[i].top > line ? "hidden" : "done";
       });
       publish();
-      revealArmed = true;
-      detachRevealScroll();
 
       const handleRevealEntry = (entry: IntersectionObserverEntry) => {
         const el = entry.target as HTMLElement;
@@ -103,7 +99,6 @@ export function MotionRoot() {
         (entries) => {
           for (const entry of entries) handleRevealEntry(entry);
           publish();
-          detachRevealScroll();
         },
         { threshold: 0, rootMargin: "120px 0px 80px 0px" },
       );
@@ -112,7 +107,6 @@ export function MotionRoot() {
         (entries) => {
           for (const entry of entries) handleRevealEntry(entry);
           publish();
-          detachRevealScroll();
         },
         { threshold: 0, rootMargin: "0px" },
       );
@@ -193,22 +187,6 @@ export function MotionRoot() {
       if (document.visibilityState === "visible") forceReached();
     };
     document.addEventListener("visibilitychange", onVisible);
-    let revealFrame = 0;
-    let revealArmed = false;
-    const detachRevealScroll = () => {
-      if (!revealArmed) return;
-      if (document.querySelectorAll('[data-motion="hidden"]').length > 0) return;
-      window.removeEventListener("scroll", onRevealScroll);
-    };
-    const onRevealScroll = () => {
-      if (revealFrame) return;
-      revealFrame = window.requestAnimationFrame(() => {
-        revealFrame = 0;
-        forceReached();
-        detachRevealScroll();
-      });
-    };
-    window.addEventListener("scroll", onRevealScroll, { passive: true });
     window.addEventListener("pageshow", forceReached);
     window.addEventListener("beforeprint", forceAll);
     let lenis: Lenis | null = null;
@@ -253,7 +231,7 @@ export function MotionRoot() {
       lenis = new Lenis({
         lerp: 0.11,
         wheelMultiplier: 1.0,
-        smoothWheel: true,
+        smoothWheel: false,
         syncTouch: false,
       });
       setLenisInstance(lenis);
@@ -345,8 +323,6 @@ export function MotionRoot() {
       for (const timer of timers.values()) window.clearTimeout(timer);
       document.removeEventListener("animationend", onEnd);
       document.removeEventListener("visibilitychange", onVisible);
-      window.removeEventListener("scroll", onRevealScroll);
-      if (revealFrame) window.cancelAnimationFrame(revealFrame);
       window.removeEventListener("pageshow", forceReached);
       window.removeEventListener("beforeprint", forceAll);
       reduceQ.removeEventListener("change", onReduce);

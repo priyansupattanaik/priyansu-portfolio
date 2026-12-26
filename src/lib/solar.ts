@@ -27,29 +27,8 @@ type SkyPalette = {
   horizon: Rgb;
 };
 
-const SOLAR_PHASES: ReadonlySet<string> = new Set<SolarPhase>([
-  "night",
-  "twilight",
-  "dawn",
-  "golden",
-  "day",
-  "dusk",
-]);
-
 const DEFAULT_SUNRISE_HOUR = 6.0;
 const DEFAULT_SUNSET_HOUR = 18.5;
-
-const OVERRIDE_PRESETS: Record<
-  SolarPhase,
-  { elevationDeg: number; isMorning: boolean; azimuthPct: number }
-> = {
-  night: { elevationDeg: -14, isMorning: false, azimuthPct: 50 },
-  twilight: { elevationDeg: -5, isMorning: true, azimuthPct: 14 },
-  dawn: { elevationDeg: 3, isMorning: true, azimuthPct: 22 },
-  golden: { elevationDeg: 8, isMorning: false, azimuthPct: 78 },
-  day: { elevationDeg: 48, isMorning: true, azimuthPct: 50 },
-  dusk: { elevationDeg: -4, isMorning: false, azimuthPct: 86 },
-};
 
 const NIGHT_PALETTE: SkyPalette = {
   zenith: [5, 7, 12], // #05070c
@@ -78,11 +57,6 @@ const DAY_PALETTE: SkyPalette = {
 
 const OVERCAST_DAY: Rgb = [148, 160, 176];
 const OVERCAST_NIGHT: Rgb = [22, 29, 40];
-
-/** Type guard for valid {@link SolarPhase} values. */
-export function isSolarPhase(value: string | null): value is SolarPhase {
-  return value !== null && SOLAR_PHASES.has(value);
-}
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
@@ -167,7 +141,7 @@ function derivePhase(elevationDeg: number, isMorning: boolean): SolarPhase {
 
 /**
  * Computes continuous solar geometry, sky weights, theme, and atmospheric palette
- * from the local clock, Open-Meteo sunrise/sunset, cloud cover, and optional overrides.
+ * from the local clock, Open-Meteo sunrise/sunset and cloud cover.
  */
 export function computeSolarSample(
   options: {
@@ -176,8 +150,6 @@ export function computeSolarSample(
     sunsetIso?: string | null;
     cloudCover?: number;
     atmosphereState?: AtmosphereState | null;
-    overridePhase?: SolarPhase | null;
-    timelapseProgress?: number | null;
   } = {},
 ): SolarSample {
   const {
@@ -186,8 +158,6 @@ export function computeSolarSample(
     sunsetIso,
     cloudCover,
     atmosphereState = null,
-    overridePhase = null,
-    timelapseProgress = null,
   } = options;
 
   let sunriseHour = parseIsoHour(sunriseIso, DEFAULT_SUNRISE_HOUR);
@@ -197,43 +167,30 @@ export function computeSolarSample(
     sunsetHour = DEFAULT_SUNSET_HOUR;
   }
 
+  const hourOfDay = now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600;
+  const solarNoon = (sunriseHour + sunsetHour) / 2;
+  const isMorning = hourOfDay < solarNoon;
   let elevationDeg: number;
   let azimuthPct: number;
-  let isMorning: boolean;
 
-  if (overridePhase) {
-    const preset = OVERRIDE_PRESETS[overridePhase];
-    elevationDeg = preset.elevationDeg;
-    azimuthPct = preset.azimuthPct;
-    isMorning = preset.isMorning;
+  if (hourOfDay >= sunriseHour && hourOfDay <= sunsetHour) {
+    const u = (hourOfDay - sunriseHour) / (sunsetHour - sunriseHour);
+    elevationDeg = 65 * Math.sin(Math.PI * u);
+    azimuthPct = 10 + 80 * u;
   } else {
-    const hourOfDay =
-      typeof timelapseProgress === "number" && Number.isFinite(timelapseProgress)
-        ? (((timelapseProgress % 1) + 1) % 1) * 24
-        : now.getHours() + now.getMinutes() / 60 + now.getSeconds() / 3600;
-
-    const solarNoon = (sunriseHour + sunsetHour) / 2;
-    isMorning = hourOfDay < solarNoon;
-
-    if (hourOfDay >= sunriseHour && hourOfDay <= sunsetHour) {
-      const u = (hourOfDay - sunriseHour) / (sunsetHour - sunriseHour);
-      elevationDeg = 65 * Math.sin(Math.PI * u);
-      azimuthPct = 10 + 80 * u;
-    } else {
-      const nightLength = 24 - (sunsetHour - sunriseHour);
-      const hoursSinceSunset =
-        hourOfDay > sunsetHour ? hourOfDay - sunsetHour : hourOfDay + (24 - sunsetHour);
-      const v = clamp(hoursSinceSunset / nightLength, 0, 1);
-      elevationDeg = -18 * Math.sin(Math.PI * v);
-      azimuthPct = 90 - 80 * v;
-    }
+    const nightLength = 24 - (sunsetHour - sunriseHour);
+    const hoursSinceSunset =
+      hourOfDay > sunsetHour ? hourOfDay - sunsetHour : hourOfDay + (24 - sunsetHour);
+    const v = clamp(hoursSinceSunset / nightLength, 0, 1);
+    elevationDeg = -18 * Math.sin(Math.PI * v);
+    azimuthPct = 90 - 80 * v;
   }
 
   elevationDeg = clamp(elevationDeg, -18, 65);
   azimuthPct = clamp(azimuthPct, 10, 90);
   const sunYPct = clamp(88 - 76 * ((elevationDeg + 18) / 83), 12, 88);
 
-  const phase = overridePhase ?? derivePhase(elevationDeg, isMorning);
+  const phase = derivePhase(elevationDeg, isMorning);
   const isSevereStorm = atmosphereState === "rain" && elevationDeg < 5;
   const theme: "dark" | "light" =
     elevationDeg < -2 || isSevereStorm ? "dark" : "light";

@@ -1,0 +1,62 @@
+.atmosphere-lab {
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 32px 20px;
+}
+.atmosphere-lab h1 { font-size: 2rem; font-weight: 700; }
+.atmosphere-lab p { margin: 12px 0; }
+.lab-fields { display: flex; flex-wrap: wrap; gap: 14px; margin: 22px 0; }
+.lab-fields label { display: grid; gap: 5px; }
+.lab-fields input, .lab-fields select {
+  padding: 8px;
+  border: 1px solid var(--ink);
+  border-radius: 4px;
+  background: var(--elev-raised);
+  color: var(--ink);
+}
+.lab-preview.hero-atmosphere {
+  pointer-events: auto;
+  position: relative;
+  inset: auto;
+  width: 100%;
+  max-width: 1000px;
+  height: auto;
+  aspect-ratio: 1000 / 760;
+  min-height: 0;
+  overflow: hidden;
+  mask-image: none;
+  background: var(--elev-base);
+}
+.lab-preview .seasonal-backdrop {
+  width: 100%;
+  inset: 0;
+  opacity: 1;
+  mask-image: none;
+  -webkit-mask-image: none;
+}
+.lab-preview-label {
+  position: absolute;
+  bottom: 14px;
+  left: 14px;
+  padding: 5px 9px;
+  background: var(--elev-raised);
+  color: var(--ink);
+}
+
+.lab-ripple {
+  position: absolute;
+  pointer-events: none;
+  width: 90px;
+  height: 90px;
+  margin: -45px 0 0 -45px;
+  border-radius: 50%;
+  background: radial-gradient(ellipse, rgb(255 222 164 / .35), rgb(255 198 112 / .1) 45%, transparent 70%);
+  animation: lab-light-ripple .85s ease-out forwards;
+}
+@keyframes lab-light-ripple {
+  from { transform: scale(.25); opacity: 1; }
+  to { transform: scale(2); opacity: 0; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .lab-ripple { display: none; }
+}

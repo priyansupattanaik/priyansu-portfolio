@@ -6,7 +6,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint . --max-warnings 0",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "check:atmosphere": "node scripts/check-atmosphere.cjs"
   },
   "dependencies": {
     "lenis": "^1.3.32",
