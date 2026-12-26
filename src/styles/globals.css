@@ -2968,18 +2968,6 @@ button:not(:disabled):active,
     transform: scale(0.985);
   }
 }
-.work-slide-trigger {
-  display: flex;
-  flex-direction: column;
-  gap: var(--gutter-sm);
-  width: 100%;
-  padding: 0;
-  border: 0;
-  background: transparent;
-  color: inherit;
-  text-align: left;
-  cursor: pointer;
-}
 .work-slide-foot {
   display: flex;
   align-items: center;
@@ -3141,56 +3129,6 @@ dialog.profile-bottom-sheet .bottom-sheet-body {
 @media (min-width: 1024px) and (prefers-reduced-motion: no-preference) {
   dialog.bottom-sheet[open] { animation: sheet-center-in var(--dur-280) var(--ease-out) both; }
 }
-.work-sheet-content {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-16);
-}
-.work-sheet-head {
-  display: flex;
-  align-items: center;
-  gap: var(--space-12);
-  padding: var(--space-12) var(--space-16);
-  border-radius: var(--radius-16);
-}
-.work-sheet-head[data-tone="cobalt"] { background: var(--cobalt); color: var(--white); }
-.work-sheet-head[data-tone="ice"] { background: var(--ice); color: var(--ink); }
-.work-sheet-head[data-tone="mint"] { background: var(--mint); color: var(--ink); }
-.work-sheet-body {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-12);
-}
-.work-sheet-caption {
-  font-size: var(--text-body);
-  line-height: var(--leading-body);
-}
-.work-sheet-stack {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-8);
-}
-.work-sheet-chip {
-  display: inline-flex;
-  align-items: center;
-  min-height: 2rem;
-  padding: 0 var(--space-12);
-  border-radius: var(--radius-8);
-  background: var(--paper-2);
-  color: var(--ink);
-  font-family: var(--font-mono), monospace;
-  font-size: var(--text-mono);
-  letter-spacing: var(--track-mono);
-}
-.work-sheet-label {
-  font-family: var(--font-mono), monospace;
-  font-size: var(--text-mono);
-  letter-spacing: var(--track-mono);
-  text-transform: uppercase;
-  color: var(--text-secondary);
-  margin-bottom: var(--space-4);
-}
-.work-sheet-list,
 .scene-list {
   list-style: none;
   margin: 0;
@@ -3199,13 +3137,11 @@ dialog.profile-bottom-sheet .bottom-sheet-body {
   flex-direction: column;
   gap: var(--space-12);
 }
-.work-sheet-list li,
 .scene-list li {
   position: relative;
   padding-left: var(--space-20);
   line-height: var(--leading-body);
 }
-.work-sheet-list li::before,
 .scene-list li::before {
   content: "";
   position: absolute;
@@ -3224,27 +3160,6 @@ dialog.profile-bottom-sheet .bottom-sheet-body {
   position: absolute;
   inset: 0;
 }
-.work-sheet-actions {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  flex-wrap: wrap;
-  gap: var(--space-12);
-  padding-top: var(--space-8);
-}
-.work-case-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  padding: 0 var(--space-16);
-  border-radius: var(--radius-pill);
-  background: var(--cobalt);
-  color: var(--white);
-  font-size: var(--text-small);
-  font-weight: 600;
-  text-decoration: none;
-}
-
 /* ── Touch Press States, Input Size & Low-End Safeguards ─────────────────── */
 input, select, textarea {
   font-size: max(16px, 1rem);
@@ -3262,7 +3177,6 @@ input, select, textarea {
   a.lift:active,
   .work-details-pill:active,
   .hero-feature-cta:active,
-  .work-slide-trigger:active,
   .connect-row:active,
   .nav-link:active,
   .nav-brand:active,

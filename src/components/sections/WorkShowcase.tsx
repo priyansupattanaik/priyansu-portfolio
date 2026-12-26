@@ -1,11 +1,9 @@
 "use client";
 
 import { useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent } from "react";
-import Link from "next/link";
 import type { Project } from "@/content/projects";
 import { projects } from "@/content/projects";
 import { GitHubMark } from "@/components/connect/glyphs";
-import { BottomSheet } from "@/components/ui/BottomSheet";
 import { Button } from "@/components/ui/Button";
 import { triggerHaptic } from "@/lib/haptics";
 import { ProjectLogo } from "./ProjectLogo";
@@ -30,21 +28,6 @@ function WorkLinks({ project }: { project: Project }) {
   );
 }
 
-function WorkFrame({ project }: { project: Project }) {
-  return (
-    <div className="work-frame" data-tone={project.tone}>
-      <div className="browser-bar" aria-hidden="true">
-        <span className="browser-dot" />
-        <span className="browser-dot" />
-        <span className="browser-dot" />
-      </div>
-      <div className="work-stack">
-        <WorkMedia project={project} active armed />
-      </div>
-    </div>
-  );
-}
-
 function ProjectMetaSlots({ project }: { project: Project }) {
   if (!project.role && !project.outcome) return null;
   return (
@@ -63,66 +46,11 @@ function ProjectMetaSlots({ project }: { project: Project }) {
   );
 }
 
-function WorkDetails({ project, onClose }: { project: Project | null; onClose: () => void }) {
-  return (
-    <BottomSheet
-      open={project !== null}
-      onClose={onClose}
-      titleId={project ? `sheet-title-${project.slug}` : undefined}
-      ariaLabel={project ? project.name : "Project details"}
-      className="work-bottom-sheet"
-    >
-      {project ? (
-        <div className="work-sheet-content">
-          <header className="work-sheet-head" data-tone={project.tone}>
-            <span className="numeral">{project.numeral}</span>
-            <ProjectLogo project={project} />
-            <h2 id={`sheet-title-${project.slug}`} className="card-name">
-              {project.name}
-            </h2>
-          </header>
-          <div className="work-sheet-body">
-            <WorkFrame project={project} />
-            <p className="work-sheet-caption">{project.caption}</p>
-            <ProjectMetaSlots project={project} />
-            {project.stack.length > 0 ? (
-              <div className="work-sheet-stack" aria-label="Tech stack">
-                {project.stack.map((tech) => (
-                  <span key={tech} className="work-sheet-chip">{tech}</span>
-                ))}
-              </div>
-            ) : null}
-            {project.scenes.filter((scene) => scene.lines.length > 0).map((scene) => (
-              <div key={scene.label} className="work-sheet-scene">
-                <p className="work-sheet-label">{scene.label}</p>
-                <ul className="work-sheet-list">
-                  {scene.lines.map((line) => (
-                    <li key={line}>{line}</li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-            <div className="work-sheet-actions">
-              <WorkLinks project={project} />
-              {project.caseStudy ? (
-                <Link href={`/work/${project.slug}`} className="work-case-link" onClick={onClose}>
-                  Case study
-                </Link>
-              ) : null}
-            </div>
-          </div>
-        </div>
-      ) : null}
-    </BottomSheet>
-  );
-}
-
 function WorkMobileCarousel() {
   const trackRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
   const [atEnd, setAtEnd] = useState(false);
   const [statusText, setStatusText] = useState("");
-  const [selected, setSelected] = useState<Project | null>(null);
   const activeRef = useRef(0);
 
   useEffect(() => {
@@ -239,30 +167,10 @@ function WorkMobileCarousel() {
                     <WorkMedia project={project} active={index === active} armed />
                   </div>
                 </div>
-                <button
-                  type="button"
-                  className="work-slide-trigger"
-                  aria-label={`${project.caption} View details for ${project.name}`}
-                  onClick={() => {
-                    triggerHaptic(10);
-                    setSelected(project);
-                  }}
-                >
-                  <p className="caption">{project.caption}</p>
-                </button>
+                <p className="caption">{project.caption}</p>
                 <ProjectMetaSlots project={project} />
                 <div className="work-slide-foot">
                   <WorkLinks project={project} />
-                  <button
-                    type="button"
-                    className="work-details-pill"
-                    onClick={() => {
-                      triggerHaptic(10);
-                      setSelected(project);
-                    }}
-                  >
-                    Details
-                  </button>
                 </div>
               </div>
             </div>
@@ -283,8 +191,6 @@ function WorkMobileCarousel() {
       <p className="sr-only" role="status" aria-live="polite">
         {statusText}
       </p>
-
-      <WorkDetails project={selected} onClose={() => setSelected(null)} />
     </div>
   );
 }
@@ -294,13 +200,11 @@ function WorkStage({
   dir,
   motionOn,
   seen,
-  onOpen,
 }: {
   active: number;
   dir: 1 | -1;
   motionOn: boolean;
   seen: readonly number[];
-  onOpen: () => void;
 }) {
   const project = projects[active];
   return (
@@ -336,9 +240,6 @@ function WorkStage({
         <div className="work-stage-actions">
           <p className="work-count">{project.numeral} / {countLabel}</p>
           <WorkLinks project={project} />
-          <button type="button" className="work-details-pill work-stage-hit" aria-label={`${project.name} details`} onClick={onOpen}>
-            Details
-          </button>
         </div>
       </div>
     </div>
@@ -501,7 +402,6 @@ function WorkDesktop() {
   const [dir, setDir] = useState<1 | -1>(1);
   const [motionOn, setMotionOn] = useState(false);
   const [seen, setSeen] = useState<number[]>([0]);
-  const [selected, setSelected] = useState<Project | null>(null);
   const activeRef = useRef(0);
   const fineHover = useRef(false);
   const hoverTimer = useRef<number | null>(null);
@@ -558,8 +458,7 @@ function WorkDesktop() {
           tabs.current[index] = node;
         }}
       />
-      <WorkStage active={active} dir={dir} motionOn={motionOn} seen={seen} onOpen={() => setSelected(projects[active] ?? null)} />
-      <WorkDetails project={selected} onClose={() => setSelected(null)} />
+      <WorkStage active={active} dir={dir} motionOn={motionOn} seen={seen} />
     </div>
   );
 }

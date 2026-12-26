@@ -318,7 +318,6 @@
 @media (prefers-reduced-motion: no-preference) {
   .work-tab:is(:hover, :focus-visible) .project-mark-detail,
   .work-slide[data-active="true"] .project-mark-detail,
-  .work-sheet-head .project-mark-detail,
   .project-logo-lg .project-mark-detail {
     animation: var(--mark-animation) 1450ms var(--ease-out) 2;
   }
