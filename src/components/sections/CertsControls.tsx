@@ -55,6 +55,7 @@ export function CertsControls({ target }: { target: string }) {
     let lastDragT = 0;
     let dragVx = 0;
     let momentumFrame = 0;
+    let lastMomentumT = 0;
     let suppressClickUntil = 0;
     let interactFrom: "wheel" | "arrow" | null = null;
     let state: CarouselState = { kind: "static" };
@@ -124,7 +125,7 @@ export function CertsControls({ target }: { target: string }) {
       s.kind === "static" || (s.kind === "paused" && s.holds.some((h) => h === "hover" || h === "offscreen" || h === "tab" || h === "touch" || h === "focus"));
     const tick = (now: number) => {
       frame = 0;
-      const dt = Math.min(0.05, (now - last) / 1000);
+      const dt = Math.min(0.05, Math.max(0, (now - last) / 1000));
       last = now;
       if (!writing && Math.abs(el.scrollLeft - Math.floor(pos)) > 8) {
         pos = el.scrollLeft;
@@ -272,12 +273,12 @@ export function CertsControls({ target }: { target: string }) {
       }
       paint();
       const now = performance.now();
-      const dt = Math.max(4, now - lastDragT);
-      const instVx = ((lastDragX - e.clientX) / dt) * 16.67;
+      const dt = Math.max(0.004, (now - lastDragT) / 1000);
+      const instVx = (lastDragX - e.clientX) / dt;
       dragVx = dragVx * 0.4 + instVx * 0.6;
       lastDragX = e.clientX;
       lastDragT = now;
-      const tilt = reduceQ.matches ? 0 : Math.max(-2, Math.min(2, -dragVx * 0.08));
+      const tilt = reduceQ.matches ? 0 : Math.max(-2, Math.min(2, -dragVx * 0.00133));
       el.style.setProperty("--cert-tilt", `${tilt.toFixed(2)}deg`);
     };
     const onUp = (e: PointerEvent) => {
@@ -288,19 +289,22 @@ export function CertsControls({ target }: { target: string }) {
         delete el.dataset.dragging;
         if (el.hasPointerCapture(e.pointerId)) el.releasePointerCapture(e.pointerId);
         if (dragMoved > 6) suppressClickUntil = performance.now() + 250;
-        if (!reduceQ.matches && Math.abs(dragVx) > 0.6) {
-          const stepMomentum = () => {
+        if (!reduceQ.matches && Math.abs(dragVx) > 36) {
+          lastMomentumT = performance.now();
+          const stepMomentum = (now: number) => {
             momentumFrame = 0;
-            pos += dragVx;
-            dragVx *= 0.92;
+            const dt = Math.min(0.05, Math.max(0.001, (now - lastMomentumT) / 1000));
+            lastMomentumT = now;
+            pos += dragVx * dt;
+            dragVx *= Math.exp(-5 * dt);
             if (loopW) {
               while (pos >= loopW) pos -= loopW;
               while (pos < 0) pos += loopW;
             }
             paint();
-            const tilt = Math.max(-2, Math.min(2, -dragVx * 0.08));
+            const tilt = Math.max(-2, Math.min(2, -dragVx * 0.00133));
             el.style.setProperty("--cert-tilt", `${tilt.toFixed(2)}deg`);
-            if (Math.abs(dragVx) >= 0.4) {
+            if (Math.abs(dragVx) >= 24) {
               momentumFrame = requestAnimationFrame(stepMomentum);
             } else {
               dragVx = 0;

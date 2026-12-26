@@ -52,20 +52,25 @@ export function enhanceBadge() {
   let lastMoveTime = 0;
   let last = 0;
 
+  // Token + layout config is read once (and refreshed on resize), never inside rAF ticks.
+  const conf = {
+    y: tokenNumber("--drag-y") || 120,
+    div: tokenNumber("--drag-div") || 12,
+    rot: tokenNumber("--drag-rot") || 8,
+    stiff: tokenNumber("--spring-stiff") || 220,
+    damp: tokenNumber("--spring-damp") || 18,
+    x: tokenNumber("--drag-x") || 80,
+  };
+  let viewportW = window.innerWidth;
+  let badgeW = drop.offsetWidth || 300;
+  let dragXLimit = Math.max(0, Math.min(conf.x, (viewportW - badgeW) / 2 - 8));
+
   function limits() {
-    return {
-      y: tokenNumber("--drag-y") || 120,
-      div: tokenNumber("--drag-div") || 12,
-      rot: tokenNumber("--drag-rot") || 8,
-      stiff: tokenNumber("--spring-stiff") || 220,
-      damp: tokenNumber("--spring-damp") || 18,
-    };
+    return conf;
   }
 
   function dragXMax() {
-    const badgeW = drop!.offsetWidth || 300;
-    const vw = window.innerWidth;
-    return Math.max(0, Math.min(tokenNumber("--drag-x") || 80, (vw - badgeW) / 2 - 8));
+    return dragXLimit;
   }
 
   function rotateOf(value: number) {
@@ -190,16 +195,23 @@ export function enhanceBadge() {
     const boundX = dragXMax() + 28;
     const boundY = maxY + 28;
     const step = (now: number) => {
-      const dt = Math.min(0.032, (now - last) / 1000);
+      const elapsed = Math.min(0.05, Math.max(0, (now - last) / 1000));
       last = now;
-      vx += (-stiff * x - damp * vx) * dt;
-      vy += (-stiff * y - damp * vy) * dt;
-      x += vx * dt;
-      y += vy * dt;
-      if (x > boundX) { x = boundX; vx *= -0.35; }
-      else if (x < -boundX) { x = -boundX; vx *= -0.35; }
-      if (y > boundY) { y = boundY; vy *= -0.35; }
-      else if (y < -24) { y = -24; vy *= -0.35; }
+      // Fixed 120 Hz substeps keep the spring identical at 60/120/240/360 Hz.
+      const SUB = 1 / 120;
+      let remaining = elapsed;
+      while (remaining > 1e-6) {
+        const dt = Math.min(SUB, remaining);
+        remaining -= dt;
+        vx += (-stiff * x - damp * vx) * dt;
+        vy += (-stiff * y - damp * vy) * dt;
+        x += vx * dt;
+        y += vy * dt;
+        if (x > boundX) { x = boundX; vx *= -0.35; }
+        else if (x < -boundX) { x = -boundX; vx *= -0.35; }
+        if (y > boundY) { y = boundY; vy *= -0.35; }
+        else if (y < -24) { y = -24; vy *= -0.35; }
+      }
       if (Math.hypot(x, y) < 0.4 && Math.hypot(vx, vy) < 0.4) {
         x = 0;
         y = 0;
@@ -437,6 +449,9 @@ export function enhanceBadge() {
   }
 
   function onResize() {
+    viewportW = window.innerWidth;
+    badgeW = drop!.offsetWidth || 300;
+    dragXLimit = Math.max(0, Math.min(conf.x, (viewportW - badgeW) / 2 - 8));
     const next = clamp(x, y);
     x = next.x;
     y = next.y;

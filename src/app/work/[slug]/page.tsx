@@ -17,6 +17,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const title = `${project.name} | ${profile.name}`;
   const description = project.caption;
   const url = `/work/${project.slug}`;
+  const ogAlt = `${profile.name}, ${profile.title}`;
   return {
     title,
     description,
@@ -27,11 +28,14 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       url,
       type: "article",
       siteName: profile.name,
+      locale: "en_US",
+      images: [{ url: "/opengraph-image", width: 1200, height: 630, alt: ogAlt }],
     },
     twitter: {
       card: "summary_large_image",
       title,
       description,
+      images: [{ url: "/opengraph-image", alt: ogAlt }],
     },
   };
 }

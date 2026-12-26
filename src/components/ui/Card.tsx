@@ -1,5 +1,4 @@
 import type { ReactNode } from "react";
-import { Lift } from "./Lift";
 
 type Props = {
   children: ReactNode;
@@ -11,11 +10,12 @@ type Props = {
 
 export function Card({ children, header, className = "", sh = "6", radius = "16" }: Props) {
   return (
-    <Lift sh={sh} radius={radius} className={`card ${className}`.trim()}>
-      <div className="card-face">
+    <div className={`lift card ${className}`.trim()} data-sh={sh} data-r={radius}>
+      <span className="lift-s" data-shadow="" aria-hidden="true" />
+      <div className="lift-f card-face">
         {header}
         {children}
       </div>
-    </Lift>
+    </div>
   );
 }

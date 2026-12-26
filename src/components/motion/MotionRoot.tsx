@@ -192,19 +192,40 @@ export function MotionRoot() {
     };
     reduceQ.addEventListener("change", onReduce);
 
+    const bpDesk = tokenNumber("--bp-desk");
+    const drift = tokenNumber("--drift");
+    const parallaxMax = tokenNumber("--parallax-max");
+    const navScroll = tokenNumber("--nav-scroll");
+    const root = document.documentElement;
+    let parallaxEls: HTMLElement[] = [];
+    const refreshParallax = () => {
+      parallaxEls = [...document.querySelectorAll<HTMLElement>("[data-parallax]")];
+    };
+    refreshParallax();
     let queued = false;
     let latest = window.scrollY;
+    let lastProgress = "";
     const applyScroll = () => {
       queued = false;
-      const wide = window.innerWidth >= tokenNumber("--bp-desk");
-      const y = !wide || reduceQ.matches ? 0 : Math.min(latest * tokenNumber("--drift"), tokenNumber("--parallax-max"));
-      document.documentElement.dataset.scrolled = latest > tokenNumber("--nav-scroll") ? "true" : "false";
-      const maxScroll = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+      // Read layout once, then write once (no interleaved reads after writes).
+      const innerW = window.innerWidth;
+      const innerH = window.innerHeight;
+      const scrollH = root.scrollHeight;
+      const wide = innerW >= bpDesk;
+      const y = !wide || reduceQ.matches ? 0 : Math.min(latest * drift, parallaxMax);
+      const maxScroll = Math.max(0, scrollH - innerH);
       const progress = maxScroll > 0 ? Math.min(1, Math.max(0, latest / maxScroll)) : 0;
-      document.documentElement.style.setProperty("--scroll-progress", progress.toFixed(4));
-      document.querySelectorAll<HTMLElement>("[data-parallax]").forEach((el) => {
-        el.style.transform = y > 0 ? `translateY(${y}px)` : "";
-      });
+      const progressText = progress.toFixed(4);
+      const scrolled = latest > navScroll ? "true" : "false";
+      if (root.dataset.scrolled !== scrolled) root.dataset.scrolled = scrolled;
+      if (progressText !== lastProgress) {
+        lastProgress = progressText;
+        root.style.setProperty("--scroll-progress", progressText);
+      }
+      const transform = y > 0 ? `translateY(${y}px)` : "";
+      for (const el of parallaxEls) {
+        if (el.style.transform !== transform) el.style.transform = transform;
+      }
     };
     const onScroll = () => {
       latest = window.scrollY;
@@ -213,6 +234,7 @@ export function MotionRoot() {
       requestAnimationFrame(applyScroll);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", refreshParallax);
     applyScroll();
     publish();
 
@@ -239,6 +261,7 @@ export function MotionRoot() {
       window.removeEventListener("beforeprint", forceAll);
       reduceQ.removeEventListener("change", onReduce);
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", refreshParallax);
       document.removeEventListener("pointerdown", onPointerDown);
     };
   }, []);

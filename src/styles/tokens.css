@@ -15,10 +15,10 @@
   --grid-dot: color-mix(in srgb, var(--ink) 7%, transparent);
   --skylight: rgba(47, 75, 255, 0.045);
   --rail-line: color-mix(in srgb, var(--ink) 7%, transparent);
-  --seam-dark: rgba(15, 23, 42, 0.11);
+  --seam-dark: rgba(18, 32, 72, 0.11);
   --seam-highlight: rgba(255, 255, 255, 0.85);
   --card: #ffffff;
-  --ink: #000000;
+  --ink: #06080d;
   --text-secondary: #4a5262;
   --text-tertiary: #5c6474;
   --cobalt: #2f4bff;
@@ -26,17 +26,18 @@
   --ice: #a8dcff;
   --mint: #9ff0d2;
   --white: #ffffff;
-  --dot: rgba(0, 0, 0, 0.16);
+  --dot: rgba(18, 32, 72, 0.16);
   --profile: #0b0e14;
   --profile-surface: rgba(255, 255, 255, 0.035);
   --profile-text: #f3f5f8;
   --profile-muted: #98a1b2;
   --profile-line: rgba(255, 255, 255, 0.11);
   --profile-badge: rgba(11, 14, 20, 0.68);
-  --shadow-c: #000000;
+  --shadow-c: #122048;
   --accent-text: #2f4bff;
-  --night: #000000;
-  --scrim: rgba(0, 0, 0, 0.32);
+  --night: #06080d;
+  --scrim: rgba(18, 32, 72, 0.32);
+  --scrim-strong: rgba(18, 32, 72, 0.72);
 
   --space-4: 0.25rem;
   --space-8: 0.5rem;
@@ -254,14 +255,14 @@
   --curve: 0.45;
   --pop-from: 0.9;
   --photo-span: 56%;
-  --avatar-fallback: #000000;
+  --avatar-fallback: #06080d;
   --avatar-overlap: 2rem;
   --merge-shift: 5rem;
   --contact-pad: clamp(1.5rem, 5vw, 4.5rem);
 
   --nav-surface: #ffffff;
   --nav-border: rgba(11, 14, 20, 0.14);
-  --nav-shadow: 0 4px 16px -4px rgba(11, 14, 20, 0.1), 0 1px 3px rgba(11, 14, 20, 0.06);
+  --nav-shadow: 0 4px 16px -4px rgba(18, 32, 72, 0.1), 0 1px 3px rgba(18, 32, 72, 0.06);
   --nav-divider: rgba(11, 14, 20, 0.12);
   --nav-hover: rgba(11, 14, 20, 0.06);
   --nav-cta-bg: #0b0e14;
@@ -282,17 +283,17 @@
   --bevel-top: inset 0 1px 0 rgba(255, 255, 255, 0.85);
   --bevel-top-strong: inset 0 1px 0 rgba(255, 255, 255, 0.95);
   --shadow-elev-sm:
-    0 1px 2px -0.5px rgba(15, 23, 42, 0.06),
-    0 2px 6px -1px rgba(15, 23, 42, 0.05),
-    0 4px 12px -2px rgba(15, 23, 42, 0.04);
+    0 1px 2px -0.5px rgba(18, 32, 72, 0.06),
+    0 2px 6px -1px rgba(18, 32, 72, 0.05),
+    0 4px 12px -2px rgba(18, 32, 72, 0.04);
   --shadow-elev-md:
-    1px 2px 4px -1px rgba(15, 23, 42, 0.07),
-    4px 8px 16px -4px rgba(15, 23, 42, 0.07),
-    8px 16px 28px -8px rgba(15, 23, 42, 0.05);
+    1px 2px 4px -1px rgba(18, 32, 72, 0.07),
+    4px 8px 16px -4px rgba(18, 32, 72, 0.07),
+    8px 16px 28px -8px rgba(18, 32, 72, 0.05);
   --shadow-elev-lg:
-    1px 2px 4px -1px rgba(15, 23, 42, 0.08),
-    4px 8px 18px -4px rgba(15, 23, 42, 0.1),
-    12px 24px 40px -10px rgba(15, 23, 42, 0.12);
+    1px 2px 4px -1px rgba(18, 32, 72, 0.08),
+    4px 8px 18px -4px rgba(18, 32, 72, 0.1),
+    12px 24px 40px -10px rgba(18, 32, 72, 0.12);
 
   --z-shadow: -1;
   --z-base: 0;
@@ -334,9 +335,9 @@
   --grid-dot: color-mix(in srgb, var(--ink) 5%, transparent);
   --skylight: rgba(47, 75, 255, 0.09);
   --rail-line: color-mix(in srgb, var(--ink) 7%, transparent);
-  --seam-dark: rgba(0, 0, 0, 0.72);
+  --seam-dark: rgba(6, 12, 28, 0.72);
   --seam-highlight: rgba(255, 255, 255, 0.055);
-  --card: #161b25;
+  --card: #131824;
   --ink: #e7ebf2;
   --text-secondary: #aab2c0;
   --text-tertiary: #98a0ae;
@@ -346,16 +347,17 @@
   --doodle-opacity: 0.085;
   --profile: #131824;
   --profile-surface: rgba(255, 255, 255, 0.04);
-  --night: #000000;
-  --shadow-c: #000000;
+  --night: #06080d;
+  --shadow-c: #060c1c;
   --profile-line: rgba(255, 255, 255, 0.14);
   --accent-text: #9fadff;
-  --scrim: rgba(0, 0, 0, 0.55);
+  --scrim: rgba(6, 12, 28, 0.55);
+  --scrim-strong: rgba(6, 12, 28, 0.72);
   --avatar-fallback: #232a3a;
 
   --nav-surface: #131824;
   --nav-border: rgba(231, 235, 242, 0.14);
-  --nav-shadow: 0 8px 24px -6px rgba(0, 0, 0, 0.52), 0 1px 4px rgba(0, 0, 0, 0.36);
+  --nav-shadow: 0 8px 24px -6px rgba(6, 12, 28, 0.52), 0 1px 4px rgba(6, 12, 28, 0.36);
   --nav-divider: rgba(231, 235, 242, 0.12);
   --nav-hover: rgba(231, 235, 242, 0.08);
   --nav-cta-bg: #ffffff;
@@ -376,14 +378,14 @@
   --bevel-top: inset 0 1px 0 rgba(255, 255, 255, 0.08);
   --bevel-top-strong: inset 0 1px 0 rgba(255, 255, 255, 0.14);
   --shadow-elev-sm:
-    0 1px 2px rgba(0, 0, 0, 0.45),
-    0 4px 10px -2px rgba(0, 0, 0, 0.4);
+    0 1px 2px rgba(6, 12, 28, 0.45),
+    0 4px 10px -2px rgba(6, 12, 28, 0.4);
   --shadow-elev-md:
-    1px 2px 4px rgba(0, 0, 0, 0.5),
-    4px 8px 18px -4px rgba(0, 0, 0, 0.48);
+    1px 2px 4px rgba(6, 12, 28, 0.5),
+    4px 8px 18px -4px rgba(6, 12, 28, 0.48);
   --shadow-elev-lg:
-    1px 2px 6px rgba(0, 0, 0, 0.58),
-    6px 14px 28px -6px rgba(0, 0, 0, 0.62);
+    1px 2px 6px rgba(6, 12, 28, 0.58),
+    6px 14px 28px -6px rgba(6, 12, 28, 0.62);
 }
 
 @media (min-width: 1680px) {

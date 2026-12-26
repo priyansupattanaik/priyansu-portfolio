@@ -77,10 +77,21 @@
 
 /* Education card header strip: clip the colored bar to the exact top corner
    radius of the card face so no square/notched edge leaks in Dark mode. */
+.exp-card,
+.edu-card,
+.edu-card > .card-face,
+.exp-card > .lift-f {
+  isolation: isolate;
+}
+
+.exp-card > .lift-f,
 .edu-card > .card-face {
   border-radius: inherit;
   overflow: hidden;
-  isolation: isolate;
+}
+
+.edu-card > .card-face {
+  overflow: hidden;
 }
 
 .edu-card .milestone-bar {
@@ -134,13 +145,19 @@
 
 /* Breathing mint indicator dot beside active education milestone */
 .milestone-live-dot {
+  position: relative;
+  z-index: var(--z-raised);
   display: inline-block;
   flex: none;
   width: 0.5rem;
   height: 0.5rem;
+  margin: -1px -1px -1px 0;
   border-radius: var(--radius-pill);
   background: var(--mint);
   border: 1.5px solid var(--ink);
+  box-shadow:
+    0 0 0 1.5px var(--paper),
+    0 2px 6px -1px color-mix(in srgb, var(--shadow-c) 50%, transparent);
   animation: milestone-dot-breathe 2.4s ease-in-out infinite;
   will-change: transform, opacity;
 }
@@ -167,6 +184,8 @@ html[data-tab-hidden="true"] .milestone-live-dot {
 .exp-card > .lift-f,
 .edu-card > .lift-f {
   position: relative;
+  isolation: isolate;
+  border-radius: inherit;
   transition: transform var(--d-fast) var(--ease-out);
 }
 
@@ -183,9 +202,13 @@ html[data-tab-hidden="true"] .milestone-live-dot {
   background: linear-gradient(
     90deg,
     transparent 0%,
-    color-mix(in srgb, var(--cobalt) 85%, white) 25%,
-    rgba(255, 255, 255, 0.9) 50%,
-    color-mix(in srgb, var(--cobalt) 85%, white) 75%,
+    color-mix(in srgb, var(--cobalt) 42%, transparent) 12%,
+    color-mix(in srgb, var(--cobalt) 72%, white) 28%,
+    color-mix(in srgb, var(--cobalt) 86%, white) 42%,
+    rgba(255, 255, 255, 0.92) 50%,
+    color-mix(in srgb, var(--cobalt) 86%, white) 58%,
+    color-mix(in srgb, var(--cobalt) 72%, white) 72%,
+    color-mix(in srgb, var(--cobalt) 42%, transparent) 88%,
     transparent 100%
   );
   opacity: 0;

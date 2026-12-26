@@ -82,7 +82,7 @@ export function SkillsBoard({ groups }: { groups: typeof skillGroups }) {
           );
         })}
       </div>
-      <div className="split skill-grid">
+      <div className="split skill-grid" data-focused={selected !== null ? "true" : "false"}>
         {groups.map((group, index) => {
           const logos = group.items.filter((name) => skillLogos[name]);
           const chips = group.items.filter((name) => !skillLogos[name]);

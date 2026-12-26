@@ -34,7 +34,7 @@ export function Hero() {
           {profile.specialty ? <p className="hero-specialty">{profile.specialty}</p> : null}
           <div className="hero-actions">
             <div className="hero-btn">
-              <Button href={`mailto:${profile.email}`} tone="cobalt">Email me</Button>
+              <Button href={`mailto:${profile.email}`} tone="cobalt">Email Priyansu</Button>
             </div>
             <div className="hero-btn hero-btn-2">
               <Button href={profile.github} external tone="card">GitHub</Button>

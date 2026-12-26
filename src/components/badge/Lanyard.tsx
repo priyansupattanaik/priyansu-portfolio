@@ -280,9 +280,9 @@ export function Lanyard() {
         ctx.lineTo(px, py);
       }
       ctx.closePath();
-      ctx.shadowColor = isDark ? "rgba(0, 0, 0, 0.62)" : "rgba(15, 23, 42, 0.24)";
+      ctx.shadowColor = isDark ? "rgba(6, 12, 28, 0.62)" : "rgba(18, 32, 72, 0.24)";
       ctx.shadowBlur = shadowBlur;
-      ctx.fillStyle = isDark ? "rgba(0, 0, 0, 0.35)" : "rgba(15, 23, 42, 0.14)";
+      ctx.fillStyle = isDark ? "rgba(6, 12, 28, 0.35)" : "rgba(18, 32, 72, 0.14)";
       ctx.fill();
       ctx.restore();
 
@@ -353,7 +353,7 @@ export function Lanyard() {
           ctx.moveTo(cx - s0.nx * w - s0.tx * 1.4, cy - s0.ny * w - s0.ty * 1.4);
           ctx.lineTo(cx + s0.tx * 1.4, cy + s0.ty * 1.4);
           ctx.lineTo(cx + s0.nx * w - s0.tx * 1.4, cy + s0.ny * w - s0.ty * 1.4);
-          ctx.strokeStyle = ribStep % 2 === 0 ? "rgba(255, 255, 255, 0.09)" : "rgba(0, 0, 0, 0.16)";
+          ctx.strokeStyle = ribStep % 2 === 0 ? "rgba(255, 255, 255, 0.09)" : "rgba(6, 12, 28, 0.16)";
           ctx.lineWidth = 1.05;
           ctx.stroke();
         }
@@ -687,7 +687,7 @@ export function Lanyard() {
         {/* Bottom Machined Clasp Assembly: Crimped Ferrule -> Swivel Barrel -> Split D-Ring -> Lobster Jaw */}
         <g ref={clipRef} className="lanyard-clip">
           {/* Contact shadow directly over the punched card slot */}
-          <ellipse cx="0" cy="2.5" rx="6.5" ry="2.2" fill="rgba(0, 0, 0, 0.28)" />
+          <ellipse cx="0" cy="2.5" rx="6.5" ry="2.2" fill="rgba(6, 12, 28, 0.28)" />
 
           {/* 1. Crimped metal strap ferrule (20x10) with vertical crimp grooves */}
           <rect x="-10" y="-33" width="20" height="10" rx="2" className="clip-metal" />

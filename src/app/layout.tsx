@@ -22,7 +22,7 @@ const display = Bricolage_Grotesque({
 });
 
 const body = Hanken_Grotesk({
-  weight: ["400", "600"],
+  weight: ["400", "500", "600"],
   subsets: ["latin"],
   variable: "--font-body-face",
   display: "swap",
@@ -30,7 +30,7 @@ const body = Hanken_Grotesk({
 });
 
 const mono = JetBrains_Mono({
-  weight: "400",
+  weight: ["400", "500"],
   subsets: ["latin"],
   variable: "--font-mono-face",
   display: "swap",
@@ -53,6 +53,15 @@ export const viewport: Viewport = {
 const THEME_SCRIPT =
   "(function(){try{var s=localStorage.getItem('theme');var k=s==='dark'||s==='light';var d=k?s==='dark':matchMedia('(prefers-color-scheme: dark)').matches;var r=document.documentElement;var t=d?'dark':'light';r.dataset.theme=t;r.dataset.themeSource=k?'stored':'system';r.style.colorScheme=t;if(k){var c=d?'#06080d':'#f7f9fc';document.querySelectorAll('meta[name=\"theme-color\"]').forEach(function(m){m.setAttribute('content',c)})}}catch(e){}})()";
 
+const ogAlt = `${profile.name}, ${profile.title}`;
+const ogImage = {
+  url: "/opengraph-image",
+  width: 1200,
+  height: 630,
+  alt: ogAlt,
+};
+const twitterImage = { url: "/opengraph-image", alt: ogAlt };
+
 export const metadata: Metadata = {
   metadataBase: new URL(`https://${profile.domain}`),
   title: { default: siteTitle, template: "%s" },
@@ -69,11 +78,13 @@ export const metadata: Metadata = {
     siteName: profile.name,
     type: "website",
     locale: "en_US",
+    images: [ogImage],
   },
   twitter: {
     card: "summary_large_image",
     title: siteTitle,
     description: siteDescription,
+    images: [twitterImage],
   },
 };
 

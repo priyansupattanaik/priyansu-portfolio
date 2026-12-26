@@ -45,7 +45,7 @@ export function Contact() {
             <span className="lift-s" data-shadow="" aria-hidden="true" />
             <div className="lift-f contact-face">
               <div className="contact-main">
-                <h2 className="hello" data-nav-heading="">Say hello.</h2>
+                <h2 className="hello" data-nav-heading="">{"Let's talk."}</h2>
                 <a className="mail-link" href={`mailto:${profile.email}`}>
                   priyansupattanaikwork<wbr />@gmail.com
                 </a>
