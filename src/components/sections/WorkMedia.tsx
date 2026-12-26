@@ -1,7 +1,7 @@
 "use client";
 
 import type { Project } from "@/content/projects";
-import { Project3DStage } from "@/components/covers/Project3DStage";
+import { ProjectShowcaseStage } from "@/components/covers/ProjectShowcaseStage";
 
 export function WorkMedia({
   project,
@@ -13,7 +13,7 @@ export function WorkMedia({
   armed?: boolean;
 }) {
   return (
-    <Project3DStage
+    <ProjectShowcaseStage
       slug={project.slug}
       name={project.name}
       active={active}

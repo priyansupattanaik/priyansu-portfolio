@@ -1,6 +1,6 @@
 import type { Project } from "@/content/projects";
 import { projects } from "@/content/projects";
-import { Project3DStage } from "@/components/covers/Project3DStage";
+import { ProjectShowcaseStage } from "@/components/covers/ProjectShowcaseStage";
 import { Reveal } from "@/components/motion/Reveal";
 import { Button } from "@/components/ui/Button";
 import { GitHubMark } from "@/components/connect/glyphs";
@@ -46,7 +46,7 @@ export function CaseStudy({ project }: { project: Project }) {
         <div className="study">
           <div className="study-media">
             <div className="work-frame study-3d-frame" data-tone={project.tone}>
-              <Project3DStage
+              <ProjectShowcaseStage
                 slug={project.slug}
                 name={project.name}
                 active
