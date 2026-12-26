@@ -1,11 +1,13 @@
 "use client";
 
 import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { motion } from "motion/react";
 import { skillGroups } from "@/content/skills";
 import { skillLogos } from "@/lib/skillLogos";
-import { Reveal } from "@/components/motion/Reveal";
 import { SkillChip } from "@/components/ui/SkillChip";
 import { SkillTile } from "@/components/ui/SkillTile";
+
+const FILTER_SPRING = { type: "spring", stiffness: 420, damping: 34 } as const;
 
 export function SkillsBoard({ groups }: { groups: typeof skillGroups }) {
   const [selected, setSelected] = useState<string | null>(null);
@@ -41,7 +43,15 @@ export function SkillsBoard({ groups }: { groups: typeof skillGroups }) {
             setSelected(null);
           }}
         >
-          All
+          {selected === null ? (
+            <motion.span
+              layoutId="skill-filter-indicator"
+              className="skill-filter-indicator"
+              transition={FILTER_SPRING}
+              aria-hidden="true"
+            />
+          ) : null}
+          <span className="skill-filter-label">All</span>
         </button>
         {groups.map((group) => {
           const active = selected === group.title;
@@ -56,57 +66,63 @@ export function SkillsBoard({ groups }: { groups: typeof skillGroups }) {
                 setSelected((cur) => (cur === group.title ? null : group.title));
               }}
             >
-              {group.title}
+              {active ? (
+                <motion.span
+                  layoutId="skill-filter-indicator"
+                  className="skill-filter-indicator"
+                  transition={FILTER_SPRING}
+                  aria-hidden="true"
+                />
+              ) : null}
+              <span className="skill-filter-label">{group.title}</span>
             </button>
           );
         })}
       </div>
       <div className="split skill-grid" data-focused={selected !== null ? "true" : "false"}>
-        {groups.map((group, index) => {
+        {groups.map((group) => {
           const logos = group.items.filter((name) => skillLogos[name]);
           const chips = group.items.filter((name) => !skillLogos[name]);
           const cardState = selected === null ? undefined : selected === group.title ? "active" : "dimmed";
           return (
-            <Reveal key={group.id} anim="pop" i={index} extrude bar tiles>
-              <article
-                ref={(node) => {
-                  cardRefs.current[group.title] = node;
-                }}
-                className="lift card skill-card"
-                data-sh="6"
-                data-r="16"
-                data-skill-group={group.title}
-                data-state={cardState}
-              >
-                <span className="lift-s" data-shadow="" aria-hidden="true" />
-                <div className="lift-f card-face">
-                  <header className="card-bar" data-tone={group.tone}>
-                    <span className="numeral">{group.id}</span>
-                    <h3 className="card-name">{group.title}</h3>
-                  </header>
-                  <div className="card-pad skill-body">
-                    {logos.length > 0 && (
-                      <div className="skill-logo-grid">
-                        {logos.map((name, tile) => (
-                          <div key={name} data-tile="" style={{ "--tile": Math.min(tile, 12) } as CSSProperties}>
-                            <SkillTile name={name} tone={group.tone} />
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                    {chips.length > 0 && (
-                      <div className="skill-chip-row">
-                        {chips.map((name, tile) => (
-                          <div key={name} data-tile="" style={{ "--tile": Math.min(logos.length + tile, 12) } as CSSProperties}>
-                            <SkillChip name={name} tone={group.tone} />
-                          </div>
-                        ))}
-                      </div>
-                    )}
-                  </div>
+            <article
+              key={group.id}
+              ref={(node) => {
+                cardRefs.current[group.title] = node;
+              }}
+              className="lift card skill-card"
+              data-sh="6"
+              data-r="16"
+              data-skill-group={group.title}
+              data-state={cardState}
+            >
+              <span className="lift-s" data-shadow="" aria-hidden="true" />
+              <div className="lift-f card-face">
+                <header className="card-bar skill-card-bar">
+                  <h3 className="card-name">{group.title}</h3>
+                </header>
+                <div className="card-pad skill-body">
+                  {logos.length > 0 && (
+                    <div className="skill-logo-grid">
+                      {logos.map((name, tile) => (
+                        <div key={name} data-tile="" style={{ "--tile": Math.min(tile, 12) } as CSSProperties}>
+                          <SkillTile name={name} tone={group.tone} />
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                  {chips.length > 0 && (
+                    <div className="skill-chip-row">
+                      {chips.map((name, tile) => (
+                        <div key={name} data-tile="" style={{ "--tile": Math.min(logos.length + tile, 12) } as CSSProperties}>
+                          <SkillChip name={name} tone={group.tone} />
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
-              </article>
-            </Reveal>
+              </div>
+            </article>
           );
         })}
       </div>

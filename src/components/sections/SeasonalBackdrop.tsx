@@ -15,102 +15,133 @@ type Props = {
   weather: AtmosphereState | null;
 };
 
-const terrain: Record<Season, { far: string; mid: string; near: string; ground: string; leaf: string }> = {
-  winter: { far: "#667a91", mid: "#384d63", near: "#263c4a", ground: "#a1b2bd", leaf: "#344f59" },
-  spring: { far: "#788d92", mid: "#486d66", near: "#315649", ground: "#57765a", leaf: "#64835c" },
-  summer: { far: "#788a92", mid: "#536d65", near: "#344f40", ground: "#687952", leaf: "#587546" },
-  autumn: { far: "#897f81", mid: "#68594f", near: "#503d35", ground: "#79604a", leaf: "#96633b" },
-};
-
-function noise(n: number) {
-  const v = Math.sin(n * 127.1 + 311.7) * 43758.5453;
-  return v - Math.floor(v);
+function noise(i: number) {
+  const x = Math.sin(i * 127.1 + 311.7) * 43758.5453;
+  return x - Math.floor(x);
 }
 
-function ridge(base: number, amplitude: number, seed: number) {
-  const points = Array.from({ length: 101 }, (_, i) => {
-    const x = i * 10;
-    const y = base + Math.sin(i * 0.087 + seed) * amplitude
-      + Math.sin(i * 0.23 + seed * 2) * amplitude * 0.33
-      + Math.sin(i * 0.67 + seed) * amplitude * 0.12 + noise(i + seed * 100) * 4;
-    return (i ? "L" : "M") + x + " " + y.toFixed(1);
-  });
-  return points.join(" ") + " L1000 760 L0 760Z";
-}
-
-// Hand-shaped peaks with small deterministic erosion offsets keep the skyline
-// irregular while preserving a consistent light direction across the range.
-function winterColor(season: Season, winter: string, other: string) {
-  return season === "winter" ? winter : other;
-}
-
-function mountainCrest(season: Season) {
-  const profiles: Record<Season, number[]> = {
-    winter: [337, 311, 332, 255, 278, 219, 287, 265, 306, 235, 250, 198, 267, 242, 270],
-    spring: [350, 320, 335, 285, 300, 255, 302, 284, 315, 263, 277, 240, 294, 270, 295],
-    summer: [365, 348, 350, 315, 324, 296, 327, 309, 336, 292, 301, 274, 320, 302, 324],
-    autumn: [345, 326, 339, 280, 292, 248, 300, 278, 311, 251, 270, 226, 286, 258, 290],
-  };
-  const xs = [0, 90, 168, 272, 318, 393, 465, 539, 610, 711, 755, 820, 900, 956, 1000];
-  const peaks = xs.map((x, i) => [x, profiles[season][i]]);
-  return Array.from({ length: 201 }, (_, i) => {
-    const x = i * 5;
-    let j = 0;
-    while (j < peaks.length - 2 && x > peaks[j + 1][0]) j++;
-    const [ax, ay] = peaks[j], [bx, by] = peaks[j + 1];
-    const y = ay + (by - ay) * (x - ax) / (bx - ax)
-      + (noise(i + 17) - .5) * 8 + (noise(Math.floor(i / 3) + 90) - .5) * 9;
-    return [x, y] as const;
-  });
-}
-
-function MountainRange({ id, season, night }: { id: string; season: Season; night: boolean }) {
-  const winter = season === "winter";
-  const crest = mountainCrest(season);
-  const outline = crest.map(([x, y], i) => (i ? "L" : "M") + x + " " + y.toFixed(1)).join(" ")
-    + " L1000 445 L0 445Z";
+function Pine({ x, y, s }: { x: number; y: number; s: number }) {
   return (
-    <g>
-      <defs><clipPath id={id + "-mountain-clip"}><path d={outline} /></clipPath></defs>
-      <path d={outline} fill={"url(#" + id + "-rock)"} />
-      <g clipPath={"url(#" + id + "-mountain-clip)"}>
-        {[272, 393, 539, 711, 820, 956].map((x, i) =>
-          <path key={x} d={"M" + x + " " + crest[Math.round(x / 5)][1] + " q-8 28 -22 46 l-8 21 -19 20 "
-            + "q-10 24 -32 46 l-36 55 109 0 q-28 -35 -41 -68 "
-            + "l-16 -32 -10 -39Z"} fill={"url(#" + id + "-shade)"} opacity={.32 + noise(i + 18) * .17} />)}
-        {Array.from({ length: 240 }, (_, i) => {
-          const x = noise(i + 700) * 1000, y = 235 + noise(i + 920) * 190;
-          const length = 5 + noise(i + 1300) * 30;
-          return <path key={i} d={"M" + x + " " + y + " q" + (length * .25) + " "
-            + (length * .3) + " " + (length * .7) + " " + length}
-            fill="none" stroke={i % 3 ? "#263d4a" : "#d3d6cf"}
-            strokeWidth={.45 + noise(i + 1510) * 1.1} opacity=".22" />;
-        })}
-        {winter && crest.filter(([x, y]) => x % 10 === 0 && y < 300).map(([x, y], i) => {
-          const length = 5 + noise(i + 6) * 19;
-          return <path key={x} d={"M" + x + " " + (y + 2) + " q-2 5 -6 " + length
-            + " l5 -4 3 2 5 -9Z"} fill="#d0d9d9" opacity={.14 + noise(i + 6) * .19} />;
-        })}
-      </g>
-      <path d={outline} fill={night ? "#17243b" : "#a1b2bc"} opacity=".13" />
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <path className="scene-near" d="M0 0 L-11 18 L11 18 Z" />
+      <path className="scene-near" d="M0 -12 L-9 7 L9 7 Z" />
+      <path className="scene-near" d="M0 -25 L-7 -5 L7 -5 Z" />
+      <path className="scene-line scene-hair" d="M0 -25 L-7 -5 M0 -25 L7 -5 M0 -12 L-9 7 M0 -12 L9 7" />
+      <path className="scene-snow scene-snowcap" d="M0 -25 L-4 -15 L0 -13 L4 -15 Z" />
     </g>
   );
 }
 
-function Pine({ x, y, size, fill, snow }: { x: number; y: number; size: number; fill: string; snow: boolean }) {
+function Snowman() {
   return (
-    <g transform={"translate(" + x + " " + y + ") scale(" + size + ")"}>
-      <path d="M-1 0 L-0.7 -39 L0.6 -39 L1.2 0Z" fill="#293431" />
-      {Array.from({ length: 8 }, (_, i) => {
-        const top = -43 + i * 4.6;
-        const w = 2 + i * 1.48;
+    <g transform="translate(1268 112) scale(.7)" className="scene-snowman">
+      <ellipse className="scene-shadow" cx="4" cy="3" rx="30" ry="5" />
+      <circle className="scene-snow-solid" cx="0" cy="-14" r="17" />
+      <circle className="scene-snow-solid" cx="0" cy="-38" r="12" />
+      <circle className="scene-snow-solid" cx="0" cy="-55" r="8.5" />
+      <path className="scene-line" d="M-11 -62 L0 -74 L11 -62 Z" />
+      <path className="scene-warm-line scene-hair" d="M0 -57 L9 -55" />
+      <g className="scene-line scene-hair">
+        <circle cx="-3" cy="-56" r="1" />
+        <circle cx="3" cy="-56" r="1" />
+        <path d="M-12 -60 Q0 -66 12 -60" fill="none" />
+      </g>
+    </g>
+  );
+}
+
+function WinterScene() {
+  return (
+    <g>
+      <path className="scene-far" d="M0 58 C 180 36 330 66 520 52 S 860 26 1080 46 S 1310 64 1440 34 L1440 120 L0 120 Z" />
+      <path className="scene-line" d="M0 58 C 180 36 330 66 520 52 S 860 26 1080 46 S 1310 64 1440 34" />
+      <path className="scene-snow scene-snowcap" d="M0 58 C 180 36 330 66 520 52 S 860 26 1080 46 S 1310 64 1440 34 L1440 46 C 1310 74 1080 56 860 50 S 330 76 0 68 Z" />
+      <path className="scene-mid" d="M0 88 C 200 70 360 94 560 82 S 900 62 1120 82 S 1340 92 1440 78 L1440 120 L0 120 Z" />
+      <path className="scene-line scene-hair" d="M0 88 C 200 70 360 94 560 82 S 900 62 1120 82 S 1340 92 1440 78" />
+      <path className="scene-near" d="M0 120 L0 106 C 260 94 460 112 720 106 S 1180 96 1440 108 L1440 120 Z" />
+      {[
+        [52, 108, 0.8], [84, 112, 1.05], [120, 106, 0.72], [157, 112, 0.95],
+        [1378, 110, 0.85], [1408, 114, 1.1],
+      ].map(([x, y, s]) => <Pine key={x} x={x} y={y} s={s} />)}
+      {Array.from({ length: 10 }, (_, i) => (
+        <path key={i} className="scene-line scene-frost" d={`M${64 + i * 34} ${8 + (i % 3) * 11} l11 -7 M${70 + i * 34} ${10 + (i % 3) * 11} l11 -7`} />
+      ))}
+      {Array.from({ length: 12 }, (_, i) => (
+        <circle key={i} className="scene-snow scene-snowdot" cx={900 + noise(i + 3) * 420} cy={8 + noise(i + 11) * 38} r={1.1 + noise(i + 5) * 1.2} />
+      ))}
+    </g>
+  );
+}
+
+function Blossom({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`} className="scene-blossom">
+      {[0, 72, 144, 216, 288].map((angle) => (
+        <ellipse key={angle} cx="0" cy="-5.4" rx="3.2" ry="4.6" transform={`rotate(${angle})`} />
+      ))}
+      <circle className="scene-blossom-core" r="2" />
+    </g>
+  );
+}
+
+function SpringScene() {
+  return (
+    <g>
+      <path className="scene-far scene-soft" d="M0 76 C 240 60 430 82 640 72 S 1020 56 1240 74 S 1380 82 1440 70 L1440 120 L0 120 Z" />
+      <path className="scene-mid scene-soft" d="M0 104 C 240 92 460 108 720 100 S 1180 90 1440 102 L1440 120 L0 120 Z" />
+      <g className="scene-line scene-branch">
+        <path d="M0 120 C 70 102 150 106 224 76 C 268 58 306 54 344 36" />
+        <path d="M120 98 C 146 84 172 78 196 72" />
+        <path d="M214 82 C 230 64 252 54 276 46" />
+        <path d="M1440 102 C 1364 94 1284 78 1218 50" />
+        <path d="M1322 86 C 1298 72 1272 64 1248 62" />
+        <path d="M1262 68 C 1242 48 1220 38 1198 34" />
+      </g>
+      {[
+        [84, 106, 0.86], [152, 96, 0.7], [226, 76, 0.9], [276, 56, 0.74], [322, 38, 0.64],
+        [1338, 90, 0.82], [1276, 72, 0.74], [1220, 50, 0.86], [1178, 40, 0.64],
+      ].map(([x, y, s], i) => <Blossom key={i} x={x} y={y} s={s} />)}
+      {Array.from({ length: 10 }, (_, i) => {
+        const x = 980 + noise(i + 14) * 400;
+        const y = 12 + noise(i + 22) * 62;
+        return <ellipse key={i} className="scene-blossom scene-petal" cx={x} cy={y} rx="4" ry="2.2" transform={`rotate(${18 + noise(i + 7) * 60} ${x} ${y})`} />;
+      })}
+    </g>
+  );
+}
+
+function SummerScene() {
+  return (
+    <g>
+      <circle className="scene-warm scene-sun" cx="1180" cy="70" r="24" />
+      {[30, 48, 66, 84].map((r) => (
+        <path key={r} className="scene-warm-line scene-arc" d={`M${1180 - r} 92 A ${r} ${r} 0 0 1 ${1180 + r} 92`} />
+      ))}
+      <path className="scene-line" d="M0 92 L1440 92" />
+      <path className="scene-far scene-soft" d="M0 102 C 260 88 470 106 720 100 S 1160 86 1440 98 L1440 120 L0 120 Z" />
+      <path className="scene-mid scene-soft" d="M0 114 C 300 104 560 116 860 108 S 1260 102 1440 112 L1440 120 L0 120 Z" />
+      {Array.from({ length: 16 }, (_, i) => (
+        <path key={i} className="scene-warm-line scene-hair" d={`M${930 + i * 29} ${100 + (i % 3) * 5} h${10 + (i % 4) * 6}`} />
+      ))}
+    </g>
+  );
+}
+
+function AutumnScene() {
+  return (
+    <g>
+      <path className="scene-far" d="M0 58 L140 20 L252 46 L372 10 L510 44 L640 22 L780 50 L920 26 L1060 52 L1196 14 L1320 46 L1440 30 L1440 120 L0 120 Z" />
+      <path className="scene-line scene-hair" d="M0 58 L140 20 L252 46 L372 10 L510 44 L640 22 L780 50 L920 26 L1060 52 L1196 14 L1320 46 L1440 30" />
+      <path className="scene-mid" d="M0 86 C 220 72 430 92 660 80 S 1080 66 1440 82 L1440 120 L0 120 Z" />
+      <path className="scene-line scene-hair" d="M0 86 C 220 72 430 92 660 80 S 1080 66 1440 82" />
+      <path className="scene-near" d="M0 120 L0 106 C 300 94 580 112 860 102 S 1240 96 1440 106 L1440 120 Z" />
+      {Array.from({ length: 26 }, (_, i) => {
+        const x = i < 14 ? 30 + noise(i + 41) * 300 : 980 + noise(i + 41) * 430;
+        const y = 10 + noise(i + 63) * 78;
+        const rot = noise(i + 5) * 180;
         return (
-          <g key={i}>
-            <path d={"M0 " + top + " Q" + (-w * 0.25) + " " + (top + 4) + " " + (-w) + " " + (top + 8)
-              + " L" + (-w * 0.65) + " " + (top + 7.8) + " L" + (-w * 0.8) + " " + (top + 10)
-              + " Q0 " + (top + 8) + " " + w + " " + (top + 9) + " Q" + (w * 0.38) + " " + (top + 5) + " 0 " + top + "Z"} fill={fill} />
-            <path d={"M0 " + (top + 1) + " Q" + (-w * 0.3) + " " + (top + 5) + " " + (-w * 0.87) + " " + (top + 8)}
-              fill="none" stroke={snow ? "#c2d1d4" : "#a1a980"} strokeOpacity={snow ? 0.55 : 0.19} strokeWidth="0.8" />
+          <g key={i} transform={`translate(${x} ${y}) rotate(${rot})`}>
+            <path className={i % 3 === 0 ? "scene-leaf scene-leaf-a" : i % 3 === 1 ? "scene-leaf scene-leaf-b" : "scene-leaf scene-leaf-c"} d="M0 0 Q-6 -5 0 -13 Q6 -5 0 0 Z" />
           </g>
         );
       })}
@@ -118,257 +149,54 @@ function Pine({ x, y, size, fill, snow }: { x: number; y: number; size: number; 
   );
 }
 
-function Snowman({ id }: { id: string }) {
-  return (
-    <g transform="translate(890 644) scale(1.18)">
-      <ellipse cx="5" cy="8" rx="48" ry="9" fill="#172635" opacity=".48" />
-      <g stroke="#554336" strokeWidth="3" strokeLinecap="round" fill="none">
-        <path d="M-16 -51 L-43 -70 L-53 -86 M-43 -70 L-56 -73 M-49 -80 L-45 -90" />
-        <path d="M16 -51 L40 -67 L52 -82 M40 -67 L54 -70 M47 -76 L45 -86" />
+function WeatherHints({ weather }: { weather: AtmosphereState | null }) {
+  if (weather === "rain") {
+    return (
+      <g className="scene-weather">
+        {Array.from({ length: 22 }, (_, i) => (
+          <path key={i} className="scene-line scene-rain" d={`M${900 + noise(i + 52) * 500} ${6 + noise(i + 77) * 70} l-5 14`} />
+        ))}
       </g>
-      <g fill={"url(#" + id + "-snowball)"} stroke="#a7bbc7" strokeWidth=".65">
-        <ellipse cx="0" cy="-20" rx="28" ry="25" />
-        <ellipse cx="-1" cy="-51" rx="20" ry="19" />
-        <ellipse cx="-2" cy="-76" rx="15" ry="15" />
+    );
+  }
+  if (weather === "snow") {
+    return (
+      <g className="scene-weather">
+        {Array.from({ length: 20 }, (_, i) => (
+          <circle key={i} className="scene-snow scene-snowdot" cx={900 + noise(i + 52) * 500} cy={6 + noise(i + 77) * 70} r={1 + noise(i + 31) * 1.4} />
+        ))}
       </g>
-      <path d="M-17 -64 Q-2 -58 14 -65 L15 -59 Q-1 -53 -17 -59Z" fill="#6c3933" />
-      <path d="M8 -60 Q17 -52 12 -40 L20 -42 Q23 -55 14 -64Z" fill="#87493b" />
-      <path d="M-16 -83 Q-13 -97 0 -98 Q10 -97 13 -84Z" fill="#3b4c58" />
-      <path d="M-17 -84 Q-1 -88 13 -84 L14 -80 Q-1 -83 -16 -80Z" fill="#526775" />
-      <g fill="#28313a">
-        <circle cx="-8" cy="-77" r="1.7" /><circle cx="2" cy="-77" r="1.7" />
-        {[-48, -39, -28, -18].map((y) => <circle key={y} cx="-2" cy={y} r="1.8" />)}
-      </g>
-      <path d="M-2 -73 L11 -70 L-2 -70Z" fill="#c77c39" />
-      <path d="M-9 -67 Q-4 -64 1 -67" fill="none" stroke="#39434a" strokeWidth="1.2" />
-    </g>
-  );
-}
-
-function Broadleaf({ x, y, size, season }: { x: number; y: number; size: number; season: Season }) {
-  const colors = season === "spring" ? ["#486647", "#71885d", "#8b9b70", "#bd979c"]
-    : season === "autumn" ? ["#70472d", "#925934", "#af7841", "#c29450"]
-      : ["#344f37", "#4c6841", "#68814d", "#81945e"];
-  const canopy = (layer: number) => {
-    const points = Array.from({ length: 25 }, (_, i) => {
-      const angle = i / 24 * Math.PI * 2;
-      const r = 1 + (noise(i + layer * 31) - .5) * .25;
-      return [Math.cos(angle) * (25 - layer * 2) * r - layer * 2,
-        -45 - layer * 3 + Math.sin(angle) * (15 - layer) * r];
-    });
-    return points.map(([px, py], i) => (i ? "L" : "M") + px.toFixed(1) + " " + py.toFixed(1)).join(" ") + "Z";
-  };
-  return <g transform={"translate(" + x + " " + y + ") scale(" + size + ")"}>
-    <path className="art-cast-shadow" d="M-3 0 Q-22 5 -48 4 Q-33 -1 -1 -4Z" fill="#243429" opacity=".32" />
-    <path d="M-3 0 Q0 -19 -2 -39 L-11 -53 L-7 -55 L1 -42 L9 -57 L12 -54 L4 -36 L3 0Z" fill="#554232" />
-    <path d="M-1 -2 Q2 -24 0 -38" stroke="#8a7155" fill="none" strokeWidth="1.2" />
-    {[0, 1, 2].map((layer) => <path key={layer} d={canopy(layer)} fill={colors[layer]} />)}
-    {Array.from({ length: 39 }, (_, i) => {
-      const a = noise(i + 50) * Math.PI * 2, r = Math.sqrt(noise(i + 83));
-      const cx = Math.cos(a) * r * 23 - 3, cy = -49 + Math.sin(a) * r * 13;
-      return <path key={i} d={"M" + cx + " " + cy + " q2 -2 4 -1"}
-        fill="none" stroke={colors[i % 4]} strokeWidth={1.1 + noise(i + 12) * 1.6} strokeLinecap="round" />;
-    })}
-    {season === "spring" && Array.from({ length: 20 }, (_, i) => <path key={i}
-      d={"M" + ((noise(i + 300) - .5) * 38) + " " + (-49 + (noise(i + 400) - .5) * 23) + " l2 -1"}
-      stroke="#d4a9aa" strokeWidth="2.1" strokeLinecap="round" />)}
-  </g>;
-}
-
-function Water({ id, season }: { id: string; season: Season }) {
-  const winter = season === "winter";
-  return <g>
-    <path d="M475 577 Q636 546 759 559 Q889 563 1000 538 L1000 620 Q889 617 768 602 Q640 594 475 577Z"
-      fill={"url(#" + id + "-water)"} opacity=".9" />
-    {Array.from({ length: 54 }, (_, i) => {
-      const x = 560 + noise(i + 220) * 440, y = 565 + noise(i + 280) * 36;
-      return <path key={i} d={"M" + x + " " + y + " h" + (4 + noise(i + 290) * 23)}
-        stroke={winter ? "#d6e1e0" : i % 3 ? "#a8b9b7" : "#43585d"} strokeOpacity=".32" strokeWidth=".8" />;
-    })}
-    {!winter && [0, 1, 2].map((i) => <ellipse key={i} cx={760 + i * 90} cy={584 - i * 4}
-      rx="15" ry="3" fill="none" stroke="#bdc5b8" strokeOpacity=".45" className="art-ripple"
-      style={{ animationDelay: i * -1.2 + "s" }} />)}
-  </g>;
-}
-
-function GroundDetails({ season }: { season: Season }) {
-  return <g>
-    {Array.from({ length: season === "winter" ? 80 : 56 }, (_, i) => {
-      const x = 710 + noise(i + 1700) * 290, y = 620 + noise(i + 1900) * 135;
-      if (season === "winter") return <path key={i} d={"M" + x + " " + y + " q4 -2 9 -1"}
-        stroke={i % 2 ? "#d4dedf" : "#6d8697"} strokeOpacity=".45" strokeWidth="1" fill="none" />;
-      if (season === "autumn") return <path key={i} d={"M" + x + " " + y + " q4 -3 8 0 q-4 3 -8 0Z"}
-        fill={["#a8703d", "#b58a4d", "#795039"][i % 3]} opacity=".78" />;
-      if (season === "spring") return <g key={i} transform={"translate(" + x + " " + y + ")"}>
-        <path d="M0 0 q0 -5 2 -8" stroke="#617947" fill="none" strokeWidth="1.2" />
-        <ellipse cx="2" cy="-8" rx="2.6" ry="1.7" fill={i % 2 ? "#d3a9ae" : "#d4c991"} />
-      </g>;
-      return <path key={i} d={"M" + x + " " + y + " q-2 -4 -4 -6 m4 6 q2 -5 4 -8"}
-        stroke={i % 2 ? "#86935a" : "#4d693e"} strokeWidth="1.1" fill="none" opacity=".8" />;
-    })}
-  </g>;
-}
-
-function SeasonalWind({ season }: { season: Season }) {
-  if (season === "summer" || season === "winter") return null;
-  return <g>
-    {Array.from({ length: 17 }, (_, i) => {
-      const x = 610 + noise(i + 800) * 390, y = 340 + noise(i + 880) * 250;
-      return <g key={i} transform={"translate(" + x + " " + y + ")"}>
-        <path className="art-leaf" style={{ animationDelay: i * -.63 + "s", animationDuration: (7 + noise(i + 20) * 5) + "s" }}
-          d="M0 0 Q-5 -5 0 -9 Q5 -5 0 0Z" fill={season === "spring" ? "#d2a6ac" : i % 2 ? "#aa7543" : "#c39653"}
-          opacity=".65" />
-      </g>;
-    })}
-  </g>;
-}
-
-function Courtyard({ id, night }: { id: string; night: boolean }) {
-  return <g>
-    <path d="M0 418 L0 335 Q145 317 290 340 T600 331 Q780 306 1000 320 L1000 475Z"
-      fill={night ? "#3b3437" : "#91766a"} />
-    <g fill={"url(#" + id + "-wall)"}>
-      <path d="M685 420 V286 L1000 260 V440Z" />
-      <path d="M674 286 L1000 252 V268 L674 301Z" />
-    </g>
-    {[731, 815, 899, 983].map((x, i) => <g key={x} transform={"translate(" + x + " " + (414 - i * 4) + ")"}>
-      <path d="M-28 0 V-66 Q-28 -88 0 -107 Q28 -88 28 -66 V0Z"
-        fill="#3b2c29" stroke="#b39476" strokeOpacity=".58" strokeWidth="2" />
-      <path d="M-23 0 V-65 Q-23 -85 0 -100 Q23 -85 23 -65 V0Z"
-        fill={night ? "#211f29" : "#554a45"} stroke="#b39476" strokeOpacity=".55" strokeWidth="2" />
-      <path d="M-18 0 V-60 Q-18 -77 0 -89 Q18 -77 18 -60 V0"
-        fill="none" stroke="#1e1c23" strokeOpacity=".55" strokeWidth="4" />
-      {night && <path d="M-15 -2 V-58 Q0 -76 15 -58 V-2Z" fill="#ba8248" opacity=".3" />}
-    </g>)}
-    <g stroke="#b39171" strokeOpacity=".38" fill="none">
-      <path d="M683 305 L1000 274 M683 311 L1000 280 M685 421 L1000 440" strokeWidth="2" />
-      {Array.from({ length: 37 }, (_, i) => <path key={i}
-        d={"M" + (690 + i * 9) + " " + (300 - i * .85) + " l3 -4 3 3"} strokeWidth="1" />)}
-    </g>
-    <path d="M0 425 Q460 404 685 417 L1000 435 V760 H0Z" fill={"url(#" + id + "-courtyard)"} />
-    {Array.from({ length: 14 }, (_, i) => {
-      const x = -420 + i * 125;
-      return <path key={i} d={"M" + x + " 760 L" + (710 + (x - 710) * .18) + " 430"}
-        stroke="#302522" strokeOpacity=".17" strokeWidth="1.4" fill="none" />;
-    })}
-    {[0, 1, 2, 3, 4].map((i) => {
-      const y = 480 + i * i * 9;
-      return <g key={i}>
-        <path d={"M0 " + y + " Q510 " + (y - 18) + " 1000 " + (y + 9)
-          + " l0 5 Q510 " + (y - 13) + " 0 " + (y + 5) + "Z"} fill="#312a2a" opacity=".45" />
-        <path d={"M0 " + (y - 1) + " Q510 " + (y - 19) + " 1000 " + (y + 8)}
-          stroke="#c7a783" strokeOpacity=".28" fill="none" />
-      </g>;
-    })}
-  </g>;
+    );
+  }
+  return null;
 }
 
 export function SeasonalBackdrop({ season, phase, occasion, snowman, weather }: Props) {
   const id = useId().replace(/[^a-zA-Z0-9_-]/g, "");
-  const t = terrain[season];
   const night = phase === "night" || phase === "twilight";
-  const warm = phase === "dawn" || phase === "golden" || phase === "dusk";
-  const courtyard = occasion !== null && ["diwali", "ugadi", "rama-navami", "rath-yatra", "janmashtami",
-    "ganesh-chaturthi", "navratri", "dussehra", "pongal", "onam", "vaisakhi", "raksha-bandhan"].includes(occasion);
-  const daySkies: Record<Season, string[]> = {
-    winter: ["#456582", "#829cad", "#c1cbd0"],
-    spring: ["#496f89", "#88a8b4", "#c0c9b6"],
-    summer: ["#356481", "#759eb3", "#c3c5ac"],
-    autumn: ["#536477", "#9a8982", "#c9a992"],
-  };
-  const sky = night ? ["#10192e", "#28344e", "#53566a"] : weather === "rain"
-    ? ["#364655", "#596c76", "#82949a"] : warm
-      ? ["#414b64", "#a77765", "#d3a07d"] : daySkies[season];
   return (
-    <div className="seasonal-backdrop" aria-hidden="true">
-      <svg className="seasonal-backdrop-art" viewBox="0 0 1000 760" preserveAspectRatio="xMaxYMid slice">
+    <div className="seasonal-backdrop" data-phase={night ? "night" : "day"} aria-hidden="true">
+      <svg className="seasonal-backdrop-art" viewBox="0 0 1440 120" preserveAspectRatio="xMaxYMax slice">
         <defs>
-          <linearGradient id={id + "-sky"} x2="0" y2="1"><stop stopColor={sky[0]} /><stop offset=".64" stopColor={sky[1]} /><stop offset="1" stopColor={sky[2]} /></linearGradient>
-          <linearGradient id={id + "-shade"} x2=".8" y2="1"><stop stopColor="#253846" stopOpacity=".8" /><stop offset="1" stopColor="#253846" stopOpacity="0" /></linearGradient>
-          <linearGradient id={id + "-wall"} x1="0" y1="0" x2=".85" y2="1">
-            <stop stopColor="#b18a65" /><stop offset=".28" stopColor="#87654d" />
-            <stop offset=".7" stopColor="#60483b" /><stop offset="1" stopColor="#3d3030" />
-          </linearGradient>
-          <linearGradient id={id + "-courtyard"} x2=".12" y2="1"><stop stopColor="#6e5140" /><stop offset=".5" stopColor="#89664c" /><stop offset="1" stopColor="#493a34" /></linearGradient>
-          <linearGradient id={id + "-rock"} x1=".9" y1="0" x2=".3" y2="1">
-            <stop stopColor={winterColor(season, "#a6b5be", "#a69e87")} />
-            <stop offset=".42" stopColor={t.far} /><stop offset="1" stopColor={t.mid} />
-          </linearGradient>
-          <linearGradient id={id + "-hill"} x1=".1" y1="0" x2=".8" y2="1">
-            <stop stopColor={t.far} /><stop offset=".38" stopColor={t.mid} /><stop offset="1" stopColor={t.near} />
-          </linearGradient>
-          <linearGradient id={id + "-nearhill"} x1=".85" y1="0" x2=".18" y2="1">
-            <stop stopColor={t.mid} /><stop offset=".42" stopColor={t.near} /><stop offset=".74" stopColor={t.mid} />
-            <stop offset="1" stopColor={t.near} />
-          </linearGradient>
-          <linearGradient id={id + "-water"} x2=".15" y2="1">
-            <stop stopColor={night ? "#35475a" : "#728e9b"} />
-            <stop offset=".45" stopColor={night ? "#293c50" : "#a2b4b6"} />
-            <stop offset="1" stopColor={t.near} />
-          </linearGradient>
-          <linearGradient id={id + "-ground"} x1=".2" y1="0" x2=".75" y2="1">
-            <stop stopColor={t.near} /><stop offset=".22" stopColor={t.ground} />
-            <stop offset=".53" stopColor={t.mid} /><stop offset=".77" stopColor={t.ground} />
-            <stop offset="1" stopColor={t.near} />
-          </linearGradient>
-          <radialGradient id={id + "-sun"}><stop stopColor="#f7db9b" stopOpacity=".75" /><stop offset=".22" stopColor="#eab778" stopOpacity=".25" /><stop offset="1" stopColor="#eab778" stopOpacity="0" /></radialGradient>
-          <radialGradient id={id + "-glow"}><stop stopColor="#ffd48a" stopOpacity=".68" /><stop offset=".22" stopColor="#e5a14d" stopOpacity=".26" /><stop offset="1" stopColor="#e5a14d" stopOpacity="0" /></radialGradient>
-          <radialGradient id={id + "-pool"}><stop stopColor="#f9b55d" stopOpacity=".72" />
-            <stop offset=".32" stopColor="#e78e3c" stopOpacity=".32" /><stop offset="1" stopColor="#e78e3c" stopOpacity="0" /></radialGradient>
-          <radialGradient id={id + "-snowball"} cx=".28" cy=".22" r=".85"><stop stopColor="#e0e6e5" /><stop offset=".45" stopColor="#bdccd0" /><stop offset=".82" stopColor="#8299a7" /><stop offset="1" stopColor="#607988" /></radialGradient>
-          <linearGradient id={id + "-clay"} x2=".35" y2="1"><stop stopColor="#cf9255" /><stop offset=".5" stopColor="#a16035" /><stop offset="1" stopColor="#533526" /></linearGradient>
-          <g id={id + "-distant-pine"}><Pine x={0} y={0} size={1} fill={t.leaf} snow={season === "winter"} /></g>
-          <filter id={id + "-shadow"} x="-30%" y="-50%" width="160%" height="200%"><feGaussianBlur stdDeviation="1.5" /></filter>
-          <filter id={id + "-relief"} x="0" y="0" width="100%" height="100%" colorInterpolationFilters="sRGB">
-            <feTurbulence type="fractalNoise" baseFrequency=".018 .07" numOctaves="3" seed="8" result="height" />
-            <feDiffuseLighting in="height" surfaceScale="2.5" diffuseConstant=".8" lightingColor="#ffffff">
-              <feDistantLight azimuth={phase === "dawn" ? 30 : phase === "golden" || phase === "dusk" ? 145 : 65} elevation="42" />
-            </feDiffuseLighting>
-          </filter>
-          <filter id={id + "-grain"} x="0" y="0" width="100%" height="100%"><feTurbulence type="fractalNoise" baseFrequency=".52" numOctaves="3" stitchTiles="stitch" /></filter>
-          <filter id={id + "-powder"} x="-20%" y="-30%" width="140%" height="160%"><feTurbulence type="fractalNoise" baseFrequency=".035" numOctaves="3" seed="7" result="n" /><feDisplacementMap in="SourceGraphic" in2="n" scale="24" /><feGaussianBlur stdDeviation="3" /></filter>
-          <filter id={id + "-cloud"} x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="11" /></filter>
+          <radialGradient id={id + "-glow-warm"}>
+            <stop stopColor="var(--scene-flame)" stopOpacity=".62" />
+            <stop offset=".45" stopColor="var(--scene-warm)" stopOpacity=".2" />
+            <stop offset="1" stopColor="var(--scene-warm)" stopOpacity="0" />
+          </radialGradient>
+          <radialGradient id={id + "-glow-ice"}>
+            <stop stopColor="var(--scene-ice)" stopOpacity=".5" />
+            <stop offset=".5" stopColor="var(--scene-ice)" stopOpacity=".14" />
+            <stop offset="1" stopColor="var(--scene-ice)" stopOpacity="0" />
+          </radialGradient>
         </defs>
-        <rect width="1000" height="760" fill={"url(#" + id + "-sky)"} />
-        {!night && <g><circle cx="820" cy={warm ? 300 : 125} r="150" fill={"url(#" + id + "-sun)"} />
-          <circle cx="820" cy={warm ? 300 : 125} r="11" fill="#eac58c" opacity=".72" /></g>}
-        {night && Array.from({ length: 95 }, (_, i) => <circle key={i} cx={noise(i + 5) * 1000}
-          cy={noise(i + 222) * 345} r={.35 + noise(i + 12) * .85} fill="#d1d8df" opacity={.25 + noise(i + 40) * .5} />)}
-        <g fill={night ? "#687086" : "#d1c1af"} opacity={night ? ".08" : ".18"} filter={"url(#" + id + "-cloud)"}>
-          {[0, 1, 2, 3].map((i) => <ellipse key={i} cx={190 + i * 242} cy={95 + noise(i + 3) * 135} rx={90 + i * 8} ry={6 + i * 2} />)}
-        </g>
-        {!courtyard && <>
-        <MountainRange id={id} season={season} night={night} />
-        <path d={ridge(380, 24, 2)} fill={t.far} opacity=".78" />
-        <path d={ridge(402, 35, 6)} fill={"url(#" + id + "-hill)"} />
-        <path d={ridge(461, 27, 11)} fill={"url(#" + id + "-nearhill)"} />
-        {Array.from({ length: 95 }, (_, i) => {
-          const x = noise(i + 312) * 1000, y = 461 + Math.sin(x * .014 + 2) * 18 + noise(i + 71) * 17;
-          return <use key={i} href={"#" + id + "-distant-pine"}
-            transform={"translate(" + x + " " + y + ") scale(" + (.18 + noise(i + 15) * .33) + ")"} />;
-        })}
-        <path d={ridge(533, 18, 3)} fill={"url(#" + id + "-ground)"} />
-        <path d={ridge(533, 18, 3)} filter={"url(#" + id + "-relief)"} opacity=".16" style={{ mixBlendMode: "soft-light" }} />
-        {Array.from({ length: 150 }, (_, i) => {
-          const x = noise(i + 510) * 1000, y = 553 + noise(i + 610) * 207;
-          return <path key={i} d={"M" + x + " " + y + " l" + (3 + noise(i + 7) * 18) + " -1"}
-            stroke={i % 2 ? "#d1c8b5" : "#222b30"} strokeWidth=".7" opacity=".16" />;
-        })}
-        <Water id={id} season={season} />
-        {season !== "winter" && Array.from({ length: 18 }, (_, i) => <Broadleaf key={i}
-          x={i * 31 - 12} y={558 + noise(i + 60) * 36} size={.65 + noise(i + 15) * 1.15} season={season} />)}
-        {season === "winter" && Array.from({ length: 13 }, (_, i) => <Pine key={i} x={i * 22 - 15} y={575 + noise(i + 22) * 34}
-          size={.7 + noise(i + 30) * 1.4} fill={t.near} snow={season === "winter"} />)}
-        <GroundDetails season={season} />
-        </>}
-        {courtyard && <Courtyard id={id} night={night} />}
-        {snowman && !courtyard && <Snowman id={id} />}
+        {season === "winter" && <WinterScene />}
+        {season === "spring" && <SpringScene />}
+        {season === "summer" && <SummerScene />}
+        {season === "autumn" && <AutumnScene />}
+        {snowman && season === "winter" && <Snowman />}
         {occasion && <OccasionArtwork occasion={occasion} id={id} phase={phase} />}
-        {!courtyard && <SeasonalWind season={season} />}
-        <rect width="1000" height="760" filter={"url(#" + id + "-grain)"} opacity=".045" style={{ mixBlendMode: "soft-light" }} />
-        {night && <rect width="1000" height="760" fill="#142039" opacity=".2" />}
+        <WeatherHints weather={weather} />
       </svg>
     </div>
   );
 }
-

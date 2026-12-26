@@ -4,11 +4,15 @@
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 140px), transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 140px), transparent 100%);
 
   --sun-core: rgba(255, 214, 138, 0.34);
   --sun-mid: rgba(255, 236, 190, 0.16);
+}
+
+/* The sky layers fade into the page; the seasonal band sits unmasked in the lower margin. */
+.hero-atmosphere > :not(.hero-frost-rim):not(.seasonal-backdrop) {
+  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 140px), transparent 100%);
+  mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 140px), transparent 100%);
 }
 
 [data-theme="dark"] .hero-atmosphere,

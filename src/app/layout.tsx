@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Hanken_Grotesk, JetBrains_Mono } from "next/font/google";
 import { MotionRoot } from "@/components/motion/MotionRoot";
+import { MotionProvider } from "@/components/motion/MotionProvider";
 import { RouteScroll } from "@/components/route/RouteScroll";
 import { Footer } from "@/components/sections/Footer";
 import { Nav } from "@/components/sections/Nav";
@@ -103,11 +104,13 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <a className="skip" href="#main">Skip to content</a>
         <div className="surface-grain" aria-hidden="true" />
         <div className="arch-rails" aria-hidden="true" />
-        <MotionRoot />
-        <RouteScroll />
-        <Nav />
-        {children}
-        <Footer />
+        <MotionProvider>
+          <MotionRoot />
+          <RouteScroll />
+          <Nav />
+          {children}
+          <Footer />
+        </MotionProvider>
       </body>
     </html>
   );

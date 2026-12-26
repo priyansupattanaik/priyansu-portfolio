@@ -11,364 +11,577 @@ function n(i: number) {
   return x - Math.floor(x);
 }
 
-function Light({ id, x, y, scale = 1 }: ArtProps & { x: number; y: number; scale?: number }) {
-  return <g transform={"translate(" + x + " " + y + ") scale(" + scale + ")"}>
-    <ellipse cy="9" rx="92" ry="26" fill={"url(#" + id + "-pool)"} className="art-light" />
-    <path className="art-cast-shadow" d="M-15 5 Q-38 12 -61 22 Q-42 24 4 9Z" fill="#231b19" opacity=".52"
-      filter={"url(#" + id + "-shadow)"} />
-    {Array.from({ length: 13 }, (_, i) => {
-      const width = (3 + n(i + 20) * 12) * (1 - i / 18);
-      const dx = (n(i + 7) - .5) * 7;
-      return <path key={i} d={"M" + (dx - width) + " " + (12 + i * 2.8) + " h" + width * 2}
-        stroke={i % 3 ? "#e99a46" : "#ffdc9c"} strokeOpacity={.44 * (1 - i / 14)}
-        strokeWidth={.7 + n(i + 40) * .8} strokeLinecap="round" className="art-light" />;
-    })}
-    <ellipse cx="0" cy="-13" rx="49" ry="44" fill={"url(#" + id + "-glow)"} opacity=".9" className="art-light" />
-    <ellipse cx="2" cy="7" rx="22" ry="5" fill="#251a17" opacity=".65" />
-    <path d="M-19 -2 Q-13 10 0 9 Q14 9 20 -2Z" fill={"url(#" + id + "-clay)"} />
-    <path d="M-13 4 Q0 11 14 4" fill="none" stroke="#e7ab6a" strokeOpacity=".6" strokeWidth="1.1" />
-    <ellipse cy="-2" rx="19" ry="4" fill="#855133" stroke="#dca56c" />
-    <ellipse cy="-2.5" rx="13" ry="2.1" fill="#482b1d" />
-    <path d="M0 -2 l2 -5" stroke="#453025" strokeWidth="1.6" />
-    <g className="seasonal-flame"><path d="M-2 -3 Q-8 -10 0 -24 Q1 -16 5 -13 Q8 -7 2 -3Z" fill="#f5a54e" />
-      <path d="M-1 -4 Q-4 -10 1 -17 Q5 -9 2 -4Z" fill="#fff0c3" /></g>
-  </g>;
+function Diya({ x, y, s = 1 }: { x: number; y: number; s?: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <ellipse className="scene-diya-glow" cx="0" cy="-10" rx="42" ry="40" />
+      <ellipse className="scene-shadow" cx="0" cy="4" rx="31" ry="5" />
+      <path className="scene-warm" d="M-24 0 Q-20 15 0 16 Q20 15 24 0 Z" />
+      <ellipse className="scene-warm scene-diya-rim" cx="0" cy="0" rx="24" ry="4" />
+      <ellipse className="scene-near" cx="0" cy="0" rx="17" ry="1.8" />
+      <path className="scene-flame" d="M-2 -2 Q-8 -12 0 -24 Q8 -13 2 -2 Z" />
+    </g>
+  );
 }
 
-function Flower({ x, y, color, scale = 1, petals = 8 }: { x: number; y: number; color: string; scale?: number; petals?: number }) {
-  return <g transform={"translate(" + x + " " + y + ") scale(" + scale + ")"}>
-    {Array.from({ length: petals }, (_, i) => <ellipse key={i} cy="-8" rx="4" ry="9"
-      transform={"rotate(" + i * 360 / petals + ")"} fill={color} stroke="#e2ba86" strokeOpacity=".25" strokeWidth=".7" />)}
-    <circle r="4.5" fill="#c39249" /><circle r="2" fill="#74502c" />
-  </g>;
+function Embers({ x, y, count = 8 }: { x: number; y: number; count?: number }) {
+  return (
+    <g>
+      {Array.from({ length: count }, (_, i) => (
+        <g key={i} transform={`translate(${x + (n(i + 5) - .5) * 220} ${y - n(i + 20) * 42})`}>
+          <circle
+            className="art-particle art-particle-rise scene-mote scene-mote-warm"
+            style={{ animationDelay: -n(i + 31) * 8 + "s", animationDuration: 5 + n(i + 42) * 5 + "s" }}
+            r={1 + n(i + 9) * 1.7}
+          />
+        </g>
+      ))}
+    </g>
+  );
 }
 
-function Garland({ id, color }: ArtProps & { color: string }) {
-  return <g className="art-hang">
-    <path d="M700 235 Q844 343 1000 222" fill="none" stroke="#95775c" strokeWidth="2" />
-    {Array.from({ length: 15 }, (_, i) => {
-      const x = 704 + i * 20, t = i / 14, y = 236 + 52 * Math.sin(t * Math.PI) - t * 12;
-      return <Flower key={i} x={x} y={y} color={color} scale={.5 + n(i) * .18} />;
-    })}
-    <path d="M850 287 v28" stroke="#ac8e63" /><Flower x={850} y={320} color={color} scale={.7} />
-    <circle cx="850" cy="320" r="20" fill={"url(#" + id + "-pool)"} opacity=".25" />
-  </g>;
+function Spark({ x, y, r }: { x: number; y: number; r: number }) {
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <circle className="scene-warm-line scene-hair" r={r * .34} />
+      {Array.from({ length: 18 }, (_, i) => {
+        const a = (i / 18) * Math.PI * 2;
+        const d = r * (.82 + n(i + x) * .18);
+        return (
+          <path
+            key={i}
+            className="scene-warm-line scene-hair"
+            d={`M${(Math.cos(a) * r * .26).toFixed(1)} ${(Math.sin(a) * r * .26).toFixed(1)} L${(Math.cos(a) * d).toFixed(1)} ${(Math.sin(a) * d).toFixed(1)}`}
+          />
+        );
+      })}
+    </g>
+  );
 }
 
-function Lantern({ id, x, y, color }: ArtProps & { x: number; y: number; color: string }) {
-  return <g transform={"translate(" + x + " " + y + ")"}><g className="art-hang">
-    <path d="M0 -110 V-19" stroke="#a88d6b" strokeWidth="1.3" />
-    <ellipse rx="33" ry="37" fill={"url(#" + id + "-glow)"} opacity=".5" />
-    <ellipse rx="15" ry="20" fill={color} stroke="#ad8059" />
-    {[-8, 0, 8].map((x) => <path key={x} d={"M" + x * .4 + " -18 Q" + x * 1.7 + " 0 " + x * .4 + " 18"}
-      fill="none" stroke="#f5c487" strokeOpacity=".5" />)}
-    <path d="M-7 -20 H7 M-7 20 H7 M0 21 v13" stroke="#b88e58" strokeWidth="2" />
-  </g></g>;
+function NewYear() {
+  return (
+    <g>
+      <Spark x={1210} y={30} r={24} />
+      <Spark x={1360} y={56} r={16} />
+      <Spark x={1020} y={22} r={12} />
+      <g className="scene-line scene-hair">
+        <path d="M1022 114 V72 M1044 114 V88 M1392 114 V78 M1416 114 V88" />
+        <path d="M1022 72 L1044 82 L1022 92 M1392 78 L1416 88 L1392 98" />
+      </g>
+      <text className="scene-year" x="1076" y="106">2027</text>
+    </g>
+  );
 }
 
-function CandleStand({ id }: ArtProps) {
-  return <g transform="translate(890 600)">
-    <ellipse cy="9" rx="60" ry="8" fill="#201b22" opacity=".5" />
-    <path d="M-46 -38 Q-42 0 0 0 Q42 0 46 -38 M-28 -38 Q-24 -8 0 -8 Q24 -8 28 -38 M0 -38 V10 M-17 10 H17"
-      fill="none" stroke="#b28b51" strokeWidth="4" />
-    {[-46, -28, -13, 0, 13, 28, 46].map((x) => <g key={x}>
-      <rect x={x - 2.5} y="-52" width="5" height="15" rx="1" fill="#d5c5a2" />
-      <ellipse cx={x} cy="-58" rx="14" ry="15" fill={"url(#" + id + "-glow)"} />
-      <path className="seasonal-flame" d={"M" + x + " -53 q-5 -5 0 -12 q5 7 0 12Z"} fill="#ffcf83" />
-    </g>)}
-  </g>;
+function Crescent({ x, y, r = 28 }: { x: number; y: number; r?: number }) {
+  const ri = r * .86;
+  const dx = r * .36;
+  return (
+    <g transform={`translate(${x} ${y})`}>
+      <circle className="scene-ice scene-glow-soft" r={r * 1.7} />
+      <path
+        className="scene-ice"
+        fillRule="evenodd"
+        d={`M0 ${-r} A ${r} ${r} 0 1 0 0 ${r} A ${r} ${r} 0 1 0 0 ${-r} Z M${dx} ${-ri} A ${ri} ${ri} 0 1 0 ${dx} ${ri} A ${ri} ${ri} 0 1 0 ${dx} ${-ri} Z`}
+      />
+    </g>
+  );
+}
+
+function Star({ x, y, s = 1, tone = "ice" }: { x: number; y: number; s?: number; tone?: "ice" | "warm" | "snow" }) {
+  return (
+    <path
+      className={`scene-mote scene-mote-${tone} art-twinkle`}
+      transform={`translate(${x} ${y}) scale(${s})`}
+      d="M0 -9 L2.2 -2.2 L9 0 L2.2 2.2 L0 9 L-2.2 2.2 L-9 0 L-2.2 -2.2 Z"
+    />
+  );
+}
+
+function StarField({ count = 10, x = 980, spread = 420, y = 8, h = 40 }: { count?: number; x?: number; spread?: number; y?: number; h?: number }) {
+  return (
+    <g>
+      {Array.from({ length: count }, (_, i) => (
+        <Star key={i} x={x + n(i + 20) * spread} y={y + n(i + 40) * h} s={.4 + n(i + 7) * .8} />
+      ))}
+    </g>
+  );
+}
+
+function Lantern({ id, x, y, s = 1 }: ArtProps & { x: number; y: number; s?: number }) {
+  return (
+    <g transform={`translate(${x} ${y}) scale(${s})`}>
+      <g className="art-hang">
+        <path className="scene-line scene-hair" d="M0 -48 V-24" />
+        <circle cx="0" cy="0" r="46" fill={`url(#${id}-glow-warm)`} />
+        <path className="scene-lantern" d="M-16 -24 H16 L21 0 L16 24 H-16 L-21 0 Z" />
+        <path className="scene-warm-line scene-hair" d="M0 -24 V24 M-21 0 H21" />
+        <path className="scene-line scene-hair" d="M-15 24 H15 M0 24 V36 M-4 36 H4" />
+      </g>
+    </g>
+  );
+}
+
+function HoliMotes() {
+  const tones = ["accent", "mint", "ice", "warm"] as const;
+  return (
+    <g>
+      {Array.from({ length: 24 }, (_, i) => (
+        <circle
+          key={i}
+          className={`scene-mote scene-mote-${tones[i % 4]} holi-mote`}
+          cx={950 + n(i + 12) * 460}
+          cy={10 + n(i + 28) * 92}
+          r={1.6 + n(i + 7) * 3.4}
+        />
+      ))}
+    </g>
+  );
+}
+
+function RangoliArcs() {
+  return (
+    <g transform="translate(1270 112)">
+      {[26, 44, 62].map((r, i) => (
+        <path
+          key={r}
+          className={i % 2 ? "scene-warm-line scene-hair" : "scene-mint-line scene-hair"}
+          d={`M${-r} 0 A ${r} ${r * .62} 0 0 1 ${r} 0`}
+        />
+      ))}
+      {Array.from({ length: 7 }, (_, i) => {
+        const a = Math.PI + (i / 6) * Math.PI;
+        return <circle key={i} className="scene-mote scene-mote-warm" cx={Math.cos(a) * 62} cy={Math.sin(a) * 38} r={2} />;
+      })}
+    </g>
+  );
 }
 
 function Kite() {
-  return <g transform="translate(888 242)"><g className="art-kite">
-    <path d="M0 -33 L23 0 L0 31 L-23 0Z" fill="#bd8949" stroke="#795c3c" />
-    <path d="M0 -33 L23 0 H0Z" fill="#a25e48" /><path d="M0 -33 V31 M-23 0 H23" stroke="#755c42" />
-    <path d="M0 31 Q-19 63 5 78 T12 111" fill="none" stroke="#b9a083" />
-    {[52, 75, 96].map((y) => <path key={y} d={"M0 " + y + " l-8 -4 1 8 7 -3 8 -5 -1 8Z"} fill="#ac7054" />)}
-  </g></g>;
-}
-
-function Pot({ id }: ArtProps) {
-  return <g transform="translate(892 608)">
-    <ellipse cy="9" rx="38" ry="7" fill="#272321" opacity=".45" />
-    <path d="M-19 -45 Q-16 -35 -27 -23 Q-40 5 0 8 Q40 5 27 -23 Q16 -35 19 -45Z" fill={"url(#" + id + "-clay)"} />
-    <ellipse cy="-45" rx="21" ry="5" fill="#aa7048" /><ellipse cy="-45" rx="16" ry="3" fill="#66432e" />
-    <path d="M-29 -12 Q0 -3 29 -12 M-25 -22 Q0 -14 25 -22" fill="none" stroke="#dfaa6d" strokeWidth="2" />
-    <g className="art-drift" fill="#dfd5b9">{Array.from({ length: 12 }, (_, i) =>
-      <ellipse key={i} cx={(n(i) - .5) * 29} cy={-48 - n(i + 32) * 14} rx="3" ry="2" />)}</g>
-  </g>;
-}
-
-function Wheel({ id }: ArtProps) {
-  return <g transform="translate(896 570)">
-    <path d="M-48 -4 H48 L39 -60 H-39Z M-34 -60 L0 -108 L34 -60Z" fill={"url(#" + id + "-clay)"} stroke="#c69660" />
-    <path d="M0 -108 v-24 l28 6 -28 8" fill="#b27e42" stroke="#92724b" />
-    {[-31, 31].map((x) => <g key={x} transform={"translate(" + x + " 0)"}>
-      <circle r="18" fill="#604735" stroke="#bc925d" strokeWidth="3" />
-      {Array.from({ length: 8 }, (_, i) => <path key={i} d="M0 0 V-16" stroke="#c39a65" transform={"rotate(" + i * 45 + ")"} />)}
-      <circle r="3" fill="#cfaa72" />
-    </g>)}
-  </g>;
-}
-
-function Lotus({ x = 890, y = 600 }: { x?: number; y?: number }) {
-  return <g transform={"translate(" + x + " " + y + ")"}>
-    <ellipse cy="10" rx="49" ry="8" fill="#426b57" opacity=".8" />
-    {[-60, -38, -18, 0, 18, 38, 60].map((a, i) => <path key={a} transform={"rotate(" + a + ")"}
-      d="M0 0 Q-17 -14 0 -38 Q17 -14 0 0Z" fill={i % 2 ? "#bd8294" : "#d3a0ac"} stroke="#9c6879" strokeWidth=".7" />)}
-    <ellipse cy="-2" rx="8" ry="3" fill="#d3a858" />
-  </g>;
-}
-
-function Mosque({ id, small = false }: ArtProps & { small?: boolean }) {
-  return <g transform={"translate(889 478) scale(" + (small ? .82 : 1) + ")"}>
-    <path d="M-61 0 V-38 H61 V0Z M-42 -38 Q-41 -63 0 -82 Q41 -63 42 -38Z" fill={"url(#" + id + "-wall)"} />
-    {[-62, 62].map((x) => <path key={x} d={"M" + (x - 5) + " 0 V-63 h10 V0Z M" + (x - 8) + " -63 q8 -19 16 0Z"} fill="#776150" />)}
-    {[-35, -17, 0, 17, 35].map((x) => <path key={x} d={"M" + (x - 4) + " -3 v-16 q4 -9 8 0 v16Z"} fill="#e1ae6d" opacity=".65" />)}
-    <path d="M0 -82 v-11" stroke="#c9a26b" strokeWidth="2" />
-  </g>;
-}
-
-function Bouquet({ id, color, count = 7 }: ArtProps & { color: string; count?: number }) {
-  return <g transform="translate(891 612)">
-    <ellipse cy="8" rx="28" ry="5" fill="#28282a" opacity=".35" />
-    {Array.from({ length: count }, (_, i) => {
-      const x = (n(i + 20) - .5) * 65, y = -38 - n(i + 45) * 39;
-      return <g key={i}><path d={"M0 0 Q" + x + " -22 " + x + " " + y} fill="none" stroke="#607650" strokeWidth="2" />
-        <Flower x={x} y={y} color={color} scale={.65 + n(i + 8) * .35} /></g>;
-    })}
-    <path d="M-16 -17 Q0 -12 16 -17 L11 5 Q0 10 -11 5Z" fill={"url(#" + id + "-clay)"} />
-  </g>;
-}
-
-function Rangoli({ color }: { color: string }) {
-  return <g transform="translate(884 617) scale(1 .48)">
-    {Array.from({ length: 24 }, (_, i) => <g key={i} transform={"rotate(" + i * 15 + ")"}>
-      <ellipse cy="-44" rx="5.5" ry="15" fill={i % 2 ? color : "#bd944f"} />
-      <circle cy="-65" r="2.4" fill="#d1aa6e" />
-    </g>)}
-    <circle r="26" fill="none" stroke={color} strokeWidth="5" /><circle r="14" fill="#ba8754" />
-  </g>;
-}
-
-function Flag({ id }: ArtProps) {
-  return <g transform="translate(889 493)">
-    <path d="M0 0 V-160" stroke="#a58b68" strokeWidth="3" />
-    <g className="art-flag">
-      {["#bf8246", "#d8d5be", "#527b59"].map((color, i) => <path key={color}
-        d={"M2 " + (-157 + i * 13) + " q25 -9 55 -1 v13 q-30 -8 -55 1Z"} fill={color} />)}
-      <circle cx="28" cy="-141" r="3.2" fill="none" stroke="#475674" strokeWidth="1.2" />
+  return (
+    <g transform="translate(1302 40) scale(.62)">
+      <g className="art-kite">
+        <path className="scene-line" d="M0 -36 L24 0 L0 33 L-24 0 Z" />
+        <path className="scene-warm-line scene-hair" d="M0 -36 V33 M-24 0 H24" />
+        <path className="scene-warm-line scene-hair" d="M0 33 C-18 58 8 70 2 98" />
+      </g>
     </g>
-    <circle cy="-163" r="4" fill="#b69762" />
-    <ellipse cy="2" rx="13" ry="4" fill={"url(#" + id + "-pool)"} opacity=".3" />
-  </g>;
+  );
 }
 
-function SkyLights({ id, kind }: ArtProps & { kind: "fireworks" | "stars" }) {
-  return <g>
-    {[[889, 152, 59], [966, 223, 38], [794, 226, 29]].map(([x, y, r], k) =>
-      <g key={k} className={kind === "fireworks" ? "art-firework" : "art-twinkle"} style={{ animationDelay: k * -.9 + "s" }}>
-        <circle cx={x} cy={y} r={r} fill={"url(#" + id + "-glow)"} opacity=".35" />
-        {Array.from({ length: 38 }, (_, i) => {
-          const a = i / 38 * Math.PI * 2, dx = Math.cos(a), dy = Math.sin(a), d = r * (.7 + n(i + k) * .3);
-          return <path key={i} d={"M" + (x + dx * d * .38) + " " + (y + dy * d * .38) + " Q" +
-            (x + dx * d * .8) + " " + (y + dy * d * .8) + " " + (x + dx * d) + " " + (y + dy * d + 3)}
-            stroke={k % 2 ? "#d3a15d" : "#e1c690"} strokeWidth="1.15" fill="none" opacity={.45 + n(i) * .5} />;
-        })}
-      </g>)}
-  </g>;
+function HeartOutline() {
+  return (
+    <g transform="translate(1292 62) scale(.6)">
+      <path className="scene-warm-line" d="M0 26 C-24 10 -46 -8 -36 -29 C-28 -45 -8 -40 0 -24 C9 -42 34 -42 38 -24 C43 -7 20 11 0 26 Z" />
+      <path className="scene-warm-line scene-hair" d="M-28 -24 Q-22 -34 -11 -30" />
+    </g>
+  );
 }
 
-function Moon({ id }: ArtProps) {
-  return <g transform="translate(925 146)">
-    <circle r="52" fill={"url(#" + id + "-glow)"} opacity=".6" />
-    <path d="M-2 -23 A24 24 0 1 0 22 12 A20 20 0 0 1 -2 -23Z" fill="#e0c895" />
-  </g>;
+function Clover() {
+  return (
+    <g transform="translate(1304 72) scale(.62)">
+      {[0, 120, 240].map((a) => (
+        <path key={a} transform={`rotate(${a})`} className="scene-green-line" d="M0 0 C-26 -10 -28 -44 0 -46 C28 -44 26 -10 0 0 Z" />
+      ))}
+      <path className="scene-line scene-hair" d="M0 0 Q6 30 -6 60" />
+    </g>
+  );
 }
 
-function Powder({ id }: ArtProps) {
-  return <g filter={"url(#" + id + "-powder)"} className="art-powder">
-    {Array.from({ length: 45 }, (_, i) => <ellipse key={i} cx={766 + n(i + 8) * 235}
-      cy={425 + n(i + 80) * 114} rx={13 + n(i + 6) * 30} ry={8 + n(i + 9) * 23}
-      fill={["#bd6575", "#c79c4f", "#647da1", "#9b709e"][i % 4]} opacity=".27" />)}
-  </g>;
+function BlossomBranch() {
+  return (
+    <g>
+      <g className="scene-line scene-branch">
+        <path d="M1440 104 C 1370 94 1296 78 1230 50" />
+        <path d="M1336 86 C 1310 72 1284 64 1258 62" />
+        <path d="M1272 68 C 1250 48 1230 38 1206 34" />
+      </g>
+      {[[1362, 92, .8], [1300, 78, .72], [1244, 58, .86], [1204, 46, .64], [1262, 66, .58]].map(([x, y, s], i) => (
+        <g key={i} transform={`translate(${x} ${y}) scale(${s})`} className="scene-blossom">
+          {[0, 72, 144, 216, 288].map((angle) => (
+            <ellipse key={angle} cx="0" cy="-5.4" rx="3.2" ry="4.6" transform={`rotate(${angle})`} />
+          ))}
+          <circle className="scene-blossom-core" r="2" />
+        </g>
+      ))}
+    </g>
+  );
 }
 
-function Pumpkin({ id }: ArtProps) {
-  return <g transform="translate(895 610)">
-    <ellipse cy="11" rx="39" ry="7" fill="#231c21" opacity=".6" />
-    <path d="M-3 -25 Q-8 -34 3 -39 L7 -35 Q0 -29 4 -25Z" fill="#615039" />
-    {[-15, 15, -7, 7, 0].map((x) => <ellipse key={x} cx={x} cy="-10" rx="15" ry="19"
-      fill={"url(#" + id + "-clay)"} stroke="#965e38" strokeWidth=".7" />)}
-    <path className="art-light" d="M-13 -12 l6 -7 5 7Z M3 -12 l5 -7 6 7Z M-12 -5 Q0 9 13 -5 Q0 1 -12 -5Z" fill="#f3ba66" />
-    <ellipse cy="-5" rx="31" ry="25" fill={"url(#" + id + "-glow)"} opacity=".45" />
-  </g>;
+function Pot() {
+  return (
+    <g transform="translate(1288 110) scale(.82)">
+      <ellipse className="scene-shadow" cx="0" cy="5" rx="34" ry="5" />
+      <path className="scene-line" d="M-17 -32 Q-14 -24 -24 -14 Q-34 4 0 6 Q34 4 24 -14 Q14 -24 17 -32 Z" />
+      <path className="scene-warm-line scene-hair" d="M-22 -8 Q0 0 22 -8" />
+      <g className="scene-line scene-hair art-twinkle">
+        <path d="M-7 -38 Q-11 -50 -5 -58 M7 -38 Q11 -50 5 -58" />
+      </g>
+    </g>
+  );
 }
 
-function Wreath({ id }: ArtProps) {
-  return <g transform="translate(890 570)">
-    <circle r="33" fill="none" stroke="#6d6349" strokeWidth="5" />
-    {Array.from({ length: 22 }, (_, i) => <ellipse key={i} cx="0" cy="-33" rx="5" ry="11"
-      transform={"rotate(" + i * 360 / 22 + ")"} fill={i % 2 ? "#657950" : "#4d6949"} />)}
-    <path d="M0 32 Q-21 18 -23 34 Q-23 42 0 35 Q23 42 23 34 Q21 18 0 32Z" fill="#985445" />
-    <circle r="48" fill={"url(#" + id + "-glow)"} opacity=".12" />
-  </g>;
+function Globe() {
+  return (
+    <g transform="translate(1288 62) scale(.62)">
+      <circle className="scene-ice-line" r="42" />
+      <path className="scene-ice-line scene-hair" d="M-42 0 H42 M0 -42 C -22 -14 -22 14 0 42 M0 -42 C 22 -14 22 14 0 42" />
+      <path className="scene-ice-line scene-hair" d="M-34 -20 Q0 -8 34 -20 M-34 20 Q0 8 34 20" />
+    </g>
+  );
+}
+
+function Lotus() {
+  return (
+    <g transform="translate(1290 108) scale(.72)">
+      <path className="scene-line scene-hair" d="M-46 6 Q0 16 46 6" />
+      {[-58, -36, -16, 0, 16, 36, 58].map((a, i) => (
+        <path key={a} transform={`rotate(${a})`} className="scene-blossom-line" d="M0 0 Q-14 -14 0 -36 Q14 -14 0 0 Z" />
+      ))}
+    </g>
+  );
+}
+
+function Wheel() {
+  return (
+    <g transform="translate(1284 66) scale(.64)">
+      <circle className="scene-warm-line" r="46" />
+      <circle className="scene-warm-line scene-hair" r="30" />
+      {Array.from({ length: 8 }, (_, i) => (
+        <path key={i} className="scene-warm-line scene-hair" d="M0 0 V-46" transform={`rotate(${i * 45})`} />
+      ))}
+      <circle className="scene-mote scene-mote-warm" r="4" />
+    </g>
+  );
+}
+
+function Arch() {
+  return (
+    <g transform="translate(1290 114) scale(.6)">
+      <path className="scene-line" d="M-58 0 V-64 Q-58 -96 0 -128 Q58 -96 58 -64 V0" />
+      <path className="scene-line scene-hair" d="M-42 0 V-62 Q-42 -88 0 -112 Q42 -88 42 -62 V0" />
+      <path className="scene-warm-line scene-hair" d="M0 -128 V-144" />
+    </g>
+  );
+}
+
+function CrossHairline() {
+  return (
+    <g transform="translate(1288 66) scale(.6)">
+      <path className="scene-line" d="M0 -72 V72 M-36 -30 H36" />
+      <ellipse className="scene-shadow" cx="0" cy="72" rx="34" ry="4" />
+    </g>
+  );
+}
+
+function EggArcs() {
+  return (
+    <g transform="translate(1278 114) scale(.62)">
+      {[-32, 0, 32].map((x, i) => (
+        <g key={x} transform={`translate(${x} 0)`}>
+          <path className="scene-line" d="M0 -42 C-14 -40 -20 -14 -18 -2 C-14 16 14 16 18 -2 C20 -14 14 -40 0 -42 Z" />
+          <path className="scene-warm-line scene-hair" d="M-15 -12 Q0 -6 15 -12 M-12 -22 Q0 -16 12 -22" />
+          <circle className={i % 2 ? "scene-mote scene-mote-warm" : "scene-mote scene-mote-mint"} cx="0" cy="-2" r="2.4" />
+        </g>
+      ))}
+    </g>
+  );
+}
+
+function Menorah() {
+  return (
+    <g transform="translate(1286 114) scale(.6)">
+      <path className="scene-line" d="M0 0 V-72 M-32 0 V-64 M-16 0 V-76 M16 0 V-76 M32 0 V-64 M-44 0 H44" />
+      {[-32, -16, 0, 16, 32].map((x, i) => (
+        <g key={x} transform={`translate(${x} ${i === 0 || i === 4 ? -64 : -76})`}>
+          <path className="scene-flame scene-flame-sm" d="M0 0 Q-6 -7 0 -14 Q6 -7 0 0 Z" />
+        </g>
+      ))}
+    </g>
+  );
+}
+
+function ThreadArc() {
+  return (
+    <g transform="translate(1290 74) scale(.68)">
+      <path className="scene-warm-line" d="M-64 12 Q0 -16 64 10" />
+      <circle className="scene-warm-line" r="11" />
+      <circle className="scene-mote scene-mote-warm" r="4" />
+    </g>
+  );
+}
+
+function FluteLine() {
+  return (
+    <g transform="translate(1180 80) rotate(-18) scale(.72)">
+      <path className="scene-line" d="M0 0 H170" />
+      {[34, 58, 82, 106, 130].map((x) => <circle key={x} className="scene-line scene-hair" cx={x} cy="0" r="3" />)}
+    </g>
+  );
+}
+
+function SunArcsSmall() {
+  return (
+    <g>
+      <circle className="scene-warm scene-sun" cx="1280" cy="96" r="18" />
+      {[26, 42, 58].map((r) => (
+        <path key={r} className="scene-warm-line scene-arc" d={`M${1280 - r} 110 A ${r} ${r} 0 0 1 ${1280 + r} 110`} />
+      ))}
+    </g>
+  );
+}
+
+function LeavesHarvest() {
+  return (
+    <g>
+      {Array.from({ length: 12 }, (_, i) => {
+        const x = 1000 + n(i + 8) * 380;
+        const y = 8 + n(i + 24) * 82;
+        const rot = n(i + 3) * 180;
+        return (
+          <g key={i} transform={`translate(${x} ${y}) rotate(${rot})`}>
+            <path className={i % 2 ? "scene-leaf scene-leaf-b" : "scene-leaf scene-leaf-c"} d="M0 0 Q-6 -5 0 -13 Q6 -5 0 0 Z" />
+          </g>
+        );
+      })}
+    </g>
+  );
+}
+
+function HalloweenMist() {
+  return (
+    <g>
+      {[56, 72, 88, 102].map((y, i) => (
+        <path
+          key={y}
+          className={`scene-mist scene-mist-${i + 1}`}
+          d={`M900 ${y} C 1040 ${y - 9} 1140 ${y + 8} 1280 ${y - 4} S 1380 ${y + 5} 1440 ${y - 2} L1440 ${y + 14} C 1320 ${y + 20} 1180 ${y + 7} 1040 ${y + 15} S 940 ${y + 10} 900 ${y + 12} Z`}
+        />
+      ))}
+      <Crescent x={1362} y={30} r={14} />
+      {[[1180, 30, .6], [1220, 42, .44], [1120, 40, .36]].map(([x, y, s]) => (
+        <path
+          key={x}
+          className="scene-line scene-hair"
+          transform={`translate(${x} ${y}) scale(${s})`}
+          d="M-18 0 Q-9 -12 0 -3 Q9 -12 18 0 Q9 -4 0 3 Q-9 -4 -18 0 Z"
+        />
+      ))}
+    </g>
+  );
+}
+
+function ChristmasScene({ night }: { night: boolean }) {
+  return (
+    <g>
+      <StarField count={night ? 16 : 10} x={982} spread={420} y={6} h={36} />
+      <path className="scene-far scene-soft" d="M1000 120 L1120 44 L1182 80 L1254 26 L1348 84 L1440 50 L1440 120 Z" />
+      <path className="scene-line scene-hair" d="M1000 120 L1120 44 L1182 80 L1254 26 L1348 84 L1440 50" />
+      <path className="scene-snow scene-snowcap" d="M1254 26 L1232 48 L1254 40 L1276 50 Z M1120 44 L1104 60 L1120 54 L1136 62 Z" />
+      <path className="scene-snow scene-snowcap" d="M1120 44 L1098 62 L1120 56 L1142 64 Z" />
+      <g className="scene-line scene-hair">
+        <path d="M1046 116 L1058 86 L1070 116 Z M1052 98 L1058 86 L1064 98" />
+      </g>
+      <path className="scene-line scene-hair" d="M1374 116 L1386 88 L1398 116 Z M1380 100 L1386 88 L1392 100" />
+    </g>
+  );
+}
+
+function NationalHairline({ chakra = false }: { chakra?: boolean }) {
+  return (
+    <g>
+      <path className="scene-line" d="M1262 6 V114" />
+      <path className="scene-flag-saffron-line" d="M1264 18 C 1302 12 1344 26 1388 18 C 1408 14 1424 15 1440 18" />
+      <path className="scene-flag-snow-line" d="M1264 34 C 1302 28 1344 42 1388 34 C 1408 30 1424 31 1440 34" />
+      <path className="scene-flag-green-line" d="M1264 50 C 1302 44 1344 58 1388 50 C 1408 46 1424 47 1440 50" />
+      {chakra ? (
+        <g className="scene-line scene-hair" transform="translate(1304 34)">
+          <circle r="11" />
+          {Array.from({ length: 8 }, (_, i) => (
+            <path key={i} d="M0 0 V-9.5" transform={`rotate(${i * 45})`} />
+          ))}
+        </g>
+      ) : null}
+      <circle className="scene-mote scene-mote-warm" cx="1262" cy="6" r="3" />
+    </g>
+  );
 }
 
 function FestivalObjects({ occasion, id, phase }: Props) {
+  const night = phase === "night" || phase === "twilight";
   switch (occasion) {
-    case "new-year": return <SkyLights id={id} kind="fireworks" />;
-    case "republic-day": return <><Flag id={id} /><SkyLights id={id} kind="stars" /></>;
-    case "independence-day": return <><Flag id={id} /><Garland id={id} color="#bd894e" /></>;
-    case "makar-sankranti": return <Kite />;
-    case "pongal": return <><Pot id={id} /><Garland id={id} color="#bd944d" /></>;
-    case "vasant-panchami": return <><Bouquet id={id} color="#c9a14e" /><Garland id={id} color="#c9a14e" /></>;
-    case "lunar-new-year": return <>{[780, 865, 955].map((x, i) => <Lantern key={x} id={id} x={x} y={150 + i % 2 * 35} color="#a74c38" />)}</>;
-    case "valentine": return <g transform="translate(892 601)">
-      <ellipse cy="9" rx="32" ry="6" fill="#32252b" opacity=".4" />
-      <path d="M0 4 C-13 -6 -33 -19 -26 -33 C-19 -45 -5 -41 0 -31 C8 -44 25 -43 29 -30 C34 -17 13 -1 0 4Z"
-        fill="#a96673" stroke="#d19899" strokeWidth="1.5" />
-      <path d="M-21 -29 Q-16 -38 -7 -34" stroke="#e0aaa2" fill="none" strokeWidth="2" />
-    </g>;
-    case "maha-shivaratri": return <><Moon id={id} /><Light id={id} x={892} y={612} scale={1.2} /></>;
-    case "ramadan": return <><Moon id={id} /><Lantern id={id} x={894} y={323} color="#94734b" /><Mosque id={id} small /></>;
-    case "holi": return <><Powder id={id} /><Rangoli color="#a976a2" /></>;
-    case "eid": return <><Moon id={id} /><Mosque id={id} /><Light id={id} x={903} y={622} /></>;
-    case "eid-al-adha": return <><Moon id={id} /><Mosque id={id} small /><Garland id={id} color="#bdac76" /></>;
-    case "st-patricks-day": return <g transform="translate(891 593)">
-      {[0, 1, 2].map((i) => <path key={i} transform={"rotate(" + (i * 120 - 60) + ")"}
-        d="M0 0 C-24 -12 -14 -31 0 -19 C14 -31 24 -12 0 0Z" fill="#65845b" stroke="#8b9c6b" />)}
-      <path d="M0 0 Q4 17 -7 27" fill="none" stroke="#71875b" strokeWidth="3" />
-    </g>;
-    case "ugadi": return <><Garland id={id} color="#79905b" /><Pot id={id} /></>;
-    case "rama-navami": return <><Garland id={id} color="#c19349" /><Light id={id} x={888} y={613} scale={1.5} /></>;
-    case "mahavir-jayanti": return <><Lotus /><Garland id={id} color="#bdac78" /></>;
-    case "good-friday": return <g transform="translate(894 548)">
-      <path d="M-5 0 V-76 H-27 V-85 H-5 V-105 H5 V-85 H27 V-76 H5 V0Z" fill="#655044" stroke="#8c7561" />
-      <ellipse cy="4" rx="26" ry="5" fill="#252b30" opacity=".5" />
-    </g>;
-    case "easter": return <g transform="translate(891 611)">
-      <ellipse cy="8" rx="49" ry="8" fill="#394a37" opacity=".4" />
-      {[-27, 0, 27].map((x, i) => <g key={x} transform={"translate(" + x + " 0)"}>
-        <path d="M0 -35 C-12 -34 -17 -12 -15 -2 C-12 13 12 13 15 -2 C17 -12 12 -34 0 -35Z" fill={["#9e8497", "#ac995d", "#759b87"][i]} />
-        <path d="M-13 -10 Q0 -5 13 -10 M-11 -18 Q0 -13 11 -18" stroke="#dfc9a5" strokeWidth="2" fill="none" />
-      </g>)}
-    </g>;
-    case "vaisakhi": return <><Flag id={id} /><Bouquet id={id} color="#c79a4d" count={5} /></>;
-    case "vishu": return <><Bouquet id={id} color="#d5ae4c" count={10} /><Light id={id} x={838} y={621} /></>;
-    case "bihu": return <g transform="translate(889 594)">
-      <ellipse cy="8" rx="42" ry="7" fill="#292821" opacity=".45" />
-      <path d="M-32 -28 Q-39 0 -29 5 H29 Q39 0 32 -28Z" fill="#986746" stroke="#c49260" />
-      {[-25, -13, 0, 13, 25].map((x) => <path key={x} d={"M" + x + " -25 l9 28"} stroke="#d6ac75" strokeWidth="1.6" />)}
-      <ellipse cy="-28" rx="32" ry="9" fill="#c0a382" stroke="#785a42" strokeWidth="2" />
-    </g>;
-    case "earth-day": return <g transform="translate(892 570)">
-      <circle r="35" fill="#527e91" stroke="#91a9aa" />
-      <path d="M-23 -20 L-7 -29 5 -20 2 -8 14 -4 10 8 -2 12 -8 28 -17 16 -17 2 -30 -5Z M17 -24 L29 -13 31 0 20 -4 12 -14Z" fill="#758d62" />
-      <path d="M-22 29 Q0 44 23 29" fill="none" stroke="#273e48" strokeWidth="3" />
-    </g>;
-    case "buddha-purnima": return <><Lotus /><Moon id={id} /></>;
-    case "mothers-day": return <Bouquet id={id} color="#b7798a" count={11} />;
-    case "fathers-day": return <g transform="translate(893 607)">
-      <ellipse cy="7" rx="36" ry="6" fill="#262b2c" opacity=".4" />
-      <path d="M-24 -8 Q-8 -13 8 -10 Q24 -6 28 1 Q3 10 -25 3Z M-11 -10 L-6 -30 H10 L17 -10Z" fill="#655346" stroke="#907b61" />
-      <path d="M-9 -15 H14" stroke="#b49871" strokeWidth="3" />
-    </g>;
-    case "rath-yatra": return <Wheel id={id} />;
-    case "onam": return <><Rangoli color="#b57879" /><Garland id={id} color="#c4984b" /></>;
-    case "raksha-bandhan": return <g transform="translate(892 608)">
-      <path d="M-49 5 Q-20 -5 0 0 Q20 5 49 -6" stroke="#a45c48" strokeWidth="4" fill="none" />
-      <Flower x={0} y={0} color="#bd8650" scale={1.35} petals={10} />
-      <circle r="7" fill="#b45846" stroke="#d6a15e" strokeWidth="2" />
-    </g>;
-    case "janmashtami": return <g transform="translate(889 591)">
-      <path d="M-42 9 L34 -20" stroke="#a67c4f" strokeWidth="7" strokeLinecap="round" />
-      {[-20, -6, 8, 22].map((x) => <circle key={x} cx={x} cy={-7 - x * .35} r="2" fill="#654734" />)}
-      <path d="M23 -17 Q9 -50 33 -58 Q49 -40 23 -17Z" fill="#557d6b" />
-      <ellipse cx="30" cy="-44" rx="6" ry="9" fill="#52718b" /><circle cx="30" cy="-45" r="3" fill="#b28c4e" />
-    </g>;
-    case "ganesh-chaturthi": return <><Garland id={id} color="#c4984c" /><PlateSweets id={id} /></>;
-    case "navratri": return <><Garland id={id} color="#b46d60" />{[840, 900, 960].map((x) => <Light key={x} id={id} x={x} y={620} />)}</>;
-    case "dussehra": return <><Garland id={id} color="#b77a41" /><Rangoli color="#b77a41" /></>;
-    case "diwali": return <>{[735, 796, 860, 938].map((x, i) => <Light key={x} id={id} x={x} y={550 + i * 20} scale={1.05 + i * .24} />)}</>;
-    case "halloween": return <Pumpkin id={id} />;
-    case "guru-nanak-jayanti": return <><Garland id={id} color="#bb9055" /><Light id={id} x={895} y={612} scale={1.4} /></>;
-    case "thanksgiving": return <><PlateSweets id={id} harvest /><Bouquet id={id} color="#a97644" count={5} /></>;
-    case "hanukkah": return <CandleStand id={id} />;
-    case "christmas": return <><Wreath id={id} />{phase === "night" && <SkyLights id={id} kind="stars" />}</>;
+    case "new-year":
+      return <NewYear />;
+    case "republic-day":
+      return <NationalHairline chakra />;
+    case "independence-day":
+      return <NationalHairline />;
+    case "makar-sankranti":
+      return <Kite />;
+    case "pongal":
+      return <><Pot /><SunArcsSmall /></>;
+    case "vasant-panchami":
+      return <BlossomBranch />;
+    case "lunar-new-year":
+      return (
+        <>
+          <Lantern id={id} x={1112} y={64} s={.62} />
+          <Lantern id={id} x={1232} y={56} s={.78} />
+          <Lantern id={id} x={1360} y={66} s={.6} />
+        </>
+      );
+    case "valentine":
+      return <HeartOutline />;
+    case "maha-shivaratri":
+      return <><Crescent x={1332} y={36} r={20} /><Diya x={1208} y={112} s={.82} /></>;
+    case "ramadan":
+      return <><Crescent x={1334} y={36} r={22} /><Lantern id={id} x={1212} y={58} s={.72} /></>;
+    case "holi":
+      return <><HoliMotes /><RangoliArcs /></>;
+    case "eid":
+      return <><Crescent x={1330} y={38} r={24} /><StarField count={12} /></>;
+    case "eid-al-adha":
+      return <><Crescent x={1330} y={38} r={22} /><StarField count={8} /><Arch /></>;
+    case "st-patricks-day":
+      return <Clover />;
+    case "ugadi":
+      return <><BlossomBranch /><Pot /></>;
+    case "rama-navami":
+      return <><BlossomBranch /><Diya x={1158} y={112} s={.78} /></>;
+    case "mahavir-jayanti":
+      return <><Lotus /><Diya x={1148} y={112} s={.74} /></>;
+    case "good-friday":
+      return <CrossHairline />;
+    case "easter":
+      return <EggArcs />;
+    case "vaisakhi":
+      return <><SunArcsSmall /><BlossomBranch /></>;
+    case "vishu":
+      return <><BlossomBranch /><Diya x={1158} y={112} s={.78} /></>;
+    case "bihu":
+      return <><SunArcsSmall /><Pot /></>;
+    case "earth-day":
+      return <Globe />;
+    case "buddha-purnima":
+      return <><Lotus /><Crescent x={1352} y={30} r={14} /></>;
+    case "mothers-day":
+      return <BlossomBranch />;
+    case "fathers-day":
+      return <Arch />;
+    case "rath-yatra":
+      return <Wheel />;
+    case "onam":
+      return <><RangoliArcs /><Diya x={1156} y={112} s={.78} /></>;
+    case "raksha-bandhan":
+      return <ThreadArc />;
+    case "janmashtami":
+      return <><Pot /><FluteLine /></>;
+    case "ganesh-chaturthi":
+      return <><Arch /><Diya x={1162} y={112} s={.76} /></>;
+    case "navratri":
+      return (
+        <>
+          <Diya x={1092} y={113} s={.74} />
+          <Diya x={1220} y={113} s={.86} />
+          <Diya x={1352} y={113} s={.74} />
+        </>
+      );
+    case "dussehra":
+      return <><RangoliArcs /><Diya x={1156} y={112} s={.78} /></>;
+    case "diwali":
+      return (
+        <>
+          <Embers x={1240} y={56} count={10} />
+          <Diya x={1052} y={113} s={.74} />
+          <Diya x={1168} y={113} s={.94} />
+          <Diya x={1288} y={113} s={.82} />
+          <Diya x={1392} y={113} s={.66} />
+        </>
+      );
+    case "halloween":
+      return <HalloweenMist />;
+    case "guru-nanak-jayanti":
+      return <><Arch /><Diya x={1158} y={112} s={.76} /></>;
+    case "thanksgiving":
+      return <><LeavesHarvest /><SunArcsSmall /></>;
+    case "hanukkah":
+      return <Menorah />;
+    case "christmas":
+      return <ChristmasScene night={night} />;
+    default:
+      return null;
   }
 }
 
-function PlateSweets({ id, harvest = false }: ArtProps & { harvest?: boolean }) {
-  return <g transform="translate(891 609)">
-    <ellipse cy="6" rx="39" ry="8" fill="#5f5545" stroke="#ab8d61" />
-    {Array.from({ length: 7 }, (_, i) => <path key={i}
-      transform={"translate(" + ((i % 4) * 15 - 22 + (i > 3 ? 7 : 0)) + " " + (i > 3 ? -9 : 0) + ")"}
-      d="M-7 1 Q-8 -9 0 -16 Q8 -9 7 1 Q0 6 -7 1Z" fill={harvest ? "#a76d3c" : "#d1aa71"}
-      stroke="#a17a4b" strokeWidth=".8" />)}
-    <circle r="42" fill={"url(#" + id + "-glow)"} opacity=".1" />
-  </g>;
-}
+type DriftKind = "spark" | "petal" | "leaf" | "powder" | "glint" | "snow";
+type MoteTone = "warm" | "ice" | "accent" | "mint" | "blossom";
 
-// Small moving details follow the material and setting of each celebration.
-type Drift = "spark" | "petal" | "leaf" | "powder" | "glint" | "snow";
-const drift: Record<OccasionId, { kind: Drift; color: string }> = {
-  "new-year": { kind: "spark", color: "#e4bd78" },
-  "republic-day": { kind: "glint", color: "#d8b47c" },
-  "independence-day": { kind: "petal", color: "#d09a52" },
-  "makar-sankranti": { kind: "glint", color: "#e0bf82" },
-  pongal: { kind: "glint", color: "#e4d4a5" },
-  "vasant-panchami": { kind: "petal", color: "#d2af54" },
-  "lunar-new-year": { kind: "spark", color: "#df9856" },
-  valentine: { kind: "petal", color: "#c67e89" },
-  "maha-shivaratri": { kind: "glint", color: "#b9c9d1" },
-  ramadan: { kind: "spark", color: "#e1b578" },
-  holi: { kind: "powder", color: "#bd789e" },
-  eid: { kind: "glint", color: "#d5b57c" },
-  "eid-al-adha": { kind: "glint", color: "#c6b583" },
-  "st-patricks-day": { kind: "leaf", color: "#78a16b" },
-  ugadi: { kind: "leaf", color: "#93a460" },
-  "rama-navami": { kind: "petal", color: "#d1a75d" },
-  "mahavir-jayanti": { kind: "petal", color: "#cda0a7" },
-  "good-friday": { kind: "glint", color: "#b9b4a7" },
-  easter: { kind: "petal", color: "#b7a2bd" },
-  vaisakhi: { kind: "petal", color: "#d4a354" },
-  vishu: { kind: "petal", color: "#d9b14b" },
-  bihu: { kind: "leaf", color: "#99a46c" },
-  "earth-day": { kind: "leaf", color: "#7e9d71" },
-  "buddha-purnima": { kind: "petal", color: "#d5a7af" },
-  "mothers-day": { kind: "petal", color: "#c18696" },
-  "fathers-day": { kind: "glint", color: "#b7c4c3" },
-  "rath-yatra": { kind: "glint", color: "#caa76b" },
-  onam: { kind: "petal", color: "#d1a35b" },
-  "raksha-bandhan": { kind: "spark", color: "#d8a46e" },
-  janmashtami: { kind: "glint", color: "#7897ba" },
-  "ganesh-chaturthi": { kind: "petal", color: "#d5a552" },
-  navratri: { kind: "spark", color: "#c4806c" },
-  dussehra: { kind: "petal", color: "#c39350" },
-  diwali: { kind: "spark", color: "#e1ae64" },
-  halloween: { kind: "leaf", color: "#a47647" },
-  "guru-nanak-jayanti": { kind: "glint", color: "#c7ad78" },
-  thanksgiving: { kind: "leaf", color: "#a88250" },
-  hanukkah: { kind: "spark", color: "#e3bf78" },
-  christmas: { kind: "snow", color: "#d1dfe2" },
+const drift: Record<OccasionId, { kind: DriftKind; tone: MoteTone }> = {
+  "new-year": { kind: "spark", tone: "warm" },
+  "republic-day": { kind: "glint", tone: "ice" },
+  "independence-day": { kind: "glint", tone: "warm" },
+  "makar-sankranti": { kind: "glint", tone: "warm" },
+  pongal: { kind: "glint", tone: "warm" },
+  "vasant-panchami": { kind: "petal", tone: "blossom" },
+  "lunar-new-year": { kind: "spark", tone: "warm" },
+  valentine: { kind: "petal", tone: "blossom" },
+  "maha-shivaratri": { kind: "glint", tone: "ice" },
+  ramadan: { kind: "glint", tone: "warm" },
+  holi: { kind: "powder", tone: "accent" },
+  eid: { kind: "glint", tone: "ice" },
+  "eid-al-adha": { kind: "glint", tone: "ice" },
+  "st-patricks-day": { kind: "leaf", tone: "mint" },
+  ugadi: { kind: "leaf", tone: "mint" },
+  "rama-navami": { kind: "petal", tone: "warm" },
+  "mahavir-jayanti": { kind: "petal", tone: "blossom" },
+  "good-friday": { kind: "glint", tone: "ice" },
+  easter: { kind: "petal", tone: "blossom" },
+  vaisakhi: { kind: "petal", tone: "warm" },
+  vishu: { kind: "petal", tone: "warm" },
+  bihu: { kind: "leaf", tone: "mint" },
+  "earth-day": { kind: "leaf", tone: "mint" },
+  "buddha-purnima": { kind: "petal", tone: "blossom" },
+  "mothers-day": { kind: "petal", tone: "blossom" },
+  "fathers-day": { kind: "glint", tone: "ice" },
+  "rath-yatra": { kind: "glint", tone: "warm" },
+  onam: { kind: "petal", tone: "warm" },
+  "raksha-bandhan": { kind: "spark", tone: "warm" },
+  janmashtami: { kind: "glint", tone: "ice" },
+  "ganesh-chaturthi": { kind: "petal", tone: "warm" },
+  navratri: { kind: "spark", tone: "warm" },
+  dussehra: { kind: "petal", tone: "warm" },
+  diwali: { kind: "spark", tone: "warm" },
+  halloween: { kind: "leaf", tone: "warm" },
+  "guru-nanak-jayanti": { kind: "glint", tone: "warm" },
+  thanksgiving: { kind: "leaf", tone: "warm" },
+  hanukkah: { kind: "spark", tone: "warm" },
+  christmas: { kind: "snow", tone: "ice" },
 };
 
 function OccasionDrift({ occasion }: { occasion: OccasionId }) {
-  const { kind, color } = drift[occasion];
-  return <g aria-hidden="true">
-    {Array.from({ length: 18 }, (_, i) => {
-      const x = 710 + n(i + 230) * 290, y = 285 + n(i + 260) * 305;
-      return <g key={i} transform={"translate(" + x + " " + y + ")"}>
-        <g className={"art-particle art-particle-" + kind}
-          style={{ animationDelay: -n(i + 30) * 9 + "s", animationDuration: (5 + n(i + 50) * 6) + "s" }}>
-          {kind === "leaf" || kind === "petal"
-            ? <path d="M0 0 Q-5 -4 0 -8 Q5 -4 0 0Z" fill={color} />
-            : <circle r={kind === "powder" ? 1 + n(i) * 2 : .7 + n(i) * 1.4} fill={color} />}
-        </g>
-      </g>;
-    })}
-  </g>;
+  const { kind, tone } = drift[occasion];
+  return (
+    <g>
+      {Array.from({ length: 16 }, (_, i) => {
+        const x = 900 + n(i + 230) * 520;
+        const y = 6 + n(i + 260) * 92;
+        return (
+          <g key={i} transform={`translate(${x} ${y})`}>
+            <g
+              className={`art-particle art-particle-${kind} scene-mote scene-mote-${tone}`}
+              style={{ animationDelay: -n(i + 30) * 9 + "s", animationDuration: 5 + n(i + 50) * 6 + "s" }}
+            >
+              {kind === "leaf" || kind === "petal"
+                ? <path d="M0 0 Q-5 -4 0 -9 Q5 -4 0 0 Z" />
+                : <circle r={kind === "powder" ? 1.2 + n(i) * 2 : .8 + n(i) * 1.4} />}
+            </g>
+          </g>
+        );
+      })}
+    </g>
+  );
 }
 
 export function OccasionArtwork(props: Props) {

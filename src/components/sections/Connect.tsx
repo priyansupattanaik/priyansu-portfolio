@@ -53,15 +53,6 @@ function withLive(item: Social, live: LiveSocials | null): Social {
       },
     };
   }
-  if (item.id === "medium" && live.medium) {
-    return {
-      ...item,
-      card: {
-        ...item.card,
-        story: { title: live.medium.title, date: live.medium.date },
-      },
-    };
-  }
   return item;
 }
 

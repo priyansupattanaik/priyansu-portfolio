@@ -31,6 +31,9 @@
   --seam-dark: rgba(18, 32, 72, 0.11);
   --seam-highlight: rgba(255, 255, 255, 0.85);
   --card: #ffffff;
+  --skill-surface: #c9d1dd;
+  --skill-tile: #e9eef5;
+  --skill-chip: #e3e9f1;
   --ink: #06080d;
   --text-secondary: #4a5262;
   --text-tertiary: #5c6474;
@@ -355,6 +358,9 @@
   --seam-dark: rgba(6, 12, 28, 0.72);
   --seam-highlight: rgba(255, 255, 255, 0.055);
   --card: #131824;
+  --skill-surface: #222d42;
+  --skill-tile: #111827;
+  --skill-chip: #141d2d;
   --ink: #e7ebf2;
   --text-secondary: #aab2c0;
   --text-tertiary: #98a0ae;

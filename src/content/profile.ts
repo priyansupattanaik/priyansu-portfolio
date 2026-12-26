@@ -17,6 +17,7 @@ export const profile: Profile = {
   given: "Priyansu",
   family: "Pattanaik",
   title: "AI Engineer",
+  specialty: "Multi-agent workspaces, evidence-grounded VideoRAG, and developer security tools.",
   availability: "Open to AI/ML engineer roles",
   email: "priyansupattanaikwork@gmail.com",
   domain: "priyansupattanaik.vercel.app",

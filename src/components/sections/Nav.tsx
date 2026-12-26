@@ -3,6 +3,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { motion } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { profile } from "@/content/profile";
 import { navItems, type SectionId } from "@/lib/sections";
@@ -53,6 +54,8 @@ function MailIcon() {
 }
 
 const sectionHref = (id: string) => (id === "hero" ? "/" : `/${id}`);
+const MotionLink = motion.create(Link);
+const TAP_SPRING = { type: "spring", stiffness: 420, damping: 34 } as const;
 const MOBILE_RAIL_MQ = "(max-width: 767px), (max-width: 960px) and (max-height: 500px)";
 const MobileBottomDock = dynamic(
   () => import("./MobileBottomDock").then((mod) => mod.MobileBottomDock),
@@ -398,16 +401,18 @@ export function Nav() {
             <nav ref={links} className="nav-links" aria-label="Sections">
               <span className="nav-indicator" aria-hidden="true" />
               {navItems.map((item) => (
-                <Link
+                <MotionLink
                   key={item.id}
                   className="nav-link"
                   href={sectionHref(item.id)}
                   prefetch={false}
                   data-nav={item.id}
+                  whileTap={{ scale: 0.98 }}
+                  transition={TAP_SPRING}
                   onClick={(e) => handleNavClick(e, item.id)}
                 >
                   {COMPACT_LABELS[item.id] ?? item.label}
-                </Link>
+                </MotionLink>
               ))}
             </nav>
 
@@ -451,18 +456,20 @@ export function Nav() {
           inert={open ? undefined : true}
         >
           {navItems.map((item, index) => (
-            <Link
+            <MotionLink
               key={item.id}
               className="nav-row"
               href={sectionHref(item.id)}
               prefetch={false}
               data-nav={item.id}
+              whileTap={{ scale: 0.98 }}
+              transition={TAP_SPRING}
               onClick={(e) => handleNavClick(e, item.id)}
             >
               <span className="nav-row-index" aria-hidden="true">{String(index + 2).padStart(2, "0")}</span>
               <span className="nav-row-label">{item.label}</span>
               <ArrowIcon />
-            </Link>
+            </MotionLink>
           ))}
           <a className="nav-row nav-row-cta" href={`mailto:${profile.email}`} onClick={() => close(false)}>
             Email me

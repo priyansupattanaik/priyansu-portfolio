@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { motion } from "motion/react";
 import type { Project } from "@/content/projects";
 import { projects } from "@/content/projects";
 import { GitHubMark } from "@/components/connect/glyphs";
@@ -12,6 +13,7 @@ import { ProjectLogo } from "./ProjectLogo";
 import { WorkMedia } from "./WorkMedia";
 
 const countLabel = String(projects.length).padStart(2, "0");
+const JUMP_SPRING = { type: "spring", stiffness: 420, damping: 34 } as const;
 
 function prefersReducedMotion(): boolean {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -260,24 +262,48 @@ export function WorkShowcase() {
           <span className="work-count">{current.numeral} / {countLabel}</span>
           <div className="work-jumps" role="group" aria-label="Jump to a project">
             {projects.map((project, index) => (
-              <button
+              <motion.button
                 key={project.slug}
                 type="button"
                 className="work-jump"
                 aria-current={index === active ? "true" : undefined}
                 aria-label={`${project.numeral} ${project.name}`}
+                whileTap={{ scale: 0.98 }}
+                transition={JUMP_SPRING}
                 onClick={() => goTo(index)}
               >
-                {project.numeral}
-              </button>
+                {index === active ? (
+                  <motion.span
+                    layoutId="work-jump-indicator"
+                    className="work-jump-indicator"
+                    transition={JUMP_SPRING}
+                    aria-hidden="true"
+                  />
+                ) : null}
+                <span className="work-jump-label">{project.numeral}</span>
+              </motion.button>
             ))}
           </div>
-          <button type="button" className="work-step" disabled={active === 0} onClick={() => goTo(active - 1)}>
+          <motion.button
+            type="button"
+            className="work-step"
+            disabled={active === 0}
+            whileTap={{ scale: 0.98 }}
+            transition={JUMP_SPRING}
+            onClick={() => goTo(active - 1)}
+          >
             Prev
-          </button>
-          <button type="button" className="work-step" disabled={active === projects.length - 1} onClick={() => goTo(active + 1)}>
+          </motion.button>
+          <motion.button
+            type="button"
+            className="work-step"
+            disabled={active === projects.length - 1}
+            whileTap={{ scale: 0.98 }}
+            transition={JUMP_SPRING}
+            onClick={() => goTo(active + 1)}
+          >
             Next
-          </button>
+          </motion.button>
         </div>
       </div>
 
@@ -311,6 +337,22 @@ export function WorkShowcase() {
                     <h3 className="card-name">{project.name}</h3>
                   </div>
                   <p className="work-film-caption">{project.caption}</p>
+                  {project.role || project.outcome ? (
+                    <dl className="work-film-facts">
+                      {project.role ? (
+                        <div>
+                          <dt>Role</dt>
+                          <dd>{project.role}</dd>
+                        </div>
+                      ) : null}
+                      {project.outcome ? (
+                        <div>
+                          <dt>Outcome</dt>
+                          <dd>{project.outcome}</dd>
+                        </div>
+                      ) : null}
+                    </dl>
+                  ) : null}
                   <ul className="work-stack-strip" aria-label={`${project.name} stack`}>
                     {project.stack.slice(0, 5).map((tech) => (
                       <li key={tech} className="work-stack-pill">{tech}</li>

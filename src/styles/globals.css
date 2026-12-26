@@ -308,7 +308,7 @@ article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
   .hero {
     min-height: auto;
     padding-top: calc(var(--bar) + 1.5rem + var(--safe-top));
-    padding-bottom: var(--space-32);
+    padding-bottom: calc(var(--space-32) + 7rem);
   }
 }
 
@@ -399,7 +399,7 @@ article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
   display: flex;
   align-items: center;
   padding-top: calc(var(--space-64) + var(--safe-top) + var(--space-24));
-  padding-bottom: calc(var(--space-64) + var(--parallax-max));
+  padding-bottom: calc(var(--space-64) + var(--parallax-max) + var(--scene-reserve, 0rem));
 }
 .hero-grid {
   width: min(var(--max), calc(100% - var(--page-pad-left) - var(--page-pad-right)));
@@ -479,9 +479,11 @@ article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
-.lanyard { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: var(--z-raised); overflow: visible; }
+.lanyard { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: calc(var(--z-raised) + 2); overflow: visible; }
 .lanyard-canvas,
 .lanyard-hw { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.lanyard-canvas { z-index: 1; }
+.lanyard-hw { z-index: 2; }
 .lanyard-clip, .lanyard-hook { pointer-events: none; }
 .clip-metal { fill: url(#lanyard-metal); stroke: color-mix(in srgb, var(--ink) 35%, transparent); stroke-width: 1.25; }
 .clip-metal-dark { fill: url(#lanyard-metal-dark); stroke: color-mix(in srgb, var(--ink) 40%, transparent); stroke-width: 1.2; }
@@ -1147,14 +1149,8 @@ article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
 @media (hover: hover) {
   .skill-tile:hover {
     transform: translateY(-2px);
-    border-color: color-mix(in srgb, var(--cobalt) 42%, transparent);
+    border-color: color-mix(in srgb, var(--ink) 32%, transparent);
     box-shadow: 0 6px 16px -6px color-mix(in srgb, var(--shadow-c) 18%, transparent);
-  }
-  .skill-tile[data-tone="mint"]:hover {
-    border-color: color-mix(in srgb, var(--mint) 65%, var(--ink));
-  }
-  .skill-tile[data-tone="ice"]:hover {
-    border-color: color-mix(in srgb, var(--ice) 65%, var(--ink));
   }
   .skill-tile:hover .logo {
     transform: scale(1.08);
@@ -1174,6 +1170,8 @@ article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
   margin-bottom: var(--space-24);
 }
 .skill-filter-pill {
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   align-items: center;
   justify-content: center;
@@ -1199,14 +1197,26 @@ article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
     box-shadow 140ms var(--ease-out);
 }
 .skill-filter-pill[data-active="true"] {
-  background: var(--cobalt);
+  background: transparent;
   color: var(--on-cobalt);
-  border-color: var(--cobalt);
-  transform: translateY(-1px);
+  border-color: transparent;
+  box-shadow: none;
+}
+.skill-filter-indicator {
+  position: absolute;
+  inset: -1px;
+  z-index: 0;
+  border-radius: var(--radius-pill);
+  background: var(--cobalt);
+  border: var(--border-hair) solid var(--cobalt);
   box-shadow:
     var(--bevel-top-strong),
     0 0 0 1px var(--cobalt),
     0 6px 14px -8px color-mix(in srgb, var(--cobalt) 60%, transparent);
+}
+.skill-filter-label {
+  position: relative;
+  z-index: 1;
 }
 .skill-filter-pill:focus-visible {
   outline: var(--focus) solid var(--focus-ring);
@@ -1230,10 +1240,10 @@ article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
   transform: translate3d(0, -3px, 0);
 }
 .skill-grid .card[data-state="active"] > .lift-f {
-  border: var(--border-hair) solid var(--cobalt);
+  border: var(--border-hair) solid var(--ink);
   box-shadow:
     var(--bevel-top-strong),
-    0 0 0 1px var(--cobalt),
+    0 0 0 1px var(--ink),
     0 12px 24px -12px color-mix(in srgb, var(--shadow-c) 60%, transparent);
 }
 .skill-grid .card[data-state="dimmed"],
@@ -1248,9 +1258,27 @@ article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
   }
 }
 .skill-grid { align-items: stretch; }
-.skill-grid > [data-reveal] {
+.skill-grid > * {
   display: flex;
   height: 100%;
+}
+.skill-card > .lift-f {
+  background: var(--skill-surface);
+  border-color: color-mix(in srgb, var(--ink) 22%, transparent);
+}
+.skill-card .card-bar {
+  background: transparent;
+  color: var(--ink);
+  border-bottom: var(--border-hair) solid color-mix(in srgb, var(--ink) 14%, transparent);
+}
+.skill-card .card-name { color: var(--ink); }
+.skill-card .skill-tile {
+  background: var(--skill-tile);
+  border-color: color-mix(in srgb, var(--ink) 14%, transparent);
+}
+.skill-card .skill-chip {
+  background: var(--skill-chip);
+  color: var(--ink);
 }
 .skill-grid .skill-card,
 .skill-grid .skill-card > .lift-f,
@@ -1264,6 +1292,11 @@ article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
 .skill-grid .skill-body { flex: 1 1 auto; }
 .skill-grid .card-name { font-size: var(--text-h3); }
 .skill-grid .card-bar { min-height: var(--space-48); padding-inline: var(--space-12); }
+.skill-grid .skill-card .card-bar {
+  justify-content: flex-start;
+  background: transparent;
+  color: var(--ink);
+}
 .skill-grid .card-pad { padding: var(--space-12); }
 .brand { width: var(--space-20); height: var(--space-20); display: block; flex: none; }
 .brand path { fill: currentColor; }
@@ -1813,9 +1846,11 @@ div.connect-row > .lift-s {
   display: flex;
   flex-direction: row;
   align-items: center;
-  gap: var(--space-12);
-  padding: var(--space-16);
+  gap: var(--space-16);
+  padding: var(--space-24) var(--space-24);
 }
+.edu-body .edu-copy { gap: var(--space-8); }
+.edu-copy .display-sm { line-height: 1.2; text-wrap: balance; }
 .edu-logo,
 .role-logo {
   flex: none;
@@ -2482,6 +2517,7 @@ code, pre, kbd, samp { font-variant-numeric: tabular-nums slashed-zero; }
   .work-pending { min-height: 28rem; }
   .hero {
     padding-top: calc(4.75rem + var(--safe-top));
+    padding-bottom: calc(var(--space-64) + var(--parallax-max) + 2.5rem);
   }
   .nav-root {
     display: none !important;
@@ -2796,10 +2832,11 @@ html[data-solar-live="true"] .card-face {
 }
 .hero-specialty {
   margin: 0;
-  max-width: 34rem;
+  max-width: 35rem;
   font-size: var(--text-body);
+  font-weight: 500;
   line-height: var(--leading-body);
-  color: var(--text-secondary);
+  color: var(--ink);
 }
 .hero-feature-row {
   display: flex;
@@ -3328,10 +3365,26 @@ button:not(:disabled):active,
   font-weight: 600;
   cursor: pointer;
 }
+.work-jump {
+  position: relative;
+  isolation: isolate;
+}
 .work-jump[aria-current="true"] {
-  background: var(--cobalt);
-  border-color: var(--cobalt);
+  background: transparent;
+  border-color: transparent;
   color: var(--on-cobalt);
+}
+.work-jump-indicator {
+  position: absolute;
+  inset: -1px;
+  z-index: 0;
+  border-radius: var(--radius-pill);
+  background: var(--cobalt);
+  border: var(--border-hair) solid var(--cobalt);
+}
+.work-jump-label {
+  position: relative;
+  z-index: 1;
 }
 .work-jump:focus-visible,
 .work-step:focus-visible,
@@ -3451,6 +3504,34 @@ button:not(:disabled):active,
   -webkit-box-orient: vertical;
   overflow: hidden;
 }
+.work-film-facts {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  font-size: var(--text-small);
+  line-height: var(--leading-small);
+}
+.work-film-facts > div {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-8);
+  min-width: 0;
+}
+.work-film-facts dt {
+  flex: none;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.6875rem;
+  letter-spacing: var(--track-mono);
+  text-transform: uppercase;
+  font-weight: 700;
+  color: var(--ink);
+}
+.work-film-facts dd {
+  margin: 0;
+  min-width: 0;
+  color: var(--text-secondary);
+}
 .work-stack-strip {
   display: flex;
   flex-wrap: wrap;
@@ -3485,8 +3566,7 @@ button:not(:disabled):active,
     display: grid;
     grid-template-columns: minmax(0, 1.32fr) minmax(0, 1fr);
     align-items: stretch;
-    height: clamp(380px, 52vh, 470px);
-    max-height: clamp(380px, 52vh, 470px);
+    min-height: clamp(400px, 54vh, 500px);
   }
   .work-film-media {
     width: 100%;

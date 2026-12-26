@@ -3,5 +3,5 @@ import nextVitals from "eslint-config-next/core-web-vitals";
 
 export default defineConfig([
   ...nextVitals,
-  globalIgnores([".agents/**", ".grok/**", ".next/**"]),
+  globalIgnores([".agents/**", ".claude/**", ".grok/**", ".next/**"]),
 ]);

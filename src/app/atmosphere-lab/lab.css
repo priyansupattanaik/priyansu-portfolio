@@ -29,7 +29,8 @@
 }
 .lab-preview .seasonal-backdrop {
   width: 100%;
-  inset: 0;
+  inset: auto 0 0 0;
+  height: 46%;
   opacity: 1;
   mask-image: none;
   -webkit-mask-image: none;

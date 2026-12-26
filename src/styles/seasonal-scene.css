@@ -1,39 +1,103 @@
+/* Editorial seasonal band: crisp line-art and low-contrast silhouettes anchored
+   in the quiet lower margin of the hero. */
+:root {
+  --scene-far: #93a8bb;
+  --scene-mid: #6c869d;
+  --scene-near: #405b73;
+  --scene-line: #2f4a63;
+  --scene-line-opacity: .55;
+  --scene-soft-opacity: .4;
+  --scene-warm: #c4884f;
+  --scene-flame: #eab06a;
+  --scene-ice: #6fa6cd;
+  --scene-mint: #5a9d8c;
+  --scene-green: #5c8c68;
+  --scene-blossom: #cc959b;
+  --scene-snow: #ffffff;
+  --scene-leaf-a: #b2713f;
+  --scene-leaf-b: #c4914d;
+  --scene-leaf-c: #95643f;
+}
+
+:root[data-theme="dark"] {
+  --scene-far: #23364c;
+  --scene-mid: #18293c;
+  --scene-near: #0e1a29;
+  --scene-line: #7b9bb8;
+  --scene-line-opacity: .72;
+  --scene-soft-opacity: .55;
+  --scene-warm: #c48f5a;
+  --scene-flame: #f3c079;
+  --scene-ice: #a8dcff;
+  --scene-mint: #9ff0d2;
+  --scene-green: #74aa8d;
+  --scene-blossom: #d6a6ac;
+  --scene-snow: #dde8ed;
+  --scene-leaf-a: #a2703f;
+  --scene-leaf-b: #c19154;
+  --scene-leaf-c: #835d46;
+}
+
 .seasonal-backdrop {
   position: absolute;
-  inset: 0 0 0 auto;
-  width: 73%;
+  inset: auto 0 0 0;
+  width: 100%;
+  height: var(--scene-h, clamp(6rem, 12vh, 8.5rem));
   overflow: hidden;
   pointer-events: none;
-  opacity: 0.86;
-  -webkit-mask-image: linear-gradient(to right, transparent 0%, #000 55%, #000 100%);
-  mask-image: linear-gradient(to right, transparent 0%, #000 55%, #000 100%);
+  opacity: .82;
+  -webkit-mask-image: linear-gradient(to bottom, transparent 0%, #000 34%, #000 100%);
+  mask-image: linear-gradient(to bottom, transparent 0%, #000 34%, #000 100%);
+}
+
+.seasonal-backdrop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  opacity: var(--light-active, 0);
+  background: radial-gradient(ellipse 135px 100px at var(--light-x, 80%) var(--light-y, 35%),
+    rgb(255 222 172 / .17), rgb(255 183 104 / .07) 45%, transparent 75%);
+  mix-blend-mode: screen;
 }
 
 .seasonal-backdrop::after {
   content: "";
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(ellipse 180px 140px at var(--light-x, 80%) var(--light-y, 35%),
-      rgb(255 219 164 / 0.22), transparent 75%),
-    linear-gradient(to bottom, transparent 65%, var(--elev-base) 100%);
-  opacity: calc(.42 + var(--light-active, 0) * .25);
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent 62%, color-mix(in srgb, var(--elev-base) 62%, transparent) 100%);
+  opacity: .7;
+}
+
+.seasonal-backdrop[data-phase="night"],
+:root[data-theme="dark"] .seasonal-backdrop {
+  --scene-line-opacity: .72;
+  --scene-soft-opacity: .55;
+}
+
+.seasonal-backdrop[data-phase="day"] {
+  opacity: .74;
+}
+
+:root[data-theme="dark"] .seasonal-backdrop[data-phase="night"] {
+  --scene-line-opacity: .78;
+  --scene-soft-opacity: .58;
 }
 
 .seasonal-backdrop-art {
   display: block;
   width: 100%;
   height: 100%;
-  transform: translate3d(var(--scene-x, 0px), var(--scene-y, 0px), 0) scale(1.025);
+  transform: translate3d(var(--scene-x, 0px), var(--scene-y, 0px), 0) scale(1.01);
 }
 
 @media (max-width: 1023px) {
   .seasonal-backdrop {
-    width: 100%;
-    inset: 30% 0 0;
-    opacity: 0.35;
-    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 20%, #000 75%, transparent);
-    mask-image: linear-gradient(to bottom, transparent, #000 20%, #000 75%, transparent);
+    height: 8rem;
+    opacity: .62;
   }
 }
 
@@ -41,24 +105,107 @@
   .seasonal-backdrop-art { transform: none; }
 }
 
-
-.seasonal-flame {
+/* ── Scene fills ───────────────────────────────────────────────────────── */
+.scene-far { fill: var(--scene-far); opacity: .62; }
+.scene-mid { fill: var(--scene-mid); opacity: .78; }
+.scene-near { fill: var(--scene-near); opacity: .92; }
+.scene-soft { opacity: var(--scene-soft-opacity); }
+.scene-warm { fill: var(--scene-warm); }
+.scene-ice { fill: var(--scene-ice); }
+.scene-snow { fill: var(--scene-snow); }
+.scene-snowcap { opacity: .3; }
+.scene-snow-solid {
+  fill: var(--scene-snow);
+  opacity: .9;
+  stroke: var(--scene-line);
+  stroke-width: .9;
+  vector-effect: non-scaling-stroke;
+}
+.scene-snowdot { opacity: .55; }
+.scene-shadow { fill: var(--scene-line); opacity: .2; }
+.scene-sun { opacity: .64; }
+.scene-glow-soft { opacity: .07; }
+.scene-diya-glow { fill: var(--scene-warm); opacity: .14; }
+.scene-diya-rim { opacity: .7; }
+.scene-blossom { fill: var(--scene-blossom); opacity: .7; }
+.scene-blossom-core { fill: var(--scene-warm); }
+.scene-petal { opacity: .48; }
+.scene-leaf { opacity: .62; }
+.scene-leaf-a { fill: var(--scene-leaf-a); }
+.scene-leaf-b { fill: var(--scene-leaf-b); }
+.scene-leaf-c { fill: var(--scene-leaf-c); }
+.scene-mist { fill: var(--scene-ice); }
+.scene-mist-1 { opacity: .05; }
+.scene-mist-2 { opacity: .07; }
+.scene-mist-3 { opacity: .09; }
+.scene-mist-4 { opacity: .12; }
+.scene-lantern {
+  fill: color-mix(in srgb, var(--scene-warm) 34%, transparent);
+  stroke: var(--scene-warm);
+  stroke-width: 1.2;
+  vector-effect: non-scaling-stroke;
+}
+.scene-year {
+  fill: none;
+  stroke: var(--scene-line);
+  stroke-width: 1.2;
+  opacity: var(--scene-line-opacity);
+  font-family: var(--font-display), sans-serif;
+  font-size: 38px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  vector-effect: non-scaling-stroke;
+}
+.scene-flame {
+  fill: var(--scene-flame);
   transform-box: fill-box;
   transform-origin: center bottom;
   animation: seasonal-flame-flicker 2.4s ease-in-out infinite alternate;
 }
+.scene-flame-sm { transform-box: fill-box; transform-origin: center bottom; }
 
-@keyframes seasonal-flame-flicker {
-  0%, 100% { transform: skewX(0deg) scaleY(1); }
-  35% { transform: skewX(-2deg) scaleY(.97); }
-  70% { transform: skewX(2deg) scaleY(1.025); }
+/* ── Scene line-art ────────────────────────────────────────────────────── */
+.scene-line,
+.scene-warm-line,
+.scene-ice-line,
+.scene-mint-line,
+.scene-green-line,
+.scene-blossom-line,
+.scene-flag-saffron-line,
+.scene-flag-snow-line,
+.scene-flag-green-line {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+  stroke-width: 1.4;
+  opacity: var(--scene-line-opacity);
 }
+.scene-line { stroke: var(--scene-line); }
+.scene-warm-line { stroke: var(--scene-warm); }
+.scene-ice-line { stroke: var(--scene-ice); }
+.scene-mint-line { stroke: var(--scene-mint); }
+.scene-green-line { stroke: var(--scene-green); }
+.scene-blossom-line { stroke: var(--scene-blossom); }
+.scene-flag-saffron-line { stroke: var(--scene-warm); stroke-width: 2; }
+.scene-flag-snow-line { stroke: var(--ink); stroke-width: 2; }
+.scene-flag-green-line { stroke: var(--scene-green); stroke-width: 2; }
+.scene-hair { stroke-width: .9; opacity: calc(var(--scene-line-opacity) * .72); }
+.scene-arc { opacity: calc(var(--scene-line-opacity) * .8); }
+.scene-branch { stroke-width: 2; opacity: calc(var(--scene-line-opacity) * .9); }
+.scene-frost { stroke-dasharray: 2 5; opacity: calc(var(--scene-line-opacity) * .6); }
+.scene-rain { stroke-width: .8; opacity: calc(var(--scene-line-opacity) * .5); }
 
-@media (prefers-reduced-motion: reduce) {
-  .seasonal-flame { animation: none; }
-}
+/* ── Occasion motes ────────────────────────────────────────────────────── */
+.scene-mote-warm { fill: var(--scene-warm); }
+.scene-mote-ice { fill: var(--scene-ice); }
+.scene-mote-accent { fill: var(--cobalt); }
+.scene-mote-mint { fill: var(--scene-mint); }
+.scene-mote-blossom { fill: var(--scene-blossom); }
+.scene-mote-snow { fill: var(--scene-snow); }
+.holi-mote { opacity: .34; }
 
-/* Motion is confined to the artwork. The hero pauses it when off screen. */
+/* ── Artwork motion: transform and opacity only ────────────────────────── */
 .art-hang, .art-kite, .art-powder, .art-firework, .art-twinkle, .art-ripple {
   transform-box: fill-box;
   transform-origin: center;
@@ -97,7 +244,7 @@
   100% { transform: scale(1.12); opacity: 0; }
 }
 @keyframes art-twinkle {
-  from { opacity: .65; }
+  from { opacity: .55; }
   to { opacity: 1; }
 }
 @keyframes art-ripple {
@@ -110,22 +257,12 @@
   100% { transform: translate(44px, 100px) rotate(300deg); opacity: 0; }
 }
 
-.hero-atmosphere[data-paused="true"] .seasonal-backdrop *,
-.hero-atmosphere[data-paused="true"] .seasonal-backdrop {
-  animation-play-state: paused !important;
-}
-@media (prefers-reduced-motion: reduce) {
-  .seasonal-backdrop *, .seasonal-backdrop { animation: none !important; }
-}
-
 .art-particle {
   transform-box: fill-box;
   transform-origin: center;
   animation: art-particle-rise 8s ease-in-out infinite;
 }
-.art-particle-leaf, .art-particle-petal, .art-particle-snow {
-  animation-name: art-particle-fall;
-}
+.art-particle-leaf, .art-particle-petal, .art-particle-snow { animation-name: art-particle-fall; }
 .art-particle-powder { animation-name: art-particle-drift; }
 .art-particle-glint { animation-name: art-twinkle; }
 @keyframes art-particle-rise {
@@ -144,20 +281,29 @@
   25%, 75% { opacity: .6; }
   100% { transform: translate(26px, -13px) scale(1.3); opacity: 0; }
 }
-@media (prefers-reduced-motion: reduce) {
-  .seasonal-backdrop * { animation: none !important; }
+
+.seasonal-flame {
+  transform-box: fill-box;
+  transform-origin: center bottom;
+  animation: seasonal-flame-flicker 2.4s ease-in-out infinite alternate;
+}
+@keyframes seasonal-flame-flicker {
+  0%, 100% { transform: skewX(0deg) scaleY(1); }
+  35% { transform: skewX(-2deg) scaleY(.97); }
+  70% { transform: skewX(2deg) scaleY(1.025); }
 }
 
-.seasonal-backdrop::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  z-index: 1;
-  pointer-events: none;
-  opacity: var(--light-active, 0);
-  background: radial-gradient(ellipse 135px 100px at var(--light-x, 80%) var(--light-y, 35%),
-    rgb(255 222 172 / .17), rgb(255 183 104 / .07) 45%, transparent 75%);
-  mix-blend-mode: screen;
+.hero-atmosphere[data-paused="true"] .seasonal-backdrop *,
+.hero-atmosphere[data-paused="true"] .seasonal-backdrop {
+  animation-play-state: paused !important;
 }
-.seasonal-backdrop::after { z-index: 1; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) {
+  .seasonal-backdrop *,
+  .seasonal-backdrop,
+  .scene-flame,
+  .seasonal-flame {
+    animation: none !important;
+  }
+}
+
 .art-cast-shadow { transform: translate(var(--shadow-x, 0px), var(--shadow-y, 0px)); }

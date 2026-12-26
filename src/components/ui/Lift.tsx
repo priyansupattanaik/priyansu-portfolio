@@ -1,6 +1,7 @@
 "use client";
 
 import type { PointerEvent, ReactNode } from "react";
+import { motion } from "motion/react";
 
 type Props = {
   children: ReactNode;
@@ -17,6 +18,7 @@ type Props = {
 };
 
 const MAX_MAGNETIC_PULL = 3;
+const TAP_SPRING = { type: "spring", stiffness: 420, damping: 34 } as const;
 
 export function Lift({
   children,
@@ -67,7 +69,7 @@ export function Lift({
   );
   if (href) {
     return (
-      <a
+      <motion.a
         id={id}
         className={classNames}
         data-sh={sh}
@@ -76,16 +78,18 @@ export function Lift({
         aria-label={ariaLabel}
         target={external ? "_blank" : undefined}
         rel={external ? "noopener noreferrer" : undefined}
+        whileTap={{ scale: 0.98 }}
+        transition={TAP_SPRING}
         onPointerMove={isMagnetic ? handlePointerMove : undefined}
         onPointerLeave={isMagnetic ? handlePointerLeave : undefined}
       >
         {body}
-      </a>
+      </motion.a>
     );
   }
   if (type || onClick) {
     return (
-      <button
+      <motion.button
         id={id}
         className={classNames}
         data-sh={sh}
@@ -94,11 +98,13 @@ export function Lift({
         onClick={onClick}
         aria-label={ariaLabel}
         disabled={disabled}
+        whileTap={{ scale: 0.98 }}
+        transition={TAP_SPRING}
         onPointerMove={isMagnetic ? handlePointerMove : undefined}
         onPointerLeave={isMagnetic ? handlePointerLeave : undefined}
       >
         {body}
-      </button>
+      </motion.button>
     );
   }
   return (
