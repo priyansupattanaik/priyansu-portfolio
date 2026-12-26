@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { mapWmoToAtmosphere } from "@/lib/atmosphere";
+import { mapWmoToAtmosphere, type Hemisphere } from "@/lib/atmosphere";
 
 interface OpenMeteoResponse {
   utc_offset_seconds?: unknown;
@@ -7,6 +7,7 @@ interface OpenMeteoResponse {
     weather_code?: unknown;
     is_day?: unknown;
     cloud_cover?: unknown;
+    temperature_2m?: unknown;
   };
   daily?: {
     sunrise?: unknown;
@@ -21,31 +22,36 @@ function parseCoordinate(raw: string | null, min: number, max: number): number |
   return Math.round(parsed * 10) / 10;
 }
 
-function fallbackResponse() {
+function fallbackResponse(hemisphere: Hemisphere, country: string | null) {
   return NextResponse.json(
-    { state: null, source: "fallback" as const },
+    { state: null, temperatureC: null, hemisphere, country, source: "fallback" as const },
     { headers: { "Cache-Control": "no-store" } },
   );
 }
 
 /** Resolves live weather-driven atmosphere and solar timing from Vercel geo headers via Open-Meteo. */
 export async function GET(request: Request) {
-  const lat = parseCoordinate(request.headers.get("x-vercel-ip-latitude"), -90, 90);
+  const rawCountry = request.headers.get("x-vercel-ip-country")?.trim().toUpperCase() ?? "";
+  const country = /^[A-Z]{2}$/.test(rawCountry) ? rawCountry : null;
+  const rawLatitude = request.headers.get("x-vercel-ip-latitude");
+  const lat = parseCoordinate(rawLatitude, -90, 90);
   const lon = parseCoordinate(request.headers.get("x-vercel-ip-longitude"), -180, 180);
 
+  const hemisphere: Hemisphere = lat !== null && Number(rawLatitude) < 0 ? "south" : "north";
+
   if (lat === null || lon === null) {
-    return fallbackResponse();
+    return fallbackResponse(hemisphere, country);
   }
 
   try {
-    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=weather_code,is_day,cloud_cover&daily=sunrise,sunset&timezone=auto&forecast_days=1`;
+    const url = `https://api.open-meteo.com/v1/forecast?latitude=${lat}&longitude=${lon}&current=weather_code,is_day,cloud_cover,temperature_2m&daily=sunrise,sunset&timezone=auto&forecast_days=1`;
     const response = await fetch(url, {
       next: { revalidate: 1800 },
       signal: AbortSignal.timeout(2500),
     });
 
     if (!response.ok) {
-      return fallbackResponse();
+      return fallbackResponse(hemisphere, country);
     }
 
     const data = (await response.json()) as OpenMeteoResponse;
@@ -57,9 +63,11 @@ export async function GET(request: Request) {
       !Number.isFinite(code) ||
       (rawIsDay !== 0 && rawIsDay !== 1)
     ) {
-      return fallbackResponse();
+      return fallbackResponse(hemisphere, country);
     }
 
+    const rawTemperature = data.current?.temperature_2m;
+    const temperatureC = typeof rawTemperature === "number" && Number.isFinite(rawTemperature) ? rawTemperature : null;
     const isDay = rawIsDay === 1;
     const state = mapWmoToAtmosphere(code, isDay);
     const rawCloudCover = data?.current?.cloud_cover;
@@ -84,6 +92,9 @@ export async function GET(request: Request) {
     return NextResponse.json(
       {
         state,
+        temperatureC,
+        hemisphere,
+        country,
         isDay,
         cloudCover,
         sunrise,
@@ -93,11 +104,11 @@ export async function GET(request: Request) {
       },
       {
         headers: {
-          "Cache-Control": "public, max-age=900, stale-while-revalidate=1800",
+          "Cache-Control": "private, no-store",
         },
       },
     );
   } catch {
-    return fallbackResponse();
+    return fallbackResponse(hemisphere, country);
   }
 }

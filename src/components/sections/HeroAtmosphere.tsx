@@ -1,11 +1,16 @@
 "use client";
 
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { createPortal } from "react-dom";
+import { drawFrostRim, drawOccasionAccent, drawSeasonAccent } from "@/lib/atmosphere-art";
+import { computeSnowMeltFactor, occasionPreview, resolveOccasion, resolveSeason } from "@/lib/calendar";
+import { publishOccasion, useAtmosphereSearch } from "@/lib/atmosphere-client";
 import { SiteAmbient } from "@/components/sections/SiteAmbient";
 import {
   fallbackAtmosphere,
   isAtmosphereState,
+  isSeason,
+  isOccasionId,
   type AtmospherePayload,
   type AtmosphereState,
 } from "@/lib/atmosphere";
@@ -134,6 +139,9 @@ function readLockedAtmosphere(): AtmospherePayload | null {
   }
   lockedAtmosphereSnapshot = {
     state: preview,
+    temperatureC: null,
+    hemisphere: "north",
+    country: null,
     cloudCover: preview === "rain" ? 72 : preview === "snow" ? 60 : 12,
     sunrise: null,
     sunset: null,
@@ -307,16 +315,52 @@ function applySolarToDom(sample: SolarSample): void {
 export function HeroAtmosphere() {
   const rootRef = useRef<HTMLDivElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const rimRef = useRef<HTMLCanvasElement>(null);
 
   const lockedPayload = useSyncExternalStore(subscribeClient, readLockedAtmosphere, serverLockedAtmosphere);
   const [livePayload, setPayload] = useState<AtmospherePayload>(() => ({
-    state: fallbackAtmosphere(),
+    state: "sun",
+    temperatureC: null,
+    hemisphere: "north",
+    country: null,
     cloudCover: 10,
     sunrise: null,
     sunset: null,
     source: "fallback",
   }));
-  const payload = lockedPayload ?? livePayload;
+  const payload = useMemo(() => lockedPayload ? { ...livePayload, state: lockedPayload.state, cloudCover: lockedPayload.cloudCover } : livePayload, [lockedPayload, livePayload]);
+  const mounted = useSyncExternalStore(subscribeClient, clientMounted, serverMounted);
+  const search = useAtmosphereSearch();
+  const params = new URLSearchParams(search);
+  const seasonParam = params.get("season");
+  const occasionParam = params.get("occasion");
+  const rawMelt = params.get("melt");
+  const meltOverride = rawMelt !== null && rawMelt.trim() !== "" && Number.isFinite(Number(rawMelt))
+    ? Math.max(0, Math.min(1, Number(rawMelt))) : null;
+  const [today, setToday] = useState(() => new Date());
+  const season = isSeason(seasonParam) ? seasonParam : resolveSeason(today, payload.hemisphere);
+  const occasion = occasionParam === "none" ? null
+    : isOccasionId(occasionParam) ? occasionPreview(occasionParam, today) : resolveOccasion(today, payload.country);
+  const occasionId = occasion?.id ?? null;
+  const occasionPhrase = occasion?.tickerPhrase ?? null;
+  const dayWeightRef = useRef(0);
+
+  useEffect(() => {
+    const interval = window.setInterval(() => setToday(new Date()), 30_000);
+    return () => window.clearInterval(interval);
+  }, []);
+
+  useEffect(() => {
+    const root = document.documentElement;
+    root.dataset.season = season;
+    root.dataset.occasion = occasionId ?? "";
+    publishOccasion(occasionId ? { id: occasionId, label: occasion?.label ?? "", tickerPhrase: occasionPhrase } : null);
+    return () => {
+      delete root.dataset.season;
+      delete root.dataset.occasion;
+      publishOccasion(null);
+    };
+  }, [season, occasionId, occasionPhrase, occasion?.label]);
 
   const [solarPhase, setSolarPhase] = useState<SolarPhase>("night");
   const [inView, setInView] = useState(true);
@@ -340,19 +384,19 @@ export function HeroAtmosphere() {
     const locked = isAtmosphereState(atmoParam) ? atmoParam : null;
     lockedAtmoRef.current = locked;
 
-    if (locked) {
-      return;
-    }
 
     const controller = new AbortController();
     fetch("/api/atmosphere", { signal: controller.signal })
       .then((res) => (res.ok ? res.json() : null))
       .then((data: Partial<AtmospherePayload> | null) => {
-        if (!data || typeof data.state !== "string" || !isAtmosphereState(data.state)) {
-          return;
-        }
+        if (!data) return;
+        const state = typeof data.state === "string" && isAtmosphereState(data.state) ? data.state : fallbackAtmosphere();
+        const temperatureC = typeof data.temperatureC === "number" && Number.isFinite(data.temperatureC) ? data.temperatureC : null;
         setPayload({
-          state: data.state,
+          state,
+          temperatureC,
+          hemisphere: data.hemisphere === "south" ? "south" : "north",
+          country: typeof data.country === "string" ? data.country : null,
           cloudCover:
             typeof data.cloudCover === "number" && Number.isFinite(data.cloudCover)
               ? Math.max(0, Math.min(100, data.cloudCover))
@@ -400,6 +444,7 @@ export function HeroAtmosphere() {
         overridePhase: forcedPhase,
         timelapseProgress,
       });
+      dayWeightRef.current = sample.dayWeight;
       nightWeightRef.current = sample.nightWeight;
       cloudAttenRef.current = sample.cloudAttenuation;
       setSolarPhase((prev) => (prev === sample.phase ? prev : sample.phase));
@@ -445,7 +490,7 @@ export function HeroAtmosphere() {
   }, [payload, timelapseActive, paused]);
 
   useEffect(() => {
-    if (paused) return;
+    if (paused && !reducedMotion) return;
     const canvas = canvasRef.current;
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
@@ -466,7 +511,7 @@ export function HeroAtmosphere() {
       const rect = canvas.getBoundingClientRect();
       width = Math.max(1, rect.width);
       height = Math.max(1, rect.height);
-      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       canvas.width = Math.round(width * dpr);
       canvas.height = Math.round(height * dpr);
       ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
@@ -475,7 +520,7 @@ export function HeroAtmosphere() {
       if (payload.state === "rain") {
         rainDrops = makeRainDrops(width, height, isMobile ? 65 : 110);
         splashes = [];
-      } else if (payload.state === "snow") {
+      } else if (payload.state === "snow" || season === "winter" || occasionId === "christmas") {
         snowFlakes = makeSnowFlakes(width, height, isMobile ? 50 : 85);
       }
     };
@@ -573,9 +618,12 @@ export function HeroAtmosphere() {
       }
     };
 
-    const drawSnow = (dt: number, isDark: boolean) => {
+    const drawSnow = (dt: number, isDark: boolean, melt: number) => {
       const gust = Math.sin(elapsed * 0.35) * 26;
-      for (const flake of snowFlakes) {
+      const visible = snowFlakes.length * (1 - melt * 0.76);
+      for (let index = 0; index < visible; index++) {
+        const flake = snowFlakes[index];
+        ctx.globalAlpha = Math.min(1, visible - index);
         flake.y += flake.speedY * dt;
         flake.x +=
           (gust * (0.45 + flake.layer * 0.3) +
@@ -592,7 +640,7 @@ export function HeroAtmosphere() {
         }
 
         if (flake.layer === 2) {
-          const g = ctx.createRadialGradient(flake.x, flake.y, 0, flake.x, flake.y, flake.r);
+          const g = ctx.createRadialGradient(flake.x, flake.y, 0, flake.x, flake.y, flake.r * (1 - melt * 0.22));
           if (isDark) {
             g.addColorStop(0, `rgba(247, 249, 252, ${flake.alpha.toFixed(3)})`);
             g.addColorStop(0.55, `rgba(168, 220, 255, ${(flake.alpha * 0.55).toFixed(3)})`);
@@ -604,7 +652,7 @@ export function HeroAtmosphere() {
           }
           ctx.fillStyle = g;
           ctx.beginPath();
-          ctx.arc(flake.x, flake.y, flake.r, 0, Math.PI * 2);
+          ctx.arc(flake.x, flake.y, flake.r * (1 - melt * 0.22), 0, Math.PI * 2);
           ctx.fill();
         } else {
           if (isDark) {
@@ -613,17 +661,18 @@ export function HeroAtmosphere() {
             ctx.fillStyle = `rgba(110, 155, 215, ${(flake.alpha * 0.85).toFixed(3)})`;
           }
           ctx.beginPath();
-          ctx.arc(flake.x, flake.y, flake.r, 0, Math.PI * 2);
+          ctx.arc(flake.x, flake.y, flake.r * (1 - melt * 0.22), 0, Math.PI * 2);
           ctx.fill();
 
           if (!isDark && flake.layer === 1) {
             ctx.fillStyle = `rgba(255, 255, 255, ${(flake.alpha * 0.9).toFixed(3)})`;
             ctx.beginPath();
-            ctx.arc(flake.x, flake.y, flake.r * 0.48, 0, Math.PI * 2);
+            ctx.arc(flake.x, flake.y, flake.r * (1 - melt * 0.22) * 0.48, 0, Math.PI * 2);
             ctx.fill();
           }
         }
       }
+      ctx.globalAlpha = 1;
     };
 
     const drawSunMotes = (dt: number, isDark: boolean, strength: number) => {
@@ -751,12 +800,16 @@ export function HeroAtmosphere() {
             ? Math.max(nightWeightRef.current, 0.85)
             : nightWeightRef.current;
 
+      const melt = season === "winter" && payload.state !== "rain"
+        ? meltOverride ?? computeSnowMeltFactor(season, dayWeightRef.current, payload.temperatureC, payload.state) : 0;
       ctx.clearRect(0, 0, width, height);
 
-      if (payload.state === "rain") {
+      if (reducedMotion) {
+        drawOccasionAccent(ctx, width, height, 0.7, occasionId);
+      } else if (payload.state === "rain") {
         drawRain(dt, isDark);
-      } else if (payload.state === "snow") {
-        drawSnow(dt, isDark);
+      } else if (payload.state === "snow" || season === "winter" || occasionId === "christmas") {
+        drawSnow(dt, isDark, payload.state === "snow" ? 0 : melt);
       } else {
         if (nightWeight > 0.02) {
           drawNight(dt, isDark, nightWeight);
@@ -767,7 +820,24 @@ export function HeroAtmosphere() {
         }
       }
 
-      rafId = window.requestAnimationFrame(tick);
+      if (!reducedMotion) {
+        if (payload.state !== "rain" && payload.state !== "snow" && season !== "winter")
+          drawSeasonAccent(ctx, width, height, elapsed, season);
+        drawOccasionAccent(ctx, width, height, elapsed, occasionId);
+      }
+      const rim = rimRef.current;
+      const rimCtx = rim?.getContext("2d");
+      if (season === "winter" && payload.state !== "rain" && rim && rimCtx) {
+        const rimHeight = 44;
+        if (rim.width !== Math.round(width * dpr) || rim.height !== Math.round(rimHeight * dpr)) {
+          rim.width = Math.round(width * dpr);
+          rim.height = Math.round(rimHeight * dpr);
+        }
+        rimCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        rimCtx.clearRect(0, 0, width, rimHeight);
+        drawFrostRim(rimCtx, width, rimHeight - 30, reducedMotion ? 0 : elapsed, reducedMotion ? 0 : melt);
+      }
+      if (!reducedMotion) rafId = window.requestAnimationFrame(tick);
     };
 
     rafId = window.requestAnimationFrame(tick);
@@ -775,9 +845,7 @@ export function HeroAtmosphere() {
       window.cancelAnimationFrame(rafId);
       resizeObserver.disconnect();
     };
-  }, [payload.state, theme, paused]);
-
-  const mounted = useSyncExternalStore(subscribeClient, clientMounted, serverMounted);
+  }, [payload.state, payload.temperatureC, theme, paused, reducedMotion, season, occasionId, meltOverride]);
 
   const showSunbeams =
     payload.state !== "rain" &&
@@ -792,6 +860,8 @@ export function HeroAtmosphere() {
       ref={rootRef}
       className="hero-atmosphere"
       data-atmosphere={payload.state}
+      data-season={mounted ? season : undefined}
+      data-occasion={mounted ? occasionId ?? "" : undefined}
       data-solar-phase={solarPhase}
       data-sunbeams={showSunbeams ? "true" : "false"}
       data-timelapse={timelapseActive ? "true" : "false"}
@@ -829,12 +899,15 @@ export function HeroAtmosphere() {
         </div>
       ) : null}
 
-      {!reducedMotion ? <canvas ref={canvasRef} className="hero-atmo-canvas" /> : null}
+      <canvas ref={canvasRef} className="hero-atmo-canvas" />
+      {mounted && season === "winter" && payload.state !== "rain" ? <canvas ref={rimRef} className="hero-frost-rim" /> : null}
       {mounted
         ? createPortal(
             <SiteAmbient
               state={payload.state}
               phase={solarPhase}
+              season={season}
+              occasion={occasionId}
               paused={reducedMotion || tabHidden}
             />,
             document.body,

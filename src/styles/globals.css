@@ -3959,3 +3959,12 @@ html[data-low-end="true"] .doodle-item {
     padding-inline: 11px;
   }
 }
+
+html[data-occasion="republic-day"] .ticker-band::before,
+html[data-occasion="independence-day"] .ticker-band::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto;
+  height: 2px;
+  background: linear-gradient(to right, #f49342 0% 33.33%, #f7f9fc 33.33% 66.66%, #22a06b 66.66% 100%);
+}
