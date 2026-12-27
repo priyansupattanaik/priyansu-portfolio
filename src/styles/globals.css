@@ -1788,7 +1788,10 @@ article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
 .cov-copilot .merge { fill: var(--cobalt); }
 .cov-copilot .ring { fill: none; stroke: var(--cobalt); stroke-width: 2; }
 #experience.section {
-  padding-block: clamp(3rem, 6vw, 4.5rem);
+  padding-block: clamp(2rem, 4vw, 3rem);
+}
+#experience .editorial-row {
+  padding-block: clamp(1.125rem, 2.2vw, 1.5rem);
 }
 .exp-row {
   display: flex;
@@ -1983,12 +1986,7 @@ div.connect-row > .lift-s {
   .badge-id-photo { aspect-ratio: 300 / 252; }
   .hero-cluster { width: min(35rem, 100%); max-width: 100%; height: auto; aspect-ratio: 1 / 1; }
   .split { grid-template-columns: 1fr 1fr; }
-  .skill-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .notes { grid-template-columns: repeat(4, 1fr); }
-}
-
-@media (min-width: 1280px) {
-  .skill-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
 }
 
 @media (max-width: 479px) {
@@ -2962,6 +2960,15 @@ html[data-solar-live="true"] .card-face {
   padding-inline: 2px;
   transition: transform var(--d-fast) var(--ease-out), color var(--d-fast) var(--ease-out);
 }
+:root[data-theme="dark"] .hero-feature-cta {
+  color: var(--ice);
+}
+:root[data-theme="dark"] .hero-reticle-arcs {
+  opacity: 1.35;
+}
+:root[data-theme="dark"] .hero-reticle-cross {
+  opacity: 0.36;
+}
 .hero-feature-cta:hover {
   transform: translateX(2px);
 }
@@ -3694,7 +3701,8 @@ button:not(:disabled):active,
   .work-film-foot {
     flex-direction: column;
     align-items: stretch;
-    justify-content: space-between;
+    justify-content: center;
+    gap: var(--space-20);
     min-width: 0;
     min-height: 0;
     padding: var(--space-24);
@@ -4333,11 +4341,25 @@ dialog.bottom-sheet {
   text-wrap: balance;
 }
 .role-highlights {
-  margin: var(--space-4) 0 0;
+  margin: var(--space-8) 0 0;
   padding-left: 0;
   list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
   color: var(--text-secondary);
   line-height: var(--leading-body);
+}
+.role-highlights li {
+  position: relative;
+  padding-left: 1.125rem;
+}
+.role-highlights li::before {
+  content: "—";
+  position: absolute;
+  left: 0;
+  top: 0;
+  color: var(--text-tertiary);
 }
 
 /* Keep the Vision Guard proof pill clear of the centered "Vision Guard" title */
@@ -4536,11 +4558,19 @@ dialog.bottom-sheet {
   text-transform: uppercase;
   color: var(--text-secondary);
 }
+.edu-logo {
+  display: block;
+  flex: none;
+}
 .cred-edu-row {
   padding-block: clamp(1.125rem, 2.2vw, 1.5rem);
 }
 @media (min-width: 768px) {
-  .cred-edu-row {
+  .edu-logo {
+  display: block;
+  flex: none;
+}
+.cred-edu-row {
     grid-template-columns: 13rem minmax(0, 1fr);
     gap: var(--space-20);
   }
@@ -4675,25 +4705,7 @@ dialog.bottom-sheet {
   text-decoration-color: var(--accent-text);
 }
 
-/* ── Work keyboard hint & tabular numerals ─────────────────────────────── */
-.work-key-hint {
-  display: none;
-}
-@media (min-width: 1024px) {
-  .work-key-hint {
-    display: inline-flex;
-    align-items: center;
-    padding: 0.2rem 0.5rem;
-    border-radius: var(--radius-8);
-    border: 1px solid var(--card-border);
-    font-family: var(--font-mono), monospace;
-    font-size: 0.7rem;
-    letter-spacing: 0.08em;
-    color: var(--text-secondary);
-    user-select: none;
-  }
-}
-
+/* ── Tabular numerals ─────────────────────────────────────────────────── */
 .section-tab,
 .nav-live-text,
 .nav-row-index,

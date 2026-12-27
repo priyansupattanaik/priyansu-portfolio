@@ -105,7 +105,7 @@ export function Contact() {
                     x2="90"
                     y2="56"
                     stroke="var(--ink)"
-                    strokeWidth="1.35"
+                    strokeWidth="1.5"
                     strokeLinecap="round"
                   />
                   <line
@@ -114,9 +114,9 @@ export function Contact() {
                     x2="112"
                     y2="68"
                     stroke="var(--ink)"
-                    strokeWidth="1.25"
+                    strokeWidth="1.4"
                     strokeLinecap="round"
-                    opacity="0.6"
+                    opacity="0.85"
                   />
                   <line
                     x1="36"
@@ -124,9 +124,9 @@ export function Contact() {
                     x2="78"
                     y2="80"
                     stroke="var(--ink)"
-                    strokeWidth="1.25"
+                    strokeWidth="1.4"
                     strokeLinecap="round"
-                    opacity="0.4"
+                    opacity="0.68"
                   />
                   <g className="env-seal">
                     <circle

@@ -30,12 +30,11 @@ export function Credentials() {
           <div className="cred-col">
             <p className="cred-kicker">Education</p>
             <div className="editorial-list cred-edu-list">
-              {education.map((item, index) => (
+              {education.map((item) => (
                 <article key={item.school} className="editorial-row cred-edu-row">
                   <div className="editorial-date">
                     <p className="edu-dates">
                       <span>{item.dates}</span>
-                      {index === 0 ? <span className="milestone-live-dot" aria-hidden="true" /> : null}
                     </p>
                   </div>
                   <div className="editorial-body">

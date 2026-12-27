@@ -272,7 +272,6 @@ export function WorkShowcase() {
         </div>
         <div className="work-mast-tools">
           <span className="work-count">{current.numeral} / {countLabel}</span>
-          <span className="work-key-hint" aria-hidden="true">← →</span>
           <div className="work-jumps" role="group" aria-label="Jump to a project">
             {projects.map((project, index) => (
               <motion.button

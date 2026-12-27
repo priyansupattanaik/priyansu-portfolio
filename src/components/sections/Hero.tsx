@@ -74,39 +74,46 @@ export function Hero() {
             style={{ pointerEvents: "none", zIndex: "var(--z-base)" }}
           >
             <defs>
-              <radialGradient id="hero-reticle-glow" cx="54%" cy="50%" r="42%">
+              <radialGradient id="hero-reticle-glow" cx="50%" cy="50%" r="44%">
                 <stop offset="0%" stopColor="var(--cobalt)" stopOpacity="0.14" />
                 <stop offset="55%" stopColor="var(--ice)" stopOpacity="0.08" />
                 <stop offset="100%" stopColor="var(--cobalt)" stopOpacity="0" />
               </radialGradient>
             </defs>
-            <circle cx="300" cy="280" r="220" fill="url(#hero-reticle-glow)" data-cluster-layer="1" />
-            <g data-cluster-layer="2" fill="none" stroke="var(--ink)">
+            <circle cx="280" cy="280" r="240" fill="url(#hero-reticle-glow)" data-cluster-layer="1" />
+            <g className="hero-reticle-arcs" data-cluster-layer="2" fill="none" stroke="var(--ink)">
               <circle
-                cx="300"
+                cx="280"
                 cy="280"
-                r="196"
+                r="222"
                 strokeWidth="1"
                 strokeDasharray="3 8"
-                opacity="0.18"
+                opacity="0.2"
               />
               <path
-                d="M 350 72 A 214 214 0 0 1 486 382"
+                d="M 116 116 A 232 232 0 0 1 444 116"
+                strokeWidth="1"
+                opacity="0.16"
+              />
+              <path
+                d="M 116 444 A 232 232 0 0 0 444 444"
                 strokeWidth="1"
                 opacity="0.16"
               />
             </g>
-            <g data-cluster-layer="3" stroke="var(--ink)" strokeWidth="1" opacity="0.24">
-              <path d="M 476 74 v 16 M 468 82 h 16" />
-              <path d="M 476 470 v 16 M 468 478 h 16" />
-              <path d="M 294 52 h 12 M 300 46 v 12" opacity="0.7" />
+            <g className="hero-reticle-cross" data-cluster-layer="3" stroke="var(--ink)" strokeWidth="1" opacity="0.26">
+              <path d="M 80 72 v 16 M 72 80 h 16" />
+              <path d="M 480 72 v 16 M 472 80 h 16" />
+              <path d="M 480 472 v 16 M 472 480 h 16" />
+              <path d="M 274 36 h 12 M 280 30 v 12" opacity="0.7" />
+              <path d="M 274 524 h 12 M 280 518 v 12" opacity="0.7" />
             </g>
             <text
               x="472"
               y="108"
               textAnchor="end"
               fill="var(--text-secondary)"
-              opacity="0.72"
+              opacity="0.78"
               fontFamily="var(--font-mono), monospace"
               fontSize="10"
               letterSpacing="0.12em"
