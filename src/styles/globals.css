@@ -498,7 +498,7 @@ article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
   letter-spacing: 0.14em;
   text-transform: uppercase;
 }
-.lanyard { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: calc(var(--z-raised) + 2); overflow: visible; }
+.lanyard { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 4; overflow: visible; }
 .lanyard-canvas,
 .lanyard-hw { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
 .lanyard-canvas { z-index: 1; }
@@ -1284,10 +1284,10 @@ article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
     transform: translateY(-1px);
   }
 }
-.skill-grid { align-items: start; }
+.skill-grid { align-items: stretch; }
 .skill-grid > * {
   display: flex;
-  height: auto;
+  height: 100%;
 }
 .skill-card > .lift-f {
   background: var(--surface-lit);
@@ -1316,7 +1316,7 @@ article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
 .skill-grid .card-face {
   display: flex;
   flex-direction: column;
-  height: auto;
+  height: 100%;
   flex: 1 1 auto;
   width: 100%;
 }
@@ -1778,6 +1778,7 @@ article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
   font-size: 0.75rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
+  white-space: nowrap;
   color: var(--text-secondary);
   margin: 0;
 }
@@ -2840,6 +2841,10 @@ html[data-solar-live="true"] .card-face {
 }
 .work-slot {
   margin: 0;
+  display: grid;
+  grid-template-columns: 5.25rem minmax(0, 1fr);
+  gap: var(--space-8);
+  align-items: baseline;
   font-size: var(--text-small);
   line-height: var(--leading-small);
   color: var(--text-secondary);
@@ -2851,7 +2856,6 @@ html[data-solar-live="true"] .card-face {
   text-transform: uppercase;
   color: var(--ink);
   font-weight: 700;
-  margin-right: var(--space-4);
 }
 .role-highlights {
   margin: var(--space-12) 0 0;
@@ -3569,9 +3573,10 @@ button:not(:disabled):active,
   line-height: var(--leading-small);
 }
 .work-film-facts > div {
-  display: flex;
-  align-items: baseline;
+  display: grid;
+  grid-template-columns: 5.25rem minmax(0, 1fr);
   gap: var(--space-8);
+  align-items: baseline;
   min-width: 0;
 }
 .work-film-facts dt {
@@ -4275,10 +4280,6 @@ dialog.bottom-sheet {
   line-height: var(--leading-body);
 }
 
-.skill-grid .skill-card {
-  min-height: 0;
-}
-
 /* Keep the Vision Guard proof pill clear of the centered "Vision Guard" title */
 .project-stage[data-slug="vision-guard-ai"] .project-stage-callout {
   top: 14%;
@@ -4336,6 +4337,12 @@ dialog.bottom-sheet {
     0 18px 36px -10px rgba(6, 16, 40, 0.8),
     0 2px 6px rgba(6, 16, 40, 0.5);
 }
+
+/* Fixed top navigation always stacks cleanly above the woven lanyard strap */
+.nav-root { z-index: calc(var(--z-nav) + 1); }
+.nav-bar { z-index: 5; }
+.nav-island { z-index: 6; }
+.nav-sheet { z-index: 6; }
 
 /* ── Hand-drawn graphite badge flip annotation ───────────────────────────── */
 .badge-flip-hint {
@@ -4474,7 +4481,7 @@ dialog.bottom-sheet {
 }
 @media (min-width: 768px) {
   .cred-edu-row {
-    grid-template-columns: 11rem minmax(0, 1fr);
+    grid-template-columns: 13rem minmax(0, 1fr);
     gap: var(--space-20);
   }
 }
