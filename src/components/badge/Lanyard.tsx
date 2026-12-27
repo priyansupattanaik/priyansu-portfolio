@@ -200,22 +200,20 @@ export function Lanyard() {
       }
 
       if (isDesktop) {
-        let navBottomDoc = 8;
-        if (nav) {
-          const cs = getComputedStyle(nav);
-          const top = Number.parseFloat(cs.top);
-          navBottomDoc =
-            cs.position === "fixed" || cs.position === "sticky"
-              ? (Number.isFinite(top) ? top : 0) + nav.offsetHeight + 35
-              : nav.getBoundingClientRect().bottom + window.scrollY + 35;
-        }
-        const heroDocTop = c.heroTop + window.scrollY;
-        hook = { x: hookX, y: Math.max(8, navBottomDoc - heroDocTop) };
+        // Anchor above the top edge of #hero so the woven strap exits the viewport cleanly
+        // behind the floating Nav instead of ending in mid-air with a top grommet.
+        hook = { x: hookX, y: -16 };
+        containerRef.current?.style.removeProperty("--lanyard-reveal");
       } else {
-        // Mobile & Tablet: anchor cleanly at the top of .hero-badge-col above .badge-drop
-        const colTop = badgeCol ? badgeCol.getBoundingClientRect().top - c.heroTop + 6 : c.y - 68;
+        // Mobile & Tablet: anchor at y = 0 and reveal the strap from behind the hero copy
+        // so it feeds into .badge-drop without overlapping text or showing a floating hook.
+        const colTop = badgeCol ? badgeCol.getBoundingClientRect().top - c.heroTop : c.y - 68;
         const dropTop = drop ? drop.getBoundingClientRect().top - c.heroTop - 48 : c.y - 64;
-        hook = { x: hookX, y: Math.max(8, Math.min(colTop, dropTop)) };
+        hook = { x: hookX, y: 0 };
+        containerRef.current?.style.setProperty(
+          "--lanyard-reveal",
+          `${Math.max(0, Math.min(colTop, dropTop)).toFixed(1)}px`,
+        );
       }
 
       const dragging = document.querySelector("[data-badge]")?.hasAttribute("data-dragging");

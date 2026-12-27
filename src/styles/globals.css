@@ -1263,10 +1263,10 @@ article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
     transform: translateY(-1px);
   }
 }
-.skill-grid { align-items: stretch; }
+.skill-grid { align-items: start; }
 .skill-grid > * {
   display: flex;
-  height: 100%;
+  height: auto;
 }
 .skill-card > .lift-f {
   background: var(--surface-lit);
@@ -1295,7 +1295,7 @@ article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
 .skill-grid .card-face {
   display: flex;
   flex-direction: column;
-  height: 100%;
+  height: auto;
   flex: 1 1 auto;
   width: 100%;
 }
@@ -3025,6 +3025,14 @@ html[data-solar-live="true"] .card-face {
 :root:not([data-theme="dark"]) .project-logo:not(.project-logo-light) {
   border: var(--border-hair) solid var(--dot);
 }
+:root:not([data-theme="dark"]) .project-logo-light {
+  box-sizing: border-box;
+  padding: 4px;
+  background-color: #0c1018;
+  border: var(--border-hair) solid rgba(247, 249, 252, 0.14);
+  box-shadow: inset 0 1px 0 rgba(247, 249, 252, 0.1);
+  filter: brightness(1.6);
+}
 :root[data-theme="dark"] .project-logo:not(.project-logo-light) {
   border: var(--border-hair) solid var(--profile-line);
 }
@@ -4208,9 +4216,41 @@ dialog.bottom-sheet {
 }
 .role-highlights {
   margin: var(--space-4) 0 0;
-  padding-left: var(--space-20);
+  padding-left: 0;
+  list-style: none;
   color: var(--text-secondary);
   line-height: var(--leading-body);
+}
+
+.skill-grid .skill-card {
+  min-height: 0;
+}
+
+/* Keep the Vision Guard proof pill clear of the centered "Vision Guard" title */
+.project-stage[data-slug="vision-guard-ai"] .project-stage-callout {
+  top: 14%;
+  bottom: auto;
+  right: 4%;
+  max-width: 56%;
+}
+
+/* The top grommet exits off the top edge of #hero so no hardware floats mid-air */
+.lanyard-hook { display: none; }
+@media (max-width: 1023px) {
+  .lanyard-canvas {
+    -webkit-mask-image: linear-gradient(
+      to bottom,
+      transparent calc(var(--lanyard-reveal, 0px) - 24px),
+      #000 var(--lanyard-reveal, 0px),
+      #000 100%
+    );
+    mask-image: linear-gradient(
+      to bottom,
+      transparent calc(var(--lanyard-reveal, 0px) - 24px),
+      #000 var(--lanyard-reveal, 0px),
+      #000 100%
+    );
+  }
 }
 
 /* Brushed-aluminum metallic Work stage bezel + suspended contact shadow */
