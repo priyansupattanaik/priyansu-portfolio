@@ -1,0 +1,29 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="64" height="64">
+  <style>
+    .bg {
+      fill: #2F4BFF;
+      stroke: none;
+    }
+    .mark {
+      fill: #FFFFFF;
+    }
+    @media (prefers-color-scheme: dark) {
+      .bg {
+        fill: #0B1020;
+        stroke: #2F4BFF;
+        stroke-width: 2;
+      }
+      .mark {
+        fill: #A8DCFF;
+      }
+    }
+  </style>
+  <rect class="bg" x="2" y="2" width="60" height="60" rx="14" ry="14" />
+  <g transform="translate(8 8) scale(0.75)">
+    <path
+      class="mark"
+      fill-rule="evenodd"
+      d="M10 6h14v52H10zM38 8a16 16 0 1 0 .02 0M38 16a8 8 0 1 1-.02 0"
+    />
+  </g>
+</svg>
