@@ -161,6 +161,7 @@
   }
 }
 
+#credentials[data-visible="false"] .milestone-live-dot,
 #education[data-visible="false"] .milestone-live-dot,
 html[data-tab-hidden="true"] .milestone-live-dot {
   animation-play-state: paused;

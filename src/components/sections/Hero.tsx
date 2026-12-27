@@ -2,6 +2,7 @@ import "@/styles/motion-atmosphere.css";
 import { profile } from "@/content/profile";
 import { projects } from "@/content/projects";
 import { StaticBadge } from "@/components/badge/StaticBadge";
+import { BadgeFlipHint } from "@/components/badge/BadgeFlipHint";
 import { BadgeEnhancer } from "@/components/badge/BadgeEnhancer";
 import { LanyardStage } from "@/components/badge/LanyardStage";
 import { HeroAtmosphere } from "@/components/sections/HeroAtmosphere";
@@ -94,6 +95,7 @@ export function Hero() {
           </svg>
           <div className="badge-parallax" data-parallax="">
             <StaticBadge />
+            <BadgeFlipHint />
             <BadgeEnhancer />
           </div>
         </div>

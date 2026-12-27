@@ -17,16 +17,13 @@ const READOUT: Record<ActiveId, { code: string; label: string }> = {
   hero: { code: "01", label: "HOME" },
   work: { code: "02", label: "WORK" },
   experience: { code: "03", label: "EXPERIENCE" },
-  education: { code: "04", label: "EDUCATION" },
-  certifications: { code: "05", label: "CERTS" },
-  skills: { code: "06", label: "SKILLS" },
-  connect: { code: "07", label: "CONNECT" },
-  contact: { code: "08", label: "CONTACT" },
+  credentials: { code: "04", label: "CREDENTIALS" },
+  skills: { code: "05", label: "SKILLS" },
+  connect: { code: "06", label: "CONNECT" },
+  contact: { code: "07", label: "CONTACT" },
 };
 
-const COMPACT_LABELS: Partial<Record<SectionId, string>> = {
-  certifications: "Certs",
-};
+const COMPACT_LABELS: Partial<Record<SectionId, string>> = {};
 
 function ArrowIcon() {
   return (

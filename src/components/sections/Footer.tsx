@@ -17,7 +17,7 @@ export function Footer() {
   };
 
   return (
-    <footer className="footer band">
+    <footer className="footer band-2">
       <Reveal className="wrap footer-row" anim="fade">
         <p className="footer-copy">© 2026 {profile.name}</p>
         <div className="footer-actions">

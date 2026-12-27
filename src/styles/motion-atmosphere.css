@@ -12,12 +12,100 @@
 }
 
 .hero-atmo-sky,
-.hero-atmo-aureole {
+.hero-atmo-aureole,
+.hero-atmo-shaft {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
+}
+
+/* Studio-lit multi-point atmospheric light field */
+:root[data-theme="light"] .hero-atmo-aureole {
+  background:
+    radial-gradient(
+      ellipse 58% 52% at 74% 18%,
+      rgba(47, 75, 255, 0.16) 0%,
+      rgba(168, 220, 255, 0.24) 38%,
+      transparent 72%
+    ),
+    radial-gradient(
+      ellipse 48% 42% at 18% 24%,
+      rgba(255, 252, 245, 0.92) 0%,
+      transparent 68%
+    ),
+    radial-gradient(
+      ellipse 50% 36% at 80% 88%,
+      rgba(159, 240, 210, 0.24) 0%,
+      transparent 70%
+    );
+  opacity: 1;
+}
+
+:root[data-theme="dark"] .hero-atmo-aureole {
+  background:
+    radial-gradient(
+      ellipse 56% 50% at 74% 18%,
+      rgba(47, 75, 255, 0.26) 0%,
+      rgba(168, 220, 255, 0.08) 42%,
+      transparent 74%
+    ),
+    radial-gradient(
+      ellipse 46% 40% at 18% 26%,
+      rgba(168, 220, 255, 0.05) 0%,
+      transparent 68%
+    );
+  opacity: 1;
+}
+
+/* Compositor-only diagonal studio light shaft */
+.hero-atmo-shaft {
+  inset: -25% -15%;
+  width: 130%;
+  height: 150%;
+  background: linear-gradient(
+    118deg,
+    transparent 34%,
+    rgba(255, 255, 255, 0.22) 48%,
+    rgba(168, 220, 255, 0.18) 52%,
+    transparent 66%
+  );
+  transform: translate3d(-4%, -2%, 0);
+  animation: studio-shaft-drift 16s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+:root[data-theme="dark"] .hero-atmo-shaft {
+  background: linear-gradient(
+    118deg,
+    transparent 35%,
+    rgba(47, 75, 255, 0.08) 47%,
+    rgba(168, 220, 255, 0.065) 52%,
+    transparent 65%
+  );
+}
+
+@keyframes studio-shaft-drift {
+  0% {
+    transform: translate3d(-4%, -2%, 0);
+  }
+  100% {
+    transform: translate3d(4%, 2%, 0);
+  }
+}
+
+#hero[data-visible="false"] .hero-atmo-shaft,
+html[data-tab-hidden="true"] .hero-atmo-shaft {
+  animation-play-state: paused;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .hero-atmo-shaft {
+    animation: none;
+    transform: none;
+    will-change: auto;
+  }
 }
 
 /* Subtle 6-stop solar sky dome tinted by --sky-zenith / --sky-mid / --sky-horizon */

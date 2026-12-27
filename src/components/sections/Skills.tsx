@@ -5,9 +5,9 @@ import { SkillsBoard } from "./SkillsBoard";
 
 export function Skills() {
   return (
-    <section id="skills" className="section band-2">
+    <section id="skills" className="section band">
       <div className="wrap">
-        <SectionTab tone="cobalt">06 / SKILLS</SectionTab>
+        <SectionTab tone="cobalt">05 / SKILLS</SectionTab>
         <SectionHeading>Skills</SectionHeading>
         <SkillsBoard groups={skillGroups} />
       </div>

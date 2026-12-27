@@ -21,25 +21,28 @@
   --atmo-warmth: 0;
   --ambient-opacity: 0;
   /* Solar horizon subtly tints the page canvas. Cards stay opaque so ink contrast holds. */
-  --paper: color-mix(in srgb, #f7f9fc 96%, var(--sky-horizon));
-  --paper-2: color-mix(in srgb, #edf1f7 94%, var(--sky-horizon));
+  --paper: #e8eef6;
+  --paper-2: #dde5f1;
   --band-2: var(--paper-2);
-  --grain-opacity: 1;
+  --grain-opacity: 0.9;
   --grid-dot: color-mix(in srgb, var(--ink) 7%, transparent);
+  --grid-line: rgba(15, 23, 42, 0.075);
   --skylight: rgba(47, 75, 255, 0.045);
-  --rail-line: color-mix(in srgb, var(--ink) 7%, transparent);
-  --seam-dark: rgba(18, 32, 72, 0.11);
-  --seam-highlight: rgba(255, 255, 255, 0.85);
+  --rail-line: color-mix(in srgb, var(--ink) 8%, transparent);
+  --seam-dark: rgba(15, 23, 42, 0.13);
+  --seam-highlight: rgba(255, 255, 255, 0.88);
   --card: #ffffff;
-  --surface-lit: linear-gradient(180deg, #ffffff 0%, #f5f8fc 100%);
+  --surface-lit: linear-gradient(180deg, #ffffff 0%, #f6f9fd 100%);
   --surface-lit-strong: linear-gradient(180deg, #ffffff 0%, #f2f6fb 100%);
-  --surface-recess: #e6ecf4;
+  --surface-recess: #d4deec;
+  --card-border: rgba(15, 23, 42, 0.12);
+  --card-border-bottom: rgba(15, 23, 42, 0.19);
   --recess-shadow:
-    inset 0 1px 2px rgba(18, 32, 72, 0.14),
+    inset 0 1px 2px rgba(15, 23, 42, 0.14),
     inset 0 -1px 0 rgba(255, 255, 255, 0.72);
   --shadow-focal:
-    0 16px 40px -16px rgba(18, 32, 72, 0.2),
-    0 2px 6px rgba(18, 32, 72, 0.1);
+    0 2px 4px rgba(15, 23, 42, 0.16),
+    0 22px 48px -14px rgba(15, 23, 42, 0.24);
   --cobalt-rim: rgba(47, 75, 255, 0.28);
   --skill-surface: #e9eef5;
   --skill-tile: #f7f9fc;
@@ -308,13 +311,12 @@
   --bevel-top: inset 0 1px 0 rgba(255, 255, 255, 0.92);
   --bevel-top-strong: inset 0 1px 0 rgba(255, 255, 255, 0.96);
   --shadow-elev-sm:
-    0 1px 2px -0.5px rgba(18, 32, 72, 0.06),
-    0 2px 6px -1px rgba(18, 32, 72, 0.05),
-    0 4px 12px -2px rgba(18, 32, 72, 0.04);
+    0 1px 2px rgba(15, 23, 42, 0.11),
+    0 6px 16px -4px rgba(15, 23, 42, 0.10);
   --shadow-elev-md:
-    1px 2px 4px -1px rgba(18, 32, 72, 0.07),
-    4px 8px 16px -4px rgba(18, 32, 72, 0.07),
-    8px 16px 28px -8px rgba(18, 32, 72, 0.05);
+    0 1px 3px rgba(15, 23, 42, 0.14),
+    0 14px 32px -10px rgba(15, 23, 42, 0.18),
+    0 4px 10px -2px rgba(15, 23, 42, 0.09);
   --shadow-elev-lg:
     1px 2px 4px -1px rgba(18, 32, 72, 0.08),
     4px 8px 18px -4px rgba(18, 32, 72, 0.1),
@@ -331,6 +333,8 @@
   --font-display: var(--font-display-face, "Bricolage Grotesque"), system-ui, sans-serif;
   --font-body: var(--font-body-face, "Hanken Grotesk"), system-ui, sans-serif;
   --font-mono: var(--font-mono-face, "JetBrains Mono"), ui-monospace, Consolas, monospace;
+  --font-hand: var(--font-hand-face), cursive;
+  --pencil-ink: rgba(34, 42, 58, 0.72);
 
   --lane-1: 34px;
   --lane-2: 80px;
@@ -358,30 +362,34 @@
   --sky-horizon: #111a2b;
   --day-w: 0;
   --night-w: 1;
-  --paper: color-mix(in srgb, #06080d 96%, var(--sky-zenith, #05070c));
-  --paper-2: #0c1018;
+  --paper: #05070c;
+  --paper-2: #0a0f1a;
   --band-2: var(--paper-2);
-  --grain-opacity: 1;
+  --grain-opacity: 0.9;
   --grid-dot: color-mix(in srgb, var(--ink) 5%, transparent);
+  --grid-line: rgba(226, 236, 255, 0.065);
   --skylight: rgba(47, 75, 255, 0.09);
   --rail-line: color-mix(in srgb, var(--ink) 7%, transparent);
-  --seam-dark: rgba(6, 12, 28, 0.72);
-  --seam-highlight: rgba(255, 255, 255, 0.055);
-  --card: #1d2739;
-  --surface-lit: linear-gradient(180deg, #202b40 0%, #1d2739 100%);
-  --surface-lit-strong: linear-gradient(180deg, #253148 0%, #1e283b 100%);
-  --surface-recess: #04060a;
+  --seam-dark: rgba(4, 10, 26, 0.78);
+  --seam-highlight: rgba(247, 249, 252, 0.065);
+  --card: #131b2b;
+  --surface-lit: linear-gradient(180deg, #1c273c 0%, #101725 100%);
+  --surface-lit-strong: linear-gradient(180deg, #212e47 0%, #131c2d 100%);
+  --surface-recess: #030508;
+  --card-border: rgba(226, 236, 255, 0.12);
+  --card-border-bottom: rgba(4, 10, 26, 0.58);
   --recess-shadow:
-    inset 0 1px 3px rgba(6, 12, 28, 0.85),
-    inset 0 -1px 0 rgba(168, 220, 255, 0.06);
+    inset 0 1px 3px rgba(4, 10, 26, 0.88),
+    inset 0 -1px 0 rgba(168, 220, 255, 0.07);
   --shadow-focal:
-    0 16px 40px -16px rgba(6, 16, 40, 0.65),
-    0 2px 6px rgba(6, 16, 40, 0.4);
+    0 4px 8px rgba(4, 10, 26, 0.62),
+    0 26px 56px -14px rgba(4, 10, 26, 0.84);
   --cobalt-rim: rgba(47, 75, 255, 0.28);
   --skill-surface: #1e283c;
   --skill-tile: #141d2d;
   --skill-chip: #182234;
   --ink: #e7ebf2;
+  --pencil-ink: rgba(214, 224, 242, 0.72);
   --text-secondary: #aab2c0;
   --text-tertiary: #98a0ae;
   --ice: #173a57;
@@ -414,18 +422,18 @@
   --clip-metal-dark-1: #2a3244;
   --clip-metal-dark-2: #121723;
 
-  --elev-recessed: #04060a;
-  --elev-base: #06080d;
-  --elev-raised: #1d2739;
-  --elev-float: #222d42;
-  --bevel-top: inset 0 1px 0 rgba(247, 249, 252, 0.09);
-  --bevel-top-strong: inset 0 1px 0 rgba(247, 249, 252, 0.14);
+  --elev-recessed: #030508;
+  --elev-base: #05070c;
+  --elev-raised: #131b2b;
+  --elev-float: #1a2438;
+  --bevel-top: inset 0 1px 0 rgba(247, 249, 252, 0.16);
+  --bevel-top-strong: inset 0 1px 0 rgba(247, 249, 252, 0.22);
   --shadow-elev-sm:
-    0 1px 2px rgba(6, 12, 28, 0.45),
-    0 4px 10px -2px rgba(6, 12, 28, 0.4);
+    0 1px 2px rgba(4, 10, 26, 0.52),
+    0 6px 16px -4px rgba(4, 10, 26, 0.48);
   --shadow-elev-md:
-    1px 2px 4px rgba(6, 12, 28, 0.5),
-    4px 8px 18px -4px rgba(6, 12, 28, 0.48);
+    0 2px 4px rgba(4, 10, 26, 0.58),
+    0 20px 44px -12px rgba(4, 10, 26, 0.78);
   --shadow-elev-lg:
     1px 2px 6px rgba(6, 12, 28, 0.58),
     6px 14px 28px -6px rgba(6, 12, 28, 0.62);

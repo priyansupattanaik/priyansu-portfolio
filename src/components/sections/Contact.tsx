@@ -33,7 +33,7 @@ export function Contact() {
   }, []);
 
   return (
-    <section id="contact" className="section band-2">
+    <section id="contact" className="section band">
       <div className="wrap">
         <Reveal anim="pop" extrude>
           <div

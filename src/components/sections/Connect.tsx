@@ -76,9 +76,9 @@ export function Connect() {
   }, []);
 
   return (
-    <section id="connect" className="section band">
+    <section id="connect" className="section band-2">
       <div className="wrap">
-        <SectionTab tone="cobalt">07 / CONNECT</SectionTab>
+        <SectionTab tone="cobalt">06 / CONNECT</SectionTab>
         <SectionHeading>Connect</SectionHeading>
         <div className="connect-grid" data-state={hover.state}>
           {socials.map((source, index) => {

@@ -79,7 +79,7 @@ export function StaticBadge() {
                   </dl>
                   <div className="badge-back-foot">
                     <span className="badge-holo" />
-                    <span className="badge-flip-hint">Double-click to flip</span>
+                    <span className="badge-back-hint">Double-click to flip</span>
                   </div>
                 </div>
               </div>

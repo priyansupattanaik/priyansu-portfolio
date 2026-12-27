@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Bricolage_Grotesque, Hanken_Grotesk, JetBrains_Mono } from "next/font/google";
+import { Bricolage_Grotesque, Caveat, Hanken_Grotesk, JetBrains_Mono } from "next/font/google";
 import { MotionRoot } from "@/components/motion/MotionRoot";
 import { MotionProvider } from "@/components/motion/MotionProvider";
 import { RouteScroll } from "@/components/route/RouteScroll";
@@ -36,6 +36,14 @@ const mono = JetBrains_Mono({
   variable: "--font-mono-face",
   display: "swap",
   adjustFontFallback: true,
+  preload: false,
+});
+
+const hand = Caveat({
+  weight: ["500"],
+  subsets: ["latin"],
+  variable: "--font-hand-face",
+  display: "swap",
   preload: false,
 });
 
@@ -91,7 +99,7 @@ export const metadata: Metadata = {
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en" className={`${display.variable} ${body.variable} ${mono.variable}`} suppressHydrationWarning>
+    <html lang="en" className={`${display.variable} ${body.variable} ${mono.variable} ${hand.variable}`} suppressHydrationWarning>
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: "window.__sectionPush=history.pushState.bind(history)" }} />

@@ -6,48 +6,6 @@ export const alt = `${profile.name}, ${profile.title}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-const RAIL_INSET = 44;
-const RAIL_COLOR = "rgba(255, 255, 255, 0.08)";
-const TICK_COLOR = "rgba(255, 255, 255, 0.35)";
-
-function CrosshairTick({ top, left }: { top: number; left: number }) {
-  return (
-    <div
-      style={{
-        position: "absolute",
-        top: top - 8,
-        left: left - 8,
-        width: 17,
-        height: 17,
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-      }}
-    >
-      <div
-        style={{
-          position: "absolute",
-          top: 8,
-          left: 0,
-          width: 17,
-          height: 1,
-          background: TICK_COLOR,
-        }}
-      />
-      <div
-        style={{
-          position: "absolute",
-          top: 0,
-          left: 8,
-          width: 1,
-          height: 17,
-          background: TICK_COLOR,
-        }}
-      />
-    </div>
-  );
-}
-
 export default function OpenGraphImage() {
   return new ImageResponse(
     (
@@ -55,210 +13,207 @@ export default function OpenGraphImage() {
         style={{
           width: "100%",
           height: "100%",
-          background: "#06080d",
+          background: "#05070c",
           display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          padding: 64,
+          flexDirection: "column",
+          justifyContent: "space-between",
+          padding: "56px 64px",
           position: "relative",
           color: "#f7f9fc",
           fontFamily: "sans-serif",
+          overflow: "hidden",
         }}
       >
-        {/* Architectural 1px margin rails */}
+        {/* Overhead-right Royal Cobalt + Ice radial light pool */}
         <div
           style={{
             position: "absolute",
-            top: RAIL_INSET,
-            left: 0,
-            right: 0,
-            height: 1,
-            background: RAIL_COLOR,
-          }}
-        />
-        <div
-          style={{
-            position: "absolute",
-            bottom: RAIL_INSET,
-            left: 0,
-            right: 0,
-            height: 1,
-            background: RAIL_COLOR,
-          }}
-        />
-        <div
-          style={{
-            position: "absolute",
-            left: RAIL_INSET,
-            top: 0,
-            bottom: 0,
-            width: 1,
-            background: RAIL_COLOR,
-          }}
-        />
-        <div
-          style={{
-            position: "absolute",
-            right: RAIL_INSET,
-            top: 0,
-            bottom: 0,
-            width: 1,
-            background: RAIL_COLOR,
+            inset: 0,
+            backgroundImage:
+              "radial-gradient(ellipse 60% 56% at 82% 14%, rgba(47, 75, 255, 0.34) 0%, rgba(168, 220, 255, 0.14) 40%, rgba(5, 7, 12, 0) 76%)",
           }}
         />
 
-        {/* Four crisp + crosshair corner ticks */}
-        <CrosshairTick top={RAIL_INSET} left={RAIL_INSET} />
-        <CrosshairTick top={RAIL_INSET} left={size.width - RAIL_INSET - 1} />
-        <CrosshairTick top={size.height - RAIL_INSET - 1} left={RAIL_INSET} />
-        <CrosshairTick
-          top={size.height - RAIL_INSET - 1}
-          left={size.width - RAIL_INSET - 1}
-        />
-
-        {/* Elevated dark card surface */}
-        <div
+        {/* Subtle 48px architectural grid */}
+        <svg
+          width="1200"
+          height="630"
+          viewBox="0 0 1200 630"
           style={{
-            width: "100%",
-            height: "100%",
-            background: "#0c1018",
-            border: "1px solid rgba(255, 255, 255, 0.1)",
-            borderRadius: 20,
-            padding: "48px 56px",
-            display: "flex",
-            flexDirection: "column",
-            justifyContent: "space-between",
+            position: "absolute",
+            top: 0,
+            left: 0,
+            width: 1200,
+            height: 630,
           }}
         >
-          {/* Top brand anchor + live status pill */}
+          <defs>
+            <pattern id="og-grid" width="48" height="48" patternUnits="userSpaceOnUse">
+              <path
+                d="M 48 0 L 0 0 0 48"
+                fill="none"
+                stroke="rgba(226, 236, 255, 0.065)"
+                strokeWidth="1"
+              />
+            </pattern>
+          </defs>
+          <rect width="1200" height="630" fill="url(#og-grid)" />
+        </svg>
+
+        {/* Top bar: brand mark + AI Engineer Cobalt pill + availability */}
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
+            width: "100%",
+            position: "relative",
+          }}
+        >
           <div
             style={{
               display: "flex",
               flexDirection: "row",
               alignItems: "center",
-              justifyContent: "space-between",
-              width: "100%",
             }}
           >
             <div
               style={{
-                width: 84,
-                height: 84,
+                width: 64,
+                height: 64,
                 background: "#2f4bff",
-                borderRadius: 16,
+                borderRadius: 14,
+                border: "1px solid rgba(255, 255, 255, 0.22)",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
               }}
             >
-              <svg width="50" height="50" viewBox="0 0 64 64">
+              <svg width="38" height="38" viewBox="0 0 64 64">
                 <path fill="#f7f9fc" fillRule="evenodd" d={markPath} />
               </svg>
             </div>
-
             <div
               style={{
-                display: "flex",
-                flexDirection: "row",
-                alignItems: "center",
-                background: "rgba(159, 240, 210, 0.08)",
-                border: "1px solid rgba(159, 240, 210, 0.25)",
-                borderRadius: 9999,
-                padding: "10px 18px",
-              }}
-            >
-              <div
-                style={{
-                  width: 9,
-                  height: 9,
-                  borderRadius: 9999,
-                  background: "#9ff0d2",
-                }}
-              />
-              <div
-                style={{
-                  marginLeft: 10,
-                  fontSize: 15,
-                  fontFamily: "monospace",
-                  fontWeight: 600,
-                  letterSpacing: "0.08em",
-                  color: "#9ff0d2",
-                }}
-              >
-                {profile.availability.toUpperCase()}
-              </div>
-            </div>
-          </div>
-
-          {/* Main headline + compact role pill */}
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              alignItems: "flex-start",
-            }}
-          >
-            <div
-              style={{
-                fontSize: 68,
-                fontWeight: 800,
-                color: "#f7f9fc",
-                lineHeight: 1.05,
-                letterSpacing: "-0.03em",
-              }}
-            >
-              {profile.name}
-            </div>
-            <div
-              style={{
-                display: "flex",
-                alignSelf: "flex-start",
-                marginTop: 22,
+                marginLeft: 18,
                 background: "#2f4bff",
-                color: "#f7f9fc",
-                fontSize: 26,
-                fontWeight: 600,
+                border: "1px solid rgba(168, 220, 255, 0.32)",
+                color: "#ffffff",
+                fontSize: 22,
+                fontWeight: 700,
                 letterSpacing: "-0.01em",
                 borderRadius: 9999,
-                padding: "10px 24px",
+                padding: "10px 22px",
+                display: "flex",
+                alignItems: "center",
               }}
             >
               {profile.title}
             </div>
           </div>
 
-          {/* Bottom colophon bar */}
           <div
             style={{
               display: "flex",
               flexDirection: "row",
               alignItems: "center",
-              justifyContent: "space-between",
-              width: "100%",
-              borderTop: "1px solid rgba(255, 255, 255, 0.08)",
-              paddingTop: 24,
+              background: "rgba(159, 240, 210, 0.09)",
+              border: "1px solid rgba(159, 240, 210, 0.28)",
+              borderRadius: 9999,
+              padding: "9px 18px",
             }}
           >
             <div
               style={{
-                fontSize: 16,
-                fontFamily: "monospace",
-                letterSpacing: "0.1em",
-                color: "rgba(247, 249, 252, 0.55)",
+                width: 8,
+                height: 8,
+                borderRadius: 9999,
+                background: "#9ff0d2",
               }}
-            >
-              {`${profile.city.toUpperCase()}, IN`}
-            </div>
+            />
             <div
               style={{
-                fontSize: 16,
+                marginLeft: 10,
+                fontSize: 14,
                 fontFamily: "monospace",
-                letterSpacing: "0.02em",
-                color: "rgba(247, 249, 252, 0.78)",
+                fontWeight: 600,
+                letterSpacing: "0.08em",
+                color: "#9ff0d2",
               }}
             >
-              {profile.domain}
+              {profile.availability.toUpperCase()}
             </div>
+          </div>
+        </div>
+
+        {/* Center: bold display title + studio subtitle */}
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "flex-start",
+            position: "relative",
+            maxWidth: 980,
+          }}
+        >
+          <div
+            style={{
+              fontSize: 78,
+              fontWeight: 800,
+              color: "#f7f9fc",
+              lineHeight: 1.02,
+              letterSpacing: "-0.035em",
+            }}
+          >
+            {profile.name}
+          </div>
+          <div
+            style={{
+              marginTop: 22,
+              fontSize: 28,
+              fontWeight: 400,
+              color: "rgba(226, 236, 255, 0.78)",
+              lineHeight: 1.38,
+              letterSpacing: "-0.01em",
+            }}
+          >
+            Multi-agent workspaces, evidence-grounded VideoRAG, and developer security tools.
+          </div>
+        </div>
+
+        {/* Bottom mono footer */}
+        <div
+          style={{
+            display: "flex",
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
+            width: "100%",
+            borderTop: "1px solid rgba(226, 236, 255, 0.12)",
+            paddingTop: 22,
+            position: "relative",
+          }}
+        >
+          <div
+            style={{
+              fontSize: 17,
+              fontFamily: "monospace",
+              letterSpacing: "0.06em",
+              color: "rgba(226, 236, 255, 0.56)",
+            }}
+          >
+            {`${profile.city.toUpperCase()}, IN`}
+          </div>
+          <div
+            style={{
+              fontSize: 18,
+              fontFamily: "monospace",
+              letterSpacing: "0.02em",
+              color: "#a8dcff",
+            }}
+          >
+            {profile.domain}
           </div>
         </div>
       </div>

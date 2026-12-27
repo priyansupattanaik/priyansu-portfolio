@@ -102,6 +102,7 @@ export function HeroAtmosphere() {
       <div className="hero-atmosphere" data-solar-phase={solarPhase} aria-hidden="true">
         <div className="hero-atmo-sky" />
         <div className="hero-atmo-aureole" />
+        <div className="hero-atmo-shaft" />
       </div>
       {mounted ? createPortal(<SiteAmbient phase={solarPhase} />, document.body) : null}
     </>

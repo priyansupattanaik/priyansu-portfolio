@@ -233,6 +233,23 @@ export function WorkShowcase() {
     };
   }, []);
 
+  useEffect(() => {
+    const onWindowKeyDown = (event: KeyboardEvent) => {
+      if (event.defaultPrevented || event.metaKey || event.ctrlKey || event.altKey) return;
+      if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
+      const target = event.target;
+      if (target instanceof HTMLElement) {
+        if (target === trackRef.current) return;
+        const tag = target.tagName;
+        if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable) return;
+      }
+      event.preventDefault();
+      goToRef.current(activeRef.current + (event.key === "ArrowRight" ? 1 : -1));
+    };
+    window.addEventListener("keydown", onWindowKeyDown);
+    return () => window.removeEventListener("keydown", onWindowKeyDown);
+  }, []);
+
   const onKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     if (event.key === "ArrowRight") {
       event.preventDefault();
@@ -260,6 +277,7 @@ export function WorkShowcase() {
         </div>
         <div className="work-mast-tools">
           <span className="work-count">{current.numeral} / {countLabel}</span>
+          <span className="work-key-hint" aria-hidden="true">← →</span>
           <div className="work-jumps" role="group" aria-label="Jump to a project">
             {projects.map((project, index) => (
               <motion.button

@@ -1,9 +1,9 @@
-import { Certifications } from "@/components/sections/Certifications";
 import { Connect } from "@/components/sections/Connect";
 import { Contact } from "@/components/sections/Contact";
-import { Education } from "@/components/sections/Education";
+import { Credentials } from "@/components/sections/Credentials";
 import { Experience } from "@/components/sections/Experience";
 import { Hero } from "@/components/sections/Hero";
+import { NowStrip } from "@/components/sections/NowStrip";
 import { Skills } from "@/components/sections/Skills";
 import { Work } from "@/components/sections/Work";
 
@@ -12,9 +12,9 @@ export default function HomePage() {
     <main id="main" tabIndex={-1}>
       <Hero />
       <Work />
+      <NowStrip />
       <Experience />
-      <Education />
-      <Certifications />
+      <Credentials />
       <Skills />
       <Connect />
       <Contact />
