@@ -15,12 +15,12 @@ export const skillGroups = [
     id: "backend-data",
     title: "Backend & Data",
     tone: "card",
-    items: ["FastAPI", "Flask", "Node.js", "PostgreSQL", "MySQL", "MongoDB", "ChromaDB", "Pandas", "NumPy"],
+    items: ["FastAPI", "Flask", "Node.js", "Java", "PostgreSQL", "MySQL", "MongoDB", "ChromaDB", "Pandas", "NumPy"],
   },
   {
     id: "frontend-cloud",
     title: "Frontend & Cloud",
     tone: "card",
-    items: ["TypeScript", "React", "Next.js", "Tailwind CSS", "Java", "Docker", "AWS", "Git", "GitHub Actions", "Linux"],
+    items: ["TypeScript", "React", "Next.js", "Tailwind CSS", "Docker", "AWS", "Git", "GitHub Actions", "Linux"],
   },
 ] as const;

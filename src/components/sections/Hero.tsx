@@ -109,8 +109,8 @@ export function Hero() {
               <path d="M 274 524 h 12 M 280 518 v 12" opacity="0.7" />
             </g>
             <text
-              x="472"
-              y="108"
+              x="524"
+              y="60"
               textAnchor="end"
               fill="var(--text-secondary)"
               opacity="0.78"

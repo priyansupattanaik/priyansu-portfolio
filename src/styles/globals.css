@@ -2961,7 +2961,7 @@ html[data-solar-live="true"] .card-face {
   transition: transform var(--d-fast) var(--ease-out), color var(--d-fast) var(--ease-out);
 }
 :root[data-theme="dark"] .hero-feature-cta {
-  color: var(--ice);
+  color: var(--accent-text);
 }
 :root[data-theme="dark"] .hero-reticle-arcs {
   opacity: 1.35;
