@@ -5,6 +5,7 @@ import { MotionProvider } from "@/components/motion/MotionProvider";
 import { RouteScroll } from "@/components/route/RouteScroll";
 import { Footer } from "@/components/sections/Footer";
 import { Nav } from "@/components/sections/Nav";
+import { SolarSync } from "@/components/sections/SolarSync";
 import { PointerSheen } from "@/components/ui/PointerSheen";
 import { profile } from "@/content/profile";
 import { siteDescription, siteTitle, structuredData } from "@/lib/seo";
@@ -60,7 +61,7 @@ export const viewport: Viewport = {
 
 // Runs before first paint so the solar-clock theme never flashes.
 const THEME_SCRIPT =
-  "(function(){try{var p=new URLSearchParams(location.search).get('solar');var t,ph;if(p==='night'){t='dark';ph='night'}else if(p==='twilight'){t='dark';ph='twilight'}else if(p==='dusk'){t='dark';ph='dusk'}else if(p==='dawn'){t='light';ph='dawn'}else if(p==='golden'){t='light';ph='golden'}else if(p==='day'){t='light';ph='day'}else{var h=new Date().getHours()+new Date().getMinutes()/60;t=h>=6&&h<18.5?'light':'dark'}var r=document.documentElement;r.dataset.theme=t;r.style.colorScheme=t;if(ph){r.dataset.solarPhase=ph;r.style.setProperty('--solar-phase',ph)}var c=t==='dark'?'#06080d':'#f7f9fc';document.querySelectorAll('meta[name=\"theme-color\"]').forEach(function(m){m.setAttribute('content',c)})}catch(e){}})()";
+  "(function(){try{var p=new URLSearchParams(location.search).get('solar');var t,ph;if(p==='night'){t='dark';ph='night'}else if(p==='twilight'){t='dark';ph='twilight'}else if(p==='dusk'){t='dark';ph='dusk'}else if(p==='dawn'){t='light';ph='dawn'}else if(p==='golden'){t='light';ph='golden'}else if(p==='day'){t='light';ph='day'}else{var st=null,sp=null;try{st=sessionStorage.getItem('solar-theme');sp=sessionStorage.getItem('solar-phase')}catch(e){}if(st==='dark'||st==='light'){t=st;if(sp)ph=sp}else{var h=new Date().getHours()+new Date().getMinutes()/60;t=h>=6&&h<18.5?'light':'dark'}}var r=document.documentElement;r.dataset.theme=t;r.style.colorScheme=t;if(ph){r.dataset.solarPhase=ph;r.style.setProperty('--solar-phase',ph)}var c=t==='dark'?'#06080d':'#f7f9fc';document.querySelectorAll('meta[name=\"theme-color\"]').forEach(function(m){m.setAttribute('content',c)})}catch(e){}})()";
 
 const ogAlt = `${profile.name}, ${profile.title}`;
 const ogImage = {
@@ -114,6 +115,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <div className="surface-grain" aria-hidden="true" />
         <div className="arch-rails" aria-hidden="true" />
         <MotionProvider>
+          <SolarSync />
           <MotionRoot />
           <PointerSheen />
           <RouteScroll />

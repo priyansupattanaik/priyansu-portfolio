@@ -1,3 +1,4 @@
+import Link from "next/link";
 import type { Project } from "@/content/projects";
 import { projects } from "@/content/projects";
 import { ProjectShowcaseStage } from "@/components/covers/ProjectShowcaseStage";
@@ -14,6 +15,7 @@ export function CaseStudy({ project }: { project: Project }) {
   return (
     <main id="main" tabIndex={-1} className="section page-top band">
       <div className="wrap study-stack">
+        <Link className="study-back-link" href="/work" prefetch={false}>← Back to Work</Link>
         <Reveal anim="pop" extrude bar>
         <article className="lift" data-sh="6" data-r="16">
           <span className="lift-s" data-shadow="" aria-hidden="true" />
