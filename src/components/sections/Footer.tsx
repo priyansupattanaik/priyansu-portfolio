@@ -4,6 +4,7 @@ import { profile } from "@/content/profile";
 import { socials } from "@/content/socials";
 import { Brand } from "@/components/connect/Brand";
 import { Reveal } from "@/components/motion/Reveal";
+import { pushSectionUrl, scrollPageTo } from "@/lib/scrollPage";
 
 export function Footer() {
   const links = socials.filter((item) => item.id === "linkedin" || item.id === "github" || item.id === "email");
@@ -11,8 +12,9 @@ export function Footer() {
   const backToTop = () => {
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     const behavior: ScrollBehavior = reduce ? "auto" : "smooth";
+    pushSectionUrl("/");
     const hero = document.getElementById("hero");
-    if (hero) hero.scrollIntoView({ behavior, block: "start" });
+    if (hero) scrollPageTo(hero, "nav");
     else window.scrollTo({ top: 0, behavior });
   };
 

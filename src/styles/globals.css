@@ -524,7 +524,7 @@ article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
   will-change: transform;
 }
 [data-badge][data-flipped="true"] .badge-flipper {
-  transform: rotateY(180deg) scale(1.015);
+  transform: rotateY(180deg);
 }
 .badge-face {
   z-index: var(--z-content);
@@ -1222,6 +1222,12 @@ article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
   color: var(--on-cobalt);
   border-color: transparent;
   box-shadow: none;
+  transition:
+    background-color 140ms var(--ease-out),
+    color 110ms var(--ease-out) 85ms,
+    border-color 140ms var(--ease-out),
+    transform 140ms var(--ease-out),
+    box-shadow 140ms var(--ease-out);
 }
 .skill-filter-indicator {
   position: absolute;
