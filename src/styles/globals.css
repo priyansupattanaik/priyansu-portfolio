@@ -331,7 +331,11 @@ article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
   background: var(--cobalt);
   color: var(--on-cobalt);
 }
-.btn.tone-card .lift-f, .btn.tone-card .btn-label { background: var(--card); color: var(--ink); }
+.btn.tone-card .lift-f, .btn.tone-card .btn-label {
+  background: var(--surface-lit);
+  color: var(--ink);
+  box-shadow: var(--bevel-top), var(--shadow-elev-sm);
+}
 .btn.tone-card .lift-f {
   border: var(--border-hair) solid color-mix(in srgb, var(--ink) 14%, transparent);
   transition:
@@ -399,7 +403,7 @@ article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
   display: flex;
   align-items: center;
   padding-top: calc(var(--space-64) + var(--safe-top) + var(--space-24));
-  padding-bottom: calc(var(--space-64) + var(--parallax-max) + var(--scene-reserve, 0rem));
+  padding-bottom: calc(var(--space-64) + var(--parallax-max));
 }
 .hero-grid {
   width: min(var(--max), calc(100% - var(--page-pad-left) - var(--page-pad-right)));
@@ -855,11 +859,13 @@ article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
   flex: 1 1 100%;
   min-height: 100%;
   height: 100%;
-  background: var(--elev-raised);
+  background: var(--surface-lit);
+  border: var(--border-hair) solid color-mix(in srgb, var(--ink) 14%, transparent);
   box-shadow: var(--bevel-top), var(--shadow-elev-sm);
 }
 .connect-row > .lift-f {
-  background: var(--elev-raised);
+  background: var(--surface-lit);
+  border: var(--border-hair) solid color-mix(in srgb, var(--ink) 14%, transparent);
   box-shadow: var(--bevel-top), var(--shadow-elev-sm);
 }
 .card-face {
@@ -867,7 +873,7 @@ article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
   flex-direction: column;
   flex: 1 1 100%;
   height: 100%;
-  background: var(--card);
+  background: var(--surface-lit);
   border-radius: inherit;
   overflow: hidden;
   isolation: isolate;
@@ -1263,21 +1269,25 @@ article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
   height: 100%;
 }
 .skill-card > .lift-f {
-  background: var(--skill-surface);
-  border-color: color-mix(in srgb, var(--ink) 22%, transparent);
+  background: var(--surface-lit);
+  border-color: color-mix(in srgb, var(--ink) 18%, transparent);
+  box-shadow: var(--bevel-top), var(--shadow-elev-sm);
 }
 .skill-card .card-bar {
   background: transparent;
   color: var(--ink);
-  border-bottom: var(--border-hair) solid color-mix(in srgb, var(--ink) 14%, transparent);
+  border-bottom: var(--border-hair) solid color-mix(in srgb, var(--ink) 12%, transparent);
 }
 .skill-card .card-name { color: var(--ink); }
 .skill-card .skill-tile {
   background: var(--skill-tile);
   border-color: color-mix(in srgb, var(--ink) 14%, transparent);
+  box-shadow: var(--bevel-top);
 }
 .skill-card .skill-chip {
   background: var(--skill-chip);
+  border-color: color-mix(in srgb, var(--ink) 14%, transparent);
+  box-shadow: var(--bevel-top);
   color: var(--ink);
 }
 .skill-grid .skill-card,
@@ -3409,7 +3419,11 @@ button:not(:disabled):active,
   overscroll-behavior-x: contain;
   scrollbar-width: none;
   -ms-overflow-style: none;
-  padding-bottom: var(--space-8);
+  padding: var(--space-8);
+  border: var(--border-hair) solid color-mix(in srgb, var(--ink) 8%, transparent);
+  border-radius: var(--radius-16);
+  background: var(--surface-recess);
+  box-shadow: var(--recess-shadow);
 }
 .work-film::-webkit-scrollbar { display: none; width: 0; height: 0; }
 .work-film[data-dragging="true"],
@@ -3433,18 +3447,17 @@ button:not(:disabled):active,
   display: flex;
   flex-direction: column;
   height: 100%;
-  background: var(--card);
+  background: var(--surface-lit);
   color: var(--ink);
-  border: 2px solid var(--ink);
+  border: var(--border-hair) solid color-mix(in srgb, var(--ink) 18%, transparent);
   border-radius: var(--radius-16);
-  box-shadow: var(--shadow-6) var(--shadow-6) 0 var(--shadow-c);
+  box-shadow: var(--bevel-top), var(--shadow-elev-sm);
   overflow: hidden;
   contain: layout paint;
 }
-.work-film-slide[data-active="false"] .work-film-card {
-  border-width: 2px;
-  border-color: color-mix(in srgb, var(--ink) 18%, transparent);
-  box-shadow: none;
+.work-film-slide[data-active="true"] .work-film-card {
+  border-color: color-mix(in srgb, var(--ink) 26%, transparent);
+  box-shadow: var(--bevel-top-strong), var(--shadow-focal), 0 0 0 1px var(--cobalt-rim);
 }
 @media (prefers-reduced-motion: reduce) {
   .work-film-slide {
@@ -3458,8 +3471,9 @@ button:not(:disabled):active,
   max-width: 100%;
   min-width: 0;
   height: auto;
-  background: var(--elev-recessed);
-  border-bottom: 2px solid var(--ink);
+  background: var(--surface-recess);
+  border-bottom: var(--border-hair) solid color-mix(in srgb, var(--ink) 18%, transparent);
+  box-shadow: var(--recess-shadow);
   overflow: hidden;
 }
 .work-film-media > * {
@@ -3481,7 +3495,7 @@ button:not(:disabled):active,
   justify-content: space-between;
   gap: var(--space-12);
   padding: var(--space-16);
-  background: var(--card);
+  background: var(--surface-lit);
   min-width: 0;
   position: relative;
   z-index: 1;
@@ -3546,8 +3560,9 @@ button:not(:disabled):active,
   min-height: 1.5rem;
   padding-inline: var(--space-8);
   border-radius: var(--radius-pill);
-  border: 1px solid color-mix(in srgb, var(--ink) 16%, transparent);
-  background: transparent;
+  border: var(--border-hair) solid color-mix(in srgb, var(--ink) 12%, transparent);
+  background: var(--surface-recess);
+  box-shadow: var(--recess-shadow);
   color: var(--text-secondary);
   font-family: var(--font-mono), monospace;
   font-size: 0.6875rem;
@@ -3584,11 +3599,11 @@ button:not(:disabled):active,
     min-width: 0;
     min-height: 0;
     padding: var(--space-24);
-    border-left: 2px solid var(--ink);
+    border-left: var(--border-hair) solid color-mix(in srgb, var(--ink) 18%, transparent);
     border-top: 0;
     position: relative;
     z-index: 1;
-    background: var(--card);
+    background: var(--surface-lit);
   }
   .work-film-actions { justify-content: flex-start; }
 }
@@ -4040,11 +4055,191 @@ html[data-low-end="true"] .doodle-item {
   }
 }
 
-html[data-occasion="republic-day"] .ticker-band::before,
-html[data-occasion="independence-day"] .ticker-band::before {
+/* ── Physical Depth & Material Craft ────────────────────────────────────────
+   Plane 0 recessed wells · Plane 1 canvas · Plane 2 machined cards · Plane 3 focal
+   One overhead-left light source; no glassmorphism, no pure-black shadows. */
+
+/* Plane 2: machined, top-lit standard surfaces */
+.connect-row > .connect-face,
+.skill-card > .lift-f,
+.cert-card .ticket-face,
+.btn.tone-card .lift-f,
+.btn.tone-card .btn-label,
+.work-details-pill,
+.hero-feature-cta,
+.skill-filter-pill,
+.work-jump,
+.work-step,
+dialog.bottom-sheet {
+  background: var(--surface-lit);
+  box-shadow: var(--bevel-top), var(--shadow-elev-sm);
+}
+
+.skill-grid .card[data-state="active"] > .lift-f {
+  box-shadow:
+    var(--bevel-top-strong),
+    0 0 0 1px var(--cobalt-rim),
+    0 12px 24px -12px color-mix(in srgb, var(--shadow-c) 60%, transparent);
+}
+
+/* Plane 3: focal surfaces — Hero ID badge, floating Nav, Contact banner */
+.badge {
+  border-radius: var(--radius-24);
+  box-shadow: var(--shadow-focal);
+}
+.badge .lift-s {
+  box-shadow: 12px 18px 34px -12px rgba(6, 16, 40, 0.42);
+}
+.badge-face {
+  background: var(--surface-lit-strong);
+  border: var(--border-hair) solid color-mix(in srgb, var(--ink) 16%, transparent);
+  box-shadow: var(--bevel-top-strong);
+}
+.nav-island {
+  background: var(--surface-lit-strong);
+  background-color: transparent;
+  box-shadow: var(--bevel-top-strong), var(--shadow-focal);
+}
+.nav-island-brand,
+.nav-island-dock {
+  background: var(--surface-lit-strong);
+  background-color: transparent;
+}
+.nav-island:focus-within,
+.contact-card:focus-within .contact-face {
+  box-shadow: var(--bevel-top-strong), var(--shadow-focal), 0 0 0 1px var(--cobalt-rim);
+}
+.contact-card > .lift-s {
+  box-shadow: 12px 20px 38px -14px rgba(6, 16, 40, 0.5);
+}
+.contact-face {
+  box-shadow: var(--bevel-top-strong), var(--shadow-focal);
+}
+
+/* Sculptural top-lit display ink in dark mode; full crisp ink in light */
+:root[data-theme="dark"] .hero-line,
+:root[data-theme="dark"] .section-title,
+:root[data-theme="dark"] .hello {
+  background-image: linear-gradient(180deg, #ffffff 0%, #b9c8e2 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* Pointer-reactive 6–8% specular sheen — strictly local --mx / --my, zero blur */
+.work-film-card,
+.connect-row > .connect-face,
+.skill-card > .lift-f,
+.cert-card .ticket-face {
+  position: relative;
+  isolation: isolate;
+}
+.work-film-card::after,
+.connect-row > .connect-face::after,
+.skill-card > .lift-f::after,
+.cert-card .ticket-face::after {
   content: "";
   position: absolute;
-  inset: 0 0 auto;
-  height: 2px;
-  background: linear-gradient(to right, #f49342 0% 33.33%, #f7f9fc 33.33% 66.66%, #22a06b 66.66% 100%);
+  inset: 0;
+  z-index: 3;
+  pointer-events: none;
+  opacity: 0;
+  background:
+    radial-gradient(220px circle at var(--mx, 50%) var(--my, 0%), rgba(247, 249, 252, 0.075), transparent 68%),
+    linear-gradient(180deg, rgba(247, 249, 252, 0.07) 0%, transparent 2px);
+  transition: opacity 140ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .work-film-slide[data-active="true"] .work-film-card:hover::after,
+  .connect-row:hover > .connect-face::after,
+  .skill-card:not([data-state="dimmed"]):hover > .lift-f::after,
+  .cert-card:hover .ticket-face::after {
+    opacity: 1;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .work-film-card::after,
+  .connect-row > .connect-face::after,
+  .skill-card > .lift-f::after,
+  .cert-card .ticket-face::after {
+    display: none;
+  }
+}
+
+/* Editorial typographic rows — 03 / EXPERIENCE & 04 / EDUCATION */
+.editorial-list {
+  display: flex;
+  flex-direction: column;
+  border-top: var(--border-hair) solid var(--seam-dark);
+}
+.editorial-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-8);
+  padding-block: clamp(1.5rem, 3vw, 2.25rem);
+  border-bottom: var(--border-hair) solid var(--seam-dark);
+}
+@media (min-width: 768px) {
+  .editorial-row {
+    grid-template-columns: 13rem minmax(0, 1fr);
+    gap: var(--space-32);
+    align-items: start;
+  }
+}
+.editorial-date {
+  padding-top: 0.3rem;
+  min-width: 0;
+}
+.editorial-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-8);
+  min-width: 0;
+}
+.editorial-head {
+  display: flex;
+  align-items: center;
+  gap: var(--space-12);
+  min-width: 0;
+}
+.editorial-head .display-sm {
+  line-height: 1.2;
+  text-wrap: balance;
+}
+.role-highlights {
+  margin: var(--space-4) 0 0;
+  padding-left: var(--space-20);
+  color: var(--text-secondary);
+  line-height: var(--leading-body);
+}
+
+/* Brushed-aluminum metallic Work stage bezel + suspended contact shadow */
+.project-stage {
+  background-color: var(--surface-recess);
+  background-image: radial-gradient(75% 60% at 35% 15%, rgba(168, 220, 255, 0.07), transparent 70%);
+  box-shadow: var(--recess-shadow);
+}
+.project-stage::before {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ink) 10%, transparent);
+}
+.project-stage-rig::after {
+  content: "";
+  position: absolute;
+  left: 5%;
+  right: 5%;
+  bottom: -8%;
+  height: 14%;
+  border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(6, 16, 40, 0.65) 0%, rgba(6, 16, 40, 0) 72%);
+  transform: translateZ(-14px);
+  pointer-events: none;
+}
+.project-stage-bezel {
+  border: var(--border-hair) solid rgba(232, 244, 255, 0.22);
+  background: linear-gradient(135deg, #2a3344 0%, #141923 48%, #1f2736 100%);
+  box-shadow:
+    inset 1px 1px 0 rgba(247, 249, 252, 0.42),
+    inset -1px -1px 0 rgba(6, 12, 28, 0.6),
+    0 18px 36px -10px rgba(6, 16, 40, 0.8),
+    0 2px 6px rgba(6, 16, 40, 0.5);
 }

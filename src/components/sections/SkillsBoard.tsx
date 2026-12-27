@@ -34,11 +34,13 @@ export function SkillsBoard({ groups }: { groups: typeof skillGroups }) {
   return (
     <>
       <div className="skill-filter-bar" role="group" aria-label="Filter skill categories">
-        <button
+        <motion.button
           type="button"
           className="skill-filter-pill"
           aria-pressed={selected === null}
           data-active={selected === null ? "true" : "false"}
+          whileTap={{ scale: 0.98 }}
+          transition={FILTER_SPRING}
           onClick={() => {
             setSelected(null);
           }}
@@ -52,16 +54,18 @@ export function SkillsBoard({ groups }: { groups: typeof skillGroups }) {
             />
           ) : null}
           <span className="skill-filter-label">All</span>
-        </button>
+        </motion.button>
         {groups.map((group) => {
           const active = selected === group.title;
           return (
-            <button
+            <motion.button
               key={group.id}
               type="button"
               className="skill-filter-pill"
               aria-pressed={active}
               data-active={active ? "true" : "false"}
+              whileTap={{ scale: 0.98 }}
+              transition={FILTER_SPRING}
               onClick={() => {
                 setSelected((cur) => (cur === group.title ? null : group.title));
               }}
@@ -75,7 +79,7 @@ export function SkillsBoard({ groups }: { groups: typeof skillGroups }) {
                 />
               ) : null}
               <span className="skill-filter-label">{group.title}</span>
-            </button>
+            </motion.button>
           );
         })}
       </div>

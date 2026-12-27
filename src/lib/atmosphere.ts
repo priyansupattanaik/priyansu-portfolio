@@ -1,48 +1,35 @@
-import { OCCASIONS, type OccasionId } from "./occasion-data";
-export type { OccasionId } from "./occasion-data";
-
-export type AtmosphereState = "sun" | "rain" | "snow" | "night";
-export type Season = "winter" | "spring" | "summer" | "autumn";
-export type Hemisphere = "north" | "south";
-
-export type AtmospherePayload = {
-  state: AtmosphereState | null;
-  temperatureC: number | null;
-  hemisphere: Hemisphere;
-  country: string | null;
-  isDay?: boolean;
-  cloudCover?: number;
-  sunrise?: string | null;
-  sunset?: string | null;
-  utcOffsetSeconds?: number | null;
+export type SolarTiming = {
+  sunrise: string | null;
+  sunset: string | null;
+  cloudCover: number | null;
+  utcOffsetSeconds: number | null;
   source: "live" | "fallback";
 };
 
-const ATMOSPHERE_STATES: ReadonlySet<string> = new Set<AtmosphereState>(["sun", "rain", "snow", "night"]);
-const SEASONS: ReadonlySet<string> = new Set<Season>(["winter", "spring", "summer", "autumn"]);
-const OCCASION_IDS: ReadonlySet<string> = new Set(Object.keys(OCCASIONS));
-const SNOW_WMO_CODES = new Set([71, 73, 75, 77, 85, 86]);
-const RAIN_WMO_CODES = new Set([51, 53, 55, 56, 57, 61, 63, 65, 66, 67, 80, 81, 82, 95, 96, 99]);
+export const FALLBACK_SOLAR_TIMING: SolarTiming = {
+  sunrise: null,
+  sunset: null,
+  cloudCover: null,
+  utcOffsetSeconds: null,
+  source: "fallback",
+};
 
-export function isAtmosphereState(value: string | null): value is AtmosphereState {
-  return value !== null && ATMOSPHERE_STATES.has(value);
-}
-
-export function isSeason(value: string | null): value is Season {
-  return value !== null && SEASONS.has(value);
-}
-
-export function isOccasionId(value: string | null): value is OccasionId {
-  return value !== null && OCCASION_IDS.has(value);
-}
-
-export function mapWmoToAtmosphere(code: number, isDay: boolean): AtmosphereState {
-  if (SNOW_WMO_CODES.has(code)) return "snow";
-  if (RAIN_WMO_CODES.has(code)) return "rain";
-  return isDay ? "sun" : "night";
-}
-
-export function fallbackAtmosphere(date = new Date()): AtmosphereState {
-  const hour = date.getHours();
-  return hour >= 6 && hour < 19 ? "sun" : "night";
+export function parseSolarTiming(data: unknown): SolarTiming | null {
+  if (typeof data !== "object" || data === null) return null;
+  const raw = data as Record<string, unknown>;
+  const cloudCover =
+    typeof raw.cloudCover === "number" && Number.isFinite(raw.cloudCover)
+      ? Math.max(0, Math.min(100, raw.cloudCover))
+      : null;
+  const utcOffsetSeconds =
+    typeof raw.utcOffsetSeconds === "number" && Number.isFinite(raw.utcOffsetSeconds)
+      ? raw.utcOffsetSeconds
+      : null;
+  return {
+    sunrise: typeof raw.sunrise === "string" ? raw.sunrise : null,
+    sunset: typeof raw.sunset === "string" ? raw.sunset : null,
+    cloudCover,
+    utcOffsetSeconds,
+    source: raw.source === "live" ? "live" : "fallback",
+  };
 }

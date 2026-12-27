@@ -4,160 +4,75 @@
   z-index: 0;
   overflow: hidden;
   pointer-events: none;
-
-  --sun-core: rgba(255, 214, 138, 0.34);
-  --sun-mid: rgba(255, 236, 190, 0.16);
 }
 
-/* The sky layers fade into the page; the seasonal band sits unmasked in the lower margin. */
-.hero-atmosphere > :not(.hero-frost-rim):not(.seasonal-backdrop) {
+.hero-atmosphere > * {
   -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 140px), transparent 100%);
   mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 140px), transparent 100%);
 }
 
-[data-theme="dark"] .hero-atmosphere,
-:root:not([data-theme="light"]) .hero-atmosphere {
-  --sun-core: rgba(255, 210, 130, 0.22);
-  --sun-mid: rgba(255, 224, 168, 0.09);
-}
-
 .hero-atmo-sky,
-.hero-atmo-aureole,
-.hero-atmo-specular,
-.hero-atmo-clouds,
-.hero-atmo-sunbeams,
-.hero-atmo-sunbeams-svg,
-.hero-atmo-canvas {
+.hero-atmo-aureole {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   pointer-events: none;
 }
-.hero-atmo-canvas {
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, #000 72%, transparent 100%);
-}
 
-/* Physical 6-stop Rayleigh/Mie sky dome */
+/* Subtle 6-stop solar sky dome tinted by --sky-zenith / --sky-mid / --sky-horizon */
 .hero-atmo-sky {
   background: linear-gradient(
     180deg,
-    var(--sky-zenith, #080d1a) 0%,
-    color-mix(in srgb, var(--sky-zenith, #080d1a) 74%, var(--sky-mid, #142244)) 22%,
-    var(--sky-mid, #142244) 46%,
-    color-mix(in srgb, var(--sky-mid, #142244) 56%, var(--sky-horizon, #20325e)) 68%,
-    color-mix(in srgb, var(--sky-mid, #142244) 18%, var(--sky-horizon, #20325e)) 86%,
-    var(--sky-horizon, #20325e) 100%
+    var(--sky-zenith, #05070c) 0%,
+    color-mix(in srgb, var(--sky-zenith, #05070c) 74%, var(--sky-mid, #090e18)) 22%,
+    var(--sky-mid, #090e18) 46%,
+    color-mix(in srgb, var(--sky-mid, #090e18) 56%, var(--sky-horizon, #111a2b)) 68%,
+    color-mix(in srgb, var(--sky-mid, #090e18) 18%, var(--sky-horizon, #111a2b)) 86%,
+    var(--sky-horizon, #111a2b) 100%
   );
-  opacity: 0.92;
+  opacity: 0.82;
 }
 
-/* Solar / lunar Mie scattering aureole */
+/* Quiet directional solar aureole */
 .hero-atmo-aureole {
   background:
     radial-gradient(
-      52% 48% at var(--sun-x, 82%) var(--sun-y, 12%),
-      rgba(255, 214, 146, calc(0.32 * var(--atmo-warmth, 0.2) + 0.14 * var(--day-w, 0))) 0%,
-      rgba(255, 232, 186, calc(0.14 * var(--atmo-warmth, 0.2) + 0.06 * var(--golden-w, 0))) 42%,
+      52% 48% at var(--sun-x, 50%) var(--sun-y, 18%),
+      rgba(255, 214, 146, calc(0.2 * var(--atmo-warmth, 0.2) + 0.08 * var(--day-w, 0))) 0%,
+      rgba(255, 232, 186, calc(0.08 * var(--atmo-warmth, 0.2))) 44%,
       transparent 76%
     ),
     radial-gradient(
-      46% 44% at var(--sun-x, 82%) var(--sun-y, 12%),
-      rgba(168, 220, 255, calc(0.16 * var(--night-w, 0.5) + 0.08 * var(--twilight-w, 0))) 0%,
-      rgba(47, 75, 255, calc(0.12 * var(--night-w, 0.5))) 46%,
+      46% 44% at var(--sun-x, 50%) var(--sun-y, 18%),
+      rgba(168, 220, 255, calc(0.12 * var(--night-w, 0.5))) 0%,
+      rgba(47, 75, 255, calc(0.08 * var(--night-w, 0.5))) 48%,
       transparent 78%
     );
-  opacity: calc(1 - var(--cloud-atten, 0) * 0.65);
+  opacity: calc(1 - var(--cloud-atten, 0) * 0.55);
 }
 
-/* Subtle directional architectural specular sheen */
-.hero-atmo-specular {
-  background:
-    linear-gradient(
-      128deg,
-      rgba(255, 255, 255, calc(0.08 * var(--day-w, 0) + 0.05 * var(--golden-w, 0))) 0%,
-      rgba(168, 220, 255, calc(0.05 * var(--twilight-w, 0) + 0.03 * var(--night-w, 0))) 38%,
-      transparent 68%
-    );
+:root[data-theme="light"] .hero-atmo-sky {
+  opacity: 0.28;
 }
 
-/* Cloud cover veil driven by --cloud-atten */
-.hero-atmo-clouds {
-  background:
-    radial-gradient(
-      90% 62% at 50% -6%,
-      rgba(148, 168, 198, 0.36) 0%,
-      rgba(120, 142, 178, 0.16) 52%,
-      transparent 84%
-    ),
-    linear-gradient(180deg, rgba(28, 48, 98, 0.14) 0%, transparent 66%);
-  opacity: calc(var(--cloud-atten, 0) * 0.85);
+:root[data-theme="light"] .site-ambient .hero-atmo-sky {
+  opacity: 0.2;
 }
 
-[data-theme="dark"] .hero-atmo-clouds,
-:root:not([data-theme="light"]) .hero-atmo-clouds {
-  background:
-    radial-gradient(
-      92% 64% at 52% -8%,
-      rgba(20, 32, 58, 0.58) 0%,
-      rgba(14, 22, 42, 0.32) 52%,
-      transparent 86%
-    ),
-    linear-gradient(180deg, rgba(8, 14, 28, 0.52) 0%, transparent 68%);
-}
-
-/* Architectural angled window-light shafts */
-.hero-atmo-sunbeams {
-  transform-origin: top right;
-  opacity: calc((1 - var(--cloud-atten, 0) * 0.78) * (1 - var(--night-w, 0) * 0.92));
-  transform: translate3d(calc((var(--sun-x, 82%) - 82%) * -0.22), 0, 0);
-}
-
-.hero-atmo-sunbeams-svg {
-  transform-origin: top right;
-  animation: sun-louver-breathe 10s ease-in-out infinite alternate;
-}
-
-@keyframes sun-louver-breathe {
-  0% {
-    opacity: 0.86;
-    transform: translate3d(0, 0, 0) scale(1);
-  }
-  100% {
-    opacity: 1;
-    transform: translate3d(-10px, 6px, 0) scale(1.015);
-  }
-}
-
-/* Smooth live Dawn/Dusk transitions after initial mount (disabled during timelapse) */
-:root[data-solar-live="true"] .hero-atmosphere[data-timelapse="false"] .hero-atmo-sky,
-:root[data-solar-live="true"] .hero-atmosphere[data-timelapse="false"] .hero-atmo-aureole,
-:root[data-solar-live="true"] .hero-atmosphere[data-timelapse="false"] .hero-atmo-specular,
-:root[data-solar-live="true"] .hero-atmosphere[data-timelapse="false"] .hero-atmo-clouds,
-:root[data-solar-live="true"] .hero-atmosphere[data-timelapse="false"] .hero-atmo-sunbeams {
+html[data-solar-live="true"] .hero-atmosphere .hero-atmo-sky,
+html[data-solar-live="true"] .hero-atmosphere .hero-atmo-aureole,
+html[data-solar-live="true"] .site-ambient .hero-atmo-sky,
+html[data-solar-live="true"] .site-ambient .hero-atmo-aureole {
   transition: opacity 900ms cubic-bezier(0.16, 1, 0.3, 1);
 }
 
-.hero-atmosphere[data-paused="true"] .hero-atmo-sunbeams-svg {
-  animation-play-state: paused;
-}
-
 @media (prefers-reduced-motion: reduce) {
-  :root[data-solar-live="true"] .hero-atmosphere .hero-atmo-sky,
-  :root[data-solar-live="true"] .hero-atmosphere .hero-atmo-aureole,
-  :root[data-solar-live="true"] .hero-atmosphere .hero-atmo-specular,
-  :root[data-solar-live="true"] .hero-atmosphere .hero-atmo-clouds,
-  :root[data-solar-live="true"] .hero-atmosphere .hero-atmo-sunbeams {
+  html[data-solar-live="true"] .hero-atmosphere .hero-atmo-sky,
+  html[data-solar-live="true"] .hero-atmosphere .hero-atmo-aureole,
+  html[data-solar-live="true"] .site-ambient .hero-atmo-sky,
+  html[data-solar-live="true"] .site-ambient .hero-atmo-aureole {
     transition: none;
-  }
-
-  .hero-atmo-sunbeams-svg {
-    animation: none;
-  }
-
-  .hero-atmo-canvas {
-    display: none;
   }
 }
 
@@ -172,43 +87,5 @@
 }
 
 .site-ambient .hero-atmo-sky {
-  opacity: 0.72;
-}
-
-.site-ambient .hero-atmo-canvas {
-  opacity: 0.9;
-}
-
-.hero-atmosphere .hero-frost-rim {
-  position: absolute;
-  bottom: -30px;
-  z-index: 3;
-  left: 0;
-  width: 100%;
-  height: 44px;
-  pointer-events: none;
-}
-
-.hero-atmosphere:has(.hero-frost-rim) {
-  overflow: visible;
-  -webkit-mask-image: none;
-  mask-image: none;
-}
-
-#hero:has(.hero-frost-rim) {
-  z-index: 2;
-}
-
-.hero-atmosphere:has(.hero-frost-rim) > :not(.hero-frost-rim):not(.seasonal-backdrop) {
-  -webkit-mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 140px), transparent 100%);
-  mask-image: linear-gradient(to bottom, #000 0%, #000 calc(100% - 140px), transparent 100%);
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero-frost-rim { animation: none; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  .hero-atmosphere > .hero-atmo-canvas { display: block; }
-  .hero-atmosphere .hero-atmo-sunbeams { display: none; }
+  opacity: 0.68;
 }

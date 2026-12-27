@@ -1,6 +1,5 @@
-import type { AtmosphereState } from "@/lib/atmosphere";
-
 export type SolarPhase = "night" | "twilight" | "dawn" | "golden" | "day" | "dusk";
+export type SolarOverride = Exclude<SolarPhase, never>;
 
 export type SolarSample = {
   phase: SolarPhase;
@@ -20,43 +19,46 @@ export type SolarSample = {
 };
 
 type Rgb = readonly [number, number, number];
-
-type SkyPalette = {
-  zenith: Rgb;
-  mid: Rgb;
-  horizon: Rgb;
-};
+type SkyPalette = { zenith: Rgb; mid: Rgb; horizon: Rgb };
 
 const DEFAULT_SUNRISE_HOUR = 6.0;
 const DEFAULT_SUNSET_HOUR = 18.5;
 
 const NIGHT_PALETTE: SkyPalette = {
-  zenith: [5, 7, 12], // #05070c
-  mid: [9, 14, 24], // #090e18
-  horizon: [17, 26, 43], // #111a2b
+  zenith: [5, 7, 12],
+  mid: [9, 14, 24],
+  horizon: [17, 26, 43],
 };
 
 const TWILIGHT_PALETTE: SkyPalette = {
-  zenith: [13, 24, 46], // #0d182e
-  mid: [30, 49, 82], // #1e3152
-  horizon: [84, 80, 106], // #54506a
+  zenith: [13, 24, 46],
+  mid: [30, 49, 82],
+  horizon: [84, 80, 106],
 };
 
-// True Rayleigh/Mie scattering: crisp cobalt zenith -> pale ivory -> peach-amber horizon
 const GOLDEN_PALETTE: SkyPalette = {
-  zenith: [47, 90, 150], // #2f5a96
-  mid: [232, 225, 213], // #e8e1d5
-  horizon: [244, 162, 97], // #f4a261
+  zenith: [47, 90, 150],
+  mid: [232, 225, 213],
+  horizon: [244, 162, 97],
 };
 
 const DAY_PALETTE: SkyPalette = {
-  zenith: [223, 233, 251], // #dfe9fb
-  mid: [238, 244, 253], // #eef4fd
-  horizon: [247, 249, 252], // #f7f9fc
+  zenith: [223, 233, 251],
+  mid: [238, 244, 253],
+  horizon: [247, 249, 252],
 };
 
 const OVERCAST_DAY: Rgb = [148, 160, 176];
 const OVERCAST_NIGHT: Rgb = [22, 29, 40];
+
+const OVERRIDES: Readonly<Record<SolarOverride, { elevationDeg: number; isMorning: boolean }>> = {
+  night: { elevationDeg: -14, isMorning: true },
+  twilight: { elevationDeg: -4, isMorning: true },
+  dusk: { elevationDeg: -4, isMorning: false },
+  dawn: { elevationDeg: 6, isMorning: true },
+  golden: { elevationDeg: 6, isMorning: false },
+  day: { elevationDeg: 40, isMorning: true },
+};
 
 function clamp(value: number, min: number, max: number): number {
   return Math.min(max, Math.max(min, value));
@@ -74,11 +76,7 @@ function parseIsoHour(iso: string | null | undefined, fallback: number): number 
   const hours = Number(match[1]);
   const minutes = Number(match[2]);
   const seconds = match[3] ? Number(match[3]) : 0;
-  if (
-    !Number.isFinite(hours) ||
-    !Number.isFinite(minutes) ||
-    !Number.isFinite(seconds)
-  ) {
+  if (!Number.isFinite(hours) || !Number.isFinite(minutes) || !Number.isFinite(seconds)) {
     return fallback;
   }
   return clamp(hours + minutes / 60 + seconds / 3600, 0, 24);
@@ -139,26 +137,27 @@ function derivePhase(elevationDeg: number, isMorning: boolean): SolarPhase {
   return "day";
 }
 
+export function readSolarOverride(): SolarOverride | null {
+  if (typeof window === "undefined") return null;
+  const value = new URLSearchParams(window.location.search).get("solar");
+  if (value === null) return null;
+  return value in OVERRIDES ? (value as SolarOverride) : null;
+}
+
 /**
- * Computes continuous solar geometry, sky weights, theme, and atmospheric palette
- * from the local clock, Open-Meteo sunrise/sunset and cloud cover.
+ * Continuous solar geometry, theme, and sky tints from the local clock and
+ * sunrise/sunset timing. No weather state or seasonal scenes.
  */
 export function computeSolarSample(
   options: {
     now?: Date;
     sunriseIso?: string | null;
     sunsetIso?: string | null;
-    cloudCover?: number;
-    atmosphereState?: AtmosphereState | null;
+    cloudCover?: number | null;
+    override?: SolarOverride | null;
   } = {},
 ): SolarSample {
-  const {
-    now = new Date(),
-    sunriseIso,
-    sunsetIso,
-    cloudCover,
-    atmosphereState = null,
-  } = options;
+  const { now = new Date(), sunriseIso, sunsetIso, cloudCover = 0, override = null } = options;
 
   let sunriseHour = parseIsoHour(sunriseIso, DEFAULT_SUNRISE_HOUR);
   let sunsetHour = parseIsoHour(sunsetIso, DEFAULT_SUNSET_HOUR);
@@ -173,7 +172,10 @@ export function computeSolarSample(
   let elevationDeg: number;
   let azimuthPct: number;
 
-  if (hourOfDay >= sunriseHour && hourOfDay <= sunsetHour) {
+  if (override) {
+    elevationDeg = OVERRIDES[override].elevationDeg;
+    azimuthPct = override === "dawn" || override === "golden" ? 22 : 50;
+  } else if (hourOfDay >= sunriseHour && hourOfDay <= sunsetHour) {
     const u = (hourOfDay - sunriseHour) / (sunsetHour - sunriseHour);
     elevationDeg = 65 * Math.sin(Math.PI * u);
     azimuthPct = 10 + 80 * u;
@@ -190,12 +192,9 @@ export function computeSolarSample(
   azimuthPct = clamp(azimuthPct, 10, 90);
   const sunYPct = clamp(88 - 76 * ((elevationDeg + 18) / 83), 12, 88);
 
-  const phase = derivePhase(elevationDeg, isMorning);
-  const isSevereStorm = atmosphereState === "rain" && elevationDeg < 5;
-  const theme: "dark" | "light" =
-    elevationDeg < -2 || isSevereStorm ? "dark" : "light";
+  const phase = override ?? derivePhase(elevationDeg, isMorning);
+  const theme: "dark" | "light" = elevationDeg < -2 ? "dark" : "light";
 
-  // Smoothly overlapping weight curves across elevationDeg in [-18, +65]
   const nightRaw = smoothstep(0, -10, elevationDeg);
   const twilightRaw =
     elevationDeg >= -12 && elevationDeg <= 6
@@ -213,11 +212,7 @@ export function computeSolarSample(
   const goldenWeight = goldenRaw / totalWeight;
   const dayWeight = dayRaw / totalWeight;
 
-  const baseCloud = clamp((cloudCover ?? 0) / 100, 0, 1);
-  const weatherFloor =
-    atmosphereState === "rain" ? 0.65 : atmosphereState === "snow" ? 0.45 : 0;
-  const cloudAttenuation = clamp(Math.max(baseCloud, weatherFloor), 0, 1);
-
+  const cloudAttenuation = clamp((cloudCover ?? 0) / 100, 0, 1);
   const { zenithColor, midColor, horizonColor } = blendPalettes(
     nightWeight,
     twilightWeight,
