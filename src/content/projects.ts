@@ -9,12 +9,10 @@ export type Project = {
   stack: string[];
   repo: string | null;
   live: string | null;
-  caseStudy: boolean;
   cover: "copilot" | "vision" | "prompt" | readonly [string, string, string];
   preview?: string;
   logo?: string;
   logoLight?: boolean;
-  scenes: { label: string; lines: string[] }[];
 };
 
 export const projects: Project[] = [
@@ -30,20 +28,8 @@ export const projects: Project[] = [
     stack: ["React 19", "TypeScript", "Tailwind", "FastAPI", "Supabase", "Groq", "NVIDIA LLMs", "CrewAI"],
     repo: "https://github.com/priyansupattanaik/career-copilot",
     live: "https://careercopilotai.vercel.app/",
-    caseStudy: true,
     cover: "copilot",
     logo: "/projects/projectLogos/career-copilot-logo-dark.svg",
-    scenes: [
-      {
-        label: "What I built",
-        lines: [
-          "Upload a resume, confirm extracted sections, and score it against a job description with exact keyword evidence.",
-          "Mock interviews with optional voice and YouTube learning paths from skill gaps.",
-          "Job recommendations only from confirmed resume text.",
-        ],
-      },
-      { label: "Links", lines: [] },
-    ],
   },
   {
     slug: "vision-guard-ai",
@@ -57,20 +43,9 @@ export const projects: Project[] = [
     stack: ["Python", "PyTorch", "Flask", "YOLO11", "BoT-SORT", "LangGraph"],
     repo: "https://github.com/priyansupattanaik/visionguard-VideoRAG",
     live: null,
-    caseStudy: true,
     cover: "vision",
     logo: "/projects/projectLogos/vision-guard-logo-animated.svg",
     logoLight: true,
-    scenes: [
-      {
-        label: "How it works",
-        lines: [
-          "YOLO11 detection + BoT-SORT tracking builds an event graph of movement, dwell, and zone changes with multimodal scene descriptions.",
-          "LangGraph query planner returns timestamped frames/clips and refuses when evidence doesn't support the claim.",
-        ],
-      },
-      { label: "Links", lines: [] },
-    ],
   },
   {
     slug: "aegisnode",
@@ -84,19 +59,8 @@ export const projects: Project[] = [
     stack: ["aegisnode-cli", "Next.js", "npm", "OSV"],
     repo: "https://github.com/priyansupattanaik/aegis-node",
     live: "https://npm-aegisnode.vercel.app/",
-    caseStudy: true,
     cover: ["Intercept npm install pre-fetch", "Check ~219,000 OSV blocklist", "Flag nonexistent or typo-squatted packages"],
     preview: "/projects/previews/aegisnode.webp",
-    scenes: [
-      {
-        label: "How it works",
-        lines: [
-          "Windows CLI (aegisnode-cli) checks npm install before packages are fetched so an AI agent cannot install malicious or invented packages.",
-          "Local blocklist of ~219,000 known-malicious packages refreshed from OSV, paired with a Next.js service flagging nonexistent, brand-new, or typo-squatted packages.",
-        ],
-      },
-      { label: "Links", lines: [] },
-    ],
   },
   {
     slug: "prompt-lab",
@@ -110,20 +74,9 @@ export const projects: Project[] = [
     stack: ["FastAPI", "SQLAlchemy", "LangGraph", "React", "VS Code Extension", "OpenRouter", "Groq", "NVIDIA"],
     repo: "https://github.com/priyansupattanaik/promptLAB",
     live: null,
-    caseStudy: true,
     cover: "prompt",
     logo: "/projects/projectLogos/promptlab-icon-light.svg",
     logoLight: true,
-    scenes: [
-      {
-        label: "How it works",
-        lines: [
-          "Reads the open project, flags vague prompts, estimates wasted tokens, and rewrites prompts against real files and symbols.",
-          "FastAPI, SQLAlchemy, LangGraph, React front end, VS Code extension, and fallback across OpenRouter, Groq, and NVIDIA.",
-        ],
-      },
-      { label: "Links", lines: [] },
-    ],
   },
   {
     slug: "stockwise",
@@ -137,21 +90,6 @@ export const projects: Project[] = [
     stack: ["Fastify", "React", "Vite", "TypeScript", "Yahoo data"],
     repo: "https://github.com/priyansupattanaik/stockwise",
     live: null,
-    caseStudy: true,
     cover: ["Compute beta, Sharpe, VaR, Monte Carlo", "Screen stocks and inspect SEC filings", "Answer AI queries from computed figures"],
-    scenes: [
-      {
-        label: "How it works",
-        lines: [
-          "Dashboard, candlestick charts, SEC filings, screener with CSV export, watchlists, alerts, and backtesting.",
-          "Risk figures (beta, Sharpe, max drawdown, VaR, Monte Carlo) computed in a tested TypeScript package; AI answers only from those numbers.",
-        ],
-      },
-      { label: "Links", lines: [] },
-    ],
   },
 ];
-
-export function projectBySlug(slug: string) {
-  return projects.find((item) => item.slug === slug);
-}

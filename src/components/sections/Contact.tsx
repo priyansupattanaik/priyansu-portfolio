@@ -64,15 +64,29 @@ export function Contact() {
                 fill="none"
                 style={{ pointerEvents: "none", zIndex: "var(--z-base)" }}
               >
+                <defs>
+                  <linearGradient id="env-cavity-grad" x1="80" y1="36" x2="80" y2="128" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stopColor="var(--paper-2)" />
+                    <stop offset="100%" stopColor="var(--card)" />
+                  </linearGradient>
+                  <linearGradient id="env-note-grad" x1="80" y1="42" x2="80" y2="110" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stopColor="var(--elev-float, var(--white))" />
+                    <stop offset="100%" stopColor="var(--card)" />
+                  </linearGradient>
+                  <linearGradient id="env-pocket-grad" x1="80" y1="44" x2="80" y2="128" gradientUnits="userSpaceOnUse">
+                    <stop offset="0%" stopColor="var(--card)" />
+                    <stop offset="100%" stopColor="var(--paper-2)" />
+                  </linearGradient>
+                </defs>
                 <rect
                   x="12"
                   y="36"
                   width="136"
                   height="92"
                   rx="8"
-                  fill="var(--card)"
+                  fill="url(#env-cavity-grad)"
                   stroke="var(--ink)"
-                  strokeWidth="2"
+                  strokeWidth="1.35"
                 />
                 <g className="env-note">
                   <rect
@@ -81,17 +95,17 @@ export function Contact() {
                     width="112"
                     height="68"
                     rx="4"
-                    fill="var(--elev-float, var(--white))"
+                    fill="url(#env-note-grad)"
                     stroke="var(--ink)"
-                    strokeWidth="2"
+                    strokeWidth="1.25"
                   />
                   <line
                     x1="36"
                     y1="56"
-                    x2="92"
+                    x2="90"
                     y2="56"
                     stroke="var(--ink)"
-                    strokeWidth="2"
+                    strokeWidth="1.35"
                     strokeLinecap="round"
                   />
                   <line
@@ -100,9 +114,9 @@ export function Contact() {
                     x2="112"
                     y2="68"
                     stroke="var(--ink)"
-                    strokeWidth="2"
+                    strokeWidth="1.25"
                     strokeLinecap="round"
-                    opacity="0.65"
+                    opacity="0.6"
                   />
                   <line
                     x1="36"
@@ -110,52 +124,66 @@ export function Contact() {
                     x2="78"
                     y2="80"
                     stroke="var(--ink)"
-                    strokeWidth="2"
+                    strokeWidth="1.25"
                     strokeLinecap="round"
-                    opacity="0.45"
+                    opacity="0.4"
                   />
                   <g className="env-seal">
                     <circle
                       cx="116"
+                      cy="57.5"
+                      r="8.5"
+                      fill="color-mix(in srgb, var(--cobalt) 20%, transparent)"
+                    />
+                    <circle
+                      cx="116"
                       cy="56"
-                      r="7"
+                      r="7.5"
                       fill="var(--mint)"
                       stroke="var(--ink)"
-                      strokeWidth="2"
+                      strokeWidth="1.25"
                     />
-                    <circle cx="116" cy="56" r="2.5" fill="var(--cobalt)" />
+                    <circle cx="116" cy="56" r="3" fill="var(--cobalt)" />
+                    <circle cx="114.8" cy="54.8" r="0.9" fill="var(--white)" opacity="0.85" />
                   </g>
                 </g>
                 <path
                   className="env-pocket"
                   d="M12 44 L80 94 L148 44 L148 120 Q148 128 140 128 L20 128 Q12 128 12 120 Z"
-                  fill="var(--card)"
+                  fill="url(#env-pocket-grad)"
                   stroke="var(--ink)"
-                  strokeWidth="2"
+                  strokeWidth="1.35"
                   strokeLinejoin="round"
                 />
                 <path
                   className="env-fold"
-                  d="M18 122 L62 82"
-                  stroke="var(--ink)"
-                  strokeWidth="2"
+                  d="M16 123 L64 82"
+                  stroke="color-mix(in srgb, var(--ink) 32%, transparent)"
+                  strokeWidth="1.2"
                   strokeLinecap="round"
-                  strokeDasharray="4 4"
+                  strokeDasharray="3 4"
                 />
                 <path
                   className="env-fold"
-                  d="M142 122 L98 82"
-                  stroke="var(--ink)"
-                  strokeWidth="2"
+                  d="M144 123 L96 82"
+                  stroke="color-mix(in srgb, var(--ink) 32%, transparent)"
+                  strokeWidth="1.2"
                   strokeLinecap="round"
-                  strokeDasharray="4 4"
+                  strokeDasharray="3 4"
                 />
                 <g className="env-flap">
                   <path
-                    d="M14 36 L80 92 L146 36 Z"
+                    d="M13 36 L80 91 L147 36 Z"
                     fill="var(--card)"
                     stroke="var(--ink)"
-                    strokeWidth="2.5"
+                    strokeWidth="1.45"
+                    strokeLinejoin="round"
+                    strokeLinecap="round"
+                  />
+                  <path
+                    d="M22 41 L80 86 L138 41"
+                    stroke="color-mix(in srgb, var(--ink) 18%, transparent)"
+                    strokeWidth="1"
                     strokeLinejoin="round"
                     strokeLinecap="round"
                   />

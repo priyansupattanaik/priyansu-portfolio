@@ -28,13 +28,8 @@ function WorkActions({ project }: { project: Project }) {
         </Button>
       ) : null}
       {project.live ? (
-        <Button href={project.live} external tone="card" ariaLabel={`${project.name} live site`}>
+        <Button href={project.live} external tone="cobalt" ariaLabel={`${project.name} live site`}>
           Live
-        </Button>
-      ) : null}
-      {project.caseStudy ? (
-        <Button href={`/work/${project.slug}`} tone="cobalt" ariaLabel={`${project.name} case study`}>
-          Case Study
         </Button>
       ) : null}
     </div>

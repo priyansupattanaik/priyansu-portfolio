@@ -22,9 +22,6 @@ export function Work() {
                   {project.live ? (
                     <a href={project.live} target="_blank" rel="noopener noreferrer">Live</a>
                   ) : null}
-                  {project.caseStudy ? (
-                    <a href={`/work/${project.slug}`}>Case study</a>
-                  ) : null}
                 </div>
               </li>
             ))}

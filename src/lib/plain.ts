@@ -25,7 +25,6 @@ export function plainPage() {
   ];
   for (const project of projects) {
     lines.push(`### ${project.name}`, "", project.caption, "", `Stack: ${project.stack.join(", ")}`);
-    if (project.caseStudy) lines.push(`- [Case Study](https://${profile.domain}/work/${project.slug})`);
     if (project.repo) lines.push(`- [Repo](${project.repo})`);
     if (project.live) lines.push(`- [Live](${project.live})`);
     lines.push("");

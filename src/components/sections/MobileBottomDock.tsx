@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useCallback, useEffect, useMemo, useRef, useState, type SVGProps } from "react";
+import { useCallback, useEffect, useRef, useState, type SVGProps } from "react";
 import { profile } from "@/content/profile";
 import { PixelLogo } from "@/components/ui/PixelLogo";
 import { triggerHaptic } from "@/lib/haptics";
@@ -115,19 +115,13 @@ export function MobileBottomDock() {
   const pathname = usePathname();
   const [trayOpen, setTrayOpen] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
-  const [scrolledId, setScrolledId] = useState<ActiveId>(() => {
-    if (pathname.startsWith("/work/")) return "work";
-    return sectionIdFromPath(pathname) ?? "hero";
-  });
+  const [scrolledId, setScrolledId] = useState<ActiveId>(() => sectionIdFromPath(pathname) ?? "hero");
 
   const dockRef = useRef<HTMLDivElement>(null);
   const trayRef = useRef<HTMLDivElement>(null);
   const moreBtnRef = useRef<HTMLButtonElement>(null);
 
-  const activeId = useMemo<ActiveId>(() => {
-    if (pathname.startsWith("/work/")) return "work";
-    return scrolledId;
-  }, [pathname, scrolledId]);
+  const activeId = scrolledId;
 
   const readout = READOUT[activeId];
 
@@ -162,7 +156,7 @@ export function MobileBottomDock() {
         return [{ id: item.id, top: el.getBoundingClientRect().top + window.scrollY }];
       });
       if (!points.length) {
-        setScrolledId(pathname.startsWith("/work/") ? "work" : "hero");
+        setScrolledId("hero");
         return;
       }
       const pad = Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;

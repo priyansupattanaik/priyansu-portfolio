@@ -63,7 +63,7 @@ export function Nav() {
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
   const [mobileDock, setMobileDock] = useState(false);
-  const [activeId, setActiveId] = useState<ActiveId>(() => (pathname.startsWith("/work/") ? "work" : "hero"));
+  const [activeId, setActiveId] = useState<ActiveId>("hero");
   const [lanyardX, setLanyardX] = useState<number | null>(null);
   const [heroAtTop, setHeroAtTop] = useState(true);
   const root = useRef<HTMLElement>(null);
@@ -229,28 +229,10 @@ export function Nav() {
 
     const brand = host.querySelector<HTMLElement>(".nav-brand");
 
-    // Subpages like `/work/[slug]` do not have home sections in the DOM.
     if (!points.length) {
-      const subActive: ActiveId | null = pathname.startsWith("/work/") ? "work" : null;
-      setActiveId(subActive ?? "hero");
-      if (!subActive) {
-        clear();
-        brand?.removeAttribute("aria-current");
-        return;
-      }
+      setActiveId("hero");
+      clear();
       brand?.removeAttribute("aria-current");
-      const activeTab = tabs.find((t) => t.dataset.nav === subActive);
-      if (wide && activeTab) {
-        moveIndicator(activeTab.offsetLeft, activeTab.offsetWidth);
-      } else {
-        nav.style.setProperty("--nav-opacity", "0");
-      }
-      for (const el of host.querySelectorAll<HTMLElement>("[data-nav]")) {
-        const here = el.dataset.nav === subActive;
-        el.dataset.active = here ? "true" : "false";
-        if (here) el.setAttribute("aria-current", "true");
-        else el.removeAttribute("aria-current");
-      }
       return;
     }
 
@@ -297,7 +279,7 @@ export function Nav() {
       if (here) el.setAttribute("aria-current", "true");
       else el.removeAttribute("aria-current");
     }
-  }, [pathname]);
+  }, []);
 
   useEffect(() => cancelPageScroll, []);
 

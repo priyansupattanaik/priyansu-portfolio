@@ -19,9 +19,11 @@ export function Hero() {
       <div className="wrap hero-grid">
         <div className="hero-copy">
           <div className="hero-chip">
-            <Pill tone="mint" shadow>
-              <span className="ink-sq" aria-hidden="true" />
-              {profile.availability}
+            <Pill tone="card" shadow className="hero-eyebrow-pill">
+              <span className="hero-status-dot" aria-hidden="true" />
+              <span className="hero-eyebrow-text">
+                {profile.availability} <span aria-hidden="true">·</span> {profile.title}
+              </span>
             </Pill>
           </div>
           <h1 className="hero-name" data-hero-name="">
@@ -34,11 +36,6 @@ export function Hero() {
             </span>
             <span className="sr-only">, {profile.title}</span>
           </h1>
-          <div className="hero-pill">
-            <Pill tone="cobalt" shadow className="title-pill">
-              {profile.title}
-            </Pill>
-          </div>
           {profile.specialty ? <p className="hero-specialty">{profile.specialty}</p> : null}
           <div className="hero-actions">
             <div className="hero-btn">
@@ -57,12 +54,12 @@ export function Hero() {
           {featured ? (
             <div className="hero-feature-row">
               <div className="hero-feature-meta">
-                <span className="hero-feature-kicker">{featured.numeral} / Featured Work</span>
+                <span className="hero-feature-kicker">{featured.numeral} / Featured</span>
+                <span className="hero-feature-sep" aria-hidden="true">·</span>
                 <span className="hero-feature-title">{featured.name}</span>
-                <span className="hero-feature-desc">{featured.caption}</span>
               </div>
-              <a className="work-details-pill hero-feature-cta" href="#work">
-                View work
+              <a className="hero-feature-cta" href="#work">
+                View work <span aria-hidden="true">↗</span>
               </a>
             </div>
           ) : null}
@@ -77,21 +74,46 @@ export function Hero() {
             style={{ pointerEvents: "none", zIndex: "var(--z-base)" }}
           >
             <defs>
-              <pattern id="hero-dots" width="20" height="20" patternUnits="userSpaceOnUse">
-                <circle cx="2" cy="2" r="1.5" fill="var(--ink)" opacity="0.16" />
-              </pattern>
+              <radialGradient id="hero-reticle-glow" cx="54%" cy="50%" r="42%">
+                <stop offset="0%" stopColor="var(--cobalt)" stopOpacity="0.14" />
+                <stop offset="55%" stopColor="var(--ice)" stopOpacity="0.08" />
+                <stop offset="100%" stopColor="var(--cobalt)" stopOpacity="0" />
+              </radialGradient>
             </defs>
-            <rect x="360" y="40" width="140" height="140" fill="url(#hero-dots)" data-cluster-layer="1" />
-            <rect x="40" y="200" width="100" height="120" fill="url(#hero-dots)" data-cluster-layer="1" />
-            <path d="M 40 40 A 140 140 0 0 1 180 180 L 40 180 Z" fill="var(--cobalt)" data-cluster-layer="2" />
-            <circle cx="450" cy="110" r="55" fill="var(--ice)" data-cluster-layer="3" />
-            <path d="M 430 310 A 80 80 0 0 1 430 470 Z" fill="var(--mint)" data-cluster-layer="3" />
-            <rect x="50" y="350" width="100" height="100" rx="20" fill="var(--cobalt)" data-cluster-layer="2" />
-            <g fill="var(--ink)" data-cluster-layer="1">
-              <rect x="60" y="230" width="50" height="8" rx="4" />
-              <rect x="60" y="250" width="38" height="8" rx="4" />
-              <rect x="60" y="270" width="58" height="8" rx="4" />
+            <circle cx="300" cy="280" r="220" fill="url(#hero-reticle-glow)" data-cluster-layer="1" />
+            <g data-cluster-layer="2" fill="none" stroke="var(--ink)">
+              <circle
+                cx="300"
+                cy="280"
+                r="196"
+                strokeWidth="1"
+                strokeDasharray="3 8"
+                opacity="0.18"
+              />
+              <path
+                d="M 350 72 A 214 214 0 0 1 486 382"
+                strokeWidth="1"
+                opacity="0.16"
+              />
             </g>
+            <g data-cluster-layer="3" stroke="var(--ink)" strokeWidth="1" opacity="0.24">
+              <path d="M 476 74 v 16 M 468 82 h 16" />
+              <path d="M 476 470 v 16 M 468 478 h 16" />
+              <path d="M 294 52 h 12 M 300 46 v 12" opacity="0.7" />
+            </g>
+            <text
+              x="472"
+              y="108"
+              textAnchor="end"
+              fill="var(--text-secondary)"
+              opacity="0.72"
+              fontFamily="var(--font-mono), monospace"
+              fontSize="10"
+              letterSpacing="0.12em"
+              data-cluster-layer="1"
+            >
+              20.296° N · 85.825° E
+            </text>
           </svg>
           <div className="badge-parallax" data-parallax="">
             <StaticBadge />
