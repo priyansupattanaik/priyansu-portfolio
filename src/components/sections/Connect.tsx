@@ -80,18 +80,19 @@ export function Connect() {
       <div className="wrap">
         <SectionTab tone="cobalt">06 / CONNECT</SectionTab>
         <SectionHeading>Connect</SectionHeading>
-        <div className="connect-grid" data-state={hover.state}>
+        <div className="connect-index" data-state={hover.state}>
           {socials.map((source, index) => {
             const item = withLive(source, live);
             const body = (
               <>
-                <span className="lift-s" data-shadow="" aria-hidden="true" />
-                <span className="lift-f connect-face">
-                  <span className="mark-tile"><Brand id={item.mark} /></span>
-                  <span className="connect-copy">
-                    <span className="connect-name">{item.name}</span>
-                    {item.card?.handle ? <span className="connect-handle">{item.card.handle}</span> : null}
+                <span className="connect-left">
+                  <span className="connect-glyph" aria-hidden="true">
+                    <Brand id={item.mark} />
                   </span>
+                  <span className="connect-name">{item.name}</span>
+                </span>
+                <span className="connect-right">
+                  {item.card?.handle ? <span className="connect-handle">{item.card.handle}</span> : null}
                   <Arrow />
                 </span>
               </>
@@ -101,9 +102,7 @@ export function Connect() {
                 {item.href ? (
                   <a
                     ref={(node) => { hover.rows.current[item.id] = node; }}
-                    className="lift connect-row"
-                    data-sh="4"
-                    data-r="16"
+                    className="connect-row"
                     data-row={item.id}
                     href={item.href}
                     target={item.id === "email" ? undefined : "_blank"}
@@ -136,7 +135,7 @@ export function Connect() {
                     {body}
                   </a>
                 ) : (
-                  <div className="lift connect-row" data-sh="4" data-r="16" data-row={item.id}>{body}</div>
+                  <div className="connect-row" data-row={item.id}>{body}</div>
                 )}
                 {item.card && item.href ? (
                   <ProfileCard

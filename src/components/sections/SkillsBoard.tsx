@@ -1,33 +1,30 @@
 "use client";
 
-import { useEffect, useRef, useState, type CSSProperties } from "react";
+import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { skillGroups } from "@/content/skills";
-import { skillLogos } from "@/lib/skillLogos";
-import { SkillChip } from "@/components/ui/SkillChip";
-import { SkillTile } from "@/components/ui/SkillTile";
 
 const FILTER_SPRING = { type: "spring", stiffness: 420, damping: 34 } as const;
 
 export function SkillsBoard({ groups }: { groups: typeof skillGroups }) {
   const [selected, setSelected] = useState<string | null>(null);
-  const cardRefs = useRef<Record<string, HTMLElement | null>>({});
+  const rowRefs = useRef<Record<string, HTMLElement | null>>({});
 
   useEffect(() => {
     if (!selected) return;
-    const card = cardRefs.current[selected];
-    if (!card) return;
+    const row = rowRefs.current[selected];
+    if (!row) return;
 
     const nav = document.querySelector(".nav-bar");
     const headerBottom = nav ? Math.ceil(nav.getBoundingClientRect().bottom) : 0;
     const topMargin = headerBottom + 12;
     const bottomMargin = window.innerHeight - 12;
-    const rect = card.getBoundingClientRect();
+    const rect = row.getBoundingClientRect();
 
     if (rect.top < topMargin || rect.bottom > bottomMargin) {
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      card.style.scrollMarginTop = `${topMargin}px`;
-      card.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" });
+      row.style.scrollMarginTop = `${topMargin}px`;
+      row.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" });
     }
   }, [selected]);
 
@@ -83,50 +80,37 @@ export function SkillsBoard({ groups }: { groups: typeof skillGroups }) {
           );
         })}
       </div>
-      <div className="split skill-grid" data-focused={selected !== null ? "true" : "false"}>
-        {groups.map((group) => {
-          const logos = group.items.filter((name) => skillLogos[name]);
-          const chips = group.items.filter((name) => !skillLogos[name]);
-          const cardState = selected === null ? undefined : selected === group.title ? "active" : "dimmed";
+      <div className="skill-spec-table" data-focused={selected !== null ? "true" : "false"}>
+        {groups.map((group, index) => {
+          const rowState = selected === null ? undefined : selected === group.title ? "active" : "dimmed";
+          const rowIndex = String(index + 1).padStart(2, "0");
           return (
-            <article
+            <div
               key={group.id}
               ref={(node) => {
-                cardRefs.current[group.title] = node;
+                rowRefs.current[group.title] = node;
               }}
-              className="lift card skill-card"
-              data-sh="6"
-              data-r="16"
+              className="skill-spec-row"
               data-skill-group={group.title}
-              data-state={cardState}
+              data-state={rowState}
             >
-              <span className="lift-s" data-shadow="" aria-hidden="true" />
-              <div className="lift-f card-face">
-                <header className="card-bar skill-card-bar">
-                  <h3 className="card-name">{group.title}</h3>
-                </header>
-                <div className="card-pad skill-body">
-                  {logos.length > 0 && (
-                    <div className="skill-logo-grid">
-                      {logos.map((name, tile) => (
-                        <div key={name} data-tile="" style={{ "--tile": Math.min(tile, 12) } as CSSProperties}>
-                          <SkillTile name={name} tone={group.tone} />
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                  {chips.length > 0 && (
-                    <div className="skill-chip-row">
-                      {chips.map((name, tile) => (
-                        <div key={name} data-tile="" style={{ "--tile": Math.min(logos.length + tile, 12) } as CSSProperties}>
-                          <SkillChip name={name} tone={group.tone} />
-                        </div>
-                      ))}
-                    </div>
-                  )}
-                </div>
+              <div className="skill-spec-head">
+                <span className="skill-spec-index">{rowIndex}</span>
+                <h3 className="skill-spec-title">{group.title}</h3>
               </div>
-            </article>
+              <p className="skill-spec-items">
+                {group.items.map((name, itemIdx) => (
+                  <span key={name} className="skill-spec-item">
+                    {itemIdx > 0 ? (
+                      <span className="skill-spec-sep" aria-hidden="true">
+                        ·
+                      </span>
+                    ) : null}
+                    <span>{name}</span>
+                  </span>
+                ))}
+              </p>
+            </div>
           );
         })}
       </div>

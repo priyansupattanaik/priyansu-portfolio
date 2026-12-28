@@ -1,9 +1,11 @@
 import type { ReactNode } from "react";
 
-export function MotionTab({ children, tone }: { children: ReactNode; tone: string }) {
+export function MotionTab({ children }: { children: ReactNode; tone?: string }) {
+  const label = typeof children === "string" ? children.replace(" / ", " — ") : children;
   return (
-    <p className={`section-tab tone-${tone}`} data-reveal="" data-anim="pop" data-speed="ui">
-      {children}
+    <p className="section-tab" data-reveal="" data-anim="pop" data-speed="ui">
+      <span className="section-tab-rule" aria-hidden="true" />
+      <span>{label}</span>
     </p>
   );
 }

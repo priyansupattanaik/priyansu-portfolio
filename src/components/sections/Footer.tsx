@@ -21,7 +21,26 @@ export function Footer() {
   return (
     <footer className="footer band-2">
       <Reveal className="wrap footer-row" anim="fade">
-        <p className="footer-copy">© 2026 {profile.name}</p>
+        <p className="footer-copy">
+          <svg
+            className="footer-monogram"
+            viewBox="0 0 36 18"
+            width="28"
+            height="14"
+            fill="none"
+            aria-hidden="true"
+            focusable="false"
+          >
+            <path
+              d="M3 15V4.5c0-1.6 1.4-2.5 3.4-2.5 2.4 0 3.8 1.2 3.8 3 0 2-1.8 3.2-4.6 3.2H3M15.5 15V4.5c0-1.6 1.4-2.5 3.4-2.5 2.4 0 3.8 1.2 3.8 3 0 2-1.8 3.2-4.6 3.2h-2.6M25.5 12.2c2.2-1.4 5.2-2.2 8-1.8"
+              stroke="currentColor"
+              strokeWidth="1.5"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          </svg>
+          <span>© 2026 {profile.name}</span>
+        </p>
         <div className="footer-actions">
           <nav aria-label="Footer">
             {links.map((item) =>
