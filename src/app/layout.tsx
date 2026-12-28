@@ -6,7 +6,7 @@ import { RouteScroll } from "@/components/route/RouteScroll";
 import { Footer } from "@/components/sections/Footer";
 import { Nav } from "@/components/sections/Nav";
 import { SolarSync } from "@/components/sections/SolarSync";
-import { PointerSheen } from "@/components/ui/PointerSheen";
+import { AnnotatedCursor } from "@/components/ui/AnnotatedCursor";
 import { ScrollProgress } from "@/components/ui/ScrollProgress";
 import { profile } from "@/content/profile";
 import { siteDescription, siteTitle, structuredData } from "@/lib/seo";
@@ -15,6 +15,7 @@ import "@/styles/motion-copilot.css";
 import "@/styles/motion-aegis.css";
 import "@/styles/motion-sections.css";
 import "@/styles/motion-ambient.css";
+import "@/styles/annotated-cursor.css";
 
 const display = Bricolage_Grotesque({
   weight: "800",
@@ -126,7 +127,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <MotionProvider>
           <SolarSync />
           <MotionRoot />
-          <PointerSheen />
+          <AnnotatedCursor />
           <ScrollProgress />
           <RouteScroll />
           <Nav />

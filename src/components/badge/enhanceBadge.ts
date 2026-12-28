@@ -13,10 +13,6 @@ function prefersReducedMotion() {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
-function fineHover() {
-  return window.matchMedia("(hover: hover) and (pointer: fine)").matches;
-}
-
 export function enhanceBadge() {
   const drag = document.querySelector<HTMLElement>("[data-badge]");
   const drop = document.querySelector<HTMLElement>(".badge-drop");
@@ -160,25 +156,6 @@ export function enhanceBadge() {
     window.dispatchEvent(new Event("carddesk:badge-flip"));
   }
 
-  function trackTilt(event: PointerEvent) {
-    if (prefersReducedMotion() || !fineHover() || phase === "dragging") return;
-    if (!drag!.matches(":hover")) return;
-    armLive();
-    const box = drag!.getBoundingClientRect();
-    const px = Math.max(-0.5, Math.min(0.5, (event.clientX - box.left) / box.width - 0.5));
-    const py = Math.max(-0.5, Math.min(0.5, (event.clientY - box.top) / box.height - 0.5));
-    const max = tokenNumber("--badge-tilt") || 12;
-    const flipped = drag!.dataset.flipped === "true";
-    drag!.style.setProperty("--tilt-x", `${(py * 2 * max).toFixed(2)}deg`);
-    drag!.style.setProperty("--tilt-y", `${((flipped ? px : -px) * 2 * max).toFixed(2)}deg`);
-    setCluster(px * 12, py * 12);
-    for (const s of sheens) {
-      s.style.backgroundPositionX = `${(px + 0.5) * 100}%`;
-      s.style.backgroundPositionY = `${(py + 0.5) * 100}%`;
-    }
-    pingRope();
-  }
-
   function stopSpring() {
     if (springId) cancelAnimationFrame(springId);
     springId = 0;
@@ -300,7 +277,6 @@ export function enhanceBadge() {
     }
     if (phase !== "dragging" || event.pointerId !== pointerId) {
       if (phase === "dragging") return;
-      trackTilt(event);
       return;
     }
     const now = performance.now();

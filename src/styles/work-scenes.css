@@ -1,5 +1,3 @@
-/* Apple-Keynote Product Film Stage */
-
 .stage-film-video,
 .stage-film-poster {
   position: absolute;
@@ -9,4 +7,210 @@
   object-fit: cover;
   display: block;
   background: #070b14;
+}
+
+.work-showcase {
+  width: 100%;
+  min-width: 0;
+}
+.work-showcase .work-mast {
+  margin-bottom: var(--space-16);
+}
+.work-row-hint {
+  display: none;
+  margin: 0 0 10px;
+  color: var(--text-secondary);
+  font-size: var(--text-small);
+}
+.work-project-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 12px;
+  min-width: 0;
+  align-items: stretch;
+}
+.work-project-card {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  overflow: hidden;
+  border: 1px solid var(--card-border);
+  border-radius: var(--radius-16);
+  background: var(--surface-lit);
+  color: var(--ink);
+  box-shadow: var(--bevel-top), var(--shadow-elev-md);
+}
+.work-project-media {
+  position: relative;
+  width: 100%;
+  background: #080c14;
+  overflow: hidden;
+}
+.work-project-media .project-stage {
+  position: relative;
+  width: 100%;
+  height: auto;
+  margin: 0;
+  overflow: hidden;
+  background: #080c14;
+}
+.work-project-media .project-stage::before,
+.work-project-media .project-stage-rig::after,
+.work-project-media .project-stage-bezel::after {
+  content: none;
+}
+.work-project-media .project-stage-scene {
+  position: relative;
+  inset: auto;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 16 / 9;
+  display: block;
+  perspective: none;
+}
+.work-project-media .project-stage-rig,
+.work-project-media .project-stage-bezel {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  aspect-ratio: auto;
+  transform: none;
+  transform-style: flat;
+  perspective: none;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  display: block;
+  will-change: auto;
+  background: #080c14;
+}
+.work-project-body {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  align-items: stretch;
+  gap: 10px;
+  min-width: 0;
+  padding: 14px;
+}
+.work-project-body .card-name {
+  margin: 0;
+  font-size: clamp(1.05rem, 1.5vw, 1.35rem);
+  overflow-wrap: anywhere;
+}
+.work-project-caption,
+.work-project-facts {
+  margin: 0;
+  color: var(--text-secondary);
+  font-size: var(--text-small);
+  line-height: var(--leading-small);
+  overflow-wrap: anywhere;
+}
+.work-project-facts {
+  display: grid;
+  gap: 8px;
+}
+.work-project-facts dt {
+  color: var(--ink);
+  font-family: var(--font-mono), monospace;
+  font-size: 0.6875rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+.work-project-facts dd {
+  margin: 2px 0 0;
+}
+.work-project-body .work-film-actions {
+  margin-top: auto;
+  justify-content: flex-start;
+}
+.stage-motion-toggle,
+.stage-fullscreen-toggle {
+  position: static;
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  padding: 4px;
+  border: 1px solid #526078;
+  border-radius: 50%;
+  background: #151c29;
+  color: #f5f7fb;
+  cursor: pointer;
+}
+.stage-controls {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 8px;
+  background: #151c29;
+}
+.stage-controls-label {
+  margin-right: auto;
+  color: #aab6c9;
+  font: 600 11px/1.3 system-ui, sans-serif;
+}
+.stage-motion-toggle svg {
+  width: 15px;
+  height: 15px;
+  fill: currentColor;
+}
+.stage-fullscreen-toggle svg {
+  width: 17px;
+  height: 17px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.stage-motion-toggle span { display: none; }
+.stage-motion-toggle:focus-visible,
+.stage-fullscreen-toggle:focus-visible,
+.work-project-row:focus-visible {
+  outline: 2px solid #7890ff;
+  outline-offset: 2px;
+}
+.project-stage:fullscreen {
+  width: 100vw;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  background: #000;
+}
+.work-project-media .project-stage:fullscreen .project-stage-scene {
+  flex: 1;
+  min-height: 0;
+  aspect-ratio: auto;
+}
+.project-stage:fullscreen .stage-controls {
+  justify-content: flex-end;
+  padding: 8px 16px;
+}
+.project-stage:fullscreen .stage-motion-toggle,
+.project-stage:fullscreen .stage-fullscreen-toggle {
+  width: 40px;
+  height: 40px;
+}
+
+@media (max-width: 1099px) {
+  .work-row-hint { display: block; }
+  .work-project-row {
+    grid-template-columns: none;
+    grid-auto-flow: column;
+    grid-auto-columns: clamp(270px, 38vw, 360px);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x proximity;
+    padding: 2px 2px 12px;
+    scrollbar-width: thin;
+  }
+  .work-project-card { scroll-snap-align: start; }
+}
+@media (max-width: 599px) {
+  .work-project-row { grid-auto-columns: min(84vw, 340px); }
+  .work-project-body { padding: 12px; }
+  .stage-motion-toggle,
+  .stage-fullscreen-toggle { width: 34px; height: 34px; }
 }

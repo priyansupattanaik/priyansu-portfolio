@@ -250,10 +250,6 @@ article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
   mix-blend-mode: screen;
   transition: opacity var(--d-fast) var(--ease-standard);
 }
-@media (hover: hover) and (pointer: fine) {
-  .badge-drag:hover .badge-sheen { opacity: 0.55; }
-}
-.badge-drag:focus-visible .badge-sheen { opacity: 0.55; }
 .badge-drag[data-press="true"] .badge { --badge-press: 0.98; transform: scale(var(--badge-press)); }
 @media (prefers-reduced-motion: no-preference) {
   .badge-drop[data-gyro="on"] {
@@ -4591,56 +4587,6 @@ dialog.bottom-sheet {
   color: var(--ink);
   -webkit-text-fill-color: var(--ink);
 }
-/* Pointer-reactive optical specular bloom & refractive caustic sheen */
-.work-film-card,
-.connect-row > .connect-face,
-.skill-card > .lift-f,
-.cert-card .ticket-face,
-.cred-cert-card {
-  position: relative;
-  isolation: isolate;
-}
-.work-film-card::after,
-.connect-row > .connect-face::after,
-.skill-card > .lift-f::after,
-.cert-card .ticket-face::after,
-.cred-cert-card::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  z-index: 3;
-  pointer-events: none;
-  opacity: 0;
-  background:
-    radial-gradient(240px circle at var(--mx, 50%) var(--my, 0%), var(--glass-sheen) 0%, var(--glass-caustic) 36%, transparent 70%),
-    linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, transparent 2px);
-  transition: opacity 200ms var(--ease-fluid);
-}
-.connect-row > .connect-face::after {
-  z-index: 0;
-}
-@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
-  .work-film-slide[data-active="true"] .work-film-card:hover::after,
-  .skill-card:not([data-state="dimmed"]):hover > .lift-f::after,
-  .cert-card:hover .ticket-face::after,
-  .cred-cert-card:hover::after {
-    opacity: 1;
-  }
-  .connect-row:hover > .connect-face::after {
-    opacity: 0.45;
-  }
-}
-@media (prefers-reduced-motion: reduce) {
-  .work-film-card::after,
-  .connect-row > .connect-face::after,
-  .skill-card > .lift-f::after,
-  .cert-card .ticket-face::after,
-  .cred-cert-card::after {
-    display: none;
-  }
-}
-
 /* Editorial typographic rows — 03 / EXPERIENCE & 04 / EDUCATION */
 .editorial-list {
   display: flex;

@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import "@/styles/work-scenes.css";
 
-const REST = "rotateX(7deg) rotateY(-9deg)";
+const MOTION_STUDIES = new Set(["career-copilot", "prompt-lab", "stockwise", "vision-guard-ai"]);
 
 type Props = {
   slug: string;
@@ -14,24 +14,47 @@ type Props = {
 };
 
 export function ProjectShowcaseStage({ slug, name, active, armed = active }: Props) {
-  const rigRef = useRef<HTMLDivElement>(null);
+  const motionStudy = MOTION_STUDIES.has(slug);
+  const stageRef = useRef<HTMLElement>(null);
   const videoRef = useRef<HTMLVideoElement>(null);
   const [inView, setInView] = useState(false);
   const [tabHidden, setTabHidden] = useState(false);
-  const [reducedMotion, setReducedMotion] = useState(false);
-  const playing = active && inView && !tabHidden && !reducedMotion;
+  const [reducedMotion, setReducedMotion] = useState(true);
+  const [videoFailed, setVideoFailed] = useState(false);
+  const [format, setFormat] = useState<"webm" | "mp4">("webm");
+  const [motionOptIn, setMotionOptIn] = useState(false);
+  const [userPaused, setUserPaused] = useState(false);
+  const [fullscreen, setFullscreen] = useState(false);
+  const showPoster = (reducedMotion && !motionOptIn) || videoFailed;
+  const playing = active && inView && !tabHidden && !showPoster && !userPaused;
+  const revision = motionStudy ? "?v=7" : "";
 
   useEffect(() => {
-    const work = document.getElementById("work");
-    if (!work) {
+    const syncFullscreen = () => setFullscreen(document.fullscreenElement === stageRef.current);
+    document.addEventListener("fullscreenchange", syncFullscreen);
+    return () => document.removeEventListener("fullscreenchange", syncFullscreen);
+  }, []);
+
+  const toggleFullscreen = async () => {
+    try {
+      if (document.fullscreenElement === stageRef.current) await document.exitFullscreen();
+      else if (stageRef.current?.requestFullscreen) await stageRef.current.requestFullscreen();
+    } catch {
+      // Fullscreen can be denied by the browser or an embedding page.
+    }
+  };
+
+  useEffect(() => {
+    const stage = stageRef.current;
+    if (!stage) {
       const frame = window.requestAnimationFrame(() => setInView(true));
       return () => window.cancelAnimationFrame(frame);
     }
     const observer = new IntersectionObserver(
       ([entry]) => setInView(entry?.isIntersecting ?? false),
-      { threshold: 0.2 },
+      { threshold: 0.1 },
     );
-    observer.observe(work);
+    observer.observe(stage);
     return () => observer.disconnect();
   }, []);
 
@@ -56,67 +79,32 @@ export function ProjectShowcaseStage({ slug, name, active, armed = active }: Pro
     if (!video || !armed) return;
     if (playing) {
       const promise = video.play();
-      if (promise) promise.catch(() => {});
+      if (promise) promise.catch((error: DOMException) => {
+        if (error.name === "NotAllowedError") setUserPaused(true);
+      });
     } else {
       video.pause();
     }
-  }, [playing, armed]);
+  }, [playing, armed, format]);
 
-  useEffect(() => {
-    const rig = rigRef.current;
-    const host = rig?.closest<HTMLElement>(".work-film-media");
-    if (!rig) return;
-    rig.style.transform = "";
-    if (!host || !active || reducedMotion) return;
-    if (!window.matchMedia("(hover: hover) and (pointer: fine)").matches) return;
-
-    let frame = 0;
-    let px = 0;
-    let py = 0;
-
-    const paint = () => {
-      frame = 0;
-      const rx = 7 - py * 3.5;
-      const ry = -9 + px * 4.5;
-      rig.style.transition = "none";
-      rig.style.transform = `rotateX(${rx.toFixed(3)}deg) rotateY(${ry.toFixed(3)}deg)`;
-    };
-
-    const onMove = (event: PointerEvent) => {
-      const box = host.getBoundingClientRect();
-      if (box.width < 1 || box.height < 1) return;
-      px = ((event.clientX - box.left) / box.width) * 2 - 1;
-      py = ((event.clientY - box.top) / box.height) * 2 - 1;
-      if (!frame) frame = window.requestAnimationFrame(paint);
-    };
-
-    const onLeave = () => {
-      if (frame) window.cancelAnimationFrame(frame);
-      frame = 0;
-      rig.style.transition = "transform 180ms cubic-bezier(0.22, 1, 0.36, 1)";
-      rig.style.transform = REST;
-    };
-
-    host.addEventListener("pointermove", onMove);
-    host.addEventListener("pointerleave", onLeave);
-    return () => {
-      if (frame) window.cancelAnimationFrame(frame);
-      host.removeEventListener("pointermove", onMove);
-      host.removeEventListener("pointerleave", onLeave);
-      rig.style.transform = "";
-      rig.style.transition = "";
-    };
-  }, [active, reducedMotion]);
-
-  const posterSrc = `/projects/films/${slug}-poster.webp`;
+  const posterSrc = `/projects/films/${slug}-poster.webp${revision}`;
+  const toggleMotion = () => {
+    if (playing) {
+      setUserPaused(true);
+    } else {
+      setMotionOptIn(true);
+      setUserPaused(false);
+    }
+  };
 
   return (
-    <figure className="project-stage" data-playing={playing ? "true" : "false"} data-slug={slug} aria-label={name}>
+    <figure ref={stageRef} className="project-stage" data-playing={playing ? "true" : "false"} data-slug={slug}
+      data-motion-study={motionStudy ? "true" : undefined} aria-label={name}>
       <div className="project-stage-scene">
-        <div ref={rigRef} className="project-stage-rig">
+        <div className="project-stage-rig">
           <div className="project-stage-bezel">
             {armed ? (
-              reducedMotion ? (
+              showPoster ? (
                 <Image
                   className="stage-film-poster"
                   src={posterSrc}
@@ -137,16 +125,45 @@ export function ProjectShowcaseStage({ slug, name, active, armed = active }: Pro
                   playsInline
                   preload={slug === "career-copilot" ? "auto" : "metadata"}
                   poster={posterSrc}
+                  src={`/projects/films/${slug}.${format}${revision}`}
+                  onError={() => {
+                    if (format === "webm") setFormat("mp4");
+                    else setVideoFailed(true);
+                  }}
                   aria-hidden="true"
-                >
-                  <source src={`/projects/films/${slug}.webm`} type="video/webm" />
-                  <source src={`/projects/films/${slug}.mp4`} type="video/mp4" />
-                </video>
+                />
               )
-            ) : null}
+            ) : (
+              <Image className="stage-film-poster" src={posterSrc} alt="" fill
+                sizes="100vw" unoptimized draggable={false} />
+            )}
           </div>
         </div>
       </div>
+      {active && armed && (
+        <div className="stage-controls">
+          <span className="stage-controls-label">Preview</span>
+          <button type="button" className="stage-fullscreen-toggle" onClick={toggleFullscreen}
+            aria-label={fullscreen ? "Exit fullscreen" : `View ${name} fullscreen`}
+            title={fullscreen ? "Exit fullscreen" : "Fullscreen"}>
+            <svg viewBox="0 0 20 20" aria-hidden="true">
+              {fullscreen ? <path d="M7 2v5H2m11-5v5h5M2 13h5v5m11-5h-5v5" /> :
+                <path d="M7 3H3v4m10-4h4v4M3 13v4h4m10-4v4h-4" />}
+            </svg>
+          </button>
+          {!videoFailed && (
+            <button type="button" className="stage-motion-toggle" onClick={toggleMotion}
+              aria-label={playing ? `Pause ${name} motion` : `Play ${name} motion`}
+              title={playing ? "Pause motion" : "Play motion"}>
+              {playing ? (
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 3h3v10H4zm5 0h3v10H9z" /></svg>
+              ) : (
+                <svg viewBox="0 0 16 16" aria-hidden="true"><path d="M5 3l8 5-8 5z" /></svg>
+              )}
+            </button>
+          )}
+        </div>
+      )}
     </figure>
   );
 }
