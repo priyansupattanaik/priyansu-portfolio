@@ -1694,7 +1694,7 @@ article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
   min-height: var(--btn-h);
 }
 .copy-btn {
-  min-width: 6.5rem;
+  min-width: 120px;
 }
 .copy-btn .btn-label {
   min-height: var(--btn-h);
@@ -4374,10 +4374,16 @@ dialog.bottom-sheet {
 .connect-row > .connect-face,
 .skill-card > .lift-f,
 .cert-card .ticket-face,
-.cred-cert-card,
-.badge-face {
+.cred-cert-card {
   position: relative;
   isolation: isolate;
+}
+.badge-face {
+  isolation: isolate;
+}
+.badge-face.badge-back {
+  position: absolute;
+  inset: 0;
 }
 .connect-row > .connect-face::before,
 .skill-card > .lift-f::before,
@@ -4459,13 +4465,18 @@ dialog.bottom-sheet {
     linear-gradient(180deg, rgba(255, 255, 255, 0.24) 0%, transparent 2px);
   transition: opacity 200ms var(--ease-fluid);
 }
+.connect-row > .connect-face::after {
+  z-index: 0;
+}
 @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
   .work-film-slide[data-active="true"] .work-film-card:hover::after,
-  .connect-row:hover > .connect-face::after,
   .skill-card:not([data-state="dimmed"]):hover > .lift-f::after,
   .cert-card:hover .ticket-face::after,
   .cred-cert-card:hover::after {
     opacity: 1;
+  }
+  .connect-row:hover > .connect-face::after {
+    opacity: 0.45;
   }
 }
 @media (prefers-reduced-motion: reduce) {
