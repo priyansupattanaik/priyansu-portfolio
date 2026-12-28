@@ -94,7 +94,7 @@ export function enhanceBadge() {
   function apply() {
     if (x === 0 && y === 0) drag!.style.removeProperty("transform");
     else {
-      drag!.style.transform = `translate(${x}px, ${y}px) rotate(${rotateOf(x)}deg)`;
+      drag!.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${rotateOf(x)}deg)`;
       setCluster((x / (dragXMax() || 80)) * 6, (y / (limits().y || 120)) * 6);
     }
     window.dispatchEvent(new Event("carddesk:badge-move"));

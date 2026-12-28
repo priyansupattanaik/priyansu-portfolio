@@ -15,14 +15,14 @@ import { useEffect, useRef } from "react";
  */
 const SEGMENTS = 10;
 const CURVE_SAMPLES = 48;
-const STEP = 1 / 120;
+const STEP = 1 / 360;
 const MAX_FRAME = 1 / 20;
 const GRAVITY = 900;
 const DAMPING = 0.965;
 const ITERATIONS = 16;
 const MAX_SLACK = 1.03;
 const SLEEP_PX = 0.015;
-const SLEEP_STEPS = 48;
+const SLEEP_STEPS = 144;
 
 type Pt = { x: number; y: number; ox: number; oy: number };
 type Anchors = { hookX: number; hookY: number; slotX: number; slotY: number };
