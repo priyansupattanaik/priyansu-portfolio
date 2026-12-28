@@ -59,7 +59,7 @@ export function Hero() {
                 <span className="hero-feature-title">{featured.name}</span>
               </div>
               <a className="hero-feature-cta" href="#work">
-                View work <span aria-hidden="true">↗</span>
+                View work <span className="arrow-ne" aria-hidden="true">↗</span>
               </a>
             </div>
           ) : null}
@@ -108,19 +108,6 @@ export function Hero() {
               <path d="M 274 36 h 12 M 280 30 v 12" opacity="0.7" />
               <path d="M 274 524 h 12 M 280 518 v 12" opacity="0.7" />
             </g>
-            <text
-              x="524"
-              y="532"
-              textAnchor="end"
-              fill="var(--text-secondary)"
-              opacity="0.78"
-              fontFamily="var(--font-mono), monospace"
-              fontSize="10"
-              letterSpacing="0.12em"
-              data-cluster-layer="1"
-            >
-              20.296° N · 85.825° E
-            </text>
           </svg>
           <div className="badge-parallax" data-parallax="">
             <StaticBadge />

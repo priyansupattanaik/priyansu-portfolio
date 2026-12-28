@@ -33,7 +33,7 @@ export function Footer() {
             )}
           </nav>
           <button type="button" className="footer-top" aria-label="Back to top" onClick={backToTop}>
-            <span aria-hidden="true">↑</span> TOP
+            <span className="footer-top-arrow" aria-hidden="true">↑</span> TOP
           </button>
         </div>
       </Reveal>

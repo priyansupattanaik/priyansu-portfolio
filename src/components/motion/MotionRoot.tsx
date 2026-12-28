@@ -26,6 +26,7 @@ export function MotionRoot() {
     }
     const stats: Stats = { hidden: 0, in: 0, done: 0, forced: 0 };
     const publish = () => {
+      if (process.env.NODE_ENV === "production") return;
       stats.hidden = document.querySelectorAll('[data-motion="hidden"]').length;
       stats.in = document.querySelectorAll('[data-motion="in"]').length;
       stats.done = document.querySelectorAll('[data-motion="done"]').length;
@@ -89,6 +90,14 @@ export function MotionRoot() {
         if (!entry.isIntersecting || el.dataset.motion !== "hidden") return;
         el.dataset.motion = "in";
         el.style.willChange = "transform, opacity";
+        const settle = () => {
+          if (el.dataset.motion === "in") el.dataset.motion = "done";
+          el.style.willChange = "";
+          window.clearTimeout(fallbackTimer);
+        };
+        const fallbackTimer = window.setTimeout(settle, 520);
+        el.addEventListener("animationend", settle, { once: true });
+        el.addEventListener("transitionend", settle, { once: true });
         const section = el.closest("section, footer");
         if (section) armSection(section);
         revealIo?.unobserve(el);
@@ -229,9 +238,9 @@ export function MotionRoot() {
     const startLenis = () => {
       if (lenis || reduceQ.matches) return;
       lenis = new Lenis({
-        lerp: 0.085,
-        wheelMultiplier: 0.95,
-        smoothWheel: true,
+        lerp: 0.11,
+        wheelMultiplier: 1.0,
+        smoothWheel: false,
         syncTouch: false,
       });
       setLenisInstance(lenis);

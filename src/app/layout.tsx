@@ -7,6 +7,7 @@ import { Footer } from "@/components/sections/Footer";
 import { Nav } from "@/components/sections/Nav";
 import { SolarSync } from "@/components/sections/SolarSync";
 import { PointerSheen } from "@/components/ui/PointerSheen";
+import { ScrollProgress } from "@/components/ui/ScrollProgress";
 import { profile } from "@/content/profile";
 import { siteDescription, siteTitle, structuredData } from "@/lib/seo";
 import "@/styles/globals.css";
@@ -126,6 +127,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
           <SolarSync />
           <MotionRoot />
           <PointerSheen />
+          <ScrollProgress />
           <RouteScroll />
           <Nav />
           {children}

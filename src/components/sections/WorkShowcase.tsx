@@ -208,6 +208,51 @@ export function WorkShowcase() {
     track.addEventListener("pointerup", stopDrag);
     track.addEventListener("pointercancel", stopDrag);
 
+    let touchStartX = 0;
+    let touchStartY = 0;
+    let touchStartT = 0;
+    let touchAxis: "x" | "y" | null = null;
+
+    const onTouchStart = (event: TouchEvent) => {
+      if (event.touches.length !== 1) return;
+      const touch = event.touches[0];
+      touchStartX = touch.clientX;
+      touchStartY = touch.clientY;
+      touchStartT = performance.now();
+      touchAxis = null;
+    };
+
+    const onTouchMove = (event: TouchEvent) => {
+      if (event.touches.length !== 1 || touchAxis !== null) return;
+      const touch = event.touches[0];
+      const dx = touch.clientX - touchStartX;
+      const dy = touch.clientY - touchStartY;
+      if (Math.hypot(dx, dy) < 8) return;
+      touchAxis = Math.abs(dx) > Math.abs(dy) * 1.2 ? "x" : "y";
+    };
+
+    const onTouchEnd = (event: TouchEvent) => {
+      if (touchAxis !== "x") {
+        touchAxis = null;
+        return;
+      }
+      touchAxis = null;
+      const touch = event.changedTouches[0];
+      if (!touch) return;
+      const dx = touch.clientX - touchStartX;
+      const dy = touch.clientY - touchStartY;
+      const dt = Math.max(1, performance.now() - touchStartT);
+      const vx = dx / dt;
+      if (Math.abs(dx) > 36 || (Math.abs(dx) > Math.abs(dy) * 1.2 && Math.abs(vx) > 0.35)) {
+        goToRef.current(activeRef.current + (dx < 0 ? 1 : -1));
+      }
+    };
+
+    track.addEventListener("touchstart", onTouchStart, { passive: true });
+    track.addEventListener("touchmove", onTouchMove, { passive: true });
+    track.addEventListener("touchend", onTouchEnd, { passive: true });
+    track.addEventListener("touchcancel", onTouchEnd, { passive: true });
+
     const onSelectProject = (event: Event) => {
       const slug = (event as CustomEvent<{ slug?: string }>).detail?.slug;
       if (!slug) return;
@@ -224,6 +269,10 @@ export function WorkShowcase() {
       track.removeEventListener("pointermove", onPointerMove);
       track.removeEventListener("pointerup", stopDrag);
       track.removeEventListener("pointercancel", stopDrag);
+      track.removeEventListener("touchstart", onTouchStart);
+      track.removeEventListener("touchmove", onTouchMove);
+      track.removeEventListener("touchend", onTouchEnd);
+      track.removeEventListener("touchcancel", onTouchEnd);
       window.removeEventListener("carddesk:select-project", onSelectProject);
     };
   }, []);

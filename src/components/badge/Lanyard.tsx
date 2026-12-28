@@ -151,6 +151,7 @@ export function Lanyard() {
     const reduceQ = window.matchMedia("(prefers-reduced-motion: reduce)");
     let frame = 0;
     let running = true;
+    let heroInView = true;
     let points: Pt[] | null = null;
     let hook: { x: number; y: number } | null = null;
     let restTotal = 0;
@@ -165,7 +166,7 @@ export function Lanyard() {
     let canvasH = 0;
     let dpr = 1;
 
-    const active = () => !document.hidden;
+    const active = () => !document.hidden && heroInView;
 
     const syncCanvasSize = () => {
       dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -603,8 +604,29 @@ export function Lanyard() {
         mark("inactive");
         return;
       }
-      wake();
+      if (heroInView) wake();
     };
+
+    const heroIo =
+      typeof IntersectionObserver === "function"
+        ? new IntersectionObserver(
+            (entries) => {
+              const entry = entries[0];
+              if (!entry) return;
+              heroInView = entry.isIntersecting;
+              if (!heroInView) {
+                if (frame) cancelAnimationFrame(frame);
+                frame = 0;
+                asleep = true;
+                mark("offscreen");
+              } else if (!document.hidden) {
+                wake();
+              }
+            },
+            { rootMargin: "120px 0px" },
+          )
+        : null;
+    heroIo?.observe(hero);
 
     const themeWatcher = new MutationObserver(() => {
       if (lastAnchors) paint(lastAnchors, points);
@@ -636,6 +658,7 @@ export function Lanyard() {
     return () => {
       running = false;
       if (frame) cancelAnimationFrame(frame);
+      heroIo?.disconnect();
       themeWatcher.disconnect();
       watcher.disconnect();
       resize.disconnect();

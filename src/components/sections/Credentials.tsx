@@ -5,21 +5,6 @@ import { SectionHeading } from "@/components/motion/SectionHeading";
 import { SectionTab } from "@/components/ui/SectionTab";
 import "@/styles/motion-sections.css";
 
-function ExternalIcon() {
-  return (
-    <svg viewBox="0 0 12 12" width="11" height="11" aria-hidden="true" focusable="false">
-      <path
-        d="M4 2h6v6M10 2 3 9"
-        fill="none"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </svg>
-  );
-}
-
 export function Credentials() {
   return (
     <section id="credentials" className="section band-2">
@@ -70,8 +55,7 @@ export function Credentials() {
                       <h3 className="cred-cert-title">{item.title}</h3>
                       {item.verifyUrl ? (
                         <span className="cred-cert-verify" aria-hidden="true">
-                          VERIFY
-                          <ExternalIcon />
+                          VERIFY <span className="arrow-ne">↗</span>
                         </span>
                       ) : null}
                     </div>
