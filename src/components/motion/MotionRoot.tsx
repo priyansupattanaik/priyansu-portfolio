@@ -229,9 +229,9 @@ export function MotionRoot() {
     const startLenis = () => {
       if (lenis || reduceQ.matches) return;
       lenis = new Lenis({
-        lerp: 0.11,
-        wheelMultiplier: 1.0,
-        smoothWheel: false,
+        lerp: 0.085,
+        wheelMultiplier: 0.95,
+        smoothWheel: true,
         syncTouch: false,
       });
       setLenisInstance(lenis);
@@ -287,7 +287,7 @@ export function MotionRoot() {
       const y = !wide || reduceQ.matches ? 0 : Math.min(latest * drift, parallaxMax);
       const scrolled = latest > navScroll ? "true" : "false";
       if (root.dataset.scrolled !== scrolled) root.dataset.scrolled = scrolled;
-      const transform = y > 0 ? `translateY(${y}px)` : "";
+      const transform = y > 0 ? `translate3d(0, ${y}px, 0)` : "";
       for (const el of parallaxEls) {
         if (el.style.transform !== transform) el.style.transform = transform;
       }
