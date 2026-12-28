@@ -64,12 +64,6 @@ export function WorkShowcase() {
     const target = slide.offsetLeft;
     if (glideRef.current) cancelAnimationFrame(glideRef.current);
     glideRef.current = 0;
-    if (prefersReducedMotion()) {
-      programmaticRef.current = false;
-      track.dataset.animating = "false";
-      track.scrollLeft = target;
-      return;
-    }
     const start = track.scrollLeft;
     const delta = target - start;
     if (Math.abs(delta) < 1) {
@@ -78,23 +72,12 @@ export function WorkShowcase() {
       track.scrollLeft = target;
       return;
     }
-    programmaticRef.current = true;
-    track.dataset.animating = "true";
-    const t0 = performance.now();
-    const ease = (t: number) => 1 - (1 - t) ** 3;
-    const step = (now: number) => {
-      const t = Math.min(1, (now - t0) / 420);
-      track.scrollLeft = start + delta * ease(t);
-      if (t < 1) {
-        glideRef.current = requestAnimationFrame(step);
-        return;
-      }
-      track.scrollLeft = target;
-      track.dataset.animating = "false";
-      programmaticRef.current = false;
-      glideRef.current = 0;
-    };
-    glideRef.current = requestAnimationFrame(step);
+    programmaticRef.current = false;
+    track.dataset.animating = "false";
+    track.scrollTo({
+      left: target,
+      behavior: prefersReducedMotion() ? "auto" : "smooth",
+    });
   }, []);
   const goToRef = useRef(goTo);
   useEffect(() => {

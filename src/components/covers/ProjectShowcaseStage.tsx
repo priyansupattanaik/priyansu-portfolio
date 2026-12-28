@@ -1,28 +1,39 @@
 "use client";
 
+import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
-import { AegisNodeScene } from "./AegisNodeScene";
-import { CareerCopilotScene } from "./CareerCopilotScene";
-import { PromptLabScene } from "./PromptLabScene";
-import { StockwiseScene } from "./StockwiseScene";
-import { VisionGuardScene } from "./VisionGuardScene";
 import "@/styles/work-scenes.css";
 
-function renderScene(slug: string) {
-  switch (slug) {
-    case "career-copilot":
-      return <CareerCopilotScene />;
-    case "vision-guard-ai":
-      return <VisionGuardScene />;
-    case "aegisnode":
-      return <AegisNodeScene />;
-    case "prompt-lab":
-      return <PromptLabScene />;
-    case "stockwise":
-    default:
-      return <StockwiseScene />;
-  }
-}
+type TelemetryConfig = {
+  dotTone: "mint" | "ice" | "cobalt";
+  primary: string;
+  secondary?: string;
+};
+
+const TELEMETRY: Record<string, TelemetryConfig> = {
+  "career-copilot": {
+    dotTone: "mint",
+    primary: "ATS MATCH · 92%",
+    secondary: "VOICE INTERVIEW · LIVE",
+  },
+  "vision-guard-ai": {
+    dotTone: "ice",
+    primary: "YOLO11 · BoT-SORT · 00:14:22 · GROUNDED",
+  },
+  aegisnode: {
+    dotTone: "mint",
+    primary: "OSV SHIELD · ~219K SIGNATURES",
+    secondary: "PRE-FETCH GUARD · 0 BYTES WRITTEN",
+  },
+  "prompt-lab": {
+    dotTone: "mint",
+    primary: "AST SYMBOL REWRITE · -68% TOKENS",
+  },
+  stockwise: {
+    dotTone: "cobalt",
+    primary: "TS RISK ENGINE · SHARPE 1.84 · VaR 95%",
+  },
+};
 
 const REST = "rotateX(7deg) rotateY(-9deg)";
 
@@ -39,6 +50,7 @@ export function ProjectShowcaseStage({ slug, name, active, armed = active }: Pro
   const [tabHidden, setTabHidden] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const playing = active && inView && !tabHidden && !reducedMotion;
+  const telemetry = TELEMETRY[slug] ?? { dotTone: "mint", primary: name };
 
   useEffect(() => {
     const work = document.getElementById("work");
@@ -121,7 +133,32 @@ export function ProjectShowcaseStage({ slug, name, active, armed = active }: Pro
       <div className="project-stage-scene">
         <div ref={rigRef} className="project-stage-rig">
           <div className="project-stage-bezel">
-            {armed ? renderScene(slug) : null}
+            {armed ? (
+              <Image
+                className="stage-media-img"
+                src={`/projects/stage/${slug}.webp`}
+                alt={`${name} product interface`}
+                fill
+                sizes="(max-width: 899px) 90vw, 560px"
+                priority={slug === "career-copilot"}
+                loading={slug === "career-copilot" ? "eager" : "lazy"}
+                decoding="async"
+                unoptimized
+                draggable={false}
+              />
+            ) : null}
+            <div className="stage-glass-sweep" aria-hidden="true" />
+            <div className="stage-telemetry-pill" data-tone={telemetry.dotTone} aria-hidden="true">
+              <span className="stage-telemetry-dot" />
+              {telemetry.secondary ? (
+                <span className="stage-telemetry-swap">
+                  <span className="stage-telemetry-a">{telemetry.primary}</span>
+                  <span className="stage-telemetry-b">{telemetry.secondary}</span>
+                </span>
+              ) : (
+                <span>{telemetry.primary}</span>
+              )}
+            </div>
           </div>
         </div>
       </div>
