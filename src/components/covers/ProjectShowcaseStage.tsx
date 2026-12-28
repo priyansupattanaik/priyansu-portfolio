@@ -4,37 +4,6 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import "@/styles/work-scenes.css";
 
-type TelemetryConfig = {
-  dotTone: "mint" | "ice" | "cobalt";
-  primary: string;
-  secondary?: string;
-};
-
-const TELEMETRY: Record<string, TelemetryConfig> = {
-  "career-copilot": {
-    dotTone: "mint",
-    primary: "ATS MATCH · 92%",
-    secondary: "VOICE INTERVIEW · LIVE",
-  },
-  "vision-guard-ai": {
-    dotTone: "ice",
-    primary: "YOLO11 · BoT-SORT · 00:14:22 · GROUNDED",
-  },
-  aegisnode: {
-    dotTone: "mint",
-    primary: "OSV SHIELD · ~219K SIGNATURES",
-    secondary: "PRE-FETCH GUARD · 0 BYTES WRITTEN",
-  },
-  "prompt-lab": {
-    dotTone: "mint",
-    primary: "AST SYMBOL REWRITE · -68% TOKENS",
-  },
-  stockwise: {
-    dotTone: "cobalt",
-    primary: "TS RISK ENGINE · SHARPE 1.84 · VaR 95%",
-  },
-};
-
 const REST = "rotateX(7deg) rotateY(-9deg)";
 
 type Props = {
@@ -46,11 +15,11 @@ type Props = {
 
 export function ProjectShowcaseStage({ slug, name, active, armed = active }: Props) {
   const rigRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
   const [inView, setInView] = useState(false);
   const [tabHidden, setTabHidden] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
   const playing = active && inView && !tabHidden && !reducedMotion;
-  const telemetry = TELEMETRY[slug] ?? { dotTone: "mint", primary: name };
 
   useEffect(() => {
     const work = document.getElementById("work");
@@ -81,6 +50,17 @@ export function ProjectShowcaseStage({ slug, name, active, armed = active }: Pro
       motion.removeEventListener("change", syncMotion);
     };
   }, []);
+
+  useEffect(() => {
+    const video = videoRef.current;
+    if (!video || !armed) return;
+    if (playing) {
+      const promise = video.play();
+      if (promise) promise.catch(() => {});
+    } else {
+      video.pause();
+    }
+  }, [playing, armed]);
 
   useEffect(() => {
     const rig = rigRef.current;
@@ -128,37 +108,42 @@ export function ProjectShowcaseStage({ slug, name, active, armed = active }: Pro
     };
   }, [active, reducedMotion]);
 
+  const posterSrc = `/projects/films/${slug}-poster.webp`;
+
   return (
     <figure className="project-stage" data-playing={playing ? "true" : "false"} data-slug={slug} aria-label={name}>
       <div className="project-stage-scene">
         <div ref={rigRef} className="project-stage-rig">
           <div className="project-stage-bezel">
             {armed ? (
-              <Image
-                className="stage-media-img"
-                src={`/projects/stage/${slug}.webp`}
-                alt={`${name} product interface`}
-                fill
-                sizes="(max-width: 899px) 90vw, 560px"
-                priority={slug === "career-copilot"}
-                loading={slug === "career-copilot" ? "eager" : "lazy"}
-                decoding="async"
-                unoptimized
-                draggable={false}
-              />
-            ) : null}
-            <div className="stage-glass-sweep" aria-hidden="true" />
-            <div className="stage-telemetry-pill" data-tone={telemetry.dotTone} aria-hidden="true">
-              <span className="stage-telemetry-dot" />
-              {telemetry.secondary ? (
-                <span className="stage-telemetry-swap">
-                  <span className="stage-telemetry-a">{telemetry.primary}</span>
-                  <span className="stage-telemetry-b">{telemetry.secondary}</span>
-                </span>
+              reducedMotion ? (
+                <Image
+                  className="stage-film-poster"
+                  src={posterSrc}
+                  alt={`${name} product showcase`}
+                  fill
+                  sizes="(max-width: 899px) 90vw, 560px"
+                  priority={slug === "career-copilot"}
+                  unoptimized
+                  draggable={false}
+                />
               ) : (
-                <span>{telemetry.primary}</span>
-              )}
-            </div>
+                <video
+                  ref={videoRef}
+                  className="stage-film-video"
+                  autoPlay={playing}
+                  loop
+                  muted
+                  playsInline
+                  preload={slug === "career-copilot" ? "auto" : "metadata"}
+                  poster={posterSrc}
+                  aria-hidden="true"
+                >
+                  <source src={`/projects/films/${slug}.webm`} type="video/webm" />
+                  <source src={`/projects/films/${slug}.mp4`} type="video/mp4" />
+                </video>
+              )
+            ) : null}
           </div>
         </div>
       </div>
