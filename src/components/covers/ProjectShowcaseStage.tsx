@@ -1,7 +1,8 @@
 "use client";
 
-import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { ProjectMotionFilm } from "./ProjectMotionFilm";
+import "@/styles/motion-projects.css";
 
 const PROOF: Record<string, { eyebrow: string; detail: string; mint?: boolean }> = {
   "career-copilot": { eyebrow: "ATS MATCH", detail: "92% · Strong Fit", mint: true },
@@ -109,16 +110,7 @@ export function ProjectShowcaseStage({ slug, name, active, armed = active }: Pro
       <div className="project-stage-scene">
         <div ref={rigRef} className="project-stage-rig">
           <div className="project-stage-bezel">
-            {armed ? (
-              <Image
-                src={`/projects/stage/${slug}.webp`}
-                alt=""
-                fill
-                sizes="(max-width: 899px) 90vw, 560px"
-                unoptimized
-                draggable={false}
-              />
-            ) : null}
+            {armed ? <ProjectMotionFilm slug={slug} /> : null}
           </div>
           <div className="project-stage-callout">
             {proof.mint ? <span className="project-stage-dot" aria-hidden="true" /> : null}
