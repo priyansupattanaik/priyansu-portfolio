@@ -1,16 +1,28 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { ProjectMotionFilm } from "./ProjectMotionFilm";
-import "@/styles/motion-projects.css";
+import { AegisNodeScene } from "./AegisNodeScene";
+import { CareerCopilotScene } from "./CareerCopilotScene";
+import { PromptLabScene } from "./PromptLabScene";
+import { StockwiseScene } from "./StockwiseScene";
+import { VisionGuardScene } from "./VisionGuardScene";
+import "@/styles/work-scenes.css";
 
-const PROOF: Record<string, { eyebrow: string; detail: string; mint?: boolean }> = {
-  "career-copilot": { eyebrow: "ATS MATCH", detail: "92% · Strong Fit", mint: true },
-  "vision-guard-ai": { eyebrow: "YOLO11 · BoT-SORT", detail: "00:14:22 · Grounded Clip" },
-  aegisnode: { eyebrow: "OSV BLOCKLIST", detail: "~219K · Pre-fetch Shield" },
-  "prompt-lab": { eyebrow: "SYMBOL REWRITE", detail: "RAG + AST · Token Guard" },
-  stockwise: { eyebrow: "QUANT ENGINE", detail: "VaR · Sharpe · Deterministic" },
-};
+function renderScene(slug: string) {
+  switch (slug) {
+    case "career-copilot":
+      return <CareerCopilotScene />;
+    case "vision-guard-ai":
+      return <VisionGuardScene />;
+    case "aegisnode":
+      return <AegisNodeScene />;
+    case "prompt-lab":
+      return <PromptLabScene />;
+    case "stockwise":
+    default:
+      return <StockwiseScene />;
+  }
+}
 
 const REST = "rotateX(7deg) rotateY(-9deg)";
 
@@ -26,7 +38,6 @@ export function ProjectShowcaseStage({ slug, name, active, armed = active }: Pro
   const [inView, setInView] = useState(false);
   const [tabHidden, setTabHidden] = useState(false);
   const [reducedMotion, setReducedMotion] = useState(false);
-  const proof = PROOF[slug] ?? { eyebrow: name, detail: "" };
   const playing = active && inView && !tabHidden && !reducedMotion;
 
   useEffect(() => {
@@ -110,12 +121,7 @@ export function ProjectShowcaseStage({ slug, name, active, armed = active }: Pro
       <div className="project-stage-scene">
         <div ref={rigRef} className="project-stage-rig">
           <div className="project-stage-bezel">
-            {armed ? <ProjectMotionFilm slug={slug} /> : null}
-          </div>
-          <div className="project-stage-callout">
-            {proof.mint ? <span className="project-stage-dot" aria-hidden="true" /> : null}
-            <span className="project-stage-kicker">{proof.eyebrow}</span>
-            <span className="project-stage-detail">{proof.detail}</span>
+            {armed ? renderScene(slug) : null}
           </div>
         </div>
       </div>
