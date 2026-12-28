@@ -2986,7 +2986,7 @@ html[data-solar-live="true"] .card-face {
 }
 .hero-feature-cta:focus-visible {
   outline: 2px solid transparent;
-  box-shadow: 0 0 0 2px var(--bg), 0 0 0 4px var(--focus-ring);
+  box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--focus-ring);
   border-radius: 4px;
 }
 .work-board {

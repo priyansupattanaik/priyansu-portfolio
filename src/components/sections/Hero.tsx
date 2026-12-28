@@ -110,7 +110,7 @@ export function Hero() {
             </g>
             <text
               x="524"
-              y="60"
+              y="532"
               textAnchor="end"
               fill="var(--text-secondary)"
               opacity="0.78"
