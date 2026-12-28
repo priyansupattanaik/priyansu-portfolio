@@ -9,6 +9,7 @@ html {
   scroll-behavior: auto;
   scroll-padding-top: var(--scroll-pad);
   overflow-x: hidden;
+  overflow-x: clip;
   background-color: var(--paper);
 }
 body {
@@ -21,6 +22,7 @@ body {
   line-height: var(--leading-body);
   font-variant-numeric: tabular-nums slashed-zero;
   overflow-x: hidden;
+  overflow-x: clip;
 }
 html.menu-open, body.menu-open {
   overflow: hidden !important;
@@ -1877,6 +1879,11 @@ article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
   position: relative;
   overflow: clip;
 }
+#work.section {
+  overflow: visible;
+  contain: layout style;
+  isolation: auto;
+}
 .section:not(#hero) {
   border-top: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
 }
@@ -2109,6 +2116,13 @@ div.connect-row > .lift-s {
 }
 :root[data-theme="dark"] .edu-logo-ink {
   filter: brightness(0) invert(1);
+}
+:root[data-theme="dark"] .edu-logo:not(.edu-logo-ink) {
+  padding: 4px;
+  border-radius: 10px;
+  background: #e6ebf3;
+  border: 1px solid color-mix(in srgb, #f7f9fc 40%, #c5cedb);
+  box-shadow: inset 0 1px 0 color-mix(in srgb, white 72%, transparent);
 }
 .edu-copy,
 .role-copy {
@@ -3329,6 +3343,13 @@ html[data-solar-live="true"] .card-face {
 }
 :root[data-theme="dark"] .project-logo-light {
   filter: invert(1) hue-rotate(180deg);
+}
+:root[data-theme="dark"] .project-logo-vision.project-logo-light {
+  filter: none;
+  padding: 3px;
+  background: #f4f6fa;
+  border: 1px solid color-mix(in srgb, var(--ink) 28%, #d5dbe6);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, #f7f9fc 46%, transparent);
 }
 .work-title { min-width: 0; text-wrap: balance; }
 .work-row[data-active="true"][data-tone="cobalt"] .work-tab:focus-visible { outline-color: var(--white); }

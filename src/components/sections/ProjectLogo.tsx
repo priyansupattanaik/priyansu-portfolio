@@ -111,7 +111,8 @@ const marks: Record<string, ReactNode> = {
 export function ProjectLogo({ project, large = false }: { project: Project; large?: boolean }) {
   if (project.logo) {
     const size = large ? 40 : 36;
-    const className = `project-logo${large ? " project-logo-lg" : ""}${project.logoLight ? " project-logo-light" : ""}`;
+    const vision = project.slug === "vision-guard-ai" ? " project-logo-vision" : "";
+    const className = `project-logo${large ? " project-logo-lg" : ""}${project.logoLight ? " project-logo-light" : ""}${vision}`;
     return <Image className={className} src={project.logo} alt="" aria-hidden="true" width={size} height={size} unoptimized />;
   }
 

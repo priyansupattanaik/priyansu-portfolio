@@ -4,9 +4,9 @@ import { WorkShowcase } from "./WorkShowcase";
 export function Work() {
   return (
     <section id="work" className="section band-2">
-      <div className="wrap">
-        <WorkShowcase />
-        <noscript>
+      <WorkShowcase />
+      <noscript>
+        <div className="wrap">
           <ul className="work-noscript-list">
             {projects.map((project) => (
               <li key={project.slug} className="work-noscript-card">
@@ -26,8 +26,8 @@ export function Work() {
               </li>
             ))}
           </ul>
-        </noscript>
-      </div>
+        </div>
+      </noscript>
     </section>
   );
 }
