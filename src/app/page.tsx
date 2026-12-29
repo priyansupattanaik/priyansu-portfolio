@@ -1,23 +1,11 @@
-import { Connect } from "@/components/sections/Connect";
-import { Contact } from "@/components/sections/Contact";
-import { Credentials } from "@/components/sections/Credentials";
-import { Experience } from "@/components/sections/Experience";
-import { Hero } from "@/components/sections/Hero";
-import { NowStrip } from "@/components/sections/NowStrip";
-import { Skills } from "@/components/sections/Skills";
-import { Work } from "@/components/sections/Work";
+import { HeroSection } from "@/components/redesign/HeroSection";
+import { VisionGuardChapter } from "@/components/redesign/VisionGuardChapter";
 
 export default function HomePage() {
   return (
     <main id="main" tabIndex={-1}>
-      <Hero />
-      <Work />
-      <NowStrip />
-      <Experience />
-      <Credentials />
-      <Skills />
-      <Connect />
-      <Contact />
+      <HeroSection />
+      <VisionGuardChapter />
     </main>
   );
 }

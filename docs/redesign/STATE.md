@@ -2,7 +2,7 @@
 
 - **Branch:** `redesign/show-the-evidence`
 - **Worktree:** `D:\My Creations\priyansu-portfolio-redesign` (original `D:\My Creations\priyansu-portfolio` left untouched)
-- **Current Phase:** Phase 2 — Evidence and copy complete; moving to Phase 3 (Static design)
+- **Current Phase:** Phase 3 complete (static Hero + Vision Guard AI + DESIGN.md); moving to Phase 4 (Full build)
 
 ## Phase 2 Evidence Inventory
 - **Hero exhibit (fallback per brief since no real Vision Guard screen is available):** `public/evidence/career-copilot-report.webp` (2022x2205, 2x capture from Career Copilot demo `/resume-analysis/report/demo-ats-1`).

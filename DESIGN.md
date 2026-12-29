@@ -1,41 +1,37 @@
-# DESIGN.md — Portfolio Design Contract
+# DESIGN.md — Show the Evidence
 
-Permanent design guardrails for `priyansu-portfolio`. Every UI change must preserve these invariants so future edits never drift into generic AI slop.
+Design contract for `priyansu-portfolio`. Every page and component follows this system.
 
-## 1. Typography
-- **Display:** `Bricolage Grotesque` (`--font-display`)
-- **Body:** `Hanken Grotesk` (`--font-body`)
-- **Monospace:** `JetBrains Mono` (`--font-mono`) — reserved strictly for indices, timestamps, badges, and technical metadata.
-- **Never** fall back to Inter, Geist, or default system sans-serif stacks.
+## 1. Concept
+Every important claim points to its proof. One signature interaction (**Trace**) connects claims to exact regions of real product output. No decorative effects.
 
-## 2. Color Discipline
-- **Sole Primary Accent:** Royal Cobalt (`#2f4bff` / `var(--cobalt)`).
-- **Live Status / Availability:** Mint (`#9ff0d2` / `var(--mint)`), reserved for live status dots and availability indicators.
-- **Forbidden:** Never introduce violet, Tailwind `indigo-500`, or multi-stop neon/purple gradients.
+## 2. Color
+- **Light canvas:** `#F5F7FA` (`--bg`)
+- **Ink:** `#0B0E14` (`--ink`)
+- **Secondary text:** `#4A5261` (`--ink-muted`)
+- **Rules:** `#D5DAE3` (`--rule`)
+- **Evidence & links (light):** `#2F4BFF` (`--evidence`)
+- **Dark chapters:** `#0B0E14` background, `#F5F7FA` text, `#B8C0CE` secondary text, `rgba(245, 247, 250, 0.16)` rules, `#A8DCFF` evidence (`--evidence-dark`).
+- One committed light design with selected dark chapters. No theme toggle. Cobalt is never decoration.
 
-## 3. Opaque Elevation Over Glassmorphism
-- Use the **4-tier solid elevation ladder** defined in `src/styles/tokens.css`:
-  1. `--elev-recessed` — recessed wells and the Work monitor surround (`#07090e` dark / `#e6ebf2` light)
-  2. `--elev-base` — page canvas (`#0b0e14` dark / `var(--paper)` light)
-  3. `--elev-raised` — cards, Bento tiles, Experience/Education rows, Cert tickets, Connect rows (`#131824` dark / `#ffffff` light)
-  4. `--elev-float` — floating popovers, modals, elevated controls (`#1a2233` dark / `#ffffff` light)
-- **Dark mode:** `1px` top-edge specular bevels (`--bevel-top`, `--bevel-top-strong`) + deep contact/ambient shadows (`--shadow-elev-sm/md/lg`).
-- **Light mode:** `--bevel-top` + 3-layer cool-slate hue-tinted shadows (`rgba(15, 23, 42, ...)`).
-- **No glassmorphism:** Do not use `backdrop-filter: blur()` on cards or nav islands.
+## 3. Typography
+- **Headlines:** `Bricolage Grotesque` (500–600)
+- **Body & UI:** `Hanken Grotesk` (400–500)
+- **Code & terminal output only:** `JetBrains Mono` (400–500)
+- **Scale (mobile to desktop):**
+  - Hero: `48px` to `120px`
+  - Project titles: `40px` to `76px`
+  - Subheads: `26px` to `36px`
+  - Lead: `19px` to `24px`
+  - Body: `17px`, max line length `65ch`
+  - Captions: `>= 13px`
 
-## 4. Single Global Light Source & Performance
-- All shadows share one **overhead-left** light direction.
-- Never animate multi-layer `box-shadow` directly; animate `transform` and `opacity` only.
+## 4. Grid & Spacing
+- **Desktop:** 12 columns, `1440px` max width including `48px` margins, `24px` gutters.
+- **Mobile:** 4 columns, `20px` margins, `16px` gutters.
+- **Spacing scale:** `8, 16, 24, 32, 48, 64, 96, 144px`, varied by importance.
 
-## 5. Restraint Against AI Slop
-- **No decorative 3–4px colored left-border cards.**
-- **No blanket scroll-fade spam** on every element.
-
-## 6. Motion Discipline
-- Keep hover and press transitions crisp (`120–160ms` ease-out, `transform: scale(0.985)` on `:active` for buttons/pills).
-- Reserve spring physics and `clip-path` choreography for direct physical manipulation: lanyard Verlet rope, 3D ID badge flip, theme wipe, Work switcher, and carousel drag.
-- Every interaction must be **100% interruptible** and respect `prefers-reduced-motion: reduce`.
-
-## 7. Contrast & Verification
-- Body text must maintain **>= 4.5:1** contrast in both Dark and Light modes.
-- Always verify both themes, desktop + mobile viewports, and zero console/build errors before pushing.
+## 5. Shape & Restraint
+- Square image crops (`0px` radius), `1px` rules, `2px` radius on controls only.
+- Forbidden: gradients, glows, glassmorphism, card grids, pill tags, device mockups, tiny uppercase labels, section numbers, skill bars, stock illustrations, blanket scroll-fade animations.
+- Motion: Trace interaction + brief link/button/focus feedback (`120–160ms`). Instant state changes under `prefers-reduced-motion: reduce`.
