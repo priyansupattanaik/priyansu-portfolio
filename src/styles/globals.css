@@ -1598,7 +1598,6 @@ article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
     0 4px 12px -2px color-mix(in srgb, var(--shadow-c) 24%, transparent),
     0 22px 48px -10px color-mix(in srgb, var(--shadow-c) 50%, transparent),
     0 0 0 1px rgba(255, 255, 255, 0.08);
-  will-change: transform, opacity;
 }
 .profile-card[data-open="true"] {
   z-index: calc(var(--z-popover) + 1);
@@ -2262,14 +2261,14 @@ div.connect-row > .lift-s {
   .badge-drag[data-dragging="true"] .badge-sway, #hero[data-visible="false"] .badge-sway, html[data-tab-hidden="true"] .badge-sway { animation-play-state: paused; }
   .profile-card {
     transition:
-      opacity 90ms var(--ease-standard),
-      transform 90ms var(--ease-standard),
-      visibility 0s linear 90ms;
+      opacity 160ms var(--ease-out),
+      transform 180ms var(--ease-out),
+      visibility 0s linear 160ms;
   }
   .profile-card[data-open="true"] {
     transition:
-      opacity 70ms var(--ease-out),
-      transform 120ms var(--ease-out),
+      opacity 180ms var(--ease-out),
+      transform 240ms cubic-bezier(0.16, 1, 0.3, 1),
       visibility 0s linear 0s;
   }
   [data-motion="in"][data-anim="rise"] { animation: rise 360ms var(--ease-fluid) both; animation-delay: calc(var(--i, 0) * var(--stagger)); }

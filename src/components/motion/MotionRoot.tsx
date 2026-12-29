@@ -90,14 +90,24 @@ export function MotionRoot() {
         if (!entry.isIntersecting || el.dataset.motion !== "hidden") return;
         el.dataset.motion = "in";
         el.style.willChange = "transform, opacity";
-        const settle = () => {
+        const computed = getComputedStyle(el);
+        const millis = (value: string) => {
+          const amount = Number.parseFloat(value);
+          if (!Number.isFinite(amount)) return 0;
+          return value.trim().endsWith("ms") ? amount : amount * 1000;
+        };
+        const wait = millis(computed.animationDelay) + millis(computed.animationDuration) + 80;
+        const settle = (event?: Event) => {
+          if (event && event.target !== el) return;
           if (el.dataset.motion === "in") el.dataset.motion = "done";
           el.style.willChange = "";
           window.clearTimeout(fallbackTimer);
+          el.removeEventListener("animationend", settle);
+          el.removeEventListener("transitionend", settle);
         };
-        const fallbackTimer = window.setTimeout(settle, 520);
-        el.addEventListener("animationend", settle, { once: true });
-        el.addEventListener("transitionend", settle, { once: true });
+        const fallbackTimer = window.setTimeout(settle, Math.max(520, wait));
+        el.addEventListener("animationend", settle);
+        el.addEventListener("transitionend", settle);
         const section = el.closest("section, footer");
         if (section) armSection(section);
         revealIo?.unobserve(el);
@@ -238,9 +248,9 @@ export function MotionRoot() {
     const startLenis = () => {
       if (lenis || reduceQ.matches) return;
       lenis = new Lenis({
-        lerp: 0.11,
-        wheelMultiplier: 1.0,
-        smoothWheel: false,
+        lerp: 0.1,
+        wheelMultiplier: 0.9,
+        smoothWheel: document.documentElement.dataset.lowEnd !== "true",
         syncTouch: false,
       });
       setLenisInstance(lenis);

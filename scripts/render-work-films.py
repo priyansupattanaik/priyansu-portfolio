@@ -12,7 +12,7 @@ from playwright.sync_api import sync_playwright
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "public" / "projects" / "films"
-SLUGS = ("career-copilot", "prompt-lab", "stockwise", "vision-guard-ai")
+SLUGS = ("career-copilot", "aegisnode", "prompt-lab", "stockwise")
 FPS, SECONDS = 30, 8
 
 def frame(page, slug, time):

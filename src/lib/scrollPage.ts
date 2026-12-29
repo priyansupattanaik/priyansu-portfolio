@@ -65,7 +65,9 @@ export function scrollPageTo(target: HTMLElement, feel: ScrollFeel = "nav") {
   if (activeLenis && !reduce) {
     // Lenis already subtracts scroll-padding and scroll-margin. Adding the
     // padding back leaves the section scroll-margin as the only clearance.
-    activeLenis.scrollTo(target, { offset: pad, duration: 1.05 });
+    const distance = Math.abs(sectionTop(target) - window.scrollY);
+    const duration = Math.min(1.05, Math.max(0.48, distance / 2200));
+    activeLenis.scrollTo(target, { offset: pad, duration });
     return;
   }
   const to = sectionTop(target);

@@ -27,7 +27,7 @@ export function ProjectShowcaseStage({ slug, name, active, armed = active }: Pro
   const [fullscreen, setFullscreen] = useState(false);
   const showPoster = (reducedMotion && !motionOptIn) || videoFailed;
   const playing = active && inView && !tabHidden && !showPoster && !userPaused;
-  const revision = motionStudy ? "?v=7" : "";
+  const revision = motionStudy || slug === "aegisnode" ? "?v=8" : "";
 
   useEffect(() => {
     const syncFullscreen = () => setFullscreen(document.fullscreenElement === stageRef.current);

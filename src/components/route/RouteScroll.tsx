@@ -3,12 +3,19 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { sectionIdFromPath } from "@/lib/sections";
+import { getLenisInstance } from "@/lib/scrollPage";
 
 const positions = new Map<string, number>();
 
+function jumpTo(y: number) {
+  const lenis = getLenisInstance();
+  if (lenis) lenis.scrollTo(y, { immediate: true });
+  else window.scrollTo(0, y);
+}
+
 function scrollToElement(id: string) {
   if (id === "hero") {
-    window.scrollTo(0, 0);
+    jumpTo(0);
     return;
   }
   const target = document.getElementById(id);
@@ -16,7 +23,7 @@ function scrollToElement(id: string) {
   const pad = Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
   const raw = target.getBoundingClientRect().top + window.scrollY - pad;
   const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
-  window.scrollTo(0, Math.max(0, Math.min(max, raw)));
+  jumpTo(Math.max(0, Math.min(max, raw)));
 }
 
 export function RouteScroll() {
@@ -72,14 +79,14 @@ export function RouteScroll() {
     // Navigating from a non-home route (e.g. `/work/copilot`) to a home section (e.g. `/experience`).
     if (nextSection) {
       if (nextSection === "hero") {
-        window.scrollTo(0, restore ? positions.get(pathname) ?? 0 : 0);
+        jumpTo(restore ? positions.get(pathname) ?? 0 : 0);
       } else {
         requestAnimationFrame(() => scrollToElement(nextSection));
       }
       return;
     }
 
-    window.scrollTo(0, restore ? positions.get(pathname) ?? 0 : 0);
+    jumpTo(restore ? positions.get(pathname) ?? 0 : 0);
   }, [pathname]);
 
   return null;

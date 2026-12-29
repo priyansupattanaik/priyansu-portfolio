@@ -1,6 +1,6 @@
-/* Frame-addressable vector films. All data and artwork are illustrative. */
+/* Frame-addressable vector films. Figures, resumes, and package names are illustrative. */
 const K = { bg:"#0b0e14", panel:"#151c29", edge:"#344055", ink:"#f5f7fb",
-  muted:"#aab6c9", blue:"#7890ff", royal:"#3856ff", mint:"#8ce8c7" };
+  muted:"#aab6c9", blue:"#7890ff", royal:"#3856ff", mint:"#8ce8c7", warm:"#e2a48a" };
 const clamp = x => Math.max(0, Math.min(1, x));
 const ease = x => { x=clamp(x); return x*x*(3-2*x); };
 const at = (t,a,b) => ease((t-a)/(b-a));
@@ -14,19 +14,25 @@ const T = (x,y,s,size=19,c=K.ink,weight=500,extra="") =>
 const O = (x,y,r,c,extra="") => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}" ${extra}/>`;
 const G = (body,extra="") => `<g ${extra}>${body}</g>`;
 const mono = 'font-family="Consolas,monospace"';
+const fade = (body, opacity, dy=14) => opacity < 0.02 ? "" :
+  G(body, `opacity="${opacity.toFixed(3)}" transform="translate(0 ${((1-opacity)*dy).toFixed(1)})"`);
 const box = (x,y,w,h,fill="url(#surface)",r=14) =>
   R(x+3,y+7,w,h,"#070a10",r) + R(x,y,w,h,fill,r,K.edge) + L(x+r,y+1,x+w-r,y+1,"#46526a");
 const chip = (x,y,label,c=K.blue) => {
-  const w=label.length*9+30;
-  return R(x,y,w,30,"#222d40",15,K.edge)+O(x+13,y+15,4,c)+T(x+23,y+21,label,15,K.ink,600);
+  const w=label.length*8.2+28;
+  return R(x,y,w,28,"#222d40",14,K.edge)+O(x+12,y+14,4,c)+T(x+22,y+19,label,14,K.ink,600);
 };
 const typed = (s,p) => s.slice(0,Math.floor(s.length*clamp(p)));
+const tick = (x,y,p,c=K.mint) => p<0.02?"":G(
+  O(x,y,10,"#17352c")+P(`M${x-5} ${y}l3.2 3.2 6.2-7`,c,2.2,'stroke-linecap="round" stroke-linejoin="round"'),
+  `opacity="${p}"`);
 function productMark(name,x,y,c) {
   const marks={
     "Career Copilot":R(0,1,17,22,"none",3,c)+L(4,8,13,8,c,2)+L(4,13,13,13,c,2)+L(4,18,10,18,c,2),
     "Prompt LAB":P("M7 4L1 12L7 20 M17 4L23 12L17 20 M14 2L10 22",c,2.5,'stroke-linecap="round" stroke-linejoin="round"'),
     "Stockwise":L(1,20,23,20,c,2)+L(5,17,5,11,c,3)+L(12,17,12,5,c,3)+L(19,17,19,2,c,3),
-    "Vision Guard AI":P("M1 7V2H7 M17 2H23V7 M23 17V22H17 M7 22H1V17",c,2)+O(12,12,4,"none",`stroke="${c}" stroke-width="2"`)
+    "Vision Guard AI":P("M1 7V2H7 M17 2H23V7 M23 17V22H17 M7 22H1V17",c,2)+O(12,12,4,"none",`stroke="${c}" stroke-width="2"`),
+    "AegisNode":P("M12 2L3 6.2V12c0 4.6 3.5 7.8 9 9.4 5.5-1.6 9-4.8 9-9.4V6.2Z",c,1.8)+P("M8 12.2l2.6 2.6 5-5.4",c,1.8,'stroke-linecap="round" stroke-linejoin="round"')
   };
   return G(marks[name]||"",`transform="translate(${x} ${y})"`);
 }
@@ -36,23 +42,26 @@ function cursor(x,y,opacity=1,press=0) {
     `opacity="${opacity}" transform="translate(${x} ${y}) scale(${1-.16*press})"`);
 }
 function pointer(t,a,b,x,y,X,Y) {
-  const p=at(t,a,b), arc=Math.sin(p*Math.PI)*32;
+  const p=at(t,a,b), arc=Math.sin(p*Math.PI)*28;
   const press=Math.max(0,1-Math.abs(t-b-.08)/.12);
-  return cursor(x+(X-x)*p,y+(Y-y)*p-arc,at(t,a,a+.16)*(1-at(t,b+.65,b+.95)),press) +
-    (press>0 ? O(X,Y,8+18*(1-press),"none",`stroke="${K.blue}" stroke-width="2" opacity="${press}"`) : "");
+  return cursor(x+(X-x)*p,y+(Y-y)*p-arc,at(t,a,a+.16)*(1-at(t,b+.55,b+.85)),press) +
+    (press>0 ? O(X,Y,8+16*(1-press),"none",`stroke="${K.blue}" stroke-width="2" opacity="${press}"`) : "");
 }
 function base(name,descriptor,t,steps,accent=K.blue) {
   const themes={
     "Career Copilot":["#17243b","#0b1220"],
-    "Prompt LAB":["#24213c","#100f1c"],
+    "Prompt LAB":["#16302c","#0c1514"],
     "Stockwise":["#142e31","#0b171b"],
-    "Vision Guard AI":["#1d3038","#0d171e"]
+    "Vision Guard AI":["#1d3038","#0d171e"],
+    "AegisNode":["#14302a","#0c1614"]
   };
   const [ambient,back]=themes[name];
+  const gap=16, inner=1164, w=(inner-gap*(steps.length-1))/steps.length;
   const marks=steps.map((label,i)=>{
-    const x=58+i*390, active=Math.min(steps.length-1,Math.floor(t/8*steps.length))===i;
+    const x=58+i*(w+gap);
+    const active=Math.min(steps.length-1,Math.floor(t/8*steps.length))===i;
     const progress=clamp(t/8*steps.length-i);
-    return R(x,686,360,3,"#354056",2)+R(x,686,360*progress,3,accent,2)+
+    return R(x,686,w,3,"#354056",2)+R(x,686,w*progress,3,accent,2)+
       T(x,708,label,14,active?K.ink:K.muted,600);
   }).join("");
   return `<defs>
@@ -76,391 +85,291 @@ function base(name,descriptor,t,steps,accent=K.blue) {
     R(26,20,1228,654,"#090c12",20) + R(26,20,1228,654,"none",20,K.edge) +
     R(46,36,1188,60,"url(#header)",12,K.edge) + R(64,50,6,31,accent,3) +
     productMark(name,82,54,accent)+T(118,73,name,27,K.ink,700) +
-    O(991,66,3+Math.sin(t*3)*.7,accent)+
-    T(1004,72,descriptor,14,K.muted,600) + marks;
+    T(1210,72,descriptor,13,K.muted,600,'text-anchor="end"') + marks;
 }
+
 function career(t) {
-  let s=base("Career Copilot","WORKFLOW PREVIEW",t,["01  Resume","02  Role match","03  Interview"]);
-  s+=box(54,115,446,529)+T(78,153,"Resume.pdf",22,K.ink,700)+T(470,153,"PDF",15,K.muted,600,'text-anchor="end"')+
-    L(78,168,476,168)+R(84,184,386,430,"#090e17",10)+R(79,178,386,430,"url(#paper)",10);
-  s+=R(105,205,52,52,"#c4d1e6",26)+O(131,224,9,"#8496b2")+P("M116 244q15-17 30 0","#8496b2",7,'stroke-linecap="round"')+
-    T(171,223,"Alex Morgan",19,"#344765",750)+T(171,245,"Product engineer",13,"#64748e",600)+
-    L(105,270,435,270,"#aebbd0");
-  const sections=["Summary","Experience","Projects","Skills"];
-  const resumeLines=[
-    ["Product engineer focused on accessible tools","and reliable user experiences."],
-    ["Frontend engineer · 2023–2025","Built component libraries and data views."],
-    ["Analytics workspace · 2024","Designed reporting and interaction flows."],
-    ["TypeScript  /  React  /  Testing","Design systems  /  Data visualization"]
+  const accent=K.blue;
+  let s=base("Career Copilot","PRIVATE WORKSPACE",t,["01  Sections","02  Evidence","03  Voice mock","04  Skill path"],accent);
+  s+=box(54,115,392,520)+T(78,152,"Illustrative resume",20,K.ink,700)+T(422,152,"PDF",14,K.muted,600,'text-anchor="end"')+
+    L(78,166,422,166)+R(74,180,352,400,"#090e17",10)+R(70,176,352,400,"url(#paper)",10);
+  const sections=[
+    ["Summary","Private resume on file"],
+    ["Experience","Roles kept for evidence"],
+    ["Projects","Work kept for evidence"],
+    ["Skills","TypeScript  ·  React"]
   ];
-  const scan=at(t,1.15,3.25), sy=278+315*scan;
-  sections.forEach((label,i)=>{
-    const y=291+i*76;
-    s+=T(106,y,label,17,"#253651",700)+
-      T(106,y+19,resumeLines[i][0],12,"#435571",600)+
-      T(106,y+36,resumeLines[i][1],12,"#586983",500)+L(106,y+49,433,y+49,"#ccd5e2");
-    const done=at(t,1.15+i*.47,1.42+i*.47);
-    if(done>0) s+=G(O(431,y-5,10,"#d0f4e6")+P(`M425 ${y-5}l4 4 7-8`,"#237b60",2.5,'stroke-linecap="round" stroke-linejoin="round"'),`opacity="${done}"`);
+  const scan=at(t,.35,2.15), sy=196+330*scan;
+  sections.forEach((row,i)=>{
+    const y=228+i*82, done=at(t,.55+i*.38,.85+i*.38);
+    s+=T(96,y,row[0],17,"#253651",700)+T(96,y+22,row[1],13,"#52627c",600)+L(96,y+40,392,y+40,"#ccd5e2");
+    s+=tick(392,y-4,done,"#1f7a5c");
   });
-  s+=T(106,593,"Page 1 of 1",11,"#71829b",550)+
-    T(433,593,"PDF",11,"#71829b",550,'text-anchor="end"');
-  if(t>=1.15 && t<3.25) s+=R(80,sy-22,384,22,"url(#scan)",0)+L(80,sy,464,sy,K.blue,3);
-  s+=box(522,115,704,529);
-  const result=at(t,2.2,3.2), interview=at(t,4.75,5.35);
-  s+=G(T(558,163,"Role match",27,K.ink,700)+L(558,181,1190,181)+
-    T(558,230,"Analyze the resume against a role.",21,K.muted)+
-    R(558,255,632,215,"#111a28",12,K.edge)+T(580,288,"Example role requirements",17,K.muted,650)+
-    ["Component development","TypeScript experience","Data visualization"].map((label,i)=>{
-      const y=325+i*46;
-      return O(586,y-5,5,"#526078")+T(602,y,label,18,K.ink,550)+
-        T(1166,y,"Pending",14,K.muted,550,'text-anchor="end"')+
-        (i<2?L(580,y+13,1168,y+13,"#303b4e"):"");
-    }).join("")+
-    R(558,509,236,54,K.royal,10)+T(582,543,"Analyze resume",20,K.ink,700),
-    `opacity="${1-at(t,1.05,1.35)}"`);
-  const reading=at(t,1.05,1.35)*(1-result);
-  if(reading>0) s+=G(T(558,163,"Role match",27,K.ink,700)+L(558,181,1190,181)+
-    T(558,255,"Reading resume",24,K.ink,650)+R(558,281,600,10,"#344158",5)+
-    R(558,281,600*scan,10,K.blue,5)+T(558,327,"Extracting section evidence",18,K.muted),
-    `opacity="${reading}"`);
-  if(result>0) {
-    const ring=at(t,2.4,4.25), circ=414.7;
-    let r=T(558,163,"Role match",27,K.ink,700)+L(558,181,1190,181)+
-      `<g transform="translate(695 335)"><circle r="66" fill="none" stroke="#354158" stroke-width="15"/>
-      <circle r="66" fill="none" stroke="${K.blue}" stroke-width="15" stroke-linecap="round"
-        stroke-dasharray="${circ*ring*.89} ${circ}" transform="rotate(-90)"/></g>`;
-    r+=G(O(748,388,14,"#21483f")+P("M741 388l5 5 9-11",K.mint,3,'stroke-linecap="round" stroke-linejoin="round"'),`opacity="${at(t,3.65,4.15)}"`);
-    r+=T(695,343,`${Math.round(89*ring)}%`,26,K.ink,750,'text-anchor="middle"');
-    ["Evidence","Keywords","Fit"].forEach((label,i)=>{
-      const y=265+i*65, p=at(t,2.65+i*.28,3.7+i*.28);
-      r+=T(806,y,label,18,K.muted,600)+T(1159,y,`${Math.round((68+i*11)*p)}%`,16,K.ink,650,'text-anchor="end"')+
-        R(806,y+11,353,9,"#344158",5)+R(806,y+11,(242+i*38)*p,9,i===2?K.mint:K.blue,5);
-    });
-    r+=T(622,438,ring>.94?"Match ready":"Matching…",19,K.ink,650)+
-      R(558,509,236,54,K.royal,10)+T(583,543,"Practice",20,K.ink,700);
-    r+=G(R(806,467,353,93,"#111b29",10,K.edge)+T(822,492,"Matched skills",15,K.muted,650)+
-      chip(822,506,"React",K.mint)+chip(911,506,"TypeScript",K.blue),
-      `opacity="${at(t,3.35,4.05)}"`);
-    r+=G(T(806,589,"Evidence source",14,K.muted,600)+
-      T(932,589,"Experience · Projects",15,K.mint,600),
-      `opacity="${at(t,3.65,4.25)}"`);
-    r+=G(T(558,220,"Product engineer  ·  Example role",17,K.muted,600)+
-      L(558,234,1190,234,"#344158"),`opacity="${at(t,2.6,3.2)}"`);
-    s+=G(r,`opacity="${result*(1-interview)}" transform="translate(${(1-result)*38} 0)"`);
+  s+=T(96,548,"Section check",12,"#71829b",600);
+  if(t>=.35&&t<2.2) s+=R(71,sy-18,350,18,"url(#scan)")+L(71,sy,421,sy,accent,2.5);
+
+  const evidence=1-at(t,3.85,4.15);
+  const voice=at(t,3.85,4.15)*(1-at(t,5.75,6.05));
+  const path=at(t,5.75,6.05);
+  s+=box(462,115,470,520);
+  const keywords=[
+    ["TypeScript","Skills","Exact evidence",true],
+    ["React","Projects","Exact evidence",true],
+    ["FastAPI","Resume","No exact evidence",false]
+  ];
+  let ev=T(486,156,"Job description",22,K.ink,700)+T(906,156,"Scoring",14,K.muted,600,'text-anchor="end"')+
+    L(486,172,908,172)+T(486,202,"Keywords stay tied to the line that contains them.",15,K.muted,500);
+  keywords.forEach((row,i)=>{
+    const y=236+i*92, p=at(t,.7+i*.45,1.35+i*.45);
+    ev+=R(486,y,422,78,"#101826",12,K.edge)+T(506,y+28,row[0],18,K.ink,700)+
+      T(506,y+52,p>.9?row[2]:"Reading sections",14,K.muted,550)+
+      T(888,y+30,row[1],14,p>.9?(row[3]?K.mint:K.warm):K.muted,650,'text-anchor="end"');
+    ev+=tick(860,y+48,row[3]?p:0);
+    if(!row[3]&&p>.9) ev+=O(874,y+48,5,K.warm);
+  });
+  ev+=T(486,530,"4-pillar check  ·  evidence only",14,K.muted,600);
+  s+=fade(ev,evidence,10);
+
+  let voiceUi=T(486,156,"Live voice mock",22,K.ink,700)+L(486,172,908,172)+
+    R(486,192,422,78,"#101826",12,K.edge)+T(506,218,"Practice question",13,K.muted,650)+
+    T(506,246,"Walk through a recent project.",18,K.ink,600);
+  for(let i=0;i<34;i++){
+    const h=8+52*Math.abs(Math.sin(i*.42+t*8)*Math.sin(i*.17-t*4))*Math.sin(Math.PI*(i+1)/35);
+    voiceUi+=R(490+i*12.2,360-h/2,6,h,i%4===0?K.mint:accent,3);
   }
-  if(interview>0) {
-    let r=T(558,163,"Interview practice",27,K.ink,700)+L(558,181,1190,181)+
-      R(558,214,632,82,"#101724",12,K.edge)+T(580,245,"Practice question",16,K.muted,600)+
-      T(580,273,"Walk through a recent project.",21,K.ink,600)+T(558,359,"Audio preview",18,K.muted,600);
-    for(let i=0;i<49;i++){
-      const h=8+64*Math.abs(Math.sin(i*.34+t*9)*Math.sin(i*.13-t*5))*Math.sin(Math.PI*(i+1)/50);
-      r+=R(560+i*12.5,426-h/2,6,h,i%5===0?K.mint:K.blue,3);
-    }
-    const playhead=560+600*at(t,5.35,7.4);
-    r+=L(560,466,1168,466,"#344158",1)+
-      L(playhead,386,playhead,470,K.mint,1.5)+O(playhead,466,3,K.mint);
-    for(let i=0;i<13;i++) r+=L(560+i*50,466,560+i*50,471,"#63718a");
-    const segments=[[0,0.19],[0.24,0.43],[0.48,0.72],[0.77,0.96]];
-    segments.forEach(([a,b],i)=>{
-      const width=600*(b-a), x=560+600*a;
-      r+=R(x,479,width,5,"#344158",2)+R(x,479,width*clamp((spokenSegment(t)-a)/(b-a)),5,
-        i%2?K.blue:K.mint,2);
-    });
-    r+=chip(558,510,"Practice active",K.mint);
-    const transcript="I built a reporting workspace for product teams.";
-    const spoken=at(t,5.55,7.35);
-    r+=L(558,557,1190,557)+T(558,582,"Practice transcript",15,K.muted,650)+
-      T(558,615,typed(transcript,spoken),19,K.ink,550);
-    if(spoken>0&&spoken<1) r+=R(558+typed(transcript,spoken).length*9.3,600,2,19,K.mint);
-    r+=T(1190,359,`00:${String(Math.max(0,Math.floor(t-5))).padStart(2,"0")}`,16,K.muted,600,
-      'text-anchor="end" font-family="Consolas,monospace"');
-    s+=G(r,`opacity="${interview}" transform="translate(0 ${(1-interview)*18})"`);
-  }
-  s+=pointer(t,.25,1.03,1055,594,744,533)+pointer(t,4.28,5.03,1015,583,740,533);
+  voiceUi+=L(490,392,900,392,"#344158")+chip(486,430,"Session live",K.mint)+
+    T(908,450,"Listening",15,K.muted,600,'text-anchor="end"')+
+    T(486,510,"Voice stays in the private workspace.",15,K.muted,500);
+  s+=fade(voiceUi,voice,12);
+
+  const steps=[["Gap","FastAPI has no exact evidence"],["Learning step","Path opened from that gap"],["Verified","Path checked before it is shown"]];
+  let pathUi=T(486,156,"Skill-gap path",22,K.ink,700)+L(486,172,908,172);
+  const grow=at(t,6.05,7.15);
+  pathUi+=L(512,230,512,230+250*grow,accent,2);
+  steps.forEach((row,i)=>{
+    const y=220+i*120, p=at(t,6.05+i*.32,6.4+i*.32);
+    pathUi+=O(512,y+16,8,p>.8?accent:"#354158")+T(540,y+10,row[0],13,K.muted,650)+T(540,y+36,row[1],18,K.ink,650);
+    pathUi+=G(tick(860,y+18,1),`opacity="${p}"`);
+  });
+  s+=fade(pathUi,path,12);
+
+  s+=box(948,115,278,520)+T(970,156,"Workspace",18,K.ink,700)+L(970,172,1204,172);
+  ["Section check","Keyword evidence","Voice mock","Skill-gap path"].forEach((label,i)=>{
+    const y=196+i*96;
+    const on=(i===0&&t<1.35)||(i===1&&t>=1.35&&t<3.95)||(i===2&&t>=3.95&&t<5.9)||(i===3&&t>=5.9);
+    s+=R(970,y,214,78,on?"#1b2b4a":"#121a28",12,on?accent:K.edge)+
+      T(988,y+30,`0${i+1}`,13,on?accent:K.muted,700)+T(988,y+54,label,16,K.ink,650);
+  });
+  s+=pointer(t,3.35,3.85,1080,250,760,250);
   return s;
 }
-const spokenSegment = t => at(t,5.55,7.35);
+
 function prompt(t) {
-  let s=base("Prompt LAB","WORKFLOW PREVIEW",t,["01  Draft","02  Read context","03  Rewrite"]);
-  s+=box(54,115,1172,529)+R(54,115,260,529,"#151e2b",14)+L(314,115,314,644)+
-    T(78,153,"Project files",22,K.ink,700)+L(78,169,290,169);
-  ["src","  search.ts","  results.ts","  index.ts"].forEach((label,i)=>{
-    const y=208+i*48, selected=i===1?at(t,2.15,2.7):0;
-    s+=R(68,y-27,232,40,selected>0?"#293c61":"#151e2b",8)+
-      R(82+(i?13:0),y-17,13,17,i?K.blue:"#8192af",3)+T(107+(i?13:0),y,label.trim(),18,K.ink,600,mono);
+  let s=base("Prompt LAB","OPEN PROJECT",t,["01  Vague prompt","02  Token estimate","03  Symbol rewrite"],K.mint);
+  s+=box(54,115,1172,520);
+  s+=R(54,115,248,520,"#121c28",14)+L(302,115,302,635);
+  s+=T(74,150,"Open project",16,K.ink,700)+L(74,164,286,164);
+  [["src",0],["search.ts",1],["results.ts",0]].forEach((row,i)=>{
+    const y=196+i*44, on=row[1]?at(t,1.7,2.15):0;
+    s+=R(68,y-22,220,38,on?"#1d3a34":"#121c28",8)+
+      T(84+(row[1]?16:0),y,row[0],16,on?K.ink:K.muted,600,mono);
   });
-  s+=L(83,192,83,359,"#354258")+L(98,231,98,351,"#354258")+
-    L(78,419,290,419)+T(78,449,"Workspace",16,K.muted,650)+
-    O(88,477,5,K.mint)+T(102,483,"Context available",15,K.muted,550)+
-    T(78,521,"3 source files",15,"#8293ad",500);
-  const contextReady=at(t,2.15,3.15);
-  s+=G(R(72,540,226,83,"#1d2b3e",8,K.edge)+T(84,562,"Context window",14,K.muted,600)+
-    T(84,587,"search.ts",16,K.ink,600,mono)+R(84,601,198,4,"#354258",2)+
-    R(84,601,142*contextReady,4,K.mint,2),`opacity="${contextReady}"`);
-  s+=R(315,116,455,528,"#101722",0)+R(315,116,455,48,"#202b3b",0)+
-    T(338,147,"search.ts",18,K.ink,650,mono)+L(315,165,770,165);
-  const lines=["export function search(","  items, query"," ) {","  const q = query.trim();","  return items.filter(","    item => item.includes(q)", "  );","}"];
-  const highlight=at(t,2.15,2.8);
+  s+=T(74,360,"Symbols",13,K.muted,700)+L(74,372,286,372);
+  ["search","query","items"].forEach((name,i)=>{
+    const y=404+i*36, on=i===0?at(t,3.5,4):at(t,2.2,2.7);
+    s+=O(86,y-5,4,on?K.mint:"#4d6078")+T(100,y,name,16,on?K.ink:K.muted,600,mono);
+  });
+  s+=T(74,560,"VS Code extension",13,K.muted,600);
+
+  s+=R(303,116,430,519,"#0e1520")+R(303,116,430,42,"#1b2736")+
+    T(320,143,"search.ts",16,K.ink,650,mono)+L(303,158,733,158);
+  const lines=["export function search(","  items, query"," ) {","  const q = query.trim();","  return items.filter(","    item => item.includes(q)","  );","}"];
   lines.forEach((line,i)=>{
-    const y=201+i*42;
-    const selection=at(t,2.15+(i-3)*.19,2.55+(i-3)*.19);
-    if(i>=3&&i<=5) s+=R(322,y-25,440,37,"#263d61",4,"none",`opacity="${selection}"`)+
-      R(322,y-25,3,37,K.blue,1,"none",`opacity="${selection}"`);
-    s+=T(338,y,String(i+1).padStart(2,"0"),15,"#75839b",500,mono);
+    const y=196+i*40;
+    const hot=i===0||i===3;
+    if(hot) s+=R(312,y-24,410,36,"#16332e",4,"none",`opacity="${at(t,2.3+((i===3)?0.4:0),2.8+((i===3)?0.4:0))}"`);
+    s+=T(322,y,String(i+1).padStart(2,"0"),13,"#6d7d96",500,mono);
     const tokens=line.match(/\s+|[A-Za-z]+|[^\sA-Za-z]/g)||[];
     let column=0;
     tokens.forEach(token=>{
-      const color=/^(export|function|const|return)$/.test(token)?K.blue:
-        /^(query|trim|filter|includes)$/.test(token)?K.mint:"#d8e1ef";
-      s+=T(377+column*10.24,y,token,17,color,500,mono);
+      const color=/^(export|function|const|return)$/.test(token)?K.mint:
+        /^(search|query|trim|items)$/.test(token)?"#d7ecff":"#d5deea";
+      s+=T(360+column*9.15,y,token,16,color,500,mono);
       column+=token.length;
     });
-    if(i===3) s+=R(375+column*10.24,y-17,2,21,K.blue,0,"none",
-      `opacity="${highlight*(.55+.45*Math.cos(t*8))}"`);
   });
-  const context=at(t,2.2,3.25);
-  s+=G(R(328,535,426,55,"#1d2b3e",7,K.edge)+
-    O(344,552,4,K.mint)+T(357,557,"Selected context",14,K.muted,650)+
-    T(344,580,"search.ts  ·  lines 04–06",15,K.ink,550,mono)+
-    R(680,547,58,4,"#344158",2)+R(680,547,58*context,4,K.mint,2),
-    `opacity="${context}" transform="translate(0 ${(1-context)*8})"`);
-  s+=R(315,599,455,45,"#192334")+L(315,599,770,599)+
-    O(337,621,4,K.mint)+T(349,627,"TypeScript",15,K.muted,600)+
-    T(748,627,"UTF-8",15,K.muted,550,'text-anchor="end"');
-  s+=L(770,115,770,644)+T(796,153,"Prompt assistant",23,K.ink,700)+L(796,169,1198,169);
-  s+=T(796,202,"Draft",17,K.muted,650)+R(796,216,402,112,"#0e1622",10,K.edge);
-  const draft="Improve search results", d=at(t,.25,1.75);
-  s+=T(815,253,typed(draft,d),21,K.ink,600,mono);
-  if(d<1) s+=R(815+typed(draft,d).length*12.6,235,2,24,K.blue);
-  s+=R(796,345,190,44,K.royal,9)+T(820,374,"Rewrite",20,K.ink,700);
-  s+=L(808,349,974,349,"#7285ff",1.5);
-  const read=at(t,2.12,3.3), rewrite=at(t,3.3,5.85);
-  if(read>0) {
-    s+=G(chip(1002,352,"Context read",K.mint),`opacity="${read}"`);
-    const dot=read, x=770+26*dot;
-    s+=P(`M770 380Q784 380 784 403L${x} 423`,K.blue,3,'stroke-linecap="round"')+O(x,423,4,K.mint);
-  }
-  s+=T(796,430,"Rewritten prompt",18,K.muted,650)+R(796,444,402,171,"#101e26",10,"#36574f");
-  if(rewrite<1) s+=G(T(814,478,"Output appears here",17,K.muted,550)+
-    T(814,504,"after rewriting the draft.",16,"#8293ad",500),
-    `opacity="${1-rewrite}"`);
-  const out="Improve search results in search.ts using the query filter.";
-  const count=Math.floor(out.length*rewrite), words=out.slice(0,count).split(" ");
-  let row="", y=477;
-  words.forEach(word=>{
-    if((row+" "+word).length>29){s+=T(814,y,row,19,K.mint,600); y+=27; row=word;}
-    else row+=(row?" ":"")+word;
+  s+=R(303,590,430,44,"#162030")+T(320,617,"Symbol  search()",14,K.mint,650,mono);
+
+  s+=T(762,150,"Prompt assistant",20,K.ink,700)+L(762,166,1196,166);
+  s+=T(762,196,"Draft",13,K.muted,650);
+  s+=R(762,208,434,64,"#0e1622",10,K.edge);
+  const draft="make search better", d=at(t,.2,1.35);
+  s+=T(780,246,typed(draft,d)||" ",18,K.ink,550,mono);
+  if(d>0&&d<1) s+=R(780+typed(draft,d).length*10.2,228,2,20,K.mint);
+  const flagged=at(t,1.45,1.85);
+  s+=fade(R(762,284,168,28,"#3a2a24",14)+T(776,303,"Vague prompt",14,K.warm,700),flagged,6);
+
+  const waste=at(t,2.05,3.15);
+  s+=T(762,348,"Wasted tokens",14,K.muted,650)+T(1196,348,"Sample estimate",13,K.muted,600,'text-anchor="end"');
+  s+=R(762,360,434,10,"#2a3648",5)+R(762,360,300*waste,10,K.warm,5);
+  s+=fade(T(762,392,"High waste  ·  illustrative",14,K.warm,600),waste,4);
+
+  s+=R(762,412,150,40,K.royal,9)+T(786,438,"Rewrite",16,K.ink,700);
+  s+=fade(chip(928,418,"File read",K.mint),at(t,1.9,2.3),4);
+
+  s+=T(762,484,"Rewrite against search()",14,K.muted,650);
+  s+=R(762,496,434,112,"#10211c",10,"#2f5c50");
+  const out=["Update search() in search.ts","so items are filtered with","query.trim()."];
+  const flat=out.join(" ");
+  const count=Math.floor(flat.length*at(t,3.55,6.1));
+  let left=count;
+  out.forEach((line,i)=>{
+    const take=Math.max(0,Math.min(line.length,left));
+    left-=line.length+1;
+    if(take>0) s+=T(780,530+i*26,line.slice(0,take),16,K.mint,600,mono);
   });
-  s+=T(814,y,row,19,K.mint,600);
-  if(rewrite>0&&rewrite<1) s+=R(814+row.length*10, y-17,2,21,K.mint);
-  if(rewrite>0) s+=G(L(814,566,1180,566,"#345349")+
-    O(824,587,4,K.mint)+T(837,593,"Context included",14,K.muted,600),
-    `opacity="${rewrite}"`);
-  if(rewrite>0) s+=G(T(1180,612,`${out.length} characters`,12,K.muted,550,'text-anchor="end"'),
-    `opacity="${rewrite}"`);
-  if(rewrite>0) s+=G(T(1080,593,"+ context",12,K.mint,600),
-    `opacity="${rewrite}"`);
-  if(context>0&&rewrite<1) {
-    const q=(t*.8)%1;
-    s+=G(P("M740 552H761V412H795",K.blue,2,'stroke-dasharray="4 5"')+
-      O(761,552-140*q,3,K.mint),`opacity="${context*(1-rewrite)}"`);
-  }
-  s+=pointer(t,1.76,2.08,1100,418,865,365);
+  const providers=at(t,6.15,6.7);
+  s+=fade(chip(762,618,"OpenRouter",K.mint)+chip(900,618,"Groq",K.blue)+chip(992,618,"NVIDIA",K.mint)+
+    T(1196,636,"Fallback",13,K.muted,600,'text-anchor="end"'),providers,6);
+  s+=pointer(t,3.15,3.55,1100,500,820,432);
   return s;
 }
+
 function stock(t) {
-  let s=base("Stockwise","ILLUSTRATIVE MARKET DATA",t,["01  Load series","02  Inspect price","03  Review trend"],K.mint);
-  s+=box(54,115,1172,529)+T(82,154,"Price history",25,K.ink,700)+chip(1028,130,"Sample data",K.mint)+L(82,172,1198,172);
+  let s=base("Stockwise","SAMPLE MARKET DATA",t,["01  Candles","02  Risk engine","03  Filings","04  Backtest"],K.mint);
+  s+=box(54,115,760,520)+T(78,152,"Candlestick chart",22,K.ink,700)+chip(560,128,"Sample data",K.mint)+L(78,170,790,170);
   const vals=[30,34,32,38,36,35,42,40,44,47,43,46,49,48,53,51,55,52,57,60,58,62,64,61,67,65,70,73,69,75,78,74];
-  const x0=104, dx=27, top=206, bottom=511;
-  for(let i=0;i<6;i++) {
-    s+=L(102,top+i*61,970,top+i*61,"#303b4e")+
-      T(965,top+i*61-5,(100+(492-(top+i*61))/3.45/2).toFixed(2),13,"#899bb5",500,'text-anchor="end"');
-  }
-  for(let i=0;i<9;i++) s+=L(104+i*108,top,104+i*108,bottom,"#263145");
-  const load=at(t,.35,4.05)*vals.length;
-  const bands=vals.map((_,i)=>{
-    const sample=vals.slice(Math.max(0,i-4),i+1);
-    const mean=sample.reduce((a,b)=>a+b,0)/sample.length;
-    const deviation=Math.sqrt(sample.reduce((a,b)=>a+(b-mean)**2,0)/sample.length);
-    return [x0+i*dx+8,492-(mean+deviation*1.8)*3.45,492-(mean-deviation*1.8)*3.45];
-  });
-  const bandCount=Math.min(bands.length,Math.floor(load));
-  if(bandCount>1) {
-    const upper=bands.slice(0,bandCount).map(([x,y],i)=>`${i?"L":"M"}${x} ${y}`).join(" ");
-    const lower=bands.slice(0,bandCount).reverse().map(([x,,y])=>`L${x} ${y}`).join(" ");
-    s+=`<path d="${upper} ${lower}Z" fill="#83a9e8" opacity=".13"/>`+
-      P(upper,"#6685b8",1,'opacity=".7"')+P("M"+lower.slice(1),"#6685b8",1,'opacity=".7"');
-  }
+  const x0=100, dx=20.6, top=196, bottom=470;
+  for(let i=0;i<5;i++) s+=L(96,top+i*68,790,top+i*68,"#2c384c");
+  const load=at(t,.3,3.4)*vals.length;
   vals.forEach((v,i)=>{
     const p=clamp(load-i), prev=i?vals[i-1]:28, x=x0+i*dx;
-    const y=492-v*3.45, py=492-prev*3.45, color=v>=prev?K.mint:K.blue;
-    const mid=(y+py)/2, high=Math.min(y,py)-8, low=Math.max(y,py)+9;
-    s+=G(L(x+8,mid+(high-mid)*p,x+8,mid+(low-mid)*p,color,2)+
-      R(x,mid+(Math.min(y,py)-mid)*p,16,Math.max(2,Math.abs(y-py)*p),color,3)+
-      R(x,585-(15+(v*7)%40)*p,16,(15+(v*7)%40)*p,"#536483",3),`opacity="${p}"`);
+    const y=448-v*3.15, py=448-prev*3.15, color=v>=prev?K.mint:K.blue;
+    const bodyH=Math.max(18,Math.abs(y-py)), bodyY=(y+py)/2-bodyH/2;
+    s+=G(L(x+7,bodyY-16,x+7,bodyY+bodyH+16,color,1.7)+
+      R(x,bodyY,14,bodyH*p,color,2)+
+      R(x,548-(12+(v*7)%28)*p,14,(12+(v*7)%28)*p,"#4d5e78",2),`opacity="${p}"`);
   });
+  s+=L(96,492,790,492)+T(104,516,"Volume",12,K.muted,600)+T(790,516,"Illustrative series",12,K.muted,550,'text-anchor="end"');
   const visible=Math.min(vals.length,Math.floor(load));
-  if(visible>1) {
-    const average=vals.slice(0,visible).map((_,i)=> {
+  if(visible>2){
+    const average=[];
+    for(let i=0;i<visible;i++){
       const window=vals.slice(Math.max(0,i-4),i+1);
-      return [x0+i*dx+8,492-window.reduce((a,b)=>a+b,0)/window.length*3.45];
-    });
-    s+=P(average.map(([x,y],i)=>`${i?"L":"M"}${x} ${y}`).join(" "),"#edbd78",2.5,
-      'stroke-linecap="round" stroke-linejoin="round"');
-    const last=average[average.length-1];
-    s+=O(last[0],last[1],6+Math.sin(t*5)*1.5,"none",'stroke="#edbd78" stroke-width="1.5"')+
-      O(last[0],last[1],3,"#edbd78");
+      average.push([x0+i*dx+7,455-window.reduce((a,b)=>a+b,0)/window.length*3.05]);
+    }
+    s+=P(average.map(([x,y],i)=>`${i?"L":"M"}${x} ${y}`).join(" "),"#edbd78",2,'stroke-linecap="round" stroke-linejoin="round"');
   }
-  s+=O(340,151,4,"#edbd78")+T(351,157,"5-bar average",15,K.muted,550)+
-    R(500,146,14,11,"#6685b8",2)+T(521,157,"Volatility band",15,K.muted,550);
-  ["01","05","10","15","20","25","30"].forEach((label,i)=>{
-    s+=T(112+i*137,612,label,13,"#899bb5",550,'text-anchor="middle"');
-  });
-  s+=L(102,528,970,528)+L(102,587,970,587)+R(105,531,68,18,"#151c29",3)+T(110,545,"Volume",13,K.muted,600);
-  const inspect=at(t,4.1,6.8), cx=180+740*inspect;
-  if(t>4.05) {
-    const opacity=at(t,4.05,4.35);
-    const index=Math.min(vals.length-1,Math.max(0,Math.round((cx-x0-8)/dx)));
-    const selectedX=x0+index*dx+8;
-    let cross=P(`M${selectedX} 201V588`,K.blue,2,'stroke-dasharray="5 5"')+
-      O(selectedX,492-vals[index]*3.45,9,"#162438",`stroke="${K.mint}" stroke-width="2"`)+
-      O(selectedX,492-vals[index]*3.45,4,K.mint);
-    const tx=Math.min(750,Math.max(110,cx-85));
-    const close=100+vals[index]/2, open=100+(index?vals[index-1]:28)/2;
-    const ohlc=[["O",open],["H",Math.max(open,close)+1.1],["L",Math.min(open,close)-1.2],["C",close]];
-    cross+=R(tx+2,208,208,70,"#0b1420",8)+R(tx,205,208,70,"#293a55",8,K.edge)+
-      T(tx+10,223,`Bar ${String(index+1).padStart(2,"0")}`,13,K.muted,600);
-    ohlc.forEach(([label,value],i)=>{
-      cross+=T(tx+10+i*49,243,label,12,K.muted,600)+
-        T(tx+10+i*49,263,value.toFixed(2),13,i===3?K.mint:K.ink,650);
-    });
-    s+=G(cross,`opacity="${opacity}"`);
+  const inspect=at(t,3.5,5.2);
+  if(inspect>0){
+    const index=18, x=x0+index*dx+7, y=455-vals[index]*3.05;
+    s+=G(P(`M${x} 190V500`,K.mint,1.4,'stroke-dasharray="4 4"')+O(x,y,5,K.mint),`opacity="${inspect}"`);
   }
-  s+=R(994,187,208,424,"#111a28",12,K.edge)+T(1014,223,"Analysis",23,K.ink,700)+L(1014,239,1182,239);
-  const prices=vals.map(v=>100+v/2);
-  const change=(prices[prices.length-1]/114-1)*100;
-  const volume=vals.reduce((sum,v)=>sum+15+(v*7)%40,0);
-  const spread=Math.max(...prices)-Math.min(...prices);
-  const metrics=[`+${change.toFixed(1)}%`,`${volume.toLocaleString("en-US")}`,`$${spread.toFixed(2)}`];
-  ["Trend","Volume","Range"].forEach((label,i)=>{
-    const y=275+i*74, p=at(t,4.3+i*.38,5.2+i*.38);
-    s+=T(1014,y,label,17,K.muted,600)+T(1182,y,p>.9?metrics[i]:"—",15,K.ink,650,'text-anchor="end"')+
-      R(1014,y+13,164,7,"#344158",4)+R(1014,y+13,(88+i*22)*p,7,i===1?K.mint:K.blue,4);
+
+  s+=box(830,115,396,520)+T(852,150,"Computed first",18,K.ink,700)+T(1204,150,"Sample",13,K.muted,600,'text-anchor="end"')+L(852,166,1204,166);
+  const modules=[
+    ["Risk engine","Beta   Sharpe   VaR   Monte Carlo","Tested TypeScript package",0.45,1.7],
+    ["SEC filings","10-K  ·  sample issuer","Filing text, not a live quote",1.85,3.15],
+    ["Screener","Export CSV","screener.csv",3.3,4.55],
+    ["Backtest","Sample equity curve","AI answers use these figures",4.7,6.5]
+  ];
+  modules.forEach((row,i)=>{
+    const y=184+i*108, p=at(t,row[3],row[4]);
+    s+=R(852,y,352,96,p>.2?"#122028":"#101820",12,p>.55?"#2f5c50":K.edge);
+    s+=T(870,y+26,row[0],16,K.ink,700)+T(1184,y+26,p>.92?"Ready":"…",13,p>.92?K.mint:K.muted,650,'text-anchor="end"');
+    s+=T(870,y+52,row[1],14,K.muted,600);
+    s+=R(870,y+66,250,6,"#2a3648",3)+R(870,y+66,250*p,6,i===3?"#edbd78":K.mint,3);
+    s+=T(870,y+88,row[2],12,"#8ea0b8",500);
   });
-  const trend=at(t,5.5,7.1);
-  s+=T(1014,524,"Trend view",17,K.ink,650)+P("M1015 582l24-13 20 4 25-22 18 5 24-18 20 6 29-27",K.mint,3,
-    `stroke-dasharray="${210*trend} 220" stroke-linecap="round" stroke-linejoin="round"`);
-  if(trend>0) s+=G(T(1014,605,"5-bar average",13,K.muted,550),`opacity="${trend}"`);
   return s;
 }
+
+function aegis(t) {
+  let s=base("AegisNode","PRE-FETCH SHIELD",t,["01  Intercept","02  OSV check","03  Typosquat","04  Registry"],K.mint);
+  s+=box(54,115,760,520);
+  s+=R(70,132,728,36,"#101820",8)+O(88,150,5,"#c46b5a")+O(106,150,5,"#d2b15a")+O(124,150,5,K.mint)+
+    T(148,155,"Windows CLI",15,K.ink,650)+T(780,155,"npm install",13,K.muted,600,'text-anchor="end"');
+  const lines=[];
+  const push=(y,parts,p)=>lines.push(fade(parts.map(part=>T(part.x,y,part.t,15,part.c,part.w||550,mono)).join(""),p,8));
+  push(214,[{x:92,t:"PS C:\\app>",c:"#8fb8ff",w:650}],at(t,.15,.4));
+  const cmd="npm install lodash-ut1ls", typedCmd=typed(cmd,at(t,.35,1.25));
+  push(250,[{x:92,t:typedCmd||" ",c:K.ink}],at(t,.35,.55));
+  push(292,[{x:92,t:"Intercept before registry download",c:K.mint,w:650}],at(t,1.3,1.7));
+  const scan=at(t,1.75,3.35);
+  const seen=Math.round(219000*scan);
+  push(334,[{x:92,t:`OSV blocklist  ${seen.toLocaleString("en-US")} / ~219,000`,c:"#d5deea"}],at(t,1.75,2.05));
+  s+=fade(R(92,348,520,8,"#243044",4)+R(92,348,520*scan,8,K.mint,4),at(t,1.8,2.1),0);
+  push(390,[{x:92,t:"lodash-ut1ls",c:K.ink,w:700},{x:250,t:"TYPOSQUAT",c:K.warm,w:750}],at(t,3.45,3.9));
+  push(426,[{x:92,t:"0 bytes written",c:K.mint,w:700}],at(t,3.9,4.25));
+  push(462,[{x:92,t:"Did you mean lodash?",c:"#d7ecff"}],at(t,4.25,4.65));
+  const second=at(t,5.15,5.5);
+  push(510,[{x:92,t:"npm install sample-missing-pkg",c:K.ink}],second);
+  push(546,[{x:92,t:"sample-missing-pkg",c:K.ink,w:700},{x:310,t:"NOT ON REGISTRY",c:K.warm,w:750}],at(t,5.7,6.15));
+  push(582,[{x:92,t:"Example package names  ·  blocked before download",c:"#8ea0b8",w:500}],at(t,6.2,6.6));
+  s+=lines.join("");
+
+  s+=box(830,115,396,520)+T(852,152,"Typosquatting detector",18,K.ink,700)+L(852,168,1204,168)+
+    T(852,196,"Next.js",14,K.muted,650);
+  const cards=[
+    [3.5,"lodash-ut1ls","Typosquat","Did you mean lodash?"],
+    [5.75,"sample-missing-pkg","Not on registry","Flagged before install"]
+  ];
+  cards.forEach((card,i)=>{
+    const y=230+i*150, p=at(t,card[0],card[0]+.45);
+    s+=fade(R(852,y,332,132,"#101820",12,K.edge)+T(872,y+32,card[1],16,K.ink,700,mono)+
+      T(872,y+62,card[2],14,K.warm,700)+T(872,y+96,card[3],15,K.muted,550)+
+      tick(1148,y+28,1),p,12);
+  });
+  s+=T(852,560,"~219,000 OSV malicious packages",14,K.muted,600);
+  s+=T(852,588,"Checked on pre-fetch",14,K.mint,650);
+  return s;
+}
+
 function vision(t) {
-  let s=base("Vision Guard AI","VIDEO ANALYSIS PREVIEW",t,["01  Play sequence","02  Track objects","03  Review events"]);
-  s+=box(54,115,1172,529);
-  const x=78,y=143,w=840,h=390;
+  let s=base("Vision Guard AI","PLAIN-ENGLISH CCTV",t,["01  YOLO11","02  BoT-SORT","03  Event graph","04  Refusal"]);
+  s+=box(54,115,1172,520);
+  const x=78,y=148,w=760,h=360;
   s+=R(x,y,w,h,"#162333",12);
   s+=`<clipPath id="viewport"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="12"/></clipPath>`;
   let road=R(x,y,w,h,"#586b73")+
-    `<path d="M78 143H918V276L78 323Z" fill="#657b73"/>
-    <path d="M78 325L918 255V455L78 533Z" fill="url(#road)"/>
-    <path d="M78 316L918 247V263L78 332Z" fill="#8d9a9e"/>
-    <path d="M78 521L918 443V457L78 533Z" fill="#84939a"/>`;
-  // Deterministic aggregate and paving joints stay attached to the road surface.
-  for(let i=0;i<230;i++){
-    const X=78+((i*137.43)%840), Y=329-((X-78)*.084)+((i*47.71)%185);
-    road+=O(X,Y,.45+(i%3)*.2,i%2?"#a9b6bd":"#121d28",'opacity=".28"');
+    `<path d="M78 148H838V270L78 314Z" fill="#657b73"/>
+    <path d="M78 316L838 250V430L78 508Z" fill="url(#road)"/>
+    <path d="M78 308L838 242V256L78 322Z" fill="#8d9a9e"/>`;
+  for(let i=0;i<8;i++){
+    const X=120+i*90, Y=400-(i*8);
+    road+=L(X,Y,X+42,Y-4,"#d5dee2",3);
   }
-  for(let i=0;i<28;i++){
-    const X=78+i*31, Y=321-(X-78)*.082;
-    road+=L(X,Y-4,X+1,Y+6,"#55656e",1.5)+
-      L(X,525-(X-78)*.088,X+1,534-(X-78)*.088,"#51636b",1.5);
-  }
-  road+=P("M78 343L918 273","#acb7ba",2)+P("M78 512L918 435","#a4b1b5",2);
-  for(const [X,Y,dir] of [[210,365,1],[680,319,1],[280,455,-1],[754,410,-1]]) {
-    road+=G(`<path d="M0 5H34V0L47 10 34 20V15H0Z" fill="#aab8bb" opacity=".62"/>`,
-      `transform="translate(${X} ${Y}) rotate(-5) ${dir<0?"translate(47 20) scale(-1 -1)":""}"`);
-  }
-  for(let i=0;i<9;i++){
-    const X=70+i*105, Y=416-(X-78)*.086;
-    road+=L(X,Y,X+50,Y-4.3,"#c7d2d5",4);
-  }
-  // Crosswalk stripes follow the same road perspective as the lane markings.
-  for(let i=0;i<7;i++){
-    const X=452+i*3.8, Y=304+i*27;
-    road+=`<path d="M${X} ${Y}l35 -3 4 13 -35 3Z" fill="#bdc8c9" opacity=".82"/>`;
-  }
-  for(let i=0;i<34;i++){
-    const X=78+i*25;
-    road+=L(X,270-(X-78)*.055,X+18,269-(X-78)*.055,"#82948d",1.2,'opacity=".65"');
-  }
-  for(let i=0;i<19;i++){
-    const X=93+i*45, Y=336-(X-78)*.083;
-    road+=R(X+1,Y+2,5,3,"#25323c",1)+R(X,Y,4,2,"#d0cbb4",1);
-  }
-  for(let i=0;i<7;i++){
-    const X=95+i*123;
-    const Y=174+(i%2)*12;
-    road+=`<ellipse cx="${X+32}" cy="${Y+43}" rx="30" ry="9" fill="#30463e" opacity=".48"/>`+
-      R(X+18,Y+13,6,26,"#526050",2)+O(X+21,Y,22,"#526c5d")+
-      O(X+15,Y-6,16,"#718a72")+O(X+28,Y-9,11,"#82977d");
-    for(let j=0;j<9;j++){
-      const a=j*2.4, radius=4+(j%4)*4;
-      road+=O(X+20+Math.cos(a)*radius,Y-3+Math.sin(a)*radius,2+j%3,
-        j%2?"#92a589":"#49634f",'opacity=".65"');
-    }
-  }
-  for(let i=0;i<4;i++){
-    const X=155+i*214, Y=301-(X-78)*.08;
-    road+=`<ellipse cx="${X+16}" cy="${Y+3}" rx="22" ry="4" fill="#263832" opacity=".45"/>`+
-      P(`M${X} ${Y}v-48q0-8 9-8h15`,"#53616a",3,'stroke-linecap="round"')+
-      L(X+14,Y-56,X+27,Y-56,"#a9b8bc",3)+R(X-3,Y-3,7,5,"#58666c",2);
-  }
-  const travel=at(t,.1,7.3);
-  const cars=[{x:105+650*travel, lane:0, color:"#8da8d1",id:"01"},{x:760-530*travel,lane:1,color:"#d0ad7d",id:"02"}];
-  cars.forEach(({x:X,lane,color,id},i)=>{
-    const Y=lane?440-(X-78)*.086:362-(X-78)*.086;
-    const body=`<path d="M5 3Q15 -1 72 1Q84 2 88 9L88 24Q84 31 73 32L10 31Q1 28 0 23L0 10Q1 5 5 3Z" fill="url(#${i?"goldPaint":"bluePaint"})" stroke="#263642" stroke-width="1.5"/>`;
-    road+=G(`<ellipse cx="47" cy="27" rx="49" ry="13" fill="#111c26" opacity=".65" filter="url(#softShadow)"/>`+
-      R(12,-2,14,5,"#17232d",2)+R(63,-2,14,5,"#17232d",2)+
-      R(12,29,14,5,"#17232d",2)+R(63,29,14,5,"#17232d",2)+body+
-      R(2,3,83,26,"url(#sheen)",8)+
-      `<path d="M19 5L29 4L35 28L21 27Z M57 4L70 6L75 26L59 28Z" fill="url(#glass)" stroke="#40586a"/>`+
-      R(33,5,23,22,color,4)+R(35,7,19,18,"url(#sheen)",3)+
-      L(9,5,17,4,"#d9e7ef",1.5)+L(9,28,17,29,"#8498a9",1.5)+
-      L(81,7,85,10,"#e7f4fb",3)+L(81,25,85,22,"#e7f4fb",3)+
-      L(4,9,5,14,"#e4a08b",2.5)+L(4,21,5,26,"#e4a08b",2.5)+
-      L(37,2,37,5,"#334555",2)+L(37,27,37,30,"#334555",2),
-      `transform="translate(${X} ${Y}) rotate(-5) ${i?"translate(88 32) scale(-1 -1)":""}"`);
-    const p=at(t,.8+i*.6,1.5+i*.6);
-    if(p>0) road+=G(R(X-6,Y-9,98,53,"none",5,i?K.mint:K.blue,'stroke-width="3"')+
-      R(X-6,Y-32,83,22,i?"#357c68":"#435bba",4)+T(X, Y-16,`Track ${id}`,14,K.ink,650),
-      `opacity="${p}"`);
+  const travel=at(t,.15,7.2);
+  [{x:120+520*travel,lane:0,id:"01"},{x:700-420*travel,lane:1,id:"02"}].forEach((car,i)=>{
+    const X=car.x, Y=car.lane?455-(X-78)*.05:372-(X-78)*.05;
+    road+=G(`<ellipse cx="40" cy="24" rx="42" ry="10" fill="#111c26" opacity=".55"/>
+      <path d="M4 6h72l8 10v8H8z" fill="url(#${i?"goldPaint":"bluePaint"})" stroke="#263642"/>`,
+      `transform="translate(${X} ${Y})"`);
+    const p=at(t,.7+i*.45,1.35+i*.45);
+    if(p>0) road+=G(R(X-8,Y-8,100,48,"none",4,i?K.mint:K.blue,'stroke-width="2"')+
+      T(X,Y-14,i?"BoT-SORT":"YOLO11",13,K.ink,650),`opacity="${p}"`);
   });
-  const pan=1.025+Math.sin(t*.7)*.006;
-  const scene=G(road,`transform="translate(${(1-pan)*498} ${(1-pan)*338}) scale(${pan})"`);
-  s+=G(scene,'clip-path="url(#viewport)"')+R(x,y,w,h,"none",12,K.edge)+
-    R(94,157,137,28,"#111b26",6)+O(106,171,4,K.mint)+T(116,176,"Preview",15,K.ink,650)+
-    R(756,486,145,30,"#111b26",6)+T(768,507,`00:${String(Math.floor(t)).padStart(2,"0")}.00`,15,K.ink,600,mono);
-  s+=T(80,572,"Event timeline",19,K.ink,650)+L(252,578,916,578,"#3b4960",4);
-  [0.19,.43,.68,.86].forEach((p,i)=>s+=O(252+664*p,578,5,i%2?K.mint:K.blue));
-  for(let i=0;i<=8;i++){
-    const X=252+i*83;
-    s+=L(X,584,X,591,"#63718a",1)+T(X,620,`0:${String(i).padStart(2,"0")}`,12,K.muted,550,'text-anchor="middle"');
-  }
-  const cx=252+664*travel;
-  s+=L(cx,558,cx,599,K.ink,2)+O(cx,578,5,K.ink);
-  s+=R(941,143,261,470,"#111a28",12,K.edge)+T(963,179,"Track events",22,K.ink,700)+L(963,194,1180,194);
-  ["Vehicle 01","Vehicle 02","Sequence"].forEach((label,i)=>{
-    const p=at(t,1.15+i*1.25,1.85+i*1.25), Y=218+i*112;
-    s+=R(958,Y,226,91,"#1e293a",9,K.edge)+O(976,Y+24,5,p>.5?K.mint:"#4a5870")+
-      T(990,Y+30,label,18,K.ink,650)+R(975,Y+49,190,7,"#35435a",3)+R(975,Y+49,190*p,7,i?K.mint:K.blue,3)+
-      T(975,Y+78,p>.95?(i===2?"Review complete":"Track confirmed"):p>0?"Analyzing":"Waiting",13,K.muted,550)+
-      T(1165,Y+78,`${Math.round(p*100)}%`,13,K.ink,650,'text-anchor="end"');
+  s+=G(road,'clip-path="url(#viewport)"')+R(x,y,w,h,"none",12,K.edge);
+  const q="person with a bag in the crosswalk";
+  s+=R(94,162,430,30,"#101820",8)+T(108,182,typed(q,at(t,.3,2.1))||"Search footage",15,K.ink,550);
+
+  s+=R(860,148,340,360,"#101820",12,K.edge)+T(880,180,"Event graph",18,K.ink,700)+L(880,194,1180,194);
+  [["YOLO11","People and vehicles"],["BoT-SORT","Identity held on track"],["Timestamp","Crosswalk entry"]].forEach((row,i)=>{
+    const y=220+i*70, p=at(t,.8+i*.7,1.4+i*.7);
+    s+=O(896,y,5,p>.8?K.mint:"#445268")+T(912,y+5,row[0],15,K.ink,700)+T(912,y+26,row[1],13,K.muted,500);
+    if(i<2) s+=L(896,y+14,896,y+52,"#314258",1,`opacity="${p}"`);
   });
+  const refused=at(t,5.3,5.8);
+  s+=fade(R(878,430,304,64,"#2a2422",10,"#6a5348")+
+    T(894,454,"Did a cyclist run a red light?",13,K.ink,600)+
+    T(894,476,"No stored evidence",14,K.warm,700),refused,8);
+  s+=T(80,548,"Illustrative footage",13,K.muted,600)+
+    T(838,548,"Refuses a claim the graph cannot support",14,K.muted,550,'text-anchor="end"');
   return s;
 }
+
 window.drawWorkFilm = (slug, fraction) => {
-  const draw={"career-copilot":career,"prompt-lab":prompt,stockwise:stock,"vision-guard-ai":vision}[slug];
+  const draw={"career-copilot":career,"prompt-lab":prompt,stockwise:stock,"vision-guard-ai":vision,aegisnode:aegis}[slug];
   if(!draw) throw new Error("Unknown motion study");
   const t=clamp(fraction)*8, reset=at(t,7.4,8);
   const svg = (content,opacity=1) => `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" style="position:absolute;inset:0;opacity:${opacity}">${content}</svg>`;

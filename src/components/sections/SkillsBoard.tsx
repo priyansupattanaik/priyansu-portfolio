@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { skillGroups } from "@/content/skills";
+import { getLenisInstance } from "@/lib/scrollPage";
 
 const FILTER_SPRING = { type: "spring", stiffness: 460, damping: 42, mass: 0.9 } as const;
 
@@ -24,7 +25,12 @@ export function SkillsBoard({ groups }: { groups: typeof skillGroups }) {
     if (rect.top < topMargin || rect.bottom > bottomMargin) {
       const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
       row.style.scrollMarginTop = `${topMargin}px`;
-      row.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" });
+      const lenis = getLenisInstance();
+      if (lenis && !reduce) {
+        lenis.scrollTo(row, { offset: -topMargin, duration: 0.65 });
+      } else {
+        row.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" });
+      }
     }
   }, [selected]);
 
