@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useRef } from "react";
 import { useSyncExternalStore } from "react";
 import type { Project } from "@/content/projects";
 import { projects } from "@/content/projects";
@@ -8,8 +9,11 @@ import { SectionHeading } from "@/components/motion/SectionHeading";
 import { Button } from "@/components/ui/Button";
 import { SectionTab } from "@/components/ui/SectionTab";
 import { ProjectLogo } from "./ProjectLogo";
-import { WorkRibbon } from "./WorkRibbon";
+import { VisionGuardStage } from "./VisionGuardStage";
 import "@/styles/work-scenes.css";
+
+const FILM_REV = "?v=8";
+const VISION = "vision-guard-ai";
 
 function useMedia(query: string, serverSnapshot: boolean) {
   return useSyncExternalStore(
@@ -20,6 +24,58 @@ function useMedia(query: string, serverSnapshot: boolean) {
     },
     () => window.matchMedia(query).matches,
     () => serverSnapshot,
+  );
+}
+
+function posterUrl(slug: string) {
+  return `/projects/films/${slug}-poster.webp${FILM_REV}`;
+}
+
+function WorkFilm({ project, reduced }: { project: Project; reduced: boolean }) {
+  const ref = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const video = ref.current;
+    if (!video) return undefined;
+    if (reduced) {
+      video.pause();
+      return undefined;
+    }
+    const play = () => {
+      if (document.hidden) {
+        video.pause();
+        return;
+      }
+      void video.play().catch(() => {});
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      if (entry?.isIntersecting) play();
+      else video.pause();
+    }, { threshold: 0.25 });
+    observer.observe(video);
+    document.addEventListener("visibilitychange", play);
+    play();
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", play);
+    };
+  }, [reduced]);
+
+  return (
+    <video
+      ref={ref}
+      className="work-spot-video"
+      autoPlay={!reduced}
+      loop
+      muted
+      playsInline
+      preload="auto"
+      poster={posterUrl(project.slug)}
+      aria-label={`${project.name} product film`}
+    >
+      <source src={`/projects/films/${project.slug}.webm${FILM_REV}`} type="video/webm" />
+      <source src={`/projects/films/${project.slug}.mp4${FILM_REV}`} type="video/mp4" />
+    </video>
   );
 }
 
@@ -49,15 +105,6 @@ function ProjectCopy({ project }: { project: Project }) {
         <h3 className="card-name">{project.name}</h3>
       </div>
       <p className="cinema-caption">{project.caption}</p>
-      {project.role || project.outcome ? (
-        <dl className="work-film-facts">
-          {project.role ? <div><dt>Role</dt><dd>{project.role}</dd></div> : null}
-          {project.outcome ? <div><dt>Outcome</dt><dd>{project.outcome}</dd></div> : null}
-        </dl>
-      ) : null}
-      <ul className="work-stack-strip" aria-label={`${project.name} stack`}>
-        {project.stack.map((tech) => <li key={tech} className="work-stack-pill">{tech}</li>)}
-      </ul>
       <WorkActions project={project} />
     </>
   );
@@ -83,11 +130,22 @@ export function WorkShowcase() {
     <div className="work-showcase">
       <div className="wrap">
         <WorkMast />
-        <WorkRibbon
-          reduced={reduced}
-          desktop={desktop}
-          detail={(project) => <ProjectCopy project={project} />}
-        />
+        <div className="work-spots">
+          {projects.map((project) => (
+            <article className="work-spot" key={project.slug}>
+              <div className="work-spot-media">
+                {project.slug === VISION ? (
+                  <VisionGuardStage layout={desktop ? "desktop" : "mobile"} reducedMotion={reduced} />
+                ) : (
+                  <WorkFilm project={project} reduced={reduced} />
+                )}
+              </div>
+              <div className="work-spot-copy">
+                <ProjectCopy project={project} />
+              </div>
+            </article>
+          ))}
+        </div>
       </div>
     </div>
   );

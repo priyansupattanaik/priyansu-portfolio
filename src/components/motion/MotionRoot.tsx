@@ -326,9 +326,9 @@ export function MotionRoot() {
       if (reduceQ.matches) return;
       const target = event.target;
       if (!(target instanceof Element)) return;
-      const interactive = target.closest(".btn, .nav-link, .mobile-dock-btn");
-      if (!interactive || interactive.matches(":disabled, .is-disabled")) return;
-      triggerHaptic(8);
+      const interactive = target.closest("a[href], button, .vg-stage-range, input[type='range'], [role='button']");
+      if (!interactive || interactive.matches(":disabled, .is-disabled, [aria-disabled='true']")) return;
+      triggerHaptic(event.pointerType === "touch" ? 12 : 8);
     };
     document.addEventListener("pointerdown", onPointerDown, { passive: true });
 

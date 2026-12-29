@@ -136,7 +136,15 @@ export function useHoverCard() {
   useEffect(() => {
     const onResizeOrScroll = () => {
       const id = openRef.current;
-      if (id) place(id);
+      if (!id) return;
+      const row = rows.current[id];
+      if (!row) return;
+      const rect = row.getBoundingClientRect();
+      if (rect.bottom < 8 || rect.top > window.innerHeight - 8) {
+        send({ type: "escape" });
+        return;
+      }
+      place(id);
     };
     window.addEventListener("resize", onResizeOrScroll);
     window.addEventListener("scroll", onResizeOrScroll, { passive: true });

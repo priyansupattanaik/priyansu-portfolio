@@ -65,9 +65,22 @@ export function scrollPageTo(target: HTMLElement, feel: ScrollFeel = "nav") {
   if (activeLenis && !reduce) {
     // Lenis already subtracts scroll-padding and scroll-margin. Adding the
     // padding back leaves the section scroll-margin as the only clearance.
+    // A nav sheet pauses Lenis, and scrollTo is ignored until start(). The
+    // sheet closes in the same click, so wait until that pause lifts.
     const distance = Math.abs(sectionTop(target) - window.scrollY);
     const duration = Math.min(1.05, Math.max(0.48, distance / 2200));
-    activeLenis.scrollTo(target, { offset: pad, duration });
+    let tries = 0;
+    const go = () => {
+      if (!activeLenis) return;
+      if (activeLenis.isStopped && tries < 24) {
+        tries += 1;
+        frame = requestAnimationFrame(go);
+        return;
+      }
+      if (activeLenis.isStopped) return;
+      activeLenis.scrollTo(target, { offset: pad, duration });
+    };
+    go();
     return;
   }
   const to = sectionTop(target);

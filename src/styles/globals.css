@@ -1577,6 +1577,27 @@ article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
   box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--focus-ring);
 }
 .connect-row:focus-visible .arrow { transform: translate(4px, -4px); }
+@media (max-width: 479px) {
+  .connect-row {
+    flex-wrap: wrap;
+    row-gap: 4px;
+  }
+  .connect-left {
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .connect-right {
+    flex: 1 1 100%;
+    justify-content: flex-end;
+  }
+  .connect-handle {
+    white-space: normal;
+    overflow-wrap: anywhere;
+    overflow: visible;
+    text-overflow: unset;
+    text-align: right;
+  }
+}
 #connect .wrap { position: relative; z-index: var(--z-content); }
 .decor-connect { z-index: var(--z-base); }
 .connect-item { position: relative; min-width: 0; }
@@ -1888,6 +1909,11 @@ article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
 }
 .section:not(#hero) {
   border-top: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
+}
+/* Last section must be tall enough to sit under the nav. A short contact
+   block plus a short footer cannot scroll that far. */
+#contact {
+  min-height: calc(100svh - var(--scroll-pad));
 }
 #connect.section { overflow: visible; }
 @media (max-width: 768px) {

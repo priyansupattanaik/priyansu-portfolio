@@ -26,6 +26,42 @@ function scrollToElement(id: string) {
   jumpTo(Math.max(0, Math.min(max, raw)));
 }
 
+/** Next can reset scroll to the top after the first jump. Keep settling until the section holds. */
+function settleOn(id: string) {
+  let tries = 0;
+  let stopped = false;
+  let frame = 0;
+  const stop = () => {
+    stopped = true;
+  };
+  const clear = () => {
+    stopped = true;
+    if (frame) cancelAnimationFrame(frame);
+    window.removeEventListener("wheel", stop);
+    window.removeEventListener("touchstart", stop);
+    window.removeEventListener("keydown", stop);
+  };
+  window.addEventListener("wheel", stop, { passive: true });
+  window.addEventListener("touchstart", stop, { passive: true });
+  window.addEventListener("keydown", stop);
+  const tick = () => {
+    if (!stopped) scrollToElement(id);
+    const target = document.getElementById(id);
+    const pad = Number.parseFloat(getComputedStyle(document.documentElement).scrollPaddingTop) || 0;
+    const top = target?.getBoundingClientRect().top ?? 0;
+    const max = Math.max(0, document.documentElement.scrollHeight - window.innerHeight);
+    const parked = Math.abs(top - pad) <= 32 || window.scrollY >= max - 2;
+    tries += 1;
+    if (stopped || parked || tries > 24) {
+      clear();
+      return;
+    }
+    frame = requestAnimationFrame(tick);
+  };
+  frame = requestAnimationFrame(tick);
+  return clear;
+}
+
 export function RouteScroll() {
   const pathname = usePathname();
   const prev = useRef<string | null>(null);
@@ -52,17 +88,22 @@ export function RouteScroll() {
   useEffect(() => {
     const restore = document.documentElement.dataset.restore === "true";
     document.documentElement.dataset.restore = "false";
+    let cancel = () => {};
 
     if (prev.current === null) {
       prev.current = pathname;
       const initialSection = sectionIdFromPath(pathname);
       if (initialSection && initialSection !== "hero") {
-        requestAnimationFrame(() => scrollToElement(initialSection));
+        cancel = settleOn(initialSection);
       }
-      return;
+      return () => cancel();
     }
 
-    if (prev.current === pathname) return;
+    if (prev.current === pathname) {
+      const same = sectionIdFromPath(pathname);
+      if (same && same !== "hero") cancel = settleOn(same);
+      return () => cancel();
+    }
 
     const prevSection = sectionIdFromPath(prev.current);
     const nextSection = sectionIdFromPath(pathname);
@@ -71,9 +112,9 @@ export function RouteScroll() {
     // Both routes are sections on the HomePage (e.g. `/` <-> `/experience`).
     if (prevSection && nextSection) {
       if (restore) {
-        requestAnimationFrame(() => scrollToElement(nextSection));
+        cancel = settleOn(nextSection);
       }
-      return;
+      return () => cancel();
     }
 
     // Navigating from a non-home route (e.g. `/work/copilot`) to a home section (e.g. `/experience`).
@@ -81,12 +122,13 @@ export function RouteScroll() {
       if (nextSection === "hero") {
         jumpTo(restore ? positions.get(pathname) ?? 0 : 0);
       } else {
-        requestAnimationFrame(() => scrollToElement(nextSection));
+        cancel = settleOn(nextSection);
       }
-      return;
+      return () => cancel();
     }
 
     jumpTo(restore ? positions.get(pathname) ?? 0 : 0);
+    return () => cancel();
   }, [pathname]);
 
   return null;
