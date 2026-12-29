@@ -21,6 +21,21 @@
   pointer-events: none;
 }
 
+/* Raw WebGL topographic silk sits above the CSS light layers and inherits the 140px bottom mask */
+.hero-silk-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  pointer-events: none;
+}
+
+/* Keep the SVG reticle quiet so it complements the contour mesh rather than competing */
+.hero-cluster {
+  opacity: 0.7;
+}
+
 /* Studio-lit multi-point atmospheric light field */
 :root[data-theme="light"] .hero-atmo-aureole {
   background:
@@ -71,12 +86,14 @@
     rgba(168, 220, 255, 0.18) 52%,
     transparent 66%
   );
+  opacity: 0.6;
   transform: translate3d(-4%, -2%, 0);
   animation: studio-shaft-drift 16s ease-in-out infinite alternate;
   will-change: transform;
 }
 
 :root[data-theme="dark"] .hero-atmo-shaft {
+  opacity: 0.55;
   background: linear-gradient(
     118deg,
     transparent 35%,
