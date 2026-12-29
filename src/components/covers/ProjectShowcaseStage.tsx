@@ -4,7 +4,7 @@ import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
 import "@/styles/work-scenes.css";
 
-const MOTION_STUDIES = new Set(["career-copilot", "prompt-lab", "stockwise", "vision-guard-ai"]);
+const MOTION_STUDIES = new Set(["career-copilot", "prompt-lab", "stockwise"]);
 
 type Props = {
   slug: string;

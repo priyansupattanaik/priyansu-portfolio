@@ -5,7 +5,7 @@ import { AnimatePresence, motion } from "motion/react";
 import type { KeyboardEvent as ReactKeyboardEvent } from "react";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { Project } from "@/content/projects";
-import { projects } from "@/content/projects";
+import { projects, switcherProjects } from "@/content/projects";
 import { GitHubMark } from "@/components/connect/glyphs";
 import { SectionHeading } from "@/components/motion/SectionHeading";
 import { Button } from "@/components/ui/Button";
@@ -32,7 +32,7 @@ function useMedia(query: string, serverSnapshot: boolean) {
 }
 
 function stepIndex(index: number, delta: number) {
-  return (index + delta + projects.length) % projects.length;
+  return (index + delta + switcherProjects.length) % switcherProjects.length;
 }
 
 function WorkActions({ project }: { project: Project }) {
@@ -178,7 +178,7 @@ export function WorkShowcase() {
   }, []);
   const [index, setIndex] = useState(0);
   const [onscreen, setOnscreen] = useState(false);
-  const project = projects[index] ?? projects[0];
+  const project = switcherProjects[index] ?? switcherProjects[0];
   const playDesktop = motionOk && desktop;
 
   useEffect(() => {
@@ -196,7 +196,7 @@ export function WorkShowcase() {
       if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
       if (event.altKey || event.metaKey || event.ctrlKey) return;
       const target = event.target;
-      if (target instanceof HTMLElement && target.closest("input, textarea, select, [contenteditable='true']")) return;
+      if (target instanceof HTMLElement && target.closest("input, textarea, select, [contenteditable='true'], [data-vg-showcase]")) return;
       if (event.defaultPrevented) return;
       const stage = stageRef.current;
       if (!stage) return;
@@ -222,7 +222,7 @@ export function WorkShowcase() {
     if (event.key === "ArrowLeft") next = stepIndex(index, -1);
     else if (event.key === "ArrowRight") next = stepIndex(index, 1);
     else if (event.key === "Home") next = 0;
-    else if (event.key === "End") next = projects.length - 1;
+    else if (event.key === "End") next = switcherProjects.length - 1;
     if (next === null) return;
     event.preventDefault();
     setIndex(next);
@@ -319,7 +319,7 @@ export function WorkShowcase() {
               </div>
             </div>
             <div className="cinema-panel" id="cinema-panel">
-              {projects.map((item) => {
+              {switcherProjects.map((item) => {
                 const active = item.slug === project.slug;
                 return (
                   <div
@@ -342,7 +342,7 @@ export function WorkShowcase() {
                 <Chevron dir="left" />
               </button>
               <div className="cinema-pills" role="tablist" aria-label="Project chapters">
-                {projects.map((item, itemIndex) => (
+                {switcherProjects.map((item, itemIndex) => (
                   <button
                     key={item.slug}
                     type="button"
@@ -367,7 +367,7 @@ export function WorkShowcase() {
       <div className="wrap work-stack-wrap">
         <WorkMast />
         <div className="cinema-feed">
-          {projects.map((item) => (
+          {switcherProjects.map((item) => (
             <StackCard key={item.slug} project={item} play={motionOk && !desktop} />
           ))}
         </div>
