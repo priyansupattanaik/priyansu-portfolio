@@ -1833,6 +1833,14 @@ article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
 .copy-btn {
   min-width: 120px;
 }
+.copy-btn .lift-f {
+  display: flex;
+}
+.copy-btn .lift-f,
+.copy-btn .btn-label {
+  width: 100%;
+  justify-content: center;
+}
 .copy-btn .btn-label {
   min-height: var(--btn-h);
   padding-inline: var(--btn-pad-x);

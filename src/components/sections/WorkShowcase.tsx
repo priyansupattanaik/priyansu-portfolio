@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { AnimatePresence, motion } from "motion/react";
+import type { KeyboardEvent as ReactKeyboardEvent } from "react";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { Project } from "@/content/projects";
 import { projects } from "@/content/projects";
@@ -196,17 +197,40 @@ export function WorkShowcase() {
       if (event.altKey || event.metaKey || event.ctrlKey) return;
       const target = event.target;
       if (target instanceof HTMLElement && target.closest("input, textarea, select, [contenteditable='true']")) return;
+      if (event.defaultPrevented) return;
       const stage = stageRef.current;
       if (!stage) return;
       const rect = stage.getBoundingClientRect();
-      if (rect.width < 2 || rect.bottom <= 80 || rect.top >= window.innerHeight - 80) return;
+      const visible = onscreen || (rect.width >= 2 && rect.bottom > 0 && rect.top < window.innerHeight);
+      if (!visible) return;
       event.preventDefault();
       const delta = event.key === "ArrowRight" ? 1 : -1;
       setIndex((current) => stepIndex(current, delta));
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, []);
+  }, [onscreen]);
+
+  const onRailKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {
+    if (event.altKey || event.metaKey || event.ctrlKey) return;
+    const target = event.target;
+    if (!(target instanceof HTMLElement)) return;
+    const pill = target.closest<HTMLElement>(".cinema-pill");
+    const step = target.closest<HTMLElement>(".cinema-step");
+    if (!pill && !step) return;
+    let next: number | null = null;
+    if (event.key === "ArrowLeft") next = stepIndex(index, -1);
+    else if (event.key === "ArrowRight") next = stepIndex(index, 1);
+    else if (event.key === "Home") next = 0;
+    else if (event.key === "End") next = projects.length - 1;
+    if (next === null) return;
+    event.preventDefault();
+    setIndex(next);
+    if (pill) {
+      const pills = event.currentTarget.querySelectorAll<HTMLButtonElement>(".cinema-pill");
+      pills[next]?.focus();
+    }
+  };
 
   useEffect(() => {
     const bar = progressRef.current;
@@ -313,7 +337,7 @@ export function WorkShowcase() {
           </div>
           <div className="cinema-rail">
             <div className="cinema-progress" aria-hidden="true"><span ref={progressRef} /></div>
-            <div className="cinema-rail-row">
+            <div className="cinema-rail-row" onKeyDown={onRailKeyDown}>
               <button type="button" className="cinema-step" aria-label="Previous project" onClick={() => setIndex((current) => stepIndex(current, -1))}>
                 <Chevron dir="left" />
               </button>
