@@ -1,12 +1,10 @@
 import { projects } from "@/content/projects";
-import { VisionGuardChapter } from "./VisionGuardChapter";
 import { WorkShowcase } from "./WorkShowcase";
 
 export function Work() {
   return (
     <section id="work" className="section band-2">
       <WorkShowcase />
-      <VisionGuardChapter />
       <noscript>
         <div className="wrap">
           <ul className="work-noscript-list">

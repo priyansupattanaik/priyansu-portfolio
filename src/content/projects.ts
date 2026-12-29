@@ -33,7 +33,7 @@ export const projects: Project[] = [
   },
   {
     slug: "vision-guard-ai",
-    numeral: "05",
+    numeral: "02",
     name: "Vision Guard AI",
     caption:
       "Search CCTV footage in plain English with YOLO11 detection, BoT-SORT tracking, and an event graph that refuses unsupported claims.",
@@ -49,7 +49,7 @@ export const projects: Project[] = [
   },
   {
     slug: "aegisnode",
-    numeral: "02",
+    numeral: "03",
     name: "AegisNode",
     caption:
       "Windows CLI checking npm install pre-fetch against ~219,000 OSV malicious packages, paired with a Next.js typosquatting detector.",
@@ -64,7 +64,7 @@ export const projects: Project[] = [
   },
   {
     slug: "prompt-lab",
-    numeral: "03",
+    numeral: "04",
     name: "Prompt LAB",
     caption:
       "Prompt assistant for coding agents that reads the open project, flags vague prompts, estimates wasted tokens, and rewrites prompts against real files and symbols.",
@@ -80,7 +80,7 @@ export const projects: Project[] = [
   },
   {
     slug: "stockwise",
-    numeral: "04",
+    numeral: "05",
     name: "Stockwise",
     caption:
       "Stock analysis platform with candlestick charts, SEC filings, screener CSV export, backtesting, and risk figures computed in a tested TypeScript package.",
@@ -93,7 +93,3 @@ export const projects: Project[] = [
     cover: ["Compute beta, Sharpe, VaR, Monte Carlo", "Screen stocks and inspect SEC filings", "Answer AI queries from computed figures"],
   },
 ];
-
-export const visionGuardProject: Project = projects.find((p) => p.slug === "vision-guard-ai")!;
-
-export const switcherProjects: Project[] = projects.filter((p) => p.slug !== "vision-guard-ai");
