@@ -109,24 +109,6 @@ const marks: Record<string, ReactNode> = {
 };
 
 export function ProjectLogo({ project, large = false }: { project: Project; large?: boolean }) {
-  if (project.slug === "vision-guard-ai" && !large) {
-    return (
-      <svg className="project-logo project-mark project-logo-vision" viewBox="0 0 64 64"
-        aria-hidden="true" focusable="false">
-        <g fill="currentColor">
-          <rect x="6" y="24" width="8" height="18" rx="2" />
-          <rect x="17" y="18" width="8" height="30" rx="2" />
-          <rect x="39" y="18" width="8" height="30" rx="2" />
-          <rect x="50" y="24" width="8" height="18" rx="2" />
-        </g>
-        <g className="vision-mark-accent">
-          <rect x="28" y="14" width="8" height="38" rx="2" fill="currentColor" />
-          <rect x="23" y="10" width="18" height="46" rx="5" fill="none" stroke="currentColor" strokeWidth="3.5" />
-          <circle cx="32" cy="33" r="3.25" fill="none" stroke="var(--paper)" strokeWidth="2.75" />
-        </g>
-      </svg>
-    );
-  }
   if (project.logo) {
     const size = large ? 40 : 36;
     const vision = project.slug === "vision-guard-ai" ? " project-logo-vision" : "";

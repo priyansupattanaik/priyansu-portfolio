@@ -3336,12 +3336,6 @@ html[data-solar-live="true"] .card-face {
   filter: none;
   color: var(--ink);
 }
-.vision-mark-accent {
-  color: #9a3412;
-}
-:root[data-theme="dark"] .vision-mark-accent {
-  color: #ff9a66;
-}
 :root:not([data-theme="dark"]) .project-mark {
   filter: none;
 }

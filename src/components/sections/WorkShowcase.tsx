@@ -5,15 +5,18 @@ import { AnimatePresence, motion } from "motion/react";
 import type { KeyboardEvent as ReactKeyboardEvent } from "react";
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { Project } from "@/content/projects";
-import { projects, switcherProjects } from "@/content/projects";
+import { projects } from "@/content/projects";
 import { GitHubMark } from "@/components/connect/glyphs";
 import { SectionHeading } from "@/components/motion/SectionHeading";
 import { Button } from "@/components/ui/Button";
 import { SectionTab } from "@/components/ui/SectionTab";
 import { ProjectLogo } from "./ProjectLogo";
+import { VisionGuardStage } from "./VisionGuardStage";
 import "@/styles/work-scenes.css";
 
 const FILM_EASE = [0.22, 0.8, 0.2, 1] as const;
+
+const VISION_GUARD_SLUG = "vision-guard-ai";
 
 function posterSrc(slug: string) {
   return `/projects/films/${slug}-poster.webp`;
@@ -32,7 +35,7 @@ function useMedia(query: string, serverSnapshot: boolean) {
 }
 
 function stepIndex(index: number, delta: number) {
-  return (index + delta + switcherProjects.length) % switcherProjects.length;
+  return (index + delta + projects.length) % projects.length;
 }
 
 function WorkActions({ project }: { project: Project }) {
@@ -139,6 +142,9 @@ function StackCard({ project, play }: { project: Project; play: boolean }) {
 
   return (
     <article className="work-stack-card" aria-label={project.name}>
+      {project.slug === VISION_GUARD_SLUG ? (
+        <VisionGuardStage layout="mobile" reducedMotion={!play} />
+      ) : (
       <div className="work-stack-media" ref={boxRef}>
         {play ? (
           <video
@@ -158,6 +164,7 @@ function StackCard({ project, play }: { project: Project; play: boolean }) {
           <Image className="work-stack-poster" src={posterSrc(project.slug)} alt="" fill unoptimized sizes="100vw" />
         )}
       </div>
+      )}
       <div className="work-stack-body">
         <ProjectCopy project={project} />
       </div>
@@ -178,7 +185,7 @@ export function WorkShowcase() {
   }, []);
   const [index, setIndex] = useState(0);
   const [onscreen, setOnscreen] = useState(false);
-  const project = switcherProjects[index] ?? switcherProjects[0];
+  const project = projects[index] ?? projects[0];
   const playDesktop = motionOk && desktop;
 
   useEffect(() => {
@@ -196,7 +203,7 @@ export function WorkShowcase() {
       if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
       if (event.altKey || event.metaKey || event.ctrlKey) return;
       const target = event.target;
-      if (target instanceof HTMLElement && target.closest("input, textarea, select, [contenteditable='true'], [data-vg-showcase]")) return;
+      if (target instanceof HTMLElement && target.closest("input, textarea, select, [contenteditable='true']")) return;
       if (event.defaultPrevented) return;
       const stage = stageRef.current;
       if (!stage) return;
@@ -222,7 +229,7 @@ export function WorkShowcase() {
     if (event.key === "ArrowLeft") next = stepIndex(index, -1);
     else if (event.key === "ArrowRight") next = stepIndex(index, 1);
     else if (event.key === "Home") next = 0;
-    else if (event.key === "End") next = switcherProjects.length - 1;
+    else if (event.key === "End") next = projects.length - 1;
     if (next === null) return;
     event.preventDefault();
     setIndex(next);
@@ -289,6 +296,9 @@ export function WorkShowcase() {
                       exit={{ opacity: 0, scale: 1.01 }}
                       transition={{ duration: 0.3, ease: FILM_EASE }}
                     >
+                      {project.slug === VISION_GUARD_SLUG ? (
+                        <VisionGuardStage layout="desktop" reducedMotion={reduced} />
+                      ) : (
                       <video
                         ref={bindVideo}
                         className="cinema-video"
@@ -302,9 +312,13 @@ export function WorkShowcase() {
                       >
                         <FilmSources slug={project.slug} />
                       </video>
+                      )}
                     </motion.div>
                   ) : (
                     <motion.div key={`${project.slug}-still`} className="cinema-film">
+                      {project.slug === VISION_GUARD_SLUG ? (
+                        <VisionGuardStage layout="desktop" reducedMotion={reduced} />
+                      ) : (
                       <Image
                         className="cinema-still"
                         src={posterSrc(project.slug)}
@@ -313,13 +327,14 @@ export function WorkShowcase() {
                         unoptimized
                         sizes="(min-width: 900px) 65vw, 100vw"
                       />
+                      )}
                     </motion.div>
                   )}
                 </AnimatePresence>
               </div>
             </div>
             <div className="cinema-panel" id="cinema-panel">
-              {switcherProjects.map((item) => {
+              {projects.map((item) => {
                 const active = item.slug === project.slug;
                 return (
                   <div
@@ -342,7 +357,7 @@ export function WorkShowcase() {
                 <Chevron dir="left" />
               </button>
               <div className="cinema-pills" role="tablist" aria-label="Project chapters">
-                {switcherProjects.map((item, itemIndex) => (
+                {projects.map((item, itemIndex) => (
                   <button
                     key={item.slug}
                     type="button"
@@ -367,7 +382,7 @@ export function WorkShowcase() {
       <div className="wrap work-stack-wrap">
         <WorkMast />
         <div className="cinema-feed">
-          {switcherProjects.map((item) => (
+          {projects.map((item) => (
             <StackCard key={item.slug} project={item} play={motionOk && !desktop} />
           ))}
         </div>

@@ -69,6 +69,8 @@ export interface VisionGuardFrameUpdate {
 
 export interface VisionGuardSceneOptions {
   initialReducedMotion?: boolean;
+  /** Closer camera for the smaller Work switcher media area. */
+  stageFraming?: boolean;
   onFallback?: () => void;
   onFrameUpdate?: (update: VisionGuardFrameUpdate) => void;
 }
@@ -1183,6 +1185,7 @@ export function createVisionGuardScene(canvas: HTMLCanvasElement, options: Visio
     onFrameUpdate = null,
     onFallback = null,
     initialReducedMotion = false,
+    stageFraming = false,
   } = options;
 
   const rawGl = (
@@ -1451,7 +1454,7 @@ export function createVisionGuardScene(canvas: HTMLCanvasElement, options: Visio
 
     // Camera choreography per beat (closer Watch/Detect framing, ~48-55% hero height in Track & Ask!)
     const hero = samples[0];
-    let desiredEye, desiredTarget;
+    let desiredEye: number[], desiredTarget: number[];
     if (currentBeatIdx === 0) {
       // Read: crisp establishing street view
       desiredEye = [0.0, 2.05, -2.0];
@@ -1476,6 +1479,29 @@ export function createVisionGuardScene(canvas: HTMLCanvasElement, options: Visio
       // Refuse: calm detached street view, zero highlights
       desiredEye = [0.25, 2.25, -4.0];
       desiredTarget = [0.0, 1.40, -28.0];
+    }
+
+    if (stageFraming) {
+      // Pull back less and aim lower so the tracked person fills more of the small stage.
+      if (currentBeatIdx === 0) {
+        desiredEye = [0.0, 1.95, -6.0];
+        desiredTarget = [0.1, 1.2, -22.0];
+      } else if (currentBeatIdx === 1) {
+        desiredEye = [0.1, 1.85, -7.0];
+        desiredTarget = [0.0, 1.15, -19.0];
+      } else if (currentBeatIdx === 2) {
+        desiredEye = [hero.x - 1.05, 1.5, hero.z + 3.7];
+        desiredTarget = [hero.x + 0.05, 0.98, hero.z - 2.4];
+      } else if (currentBeatIdx === 3) {
+        desiredEye = [-1.2, 2.3, -4.2];
+        desiredTarget = [hero.x * 0.6, 0.9, hero.z - 4.0];
+      } else if (currentBeatIdx === 4) {
+        desiredEye = [hero.x + 0.85, 1.48, hero.z + 3.35];
+        desiredTarget = [hero.x - 0.05, 0.96, hero.z - 2.0];
+      } else {
+        desiredEye = [0.25, 2.1, -7.5];
+        desiredTarget = [0.0, 1.25, -28.0];
+      }
     }
 
     const pTargetX = pointerActive && !reducedMotion ? pointerNdcX * 0.36 : 0;
@@ -1715,6 +1741,7 @@ export function createVisionGuardScene(canvas: HTMLCanvasElement, options: Visio
       gl.deleteProgram(streetProg);
       gl.deleteProgram(figureProg);
       gl.deleteProgram(trailProg);
+      gl.getExtension("WEBGL_lose_context")?.loseContext();
       canvas.width = 0;
       canvas.height = 0;
     },
