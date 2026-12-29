@@ -1,58 +1,37 @@
 "use client";
 
 import Image from "next/image";
-import { useEffect, useRef, useState, useSyncExternalStore } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from "react";
 import type { Project } from "@/content/projects";
 import { projects } from "@/content/projects";
 import { GitHubMark } from "@/components/connect/glyphs";
 import { SectionHeading } from "@/components/motion/SectionHeading";
 import { Button } from "@/components/ui/Button";
 import { SectionTab } from "@/components/ui/SectionTab";
-import { createFilm, type Film } from "@/lib/scrubFilm";
 import { ProjectLogo } from "./ProjectLogo";
 import "@/styles/work-scenes.css";
 
-const FILM_CLIPS = [
-  "/projects/films/career-copilot.mp4",
-  "/projects/films/vision-guard-ai.mp4",
-  "/projects/films/aegisnode.mp4",
-  "/projects/films/prompt-lab.mp4",
-  "/projects/films/stockwise.mp4",
-] as const;
-
-const CINEMA_QUERY = "(min-width: 900px) and (prefers-reduced-motion: no-preference)";
+const FILM_EASE = [0.22, 0.8, 0.2, 1] as const;
 
 function posterSrc(slug: string) {
   return `/projects/films/${slug}-poster.webp`;
 }
 
-function useReducedMotion() {
+function useMedia(query: string, serverSnapshot: boolean) {
   return useSyncExternalStore(
     (onStoreChange) => {
-      const media = window.matchMedia("(prefers-reduced-motion: reduce)");
+      const media = window.matchMedia(query);
       media.addEventListener("change", onStoreChange);
       return () => media.removeEventListener("change", onStoreChange);
     },
-    () => window.matchMedia("(prefers-reduced-motion: reduce)").matches,
-    () => true,
+    () => window.matchMedia(query).matches,
+    () => serverSnapshot,
   );
 }
 
-/** Flatten the middle of each chapter so the film holds on its peak frame. */
-function filmTime(scrollT: number) {
-  const count = projects.length;
-  if (scrollT <= 0) return 0;
-  if (scrollT >= count) return count;
-  const chapter = Math.floor(scrollT);
-  const u = scrollT - chapter;
-  const enter = 0.22;
-  const leave = 0.78;
-  const holdStart = 0.42;
-  const holdEnd = 0.58;
-  let local = holdEnd + ((u - leave) / (1 - leave)) * (1 - holdEnd);
-  if (u <= enter) local = (u / enter) * holdStart;
-  else if (u < leave) local = holdStart + ((u - enter) / (leave - enter)) * (holdEnd - holdStart);
-  return chapter + local;
+function stepIndex(index: number, delta: number) {
+  return (index + delta + projects.length) % projects.length;
 }
 
 function WorkActions({ project }: { project: Project }) {
@@ -107,170 +86,255 @@ function WorkMast() {
   );
 }
 
-function scrollToChapter(runway: HTMLElement, index: number) {
-  const total = runway.offsetHeight - window.innerHeight;
-  const start = window.scrollY + runway.getBoundingClientRect().top;
-  const y = start + ((index + 0.5) / projects.length) * Math.max(0, total);
-  window.scrollTo({ top: y, behavior: "smooth" });
+function Chevron({ dir }: { dir: "left" | "right" }) {
+  return (
+    <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+      <path
+        d={dir === "left" ? "M14.5 6.5 9 12l5.5 5.5" : "M9.5 6.5 15 12l-5.5 5.5"}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
+
+function FilmSources({ slug }: { slug: string }) {
+  return (
+    <>
+      <source src={`/projects/films/${slug}.webm`} type="video/webm" />
+      <source src={`/projects/films/${slug}.mp4`} type="video/mp4" />
+    </>
+  );
+}
+
+function StackCard({ project, play }: { project: Project; play: boolean }) {
+  const boxRef = useRef<HTMLDivElement>(null);
+  const videoRef = useRef<HTMLVideoElement>(null);
+
+  useEffect(() => {
+    const box = boxRef.current;
+    const video = videoRef.current;
+    if (!box || !video || !play) return undefined;
+    let visible = false;
+    const sync = () => {
+      if (visible && !document.hidden) void video.play().catch(() => undefined);
+      else video.pause();
+    };
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    }, { threshold: 0.4 });
+    observer.observe(box);
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      observer.disconnect();
+      document.removeEventListener("visibilitychange", sync);
+      video.pause();
+    };
+  }, [play, project.slug]);
+
+  return (
+    <article className="work-stack-card" aria-label={project.name}>
+      <div className="work-stack-media" ref={boxRef}>
+        {play ? (
+          <video
+            ref={videoRef}
+            className="work-stack-video"
+            autoPlay
+            loop
+            muted
+            playsInline
+            preload="metadata"
+            poster={posterSrc(project.slug)}
+            aria-label={`${project.name} looping product film`}
+          >
+            <FilmSources slug={project.slug} />
+          </video>
+        ) : (
+          <Image className="work-stack-poster" src={posterSrc(project.slug)} alt="" fill unoptimized sizes="100vw" />
+        )}
+      </div>
+      <div className="work-stack-body">
+        <ProjectCopy project={project} />
+      </div>
+    </article>
+  );
 }
 
 export function WorkShowcase() {
-  const reduced = useReducedMotion();
-  const runwayRef = useRef<HTMLDivElement>(null);
-  const canvasRef = useRef<HTMLCanvasElement>(null);
-  const railRef = useRef<HTMLDivElement>(null);
-  const indexRef = useRef(0);
+  const reduced = useMedia("(prefers-reduced-motion: reduce)", true);
+  const desktop = useMedia("(min-width: 900px)", false);
+  const motionOk = !reduced;
+  const stageRef = useRef<HTMLDivElement>(null);
+  const progressRef = useRef<HTMLSpanElement>(null);
+  const activeVideo = useRef<HTMLVideoElement | null>(null);
+  const bindVideo = useCallback((node: HTMLVideoElement | null) => {
+    if (node) activeVideo.current = node;
+    else if (activeVideo.current && !activeVideo.current.isConnected) activeVideo.current = null;
+  }, []);
   const [index, setIndex] = useState(0);
-  const [playing, setPlaying] = useState<string | null>(null);
+  const [onscreen, setOnscreen] = useState(false);
   const project = projects[index] ?? projects[0];
+  const playDesktop = motionOk && desktop;
 
   useEffect(() => {
-    const runway = runwayRef.current;
-    const canvas = canvasRef.current;
-    const media = window.matchMedia(CINEMA_QUERY);
-    if (!runway || !canvas) return undefined;
-
-    let film: Film | null = null;
-    let raf = 0;
-    let scrollT = 0;
-    let lastNow = 0;
-    let onscreen = true;
-
-    const readGoal = () => {
-      const total = runway.offsetHeight - window.innerHeight;
-      if (total <= 0) return 0;
-      const scrolled = -(runway.getBoundingClientRect().top);
-      return Math.min(projects.length, Math.max(0, (scrolled / total) * projects.length));
-    };
-
-    const stopLoop = () => {
-      if (raf) cancelAnimationFrame(raf);
-      raf = 0;
-    };
-
-    const frame = (now: number) => {
-      raf = 0;
-      if (!onscreen || document.hidden || !media.matches || !film) return;
-      const dt = lastNow ? Math.min(50, now - lastNow) : 16;
-      lastNow = now;
-      const goal = readGoal();
-      scrollT += (goal - scrollT) * (1 - Math.exp(-dt / 120));
-      if (Math.abs(goal - scrollT) < 0.0008) scrollT = goal;
-      const time = filmTime(scrollT);
-      film.draw(time);
-      canvas.dataset.filmT = time.toFixed(3);
-      const next = Math.min(projects.length - 1, Math.max(0, Math.floor(Math.min(scrollT, projects.length - 1e-4))));
-      if (next !== indexRef.current) {
-        indexRef.current = next;
-        setIndex(next);
-        canvas.setAttribute("aria-label", `${projects[next].name} film`);
-      }
-      railRef.current?.style.setProperty("--cinema-p", String(scrollT / projects.length));
-      raf = requestAnimationFrame(frame);
-    };
-
-    const kick = () => {
-      if (!raf && onscreen && !document.hidden && media.matches && film) {
-        lastNow = 0;
-        raf = requestAnimationFrame(frame);
-      }
-    };
-
-    const mount = () => {
-      if (!media.matches || film) return;
-      film = createFilm(canvas, {
-        clips: FILM_CLIPS,
-        stills: projects.map((item) => posterSrc(item.slug)),
-        fit: "contain",
-      });
-      film.draw(0);
-      kick();
-    };
-
-    const unmount = () => {
-      stopLoop();
-      film?.destroy();
-      film = null;
-    };
-
-    const onMedia = () => {
-      if (media.matches) mount();
-      else unmount();
-    };
-
+    const stage = stageRef.current;
+    if (!stage) return undefined;
     const observer = new IntersectionObserver(([entry]) => {
-      onscreen = entry.isIntersecting;
-      if (onscreen) kick();
-      else stopLoop();
-    });
-    observer.observe(runway);
+      setOnscreen(entry.isIntersecting);
+    }, { threshold: 0.25 });
+    observer.observe(stage);
+    return () => observer.disconnect();
+  }, []);
 
-    const onHide = () => {
-      if (document.hidden) stopLoop();
-      else kick();
-    };
-
+  useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       if (event.key !== "ArrowLeft" && event.key !== "ArrowRight") return;
-      if (!media.matches) return;
+      if (event.altKey || event.metaKey || event.ctrlKey) return;
       const target = event.target;
-      if (target instanceof HTMLElement && target.closest("input, textarea, select")) return;
-      const rect = runway.getBoundingClientRect();
-      if (rect.bottom <= 0 || rect.top >= window.innerHeight) return;
+      if (target instanceof HTMLElement && target.closest("input, textarea, select, [contenteditable='true']")) return;
+      const stage = stageRef.current;
+      if (!stage) return;
+      const rect = stage.getBoundingClientRect();
+      if (rect.width < 2 || rect.bottom <= 80 || rect.top >= window.innerHeight - 80) return;
       event.preventDefault();
       const delta = event.key === "ArrowRight" ? 1 : -1;
-      const next = Math.min(projects.length - 1, Math.max(0, indexRef.current + delta));
-      scrollToChapter(runway, next);
+      setIndex((current) => stepIndex(current, delta));
     };
-
-    media.addEventListener("change", onMedia);
-    document.addEventListener("visibilitychange", onHide);
     window.addEventListener("keydown", onKey);
-    onMedia();
-
-    return () => {
-      media.removeEventListener("change", onMedia);
-      document.removeEventListener("visibilitychange", onHide);
-      window.removeEventListener("keydown", onKey);
-      observer.disconnect();
-      unmount();
-    };
+    return () => window.removeEventListener("keydown", onKey);
   }, []);
+
+  useEffect(() => {
+    const bar = progressRef.current;
+    const video = activeVideo.current;
+    if (!playDesktop || !onscreen) {
+      video?.pause();
+      return undefined;
+    }
+    let raf = 0;
+    const tick = () => {
+      raf = 0;
+      const current = activeVideo.current;
+      if (!current || !bar) return;
+      const duration = current.duration;
+      bar.style.transform = `scaleX(${duration > 0 ? current.currentTime / duration : 0})`;
+      if (!document.hidden && current.paused) void current.play().catch(() => undefined);
+      if (!document.hidden) raf = requestAnimationFrame(tick);
+    };
+    const onHide = () => {
+      const current = activeVideo.current;
+      if (!current) return;
+      if (document.hidden) {
+        current.pause();
+        if (raf) cancelAnimationFrame(raf);
+        raf = 0;
+        return;
+      }
+      void current.play().catch(() => undefined);
+      if (!raf) raf = requestAnimationFrame(tick);
+    };
+    if (bar) bar.style.transform = "scaleX(0)";
+    document.addEventListener("visibilitychange", onHide);
+    raf = requestAnimationFrame(tick);
+    return () => {
+      document.removeEventListener("visibilitychange", onHide);
+      if (raf) cancelAnimationFrame(raf);
+      activeVideo.current?.pause();
+    };
+  }, [playDesktop, onscreen, project.slug]);
 
   return (
     <div className="work-showcase">
-      <div className="work-runway" ref={runwayRef}>
-        <div className="cinema-stage">
-          <div className="wrap cinema-wrap">
-            <WorkMast />
-            <div className="cinema-layout">
-              <div className="cinema-bezel">
-                <canvas ref={canvasRef} className="cinema-canvas" role="img" aria-label={`${projects[0].name} film`} />
+      <div className="cinema-stage" ref={stageRef} data-motion={playDesktop ? "play" : "still"}>
+        <div className="wrap cinema-wrap">
+          <WorkMast />
+          <div className="cinema-layout">
+            <div className="cinema-bezel">
+              <div className="cinema-screen">
+                <AnimatePresence initial={false}>
+                  {playDesktop ? (
+                    <motion.div
+                      key={project.slug}
+                      className="cinema-film"
+                      initial={{ opacity: 0, scale: 0.985 }}
+                      animate={{ opacity: 1, scale: 1 }}
+                      exit={{ opacity: 0, scale: 1.01 }}
+                      transition={{ duration: 0.3, ease: FILM_EASE }}
+                    >
+                      <video
+                        ref={bindVideo}
+                        className="cinema-video"
+                        autoPlay
+                        loop
+                        muted
+                        playsInline
+                        preload="auto"
+                        poster={posterSrc(project.slug)}
+                        aria-label={`${project.name} looping product film`}
+                      >
+                        <FilmSources slug={project.slug} />
+                      </video>
+                    </motion.div>
+                  ) : (
+                    <motion.div key={`${project.slug}-still`} className="cinema-film">
+                      <Image
+                        className="cinema-still"
+                        src={posterSrc(project.slug)}
+                        alt={`${project.name} product film`}
+                        fill
+                        unoptimized
+                        sizes="(min-width: 900px) 65vw, 100vw"
+                      />
+                    </motion.div>
+                  )}
+                </AnimatePresence>
               </div>
-              <article className="cinema-panel" id="cinema-panel" key={project.slug} aria-live="polite">
-                <ProjectCopy project={project} />
-              </article>
+            </div>
+            <div className="cinema-panel" id="cinema-panel">
+              {projects.map((item) => {
+                const active = item.slug === project.slug;
+                return (
+                  <div
+                    key={item.slug}
+                    className="cinema-copy"
+                    data-active={active ? "true" : "false"}
+                    inert={active ? undefined : true}
+                    aria-hidden={active ? undefined : true}
+                  >
+                    <ProjectCopy project={item} />
+                  </div>
+                );
+              })}
             </div>
           </div>
-          <div className="cinema-rail" ref={railRef}>
-            <div className="cinema-progress" aria-hidden="true"><span /></div>
-            <div className="cinema-pills" role="tablist" aria-label="Project chapters">
-              {projects.map((item, itemIndex) => (
-                <button
-                  key={item.slug}
-                  type="button"
-                  role="tab"
-                  className="cinema-pill"
-                  aria-selected={itemIndex === index}
-                  aria-controls="cinema-panel"
-                  onClick={() => {
-                    const runway = runwayRef.current;
-                    if (runway) scrollToChapter(runway, itemIndex);
-                  }}
-                >
-                  {item.numeral}
-                </button>
-              ))}
+          <div className="cinema-rail">
+            <div className="cinema-progress" aria-hidden="true"><span ref={progressRef} /></div>
+            <div className="cinema-rail-row">
+              <button type="button" className="cinema-step" aria-label="Previous project" onClick={() => setIndex((current) => stepIndex(current, -1))}>
+                <Chevron dir="left" />
+              </button>
+              <div className="cinema-pills" role="tablist" aria-label="Project chapters">
+                {projects.map((item, itemIndex) => (
+                  <button
+                    key={item.slug}
+                    type="button"
+                    role="tab"
+                    className="cinema-pill"
+                    aria-selected={itemIndex === index}
+                    aria-controls="cinema-panel"
+                    onClick={() => setIndex(itemIndex)}
+                  >
+                    {item.numeral}
+                  </button>
+                ))}
+              </div>
+              <button type="button" className="cinema-step" aria-label="Next project" onClick={() => setIndex((current) => stepIndex(current, 1))}>
+                <Chevron dir="right" />
+              </button>
             </div>
           </div>
         </div>
@@ -279,43 +343,9 @@ export function WorkShowcase() {
       <div className="wrap work-stack-wrap">
         <WorkMast />
         <div className="cinema-feed">
-          {projects.map((item) => {
-            const showVideo = playing === item.slug && !reduced;
-            return (
-              <article key={item.slug} className="work-stack-card" aria-label={item.name}>
-                <div className="work-stack-media">
-                  {showVideo ? (
-                    <video
-                      className="work-stack-video"
-                      src={`/projects/films/${item.slug}.mp4`}
-                      poster={posterSrc(item.slug)}
-                      controls
-                      autoPlay
-                      playsInline
-                      preload="metadata"
-                    />
-                  ) : reduced ? (
-                    <Image className="work-stack-poster" src={posterSrc(item.slug)} alt="" fill unoptimized sizes="100vw" />
-                  ) : (
-                    <button
-                      type="button"
-                      className="work-stack-hit"
-                      aria-label={`Play ${item.name} film`}
-                      onClick={() => setPlaying(item.slug)}
-                    >
-                      <Image className="work-stack-poster" src={posterSrc(item.slug)} alt="" fill unoptimized sizes="100vw" />
-                      <span className="work-stack-play" aria-hidden="true">
-                        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5.5v13l11-6.5-11-6.5Z" /></svg>
-                      </span>
-                    </button>
-                  )}
-                </div>
-                <div className="work-stack-body">
-                  <ProjectCopy project={item} />
-                </div>
-              </article>
-            );
-          })}
+          {projects.map((item) => (
+            <StackCard key={item.slug} project={item} play={motionOk && !desktop} />
+          ))}
         </div>
       </div>
     </div>

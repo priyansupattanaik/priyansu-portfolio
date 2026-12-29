@@ -1879,11 +1879,6 @@ article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
   position: relative;
   overflow: clip;
 }
-#work.section {
-  overflow: visible;
-  contain: layout style;
-  isolation: auto;
-}
 .section:not(#hero) {
   border-top: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
 }

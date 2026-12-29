@@ -122,7 +122,7 @@ export function ProjectLogo({ project, large = false }: { project: Project; larg
         <g className="vision-mark-accent">
           <rect x="28" y="14" width="8" height="38" rx="2" fill="currentColor" />
           <rect x="23" y="10" width="18" height="46" rx="5" fill="none" stroke="currentColor" strokeWidth="3.5" />
-          <circle cx="32" cy="33" r="3.25" fill="none" stroke="currentColor" strokeWidth="2.75" />
+          <circle cx="32" cy="33" r="3.25" fill="none" stroke="var(--paper)" strokeWidth="2.75" />
         </g>
       </svg>
     );
