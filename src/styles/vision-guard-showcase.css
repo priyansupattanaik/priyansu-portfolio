@@ -209,7 +209,8 @@ html[data-theme="dark"] .vg-chapter {
 .vg-canvas-box {
   position: relative;
   width: 100%;
-  height: clamp(440px, 56vh, 520px);
+  min-height: clamp(440px, 56vh, 520px);
+  height: 100%;
   background: #060910;
   overflow: hidden;
   user-select: none;
@@ -569,6 +570,7 @@ html[data-theme="dark"] .vg-chapter {
   }
   .vg-canvas-box {
     order: 1;
+    min-height: 390px;
     height: 390px;
   }
   .vg-pipeline {
@@ -579,6 +581,7 @@ html[data-theme="dark"] .vg-chapter {
 
 @media (max-width: 767px) {
   .vg-canvas-box {
+    min-height: 350px;
     height: 350px;
   }
   .vg-frame-strip {
