@@ -880,3 +880,127 @@ a {
   font-weight: 600;
   flex-shrink: 0;
 }
+
+/* Phase 5: Trace interaction */
+.exhibit-layout {
+  position: relative;
+}
+
+.trace-dim-overlay {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 160ms ease-out;
+}
+
+.trace-dim-overlay[data-visible="true"] {
+  opacity: 1;
+}
+
+.trace-region-box {
+  position: absolute;
+  border: 1.5px solid var(--evidence);
+  pointer-events: none;
+  box-sizing: border-box;
+}
+
+.trace-pin {
+  position: absolute;
+  transform: translate(-4px, -12px);
+  min-width: 24px;
+  min-height: 24px;
+  padding: 0 6px;
+  border-radius: 2px;
+  border: 1px solid var(--ink);
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: 0.75rem;
+  font-weight: 600;
+  line-height: 1;
+  cursor: pointer;
+  z-index: 2;
+  transition: background-color 140ms ease-out, color 140ms ease-out, border-color 140ms ease-out;
+}
+
+.trace-pin::before {
+  content: "";
+  position: absolute;
+  inset: -10px;
+}
+
+.trace-pin:hover,
+.trace-pin[data-active="true"] {
+  background: var(--evidence);
+  border-color: var(--evidence);
+  color: var(--on-evidence);
+}
+
+.exhibit-claim-item[data-active="true"] {
+  border-bottom-color: var(--evidence);
+}
+
+.exhibit-claim-trigger {
+  width: 100%;
+  min-height: 44px;
+  padding: 4px 0;
+  margin: 0;
+  border: none;
+  background: transparent;
+  text-align: left;
+  cursor: pointer;
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-family: var(--font-display);
+  font-weight: 500;
+  font-size: 1.125rem;
+  color: var(--ink);
+}
+
+.exhibit-claim-trigger:hover .exhibit-claim-title-text,
+.exhibit-claim-item[data-active="true"] .exhibit-claim-title-text {
+  color: var(--evidence);
+}
+
+.trace-connector-svg {
+  position: absolute;
+  inset-block-start: 0;
+  inset-inline-start: 0;
+  pointer-events: none;
+  z-index: 3;
+}
+
+.trace-connector-line {
+  stroke: var(--evidence);
+  stroke-width: 1.5;
+  stroke-dasharray: 1000;
+  stroke-dashoffset: 0;
+  animation: trace-draw 200ms ease-out;
+}
+
+@keyframes trace-draw {
+  from {
+    stroke-dashoffset: 1000;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trace-dim-overlay,
+  .trace-pin,
+  .btn-primary,
+  .btn-secondary,
+  .header-nav a {
+    transition: none;
+  }
+
+  .trace-connector-line {
+    animation: none;
+  }
+}

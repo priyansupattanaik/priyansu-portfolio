@@ -58,6 +58,7 @@ export function HeroSection() {
             src="/evidence/career-copilot-report.webp"
             width={2022}
             height={2205}
+            priority
             alt="Career Copilot analysis report showing a 64% Backend Engineer resume match, Docker listed under Gaps to review, and Requirement evidence stating no matching evidence was identified."
             caption={`Career Copilot — real analysis report (${profile.name} portfolio exhibit)`}
             annotations={HERO_ANNOTATIONS}
