@@ -9,7 +9,6 @@ import { profile } from "@/content/profile";
 import { navItems, type SectionId } from "@/lib/sections";
 import { cancelPageScroll, installSectionHistory, pushSectionUrl, scrollPageTo } from "@/lib/scrollPage";
 import { PixelLogo } from "@/components/ui/PixelLogo";
-import { triggerHaptic } from "@/lib/haptics";
 
 type ActiveId = SectionId | "hero";
 
@@ -326,7 +325,6 @@ export function Nav() {
 
   const handleNavClick = (e: React.MouseEvent<HTMLAnchorElement>, id: string) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    triggerHaptic(8);
     if (open) close(false);
     const target = document.getElementById(id);
     if (!target) return;
@@ -403,7 +401,6 @@ export function Nav() {
               aria-expanded={open}
               aria-label={open ? "Close sections menu" : "Open sections menu"}
               onClick={() => {
-                triggerHaptic(8);
                 if (open) close(false);
                 else setOpen(true);
               }}
@@ -416,7 +413,6 @@ export function Nav() {
             <a
               className="nav-email-cta"
               href={`mailto:${profile.email}`}
-              onClick={() => triggerHaptic(8)}
             >
               <MailIcon />
               <span>Email me</span>

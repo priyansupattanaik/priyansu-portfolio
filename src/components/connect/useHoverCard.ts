@@ -140,7 +140,8 @@ export function useHoverCard() {
       const row = rows.current[id];
       if (!row) return;
       const rect = row.getBoundingClientRect();
-      if (rect.bottom < 8 || rect.top > window.innerHeight - 8) {
+      const partlyHidden = rect.top < 0 || rect.bottom > window.innerHeight;
+      if (partlyHidden) {
         send({ type: "escape" });
         return;
       }

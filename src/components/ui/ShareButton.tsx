@@ -3,12 +3,36 @@
 import { useEffect, useRef, useState } from "react";
 import { profile } from "@/content/profile";
 import { tokenMs } from "@/components/motion/config";
-import { triggerHaptic } from "@/lib/haptics";
 import { Button } from "./Button";
 
 type Props = {
   className?: string;
 };
+
+const SHARE_WAIT_MS = 1500;
+
+/** The share sheet promise can hang when no sheet is shown. Give up and let the caller copy the link. */
+function shareSheet(data: ShareData): Promise<"shared" | "abort" | "fallback"> {
+  return new Promise((resolve) => {
+    let settled = false;
+    const finish = (value: "shared" | "abort" | "fallback") => {
+      if (settled) return;
+      settled = true;
+      resolve(value);
+    };
+    const timer = window.setTimeout(() => finish("fallback"), SHARE_WAIT_MS);
+    navigator.share(data).then(
+      () => {
+        window.clearTimeout(timer);
+        finish("shared");
+      },
+      (err: unknown) => {
+        window.clearTimeout(timer);
+        finish(err instanceof Error && err.name === "AbortError" ? "abort" : "fallback");
+      },
+    );
+  });
+}
 
 export function ShareButton({ className = "" }: Props) {
   const [status, setStatus] = useState<"idle" | "shared" | "copied" | "failed">("idle");
@@ -24,7 +48,6 @@ export function ShareButton({ className = "" }: Props) {
   }, []);
 
   async function share() {
-    triggerHaptic(10);
     if (typeof window !== "undefined") {
       window.dispatchEvent(new Event("carddesk:contact-action"));
     }
@@ -33,16 +56,13 @@ export function ShareButton({ className = "" }: Props) {
     let nextStatus: "shared" | "copied" | "failed" = "failed";
 
     if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
-      try {
-        await navigator.share({
-          title: `${profile.name} | ${profile.title}`,
-          text: `${profile.name} — ${profile.title}`,
-          url,
-        });
-        nextStatus = "shared";
-      } catch (err) {
-        if (err instanceof Error && err.name === "AbortError") return;
-      }
+      const outcome = await shareSheet({
+        title: `${profile.name} | ${profile.title}`,
+        text: `${profile.name} — ${profile.title}`,
+        url,
+      });
+      if (outcome === "abort" || id !== attempt.current) return;
+      if (outcome === "shared") nextStatus = "shared";
     }
 
     if (nextStatus === "failed" && typeof navigator !== "undefined" && navigator.clipboard) {

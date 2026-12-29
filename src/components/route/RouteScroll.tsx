@@ -9,7 +9,8 @@ const positions = new Map<string, number>();
 
 function jumpTo(y: number) {
   const lenis = getLenisInstance();
-  if (lenis) lenis.scrollTo(y, { immediate: true });
+  // force applies the jump even while a menu has paused Lenis.
+  if (lenis) lenis.scrollTo(y, { immediate: true, force: true });
   else window.scrollTo(0, y);
 }
 
@@ -31,7 +32,11 @@ function settleOn(id: string) {
   let tries = 0;
   let stopped = false;
   let frame = 0;
-  const stop = () => {
+  const stop = (event: Event) => {
+    if (event instanceof KeyboardEvent) {
+      const scrolls = event.key === " " || event.key === "PageUp" || event.key === "PageDown" || event.key === "Home" || event.key === "End" || event.key.startsWith("Arrow");
+      if (!scrolls) return;
+    }
     stopped = true;
   };
   const clear = () => {

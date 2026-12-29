@@ -136,7 +136,6 @@ export function BottomSheet({ open, onClose, titleId, ariaLabel, className = "",
           className="bottom-sheet-close"
           aria-label="Close"
           onClick={() => {
-            triggerHaptic(8);
             dialogRef.current?.close();
           }}
         >

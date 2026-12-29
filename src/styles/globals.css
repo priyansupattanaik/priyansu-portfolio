@@ -1910,17 +1910,20 @@ article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
 .section:not(#hero) {
   border-top: 1px solid color-mix(in srgb, var(--ink) 12%, transparent);
 }
-/* Last section must be tall enough to sit under the nav. A short contact
-   block plus a short footer cannot scroll that far. */
-#contact {
-  min-height: calc(100svh - var(--scroll-pad));
-}
 #connect.section { overflow: visible; }
 @media (max-width: 768px) {
   #connect.section { overflow: clip; }
 }
 .footer {
   padding-bottom: var(--safe-bottom);
+}
+/* Scroll room lives after the footer so Contact can reach the nav
+   without a blank band between the card and the footer row. */
+.footer::after {
+  content: "";
+  display: block;
+  height: calc(100svh - var(--scroll-pad));
+  pointer-events: none;
 }
 .footer-row {
   display: grid;
@@ -5065,4 +5068,97 @@ dialog.bottom-sheet {
 .profile-stats,
 .profile-stats strong {
   font-variant-numeric: tabular-nums;
+}
+
+/* Home-screen glance. Chrome stays off this route. */
+.glance {
+  min-height: 100svh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding:
+    calc(var(--safe-top) + var(--space-24))
+    calc(var(--safe-right) + var(--space-16))
+    calc(var(--safe-bottom) + var(--space-24))
+    calc(var(--safe-left) + var(--space-16));
+}
+.glance-card {
+  width: min(100%, 26rem);
+  display: grid;
+  gap: var(--space-16);
+}
+.glance-photo {
+  width: 4.5rem;
+  height: 5.625rem;
+  object-fit: cover;
+  border-radius: var(--radius-8);
+}
+.glance-copy { display: grid; gap: var(--space-8); }
+.glance .section-title {
+  margin: 0;
+  font-size: clamp(1.75rem, 8vw, 2.125rem);
+}
+.glance-kicker,
+.glance-role,
+.glance-status,
+.glance-specialty,
+.glance-hint {
+  margin: 0;
+}
+.glance-kicker {
+  font-family: var(--font-mono), monospace;
+  font-size: var(--text-mono);
+  line-height: var(--leading-mono);
+  letter-spacing: var(--track-mono);
+  text-transform: uppercase;
+  color: var(--text-secondary);
+}
+.glance-role { font-weight: 600; }
+.glance-status,
+.glance-specialty,
+.glance-hint {
+  color: var(--text-secondary);
+  line-height: var(--leading-small);
+}
+.glance-specialty,
+.glance-hint { font-size: var(--text-small); }
+.glance-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-8) var(--space-16);
+}
+.glance-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0 var(--space-16);
+}
+.glance-nav a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  color: var(--ink);
+  font-weight: 600;
+  text-decoration: none;
+}
+.glance-nav a:focus-visible {
+  outline: 2px solid transparent;
+  box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--focus-ring);
+}
+@media (hover: hover) and (pointer: fine) {
+  .glance-nav a:hover { color: var(--cobalt); }
+}
+@media (max-height: 520px) and (orientation: landscape) {
+  .glance-card {
+    width: min(100%, 44rem);
+    grid-template-columns: auto minmax(0, 1fr);
+    column-gap: var(--space-24);
+    align-items: center;
+  }
+  .glance-photo { grid-row: span 2; }
+  .glance-actions { grid-column: 2; }
+  .glance-hint { grid-column: 1 / -1; }
+}
+@media (max-width: 767px), (max-width: 960px) and (max-height: 500px) {
+  body:has(.glance) { padding-bottom: 0; }
 }

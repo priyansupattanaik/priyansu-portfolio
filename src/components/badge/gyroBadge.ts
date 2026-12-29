@@ -1,5 +1,3 @@
-import { triggerHaptic } from "@/lib/haptics";
-
 const MAX_TILT = 14;
 const SPRING = 16;
 
@@ -127,7 +125,6 @@ export function startGyroBadge(drag: HTMLElement, drop: HTMLElement) {
 
   async function toggle() {
     if (pending) return;
-    triggerHaptic(8);
     if (enabled || granted) {
       setEnabled(!enabled);
       return;

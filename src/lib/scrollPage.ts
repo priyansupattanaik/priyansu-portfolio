@@ -142,7 +142,7 @@ export function installSectionHistory() {
       const target = id ? document.getElementById(id) : null;
       if (!target) return;
       if (activeLenis) {
-        activeLenis.scrollTo(target, { offset: scrollPaddingTop(), immediate: true });
+        activeLenis.scrollTo(target, { offset: scrollPaddingTop(), immediate: true, force: true });
       } else {
         window.scrollTo(0, sectionTop(target));
       }

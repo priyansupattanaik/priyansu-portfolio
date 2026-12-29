@@ -3,7 +3,6 @@
 import { useEffect, useRef, useState } from "react";
 import { profile } from "@/content/profile";
 import { tokenMs } from "@/components/motion/config";
-import { triggerHaptic } from "@/lib/haptics";
 import { Button } from "./Button";
 
 type Props = {
@@ -26,7 +25,6 @@ export function CopyButton({ className = "" }: Props) {
   }, []);
 
   async function copy() {
-    triggerHaptic(10);
     if (typeof window !== "undefined") {
       window.dispatchEvent(new Event("carddesk:contact-action"));
     }

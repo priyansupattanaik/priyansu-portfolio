@@ -13,7 +13,6 @@ import { Reveal } from "@/components/motion/Reveal";
 import { SectionHeading } from "@/components/motion/SectionHeading";
 import { BottomSheet } from "@/components/ui/BottomSheet";
 import { SectionTab } from "@/components/ui/SectionTab";
-import { triggerHaptic } from "@/lib/haptics";
 
 type LiveSocials = {
   publicRepos: number | null;
@@ -120,14 +119,9 @@ export function Connect() {
                     onBlur={(event: FocusEvent) => hover.onRowBlur(item.id, event.relatedTarget instanceof Node ? event.relatedTarget : null)}
                     onClick={(event: MouseEvent<HTMLAnchorElement>) => {
                       if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
-                      const isCoarse = window.matchMedia("(pointer: coarse)").matches;
                       const isMobileOrTouch = !hover.fine || window.matchMedia("(max-width: 768px)").matches;
-                      if (isCoarse) {
-                        triggerHaptic(8);
-                      }
                       if (item.card && isMobileOrTouch) {
                         event.preventDefault();
-                        if (!isCoarse) triggerHaptic(8);
                         setSheetSocial(item);
                       }
                     }}
@@ -170,7 +164,6 @@ export function Connect() {
               href={sheetSocial.href}
               target={sheetSocial.id === "email" ? undefined : "_blank"}
               rel={sheetSocial.id === "email" ? undefined : "noopener noreferrer"}
-              onClick={() => triggerHaptic(10)}
             >
               <span>{sheetSocial.card.footer}</span>
               <Arrow />

@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { profile } from "@/content/profile";
 import { socials } from "@/content/socials";
 import { Brand } from "@/components/connect/Brand";
@@ -51,6 +52,7 @@ export function Footer() {
               ) : null,
             )}
           </nav>
+          <Link href="/widget" className="footer-top">Widget</Link>
           <button type="button" className="footer-top" aria-label="Back to top" onClick={backToTop}>
             <span className="footer-top-arrow" aria-hidden="true">↑</span> TOP
           </button>

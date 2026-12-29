@@ -1,13 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import { Bricolage_Grotesque, Caveat, Hanken_Grotesk, JetBrains_Mono } from "next/font/google";
-import { MotionRoot } from "@/components/motion/MotionRoot";
 import { MotionProvider } from "@/components/motion/MotionProvider";
-import { RouteScroll } from "@/components/route/RouteScroll";
-import { Footer } from "@/components/sections/Footer";
-import { Nav } from "@/components/sections/Nav";
-import { SolarSync } from "@/components/sections/SolarSync";
-import { AnnotatedCursor } from "@/components/ui/AnnotatedCursor";
-import { ScrollProgress } from "@/components/ui/ScrollProgress";
+import { SiteFrame } from "@/components/site/SiteFrame";
 import { profile } from "@/content/profile";
 import { siteDescription, siteTitle, structuredData } from "@/lib/seo";
 import "@/styles/globals.css";
@@ -91,6 +85,11 @@ export const metadata: Metadata = {
     shortcut: "/favicon.ico",
     apple: "/apple-icon",
   },
+  appleWebApp: {
+    capable: true,
+    title: profile.given,
+    statusBarStyle: "default",
+  },
   openGraph: {
     title: siteTitle,
     description: siteDescription,
@@ -112,6 +111,7 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
   return (
     <html lang="en" className={`${display.variable} ${body.variable} ${mono.variable} ${hand.variable}`} suppressHydrationWarning>
       <head>
+        <meta name="apple-mobile-web-app-capable" content="yes" />
         <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
         <script dangerouslySetInnerHTML={{ __html: "window.__sectionPush=history.pushState.bind(history)" }} />
         <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData()) }} />
@@ -121,18 +121,8 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
         <noscript>
           <style>{"[data-motion]{opacity:1!important;transform:none!important;animation:none!important}"}</style>
         </noscript>
-        <a className="skip" href="#main">Skip to content</a>
-        <div className="surface-grain" aria-hidden="true" />
-        <div className="arch-rails" aria-hidden="true" />
         <MotionProvider>
-          <SolarSync />
-          <MotionRoot />
-          <AnnotatedCursor />
-          <ScrollProgress />
-          <RouteScroll />
-          <Nav />
-          {children}
-          <Footer />
+          <SiteFrame>{children}</SiteFrame>
         </MotionProvider>
       </body>
     </html>

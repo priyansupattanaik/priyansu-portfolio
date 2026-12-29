@@ -5,7 +5,6 @@ import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type SVGProps } from "react";
 import { profile } from "@/content/profile";
 import { PixelLogo } from "@/components/ui/PixelLogo";
-import { triggerHaptic } from "@/lib/haptics";
 import { navItems, sectionIdFromPath, type SectionId } from "@/lib/sections";
 import { cancelPageScroll, pushSectionUrl, scrollPageTo } from "@/lib/scrollPage";
 
@@ -217,7 +216,6 @@ export function MobileBottomDock() {
 
   const handleNav = (e: React.MouseEvent<HTMLAnchorElement>, id: ActiveId) => {
     if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
-    triggerHaptic(8);
     closeTray(false);
     const target = document.getElementById(id);
     if (!target) return;
@@ -254,7 +252,6 @@ export function MobileBottomDock() {
             className="mobile-top-email"
             href={`mailto:${profile.email}`}
             aria-label="Email me"
-            onClick={() => triggerHaptic(8)}
           >
             <MailIcon />
           </a>
@@ -305,7 +302,6 @@ export function MobileBottomDock() {
             className="mobile-tray-btn mobile-tray-btn-primary"
             href={`mailto:${profile.email}`}
             onClick={() => {
-              triggerHaptic(8);
               closeTray(false);
             }}
           >
@@ -317,7 +313,6 @@ export function MobileBottomDock() {
             target="_blank"
             rel="noopener noreferrer"
             onClick={() => {
-              triggerHaptic(8);
               closeTray(false);
             }}
           >
@@ -354,7 +349,6 @@ export function MobileBottomDock() {
           aria-controls="mobile-dock-tray"
           aria-label={trayOpen ? "Close all sections menu" : "Open all sections menu"}
           onClick={() => {
-            triggerHaptic(8);
             setTrayOpen((prev) => !prev);
           }}
         >
