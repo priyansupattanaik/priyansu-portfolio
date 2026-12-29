@@ -1,25 +1,23 @@
-import { AegisNodeChapter } from "@/components/redesign/AegisNodeChapter";
-import { BackgroundSection } from "@/components/redesign/BackgroundSection";
-import { CareerCopilotChapter } from "@/components/redesign/CareerCopilotChapter";
-import { ContactSection } from "@/components/redesign/ContactSection";
-import { HeroSection } from "@/components/redesign/HeroSection";
-import { PromptLabStockwiseChapters } from "@/components/redesign/PromptLabStockwiseChapters";
-import { SiteFooter } from "@/components/redesign/SiteFooter";
-import { VisionGuardChapter } from "@/components/redesign/VisionGuardChapter";
+import { Connect } from "@/components/sections/Connect";
+import { Contact } from "@/components/sections/Contact";
+import { Credentials } from "@/components/sections/Credentials";
+import { Experience } from "@/components/sections/Experience";
+import { Hero } from "@/components/sections/Hero";
+import { NowStrip } from "@/components/sections/NowStrip";
+import { Skills } from "@/components/sections/Skills";
+import { Work } from "@/components/sections/Work";
 
 export default function HomePage() {
   return (
-    <>
-      <main id="main" tabIndex={-1}>
-        <HeroSection />
-        <VisionGuardChapter />
-        <CareerCopilotChapter />
-        <AegisNodeChapter />
-        <PromptLabStockwiseChapters />
-        <BackgroundSection />
-        <ContactSection />
-      </main>
-      <SiteFooter />
-    </>
+    <main id="main" tabIndex={-1}>
+      <Hero />
+      <Work />
+      <NowStrip />
+      <Experience />
+      <Credentials />
+      <Skills />
+      <Connect />
+      <Contact />
+    </main>
   );
 }

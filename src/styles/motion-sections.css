@@ -1,0 +1,238 @@
+/* Kinetic Contact Envelope & Living Milestone Bars
+ * GPU-composited motion only (transform, opacity, stroke-dashoffset).
+ * Respects prefers-reduced-motion, tab-hidden, and offscreen visibility.
+ */
+
+/* ── 1. Kinetic Contact Envelope ─────────────────────────────────────────── */
+
+.contact-envelope {
+  overflow: visible;
+}
+
+.contact-envelope .env-flap {
+  transform-box: view-box;
+  transform-origin: 80px 36px;
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.contact-envelope .env-note {
+  transition: transform 260ms cubic-bezier(0.22, 1, 0.36, 1);
+  will-change: transform;
+}
+
+.contact-envelope .env-seal {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .contact-card:hover .contact-envelope .env-flap {
+    transform: scaleY(-0.55);
+  }
+
+  .contact-card:hover .contact-envelope .env-note {
+    transform: translateY(-12px);
+  }
+}
+
+.contact-card[data-sent="true"] .contact-envelope .env-flap {
+  transform: scaleY(-0.55);
+}
+
+.contact-card[data-sent="true"] .contact-envelope .env-note {
+  transform: translateY(-12px);
+}
+
+.contact-card[data-sent="true"] .contact-envelope .env-fold {
+  animation: env-fold-trace 950ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.contact-card[data-sent="true"] .contact-envelope .env-seal {
+  animation: env-seal-pulse 560ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+@keyframes env-fold-trace {
+  0% {
+    stroke-dashoffset: 0;
+  }
+  100% {
+    stroke-dashoffset: -16;
+  }
+}
+
+@keyframes env-seal-pulse {
+  0% {
+    transform: scale(1);
+  }
+  45% {
+    transform: scale(1.28);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+/* ── 2. Living Milestone Bars ────────────────────────────────────────────── */
+
+/* Education card header strip: clip the colored bar to the exact top corner
+   radius of the card face so no square/notched edge leaks in Dark mode. */
+.exp-card,
+.edu-card,
+.edu-card > .card-face,
+.exp-card > .lift-f {
+  isolation: isolate;
+}
+
+.exp-card > .lift-f,
+.edu-card > .card-face {
+  border-radius: inherit;
+  overflow: hidden;
+}
+
+.milestone-bar {
+  position: relative;
+  --milestone-trace: var(--cobalt);
+}
+
+.milestone-bar[data-tone="cobalt"] {
+  --milestone-trace: var(--mint);
+}
+
+.milestone-bar::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 1.5px;
+  background: var(--milestone-trace);
+  transform-origin: left center;
+  transform: scaleX(0);
+  pointer-events: none;
+}
+
+[data-motion="in"] .milestone-bar::after {
+  animation: milestone-trace-in 480ms cubic-bezier(0.22, 1, 0.36, 1) 140ms both;
+}
+
+[data-motion="done"] .milestone-bar::after,
+[data-motion="forced"] .milestone-bar::after {
+  transform: scaleX(1);
+}
+
+@keyframes milestone-trace-in {
+  from {
+    transform: scaleX(0);
+  }
+  to {
+    transform: scaleX(1);
+  }
+}
+
+/* Breathing mint indicator dot beside active education milestone */
+.milestone-live-dot {
+  position: relative;
+  z-index: var(--z-raised);
+  display: inline-block;
+  flex: none;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin: -1px -1px -1px 0;
+  border-radius: var(--radius-pill);
+  background: var(--mint);
+  border: 1.5px solid var(--ink);
+  box-shadow:
+    0 0 0 1.5px var(--paper),
+    0 2px 6px -1px color-mix(in srgb, var(--shadow-c) 50%, transparent);
+  animation: milestone-dot-breathe 2.4s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes milestone-dot-breathe {
+  0%,
+  100% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  50% {
+    transform: scale(1.22);
+    opacity: 0.72;
+  }
+}
+
+#credentials[data-visible="false"] .milestone-live-dot,
+#education[data-visible="false"] .milestone-live-dot,
+html[data-tab-hidden="true"] .milestone-live-dot {
+  animation-play-state: paused;
+}
+
+/* ── 3. Machined Depth on Experience & Education Cards ───────────────────── */
+
+.exp-card > .lift-f,
+.edu-card > .lift-f {
+  position: relative;
+  isolation: isolate;
+  border-radius: inherit;
+  transition: transform var(--d-fast) var(--ease-out);
+}
+
+.exp-card:active > .lift-f,
+.edu-card:active > .lift-f {
+  transform: scale(0.992);
+  transition-timing-function: var(--ease-standard);
+}
+
+/* ── 4. 06 / CONNECT Focus & Reduced Motion ──────────────────────────────── */
+
+/* ── Reduced Motion & No-JS Fallbacks ────────────────────────────────────── */
+
+@media (prefers-reduced-motion: reduce) {
+  .contact-envelope .env-flap,
+  .contact-envelope .env-note {
+    transition: none !important;
+  }
+
+  .contact-card[data-sent="true"] .contact-envelope .env-fold,
+  .contact-card[data-sent="true"] .contact-envelope .env-seal {
+    animation: none !important;
+  }
+
+  .milestone-bar::after {
+    animation: none !important;
+    transform: scaleX(1) !important;
+  }
+
+  .milestone-live-dot {
+    animation: none !important;
+    transform: none !important;
+    opacity: 1 !important;
+  }
+
+  .exp-card > .lift-f,
+  .edu-card > .lift-f,
+  .connect-face::before,
+  .connect-name,
+  .mark-tile,
+  .connect-face .arrow {
+    transition: none !important;
+  }
+
+  .exp-card > .lift-f,
+  .edu-card > .lift-f {
+    transform: none !important;
+  }
+
+  a.connect-row:hover .arrow,
+  a.connect-row:focus-visible .arrow,
+  a.connect-row:active .arrow {
+    transform: none !important;
+  }
+}
+
+@media (scripting: none) {
+  .milestone-bar::after {
+    animation: none;
+    transform: scaleX(1);
+  }
+}
