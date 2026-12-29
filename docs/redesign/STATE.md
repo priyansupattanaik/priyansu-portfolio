@@ -2,7 +2,7 @@
 
 - **Branch:** `redesign/show-the-evidence`
 - **Worktree:** `D:\My Creations\priyansu-portfolio-redesign` (original `D:\My Creations\priyansu-portfolio` left untouched)
-- **Current Phase:** Phase 5 complete (Trace interaction); moving to Phase 6 (Clean-up & Quality Gate)
+- **Current Phase:** Phase 6 complete (clean-up, tests, Lighthouse, REPORT.md)
 
 ## Phase 2 Evidence Inventory
 - **Hero exhibit (fallback per brief since no real Vision Guard screen is available):** `public/evidence/career-copilot-report.webp` (2022x2205, 2x capture from Career Copilot demo `/resume-analysis/report/demo-ats-1`).

@@ -6,11 +6,10 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint . --max-warnings 0",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "test": "python tests/verify_site.py"
   },
   "dependencies": {
-    "lenis": "^1.3.32",
-    "motion": "^15.0.3",
     "next": "16.4.5",
     "react": "19.3.1",
     "react-dom": "19.3.1"
