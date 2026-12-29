@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { motion } from "motion/react";
 import { skillGroups } from "@/content/skills";
 
-const FILTER_SPRING = { type: "spring", stiffness: 420, damping: 34 } as const;
+const FILTER_SPRING = { type: "spring", stiffness: 460, damping: 42, mass: 0.9 } as const;
 
 export function SkillsBoard({ groups }: { groups: typeof skillGroups }) {
   const [selected, setSelected] = useState<string | null>(null);

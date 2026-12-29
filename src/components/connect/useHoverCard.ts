@@ -62,8 +62,12 @@ export function useHoverCard() {
     const vh = window.innerHeight;
     const width = Math.min(maxW, Math.max(0, vw - MARGIN * 2));
     const rect = row.getBoundingClientRect();
-    const alignRight = vw >= 768 && rect.left + rect.width / 2 > vw / 2;
-    const left = Math.max(MARGIN, Math.floor(Math.min(vw - width - MARGIN, alignRight ? rect.right - width : rect.left)));
+    const title = row.querySelector(".connect-left")?.getBoundingClientRect();
+    const titleClear = title ? Math.ceil(title.right) + 24 : rect.left;
+    const preferredLeft = vw >= 768
+      ? Math.max(rect.left + rect.width * 0.62, titleClear)
+      : rect.left;
+    const left = Math.max(MARGIN, Math.floor(Math.min(vw - width - MARGIN, preferredLeft)));
     const nav = document.querySelector(".nav-bar")?.getBoundingClientRect();
     const topLimit = nav && nav.height > 0 && left < nav.right && left + width > nav.left
       ? Math.max(MARGIN, Math.ceil(nav.bottom) + Math.max(gap, 10))
@@ -79,7 +83,7 @@ export function useHoverCard() {
     const top = placement === "above"
       ? Math.max(topLimit, rect.top - gap - height)
       : rect.bottom + gap;
-    const triggerCenter = rect.left + rect.width / 2;
+    const triggerCenter = rect.left + rect.width * (vw >= 768 ? 0.72 : 0.5);
     const originX = Math.round(Math.min(width - 16, Math.max(16, triggerCenter - left)));
     setBoxes((prev) => {
       const cur = prev[id];

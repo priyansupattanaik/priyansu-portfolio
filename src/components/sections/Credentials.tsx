@@ -25,7 +25,7 @@ export function Credentials() {
                   <div className="editorial-body">
                     <div className="editorial-head">
                       <Image
-                        className={item.ink ? "edu-logo edu-logo-ink" : "edu-logo"}
+                        className={item.ink ? "edu-logo edu-logo-ink" : "edu-logo edu-logo-crest"}
                         src={item.logo}
                         alt=""
                         width={item.logoWidth}

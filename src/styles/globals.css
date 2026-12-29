@@ -2117,12 +2117,12 @@ div.connect-row > .lift-s {
 :root[data-theme="dark"] .edu-logo-ink {
   filter: brightness(0) invert(1);
 }
-:root[data-theme="dark"] .edu-logo:not(.edu-logo-ink) {
-  padding: 4px;
+:root[data-theme="dark"] .edu-logo-crest {
+  padding: 3px;
   border-radius: 10px;
-  background: #e6ebf3;
-  border: 1px solid color-mix(in srgb, #f7f9fc 40%, #c5cedb);
-  box-shadow: inset 0 1px 0 color-mix(in srgb, white 72%, transparent);
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid color-mix(in srgb, #f7f9fc 22%, transparent);
+  filter: brightness(1.12) contrast(1.08);
 }
 .edu-copy,
 .role-copy {
@@ -3323,6 +3323,21 @@ html[data-solar-live="true"] .card-face {
   color: var(--ink);
   background: var(--card);
   filter: none;
+}
+:root .project-logo.project-mark.project-logo-vision {
+  box-sizing: border-box;
+  background: transparent;
+  border: 0;
+  padding: 0;
+  box-shadow: none;
+  filter: none;
+  color: var(--ink);
+}
+.vision-mark-accent {
+  color: #9a3412;
+}
+:root[data-theme="dark"] .vision-mark-accent {
+  color: #ff9a66;
 }
 :root:not([data-theme="dark"]) .project-mark {
   filter: none;
