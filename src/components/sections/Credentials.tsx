@@ -15,9 +15,10 @@ export function Credentials() {
           <div className="cred-col">
             <p className="cred-kicker">Education</p>
             <div className="editorial-list cred-edu-list">
-              {education.map((item) => (
+              {education.map((item, index) => (
                 <article key={item.school} className="editorial-row cred-edu-row">
                   <div className="editorial-date">
+                    <span className="cred-edu-plate">EDU // {String(index + 1).padStart(2, "0")}</span>
                     <p className="edu-dates">
                       <span>{item.dates}</span>
                     </p>

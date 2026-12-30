@@ -16,6 +16,7 @@ export function Experience() {
               <span className="exp-dates">{experience.dates}</span>
             </div>
             <div className="editorial-body">
+              <span className="exp-rail-node" aria-hidden="true" />
               <div className="editorial-head">
                 <Image
                   className="role-logo"

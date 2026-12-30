@@ -133,14 +133,21 @@ export function WorkShowcase() {
         <div className="work-spots">
           {projects.map((project) => (
             <article className="work-spot" key={project.slug}>
-              <div className="work-spot-media">
-                {project.slug === VISION ? (
-                  <VisionGuardStage layout={desktop ? "desktop" : "mobile"} reducedMotion={reduced} />
-                ) : (
-                  <WorkFilm project={project} reduced={reduced} />
-                )}
+              <div className="work-spot-frame">
+                <span className="work-bracket work-bracket-tl" aria-hidden="true" />
+                <span className="work-bracket work-bracket-tr" aria-hidden="true" />
+                <span className="work-bracket work-bracket-bl" aria-hidden="true" />
+                <span className="work-bracket work-bracket-br" aria-hidden="true" />
+                <div className="work-spot-media">
+                  {project.slug === VISION ? (
+                    <VisionGuardStage layout={desktop ? "desktop" : "mobile"} reducedMotion={reduced} />
+                  ) : (
+                    <WorkFilm project={project} reduced={reduced} />
+                  )}
+                </div>
               </div>
               <div className="work-spot-copy">
+                <span className="work-spot-numeral" aria-hidden="true">{project.numeral}</span>
                 <ProjectCopy project={project} />
               </div>
             </article>

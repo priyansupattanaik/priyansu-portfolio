@@ -35,6 +35,8 @@ uniform float uTime;
 uniform float uDark;
 uniform vec2 uPointer;
 uniform float uPointerEnergy;
+uniform vec2 uBadge;
+uniform float uBadgeEnergy;
 
 float hash21(vec2 p) {
   p = fract(p * vec2(123.34, 345.45));
@@ -75,7 +77,11 @@ void main() {
 
   vec2 coord = (uv - 0.5) * vec2(aspect, 1.0) * 2.2;
 
-  /* Damped silk ripple around the pointer */
+  /* Damped silk ripple around the pointer and coupled badge field */
+  vec2 bd = (uv - uBadge) * vec2(max(aspect, 0.9), 1.0);
+  float badgeDist2 = dot(bd, bd);
+  coord += (uv - uBadge) * exp(-badgeDist2 * 6.5) * (0.04 + 0.08 * uBadgeEnergy);
+
   vec2 pd = (uv - uPointer) * vec2(aspect, 1.0);
   float pd2 = dot(pd, pd);
   float pdist = length(pd);
@@ -117,9 +123,7 @@ void main() {
   float spatial = mix(portraitCalm, horizontalCalm, wide);
   float focalGate = mix(smoothstep(0.16, 0.54, uv.y), smoothstep(0.34, 0.66, uv.x), wide);
 
-  vec2 badgeCenter = mix(vec2(0.50, 0.74), vec2(0.76, 0.42), wide);
-  vec2 bd = (uv - badgeCenter) * vec2(max(aspect, 0.9), 1.0);
-  float badgeField = exp(-dot(bd, bd) * 5.6);
+  float badgeField = exp(-badgeDist2 * 5.6);
   vec2 centered = (uv - 0.5) * vec2(aspect, 1.0);
   float vignette = exp(-dot(centered, centered) * 0.65);
 
@@ -132,7 +136,7 @@ void main() {
   isoAlpha += majorLine * richness * mix(0.015, 0.022, uDark);
 
   /* Royal Cobalt sheen only on focal ridges near the badge and pointer */
-  float ridgeEnergy = clamp(badgeField * 0.85 + pointerField * 1.15, 0.0, 1.35) * focalGate;
+  float ridgeEnergy = clamp(badgeField * (0.85 + 0.65 * uBadgeEnergy) + pointerField * 1.15, 0.0, 1.5) * focalGate;
   float cobaltLight = (line * 0.72 + majorLine * 0.28) * ridgeEnergy * 0.27;
   float cobaltDark = (line * 0.72 + majorLine * 0.28) * ridgeEnergy * 0.36;
   float cobaltAlpha = min(mix(cobaltLight, cobaltDark, uDark), mix(0.28, 0.42, uDark));
@@ -159,6 +163,8 @@ interface GlState {
   dark: WebGLUniformLocation | null;
   pointer: WebGLUniformLocation | null;
   pointerEnergy: WebGLUniformLocation | null;
+  badge: WebGLUniformLocation | null;
+  badgeEnergy: WebGLUniformLocation | null;
 }
 
 function compileShader(gl: GlContext, type: number, source: string): WebGLShader | null {
@@ -242,6 +248,8 @@ function createGlState(canvas: HTMLCanvasElement): GlState | null {
     dark: gl.getUniformLocation(program, "uDark"),
     pointer: gl.getUniformLocation(program, "uPointer"),
     pointerEnergy: gl.getUniformLocation(program, "uPointerEnergy"),
+    badge: gl.getUniformLocation(program, "uBadge"),
+    badgeEnergy: gl.getUniformLocation(program, "uBadgeEnergy"),
   };
 }
 
@@ -284,8 +292,26 @@ export function HeroSilkCanvas() {
     let pointerEnergy = 0;
     let targetPointerEnergy = 0;
 
+    let badgeX = 0.76;
+    let badgeY = 0.42;
+    let targetBadgeX = badgeX;
+    let targetBadgeY = badgeY;
+    let badgeEnergy = 0;
+
+    function measureBadgeUv() {
+      const badgeEl = hero?.querySelector<HTMLElement>(".badge-drag");
+      if (!badgeEl || !container) return;
+      const atmoRect = container.getBoundingClientRect();
+      if (atmoRect.width <= 0 || atmoRect.height <= 0) return;
+      const badgeRect = badgeEl.getBoundingClientRect();
+      if (badgeRect.width <= 0 || badgeRect.height <= 0) return;
+      targetBadgeX = Math.max(0, Math.min(1, (badgeRect.left + badgeRect.width * 0.5 - atmoRect.left) / atmoRect.width));
+      targetBadgeY = Math.max(0, Math.min(1, (badgeRect.top + badgeRect.height * 0.5 - atmoRect.top) / atmoRect.height));
+    }
+
     function resize() {
       if (!canvas || !state || contextLost) return;
+      measureBadgeUv();
       const dpr = Math.min(window.devicePixelRatio || 1, 1.5);
       const width = Math.max(1, Math.round(container!.clientWidth * dpr));
       const height = Math.max(1, Math.round(container!.clientHeight * dpr));
@@ -301,15 +327,24 @@ export function HeroSilkCanvas() {
       if (!state || contextLost || disposed) return;
       const { gl } = state;
       if (!motion.matches) {
-        elapsed += Math.min(dt, 50) / 1000;
-        const factor = 1 - Math.pow(1 - 0.06, Math.min(dt, 50) / 16.667);
+        const clampedDt = Math.min(dt, 50);
+        elapsed += clampedDt / 1000;
+        const factor = 1 - Math.pow(1 - 0.06, clampedDt / 16.667);
         pointerX += (targetPointerX - pointerX) * factor;
         pointerY += (targetPointerY - pointerY) * factor;
-        pointerEnergy += (targetPointerEnergy - pointerEnergy) * (1 - Math.pow(1 - 0.08, Math.min(dt, 50) / 16.667));
-        dark += (targetDark - dark) * (1 - Math.exp(-Math.min(dt, 50) / 260));
+        pointerEnergy += (targetPointerEnergy - pointerEnergy) * (1 - Math.pow(1 - 0.08, clampedDt / 16.667));
+        const badgeLerp = 1 - Math.pow(1 - 0.14, clampedDt / 16.667);
+        badgeX += (targetBadgeX - badgeX) * badgeLerp;
+        badgeY += (targetBadgeY - badgeY) * badgeLerp;
+        badgeEnergy *= Math.pow(0.94, clampedDt / 16.667);
+        if (badgeEnergy < 0.001) badgeEnergy = 0;
+        dark += (targetDark - dark) * (1 - Math.exp(-clampedDt / 260));
       } else {
         dark = targetDark;
         pointerEnergy = 0;
+        badgeX = targetBadgeX;
+        badgeY = targetBadgeY;
+        badgeEnergy = 0;
       }
 
       gl.clear(gl.COLOR_BUFFER_BIT);
@@ -318,6 +353,8 @@ export function HeroSilkCanvas() {
       gl.uniform1f(state.dark, dark);
       gl.uniform2f(state.pointer, pointerX, pointerY);
       gl.uniform1f(state.pointerEnergy, pointerEnergy);
+      gl.uniform2f(state.badge, badgeX, badgeY);
+      gl.uniform1f(state.badgeEnergy, badgeEnergy);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
 
@@ -369,6 +406,13 @@ export function HeroSilkCanvas() {
       targetPointerEnergy = 0;
     }
 
+    function onBadgeMove() {
+      measureBadgeUv();
+      if (!motion.matches) {
+        badgeEnergy = 1;
+      }
+    }
+
     function onThemeChange() {
       targetDark = root.getAttribute("data-theme") === "dark" ? 1 : 0;
       if (motion.matches && state && !contextLost && intersecting && !document.hidden) {
@@ -409,7 +453,11 @@ export function HeroSilkCanvas() {
     motion.addEventListener("change", sync);
     (hero ?? window).addEventListener("pointermove", onPointerMove, { passive: true });
     (hero ?? window).addEventListener("pointerleave", onPointerLeave, { passive: true });
+    window.addEventListener("carddesk:badge-move", onBadgeMove);
 
+    measureBadgeUv();
+    badgeX = targetBadgeX;
+    badgeY = targetBadgeY;
     init();
 
     return () => {
@@ -424,6 +472,7 @@ export function HeroSilkCanvas() {
       motion.removeEventListener("change", sync);
       (hero ?? window).removeEventListener("pointermove", onPointerMove);
       (hero ?? window).removeEventListener("pointerleave", onPointerLeave);
+      window.removeEventListener("carddesk:badge-move", onBadgeMove);
       destroyGlState(state);
       state = null;
     };

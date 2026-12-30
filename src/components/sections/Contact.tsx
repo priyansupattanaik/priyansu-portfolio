@@ -47,6 +47,7 @@ export function Contact() {
             <div className="lift-f contact-face">
               <ContactSheenCanvas />
               <div className="contact-main">
+                <p className="contact-eyebrow">07 / CONTACT</p>
                 <h2 className="hello" data-nav-heading="">{"Let's talk."}</h2>
                 <a className="mail-link" href={`mailto:${profile.email}`}>
                   priyansupattanaikwork<wbr />@gmail.com

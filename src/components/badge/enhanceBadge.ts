@@ -87,11 +87,20 @@ export function enhanceBadge() {
     cluster.style.setProperty("--cluster-y", "0px");
   }
 
+  function setFoil(px: number, py: number) {
+    if (prefersReducedMotion()) return;
+    const cx = Math.max(0, Math.min(100, px));
+    const cy = Math.max(0, Math.min(100, py));
+    drag!.style.setProperty("--foil-x", `${cx.toFixed(1)}%`);
+    drag!.style.setProperty("--foil-y", `${cy.toFixed(1)}%`);
+  }
+
   function apply() {
     if (x === 0 && y === 0) drag!.style.removeProperty("transform");
     else {
       drag!.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${rotateOf(x)}deg)`;
       setCluster((x / (dragXMax() || 80)) * 6, (y / (limits().y || 120)) * 6);
+      setFoil(50 + (x / (dragXMax() || 80)) * 35, 50 + ((y / (limits().y || 120)) - 0.3) * 35);
     }
     window.dispatchEvent(new Event("carddesk:badge-move"));
   }
@@ -139,6 +148,8 @@ export function enhanceBadge() {
     if (phase === "dragging") return;
     drop!.removeAttribute("data-live");
     drag!.removeAttribute("data-live");
+    drag!.style.removeProperty("--foil-x");
+    drag!.style.removeProperty("--foil-y");
     clearTilt();
     resetCluster();
     for (const s of sheens) {
@@ -279,7 +290,14 @@ export function enhanceBadge() {
       beginDrag(event);
     }
     if (phase !== "dragging" || event.pointerId !== pointerId) {
-      if (phase === "dragging") return;
+      if (phase !== "dragging" && event.pointerType !== "touch" && !prefersReducedMotion()) {
+        const rect = drag!.getBoundingClientRect();
+        if (rect.width > 0 && rect.height > 0) {
+          const px = ((event.clientX - rect.left) / rect.width) * 100;
+          const py = ((event.clientY - rect.top) / rect.height) * 100;
+          setFoil(px, py);
+        }
+      }
       return;
     }
     const now = performance.now();

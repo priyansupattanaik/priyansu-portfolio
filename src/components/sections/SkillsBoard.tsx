@@ -100,9 +100,18 @@ export function SkillsBoard({ groups }: { groups: typeof skillGroups }) {
               data-skill-group={group.title}
               data-state={rowState}
             >
+              {rowState === "active" ? (
+                <motion.span
+                  layoutId="skill-row-bar"
+                  className="skill-row-bar"
+                  transition={FILTER_SPRING}
+                  aria-hidden="true"
+                />
+              ) : null}
               <div className="skill-spec-head">
                 <span className="skill-spec-index">{rowIndex}</span>
                 <h3 className="skill-spec-title">{group.title}</h3>
+                <span className="skill-spec-count">{String(group.items.length).padStart(2, "0")}</span>
               </div>
               <p className="skill-spec-items">
                 {group.items.map((name, itemIdx) => (

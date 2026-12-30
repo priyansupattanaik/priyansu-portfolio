@@ -6,6 +6,7 @@ import { BadgeFlipHint } from "@/components/badge/BadgeFlipHint";
 import { BadgeEnhancer } from "@/components/badge/BadgeEnhancer";
 import { LanyardStage } from "@/components/badge/LanyardStage";
 import { HeroAtmosphere } from "@/components/sections/HeroAtmosphere";
+import { HeroTelemetry } from "@/components/sections/HeroTelemetry";
 import { DocumentIcon } from "@/components/connect/glyphs";
 import { Button } from "@/components/ui/Button";
 import { Pill } from "@/components/ui/Pill";
@@ -36,6 +37,7 @@ export function Hero() {
             </span>
             <span className="sr-only">, {profile.title}</span>
           </h1>
+          <HeroTelemetry />
           {profile.specialty ? <p className="hero-specialty">{profile.specialty}</p> : null}
           <div className="hero-actions">
             <div className="hero-btn">
