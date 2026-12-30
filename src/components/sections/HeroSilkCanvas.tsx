@@ -124,16 +124,18 @@ void main() {
   float vignette = exp(-dot(centered, centered) * 0.65);
 
   float richness = spatial * vignette * (0.55 + 0.45 * badgeField);
-  float lightAlpha = line * richness * mix(0.075, 0.125, badgeField);
+  /* Lift daylight contours on the right focal zone; keep the left copy column calm */
+  float lightFocus = 1.0 + 0.16 * smoothstep(0.38, 0.72, uv.x);
+  float lightAlpha = line * richness * mix(0.096, 0.16, badgeField) * lightFocus;
   float darkAlpha = line * richness * mix(0.115, 0.175, badgeField);
   float isoAlpha = mix(lightAlpha, darkAlpha, uDark);
-  isoAlpha += majorLine * richness * mix(0.012, 0.022, uDark);
+  isoAlpha += majorLine * richness * mix(0.015, 0.022, uDark);
 
   /* Royal Cobalt sheen only on focal ridges near the badge and pointer */
   float ridgeEnergy = clamp(badgeField * 0.85 + pointerField * 1.15, 0.0, 1.35) * focalGate;
-  float cobaltLight = (line * 0.72 + majorLine * 0.28) * ridgeEnergy * 0.21;
+  float cobaltLight = (line * 0.72 + majorLine * 0.28) * ridgeEnergy * 0.27;
   float cobaltDark = (line * 0.72 + majorLine * 0.28) * ridgeEnergy * 0.36;
-  float cobaltAlpha = min(mix(cobaltLight, cobaltDark, uDark), mix(0.22, 0.42, uDark));
+  float cobaltAlpha = min(mix(cobaltLight, cobaltDark, uDark), mix(0.28, 0.42, uDark));
 
   vec3 slate = mix(vec3(0.059, 0.090, 0.165), vec3(0.839, 0.886, 0.980), uDark);
   vec3 cobalt = vec3(0.184, 0.294, 1.0);

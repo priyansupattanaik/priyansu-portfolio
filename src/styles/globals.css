@@ -1826,6 +1826,7 @@ article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
 .profile-foot:focus-visible { color: var(--profile-text); background: rgba(255, 255, 255, 0.06); }
 .contact-face {
   position: relative;
+  overflow: hidden;
   background: var(--cobalt);
   color: var(--white);
   padding: var(--contact-pad);
@@ -1834,7 +1835,19 @@ article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
   align-items: flex-start;
   gap: var(--space-16);
 }
+.contact-sheen-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-radius: inherit;
+  pointer-events: none;
+  z-index: 0;
+  display: block;
+}
 .contact-main {
+  position: relative;
+  z-index: var(--z-content);
   display: flex;
   flex-direction: column;
   align-items: flex-start;
@@ -1886,6 +1899,8 @@ article.lift, div.lift, .skill-tile, .skill-chip { cursor: default; }
 }
 .contact-envelope {
   display: none;
+  position: relative;
+  z-index: var(--z-content);
 }
 @media (min-width: 1024px) {
   .contact-face {
@@ -4525,13 +4540,13 @@ dialog.bottom-sheet {
 .cert-card .ticket-face,
 .cred-cert-card {
   box-shadow: var(--glass-outline), var(--bevel-top), var(--shadow-elev-md);
-  transition: transform 200ms var(--ease-fluid), border-color 200ms var(--ease-fluid);
+  transition: transform 200ms var(--ease-fluid), border-color 200ms var(--ease-fluid),
+    box-shadow 200ms var(--ease-fluid);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .connect-row:hover > .connect-face,
-  .cert-card:hover .ticket-face,
-  .cred-cert-card:hover {
+  .cert-card:hover .ticket-face {
     transform: translate3d(0, -3px, 0);
     border-top-color: var(--glass-border-top);
     box-shadow: var(--glass-outline), var(--bevel-top-strong), var(--shadow-elev-lg);
@@ -5001,11 +5016,24 @@ dialog.bottom-sheet {
   transition: color 140ms var(--ease-out), transform 140ms var(--ease-out);
 }
 @media (hover: hover) and (pointer: fine) {
+  .cred-cert-card:hover {
+    transform: translate3d(0, -1.5px, 0);
+    border-top-color: var(--glass-border-top);
+    border-right-color: color-mix(in srgb, var(--glass-border-right) 88%, var(--glass-border-top) 12%);
+    border-bottom-color: color-mix(in srgb, var(--glass-border-bottom) 88%, var(--glass-border-top) 12%);
+    box-shadow: var(--glass-outline), var(--bevel-top-strong), var(--shadow-elev-lg);
+  }
   .cred-cert-card:hover .cred-cert-verify {
     color: var(--ink);
   }
   .cred-cert-card:hover .cred-cert-verify .arrow-ne {
     transform: translate(2px, -2px);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cred-cert-card,
+  .cred-cert-card:hover .cred-cert-verify .arrow-ne {
+    transform: none !important;
   }
 }
 

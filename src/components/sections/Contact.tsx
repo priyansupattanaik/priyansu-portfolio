@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { profile } from "@/content/profile";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { ShareButton } from "@/components/ui/ShareButton";
+import { ContactSheenCanvas } from "@/components/sections/ContactSheenCanvas";
 import { Reveal } from "@/components/motion/Reveal";
 import "@/styles/motion-sections.css";
 
@@ -44,6 +45,7 @@ export function Contact() {
           >
             <span className="lift-s" data-shadow="" aria-hidden="true" />
             <div className="lift-f contact-face">
+              <ContactSheenCanvas />
               <div className="contact-main">
                 <h2 className="hello" data-nav-heading="">{"Let's talk."}</h2>
                 <a className="mail-link" href={`mailto:${profile.email}`}>
@@ -62,7 +64,7 @@ export function Contact() {
                 focusable="false"
                 viewBox="0 0 160 160"
                 fill="none"
-                style={{ pointerEvents: "none", zIndex: "var(--z-base)" }}
+                style={{ pointerEvents: "none", zIndex: "var(--z-content)" }}
               >
                 <defs>
                   <linearGradient id="env-cavity-grad" x1="80" y1="36" x2="80" y2="128" gradientUnits="userSpaceOnUse">
