@@ -148,6 +148,9 @@ export function enhanceBadge() {
   }
 
   function toggleFlip() {
+    // Flip must work from any idle/pointer state, so arm the live 3D layer first.
+    armLive();
+    delete drag!.dataset.pointerFocus;
     const next = drag!.dataset.flipped !== "true";
     drag!.dataset.flipped = next ? "true" : "false";
     frontFace?.setAttribute("aria-hidden", next ? "true" : "false");
@@ -379,13 +382,11 @@ export function enhanceBadge() {
 
   function onKeyDown(event: KeyboardEvent) {
     delete drag!.dataset.pointerFocus;
-    if (event.key === "Enter") {
+    if (event.key === "Enter" || event.key === " ") {
       event.preventDefault();
       drag!.setAttribute("data-press", "true");
       if (!event.repeat) toggleFlip();
-    } else if (event.key === " ") {
-      event.preventDefault();
-      drag!.setAttribute("data-press", "true");
+      return;
     }
     if (event.key === "Escape") cancel();
     if (prefersReducedMotion()) return;
@@ -414,7 +415,6 @@ export function enhanceBadge() {
       drag!.removeAttribute("data-press");
     } else if (event.key === " ") {
       drag!.removeAttribute("data-press");
-      toggleFlip();
     }
     if (phase === "nudging" && (event.key === "ArrowLeft" || event.key === "ArrowRight" || event.key === "ArrowUp" || event.key === "ArrowDown")) {
       send({ type: "release" });

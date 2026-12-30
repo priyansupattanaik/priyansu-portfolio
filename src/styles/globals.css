@@ -2514,9 +2514,9 @@ code, pre, kbd, samp { font-variant-numeric: tabular-nums slashed-zero; }
   gap: var(--space-8);
   min-height: var(--nav-h);
   padding: 6px 8px;
-  background: var(--surface-lit-strong);
-  -webkit-backdrop-filter: var(--glass-blur-strong);
-  backdrop-filter: var(--glass-blur-strong);
+  background: color-mix(in srgb, var(--paper) 90%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  backdrop-filter: blur(18px) saturate(1.2);
   border: var(--border-hair) solid var(--nav-border);
   border-radius: 14px;
   box-shadow: var(--bevel-top-strong), var(--shadow-elev-md);
@@ -2524,7 +2524,12 @@ code, pre, kbd, samp { font-variant-numeric: tabular-nums slashed-zero; }
 }
 .nav-island-brand,
 .nav-island-dock {
-  background: var(--surface-lit-strong);
+  background: color-mix(in srgb, var(--paper) 90%, transparent);
+}
+:root[data-theme="dark"] .nav-island,
+:root[data-theme="dark"] .nav-island-brand,
+:root[data-theme="dark"] .nav-island-dock {
+  background: color-mix(in srgb, var(--paper) 86%, transparent);
 }
 .nav-island-brand {
   padding-inline: 10px 14px;
@@ -2579,7 +2584,7 @@ code, pre, kbd, samp { font-variant-numeric: tabular-nums slashed-zero; }
   display: none;
   position: absolute;
   top: calc(100% + 24px);
-  transform: translateX(-50%);
+  transform: translateX(calc(-50% + var(--lanyard-clip-shift, 0px)));
   width: 28px;
   height: 14px;
   border-radius: 0 0 9px 9px;
@@ -2591,11 +2596,11 @@ code, pre, kbd, samp { font-variant-numeric: tabular-nums slashed-zero; }
   z-index: 0;
   opacity: 1;
   box-shadow: 0 3px 8px color-mix(in srgb, var(--shadow-c) 16%, transparent);
-  transition: opacity var(--d-fast) var(--ease-out), transform var(--d-fast) var(--ease-out);
+  transition: opacity var(--d-fast) var(--ease-out);
 }
 .nav-lanyard-clip[data-visible="false"] {
   opacity: 0;
-  transform: translateX(-50%) translateY(-4px);
+  transform: translateX(calc(-50% + var(--lanyard-clip-shift, 0px))) translateY(-4px);
 }
 .nav-lanyard-pin {
   width: 10px;
@@ -4566,9 +4571,9 @@ dialog.bottom-sheet {
 }
 .nav-island {
   position: relative;
-  background: var(--surface-lit-strong);
-  -webkit-backdrop-filter: var(--glass-blur-strong);
-  backdrop-filter: var(--glass-blur-strong);
+  background: color-mix(in srgb, var(--paper) 90%, transparent);
+  -webkit-backdrop-filter: blur(18px) saturate(1.2);
+  backdrop-filter: blur(18px) saturate(1.2);
   border-width: 1px;
   border-style: solid;
   border-color: var(--glass-border-top) var(--glass-border-right) var(--glass-border-bottom) var(--glass-border-left);
@@ -4576,7 +4581,12 @@ dialog.bottom-sheet {
 }
 .nav-island-brand,
 .nav-island-dock {
-  background: var(--surface-lit-strong);
+  background: color-mix(in srgb, var(--paper) 90%, transparent);
+}
+:root[data-theme="dark"] .nav-island,
+:root[data-theme="dark"] .nav-island-brand,
+:root[data-theme="dark"] .nav-island-dock {
+  background: color-mix(in srgb, var(--paper) 86%, transparent);
 }
 
 /* Fresnel grazing reflection + top-ridge caustic glint on frosted glass slabs */

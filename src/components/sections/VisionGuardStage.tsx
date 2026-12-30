@@ -209,7 +209,7 @@ export function VisionGuardStage({ layout, reducedMotion }: Props) {
         </div>
         <span className="vg-stage-note">Illustrative simulation</span>
 
-        {beat.id === "read" ? (
+        {!fallback && beat.id === "read" ? (
           <div className="vg-stage-frames" aria-hidden="true">
             {FRAME_STRIP.map((f) => (
               <div key={f.ts} className={`vg-stage-frame${f.dup ? " is-dup" : ""}${f.active ? " is-active" : ""}`}>
@@ -220,6 +220,7 @@ export function VisionGuardStage({ layout, reducedMotion }: Props) {
           </div>
         ) : null}
 
+        {fallback ? null : (
         <svg className="vg-stage-svg" aria-hidden="true">
           {showOverlay && overlay.beatIdx === 1
             ? overlay.carBoxes.map((cb) => (
@@ -259,6 +260,7 @@ export function VisionGuardStage({ layout, reducedMotion }: Props) {
             </g>
           ) : null}
         </svg>
+        )}
       </div>
 
       <div className="vg-stage-controls">

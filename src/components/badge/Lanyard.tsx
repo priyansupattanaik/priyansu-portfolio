@@ -239,10 +239,7 @@ export function Lanyard() {
       });
     };
 
-    const paintRibbon = (a: Anchors, pts: Pt[] | null) => {
-      const isDesktop = window.innerWidth >= 1024;
-      const baseHalfW = isDesktop ? 11 : 9;
-      const samples = sampleRibbon(pts, a, baseHalfW, twistWave);
+    const paintRibbon = (a: Anchors, samples: Sample[]) => {
       const isDark = document.documentElement.dataset.theme === "dark";
 
       ctx.save();
@@ -388,27 +385,61 @@ export function Lanyard() {
 
     const paint = (a: Anchors, pts: Pt[] | null) => {
       const n = pts?.length ?? 0;
-      const p0 = n >= 2 ? pts![0] : { x: a.hookX, y: a.hookY };
-      const p1 = n >= 2 ? pts![1] : { x: a.slotX, y: a.slotY };
       const pPrev = n >= 2 ? pts![n - 2] : { x: a.hookX, y: a.hookY };
       const pEnd = n >= 2 ? pts![n - 1] : { x: a.slotX, y: a.slotY };
+      const baseHalfW = window.innerWidth >= 1024 ? 11 : 9;
+      const samples = sampleRibbon(pts, a, baseHalfW, twistWave);
+      const s0 = samples[0];
+      const s1 = samples[1];
 
-      const hookDeg = Math.max(-35, Math.min(35, (Math.atan2(p1.y - p0.y, p1.x - p0.x) * 180) / Math.PI - 90));
+      // Top keeper/anchor hardware follows the sampled spline itself (position + tangent).
+      const hookDeg = Math.max(-35, Math.min(35, (Math.atan2(s1.y - s0.y, s1.x - s0.x) * 180) / Math.PI - 90));
       const clipDeg = Math.max(
         -45,
         Math.min(45, (Math.atan2(pEnd.y - pPrev.y, pEnd.x - pPrev.x) * 180) / Math.PI - 90 + swivelTwist),
       );
 
-      paintRibbon(a, pts);
+      paintRibbon(a, samples);
 
       hookRef.current?.setAttribute(
         "transform",
-        `translate(${a.hookX.toFixed(2)}, ${a.hookY.toFixed(2)}) rotate(${hookDeg.toFixed(2)})`,
+        `translate(${s0.x.toFixed(2)}, ${s0.y.toFixed(2)}) rotate(${hookDeg.toFixed(2)})`,
       );
       clipRef.current?.setAttribute(
         "transform",
         `translate(${a.slotX.toFixed(2)}, ${a.slotY.toFixed(2)}) rotate(${clipDeg.toFixed(2)})`,
       );
+
+      // Nav keeper bracket tracks where the strap actually crosses the nav bar.
+      const keeper = document.querySelector<HTMLElement>("[data-lanyard-hook]");
+      if (keeper) {
+        const heroBox = hero.getBoundingClientRect();
+        const keeperBox = keeper.getBoundingClientRect();
+        const keeperY = keeperBox.top + keeperBox.height / 2 - heroBox.top;
+        let sx = s0.x;
+        if (keeperY <= samples[0].y) {
+          sx = samples[0].x;
+        } else if (keeperY >= samples[samples.length - 1].y) {
+          sx = samples[samples.length - 1].x;
+        } else {
+          for (let i = 0; i < samples.length - 1; i++) {
+            const p = samples[i];
+            const q = samples[i + 1];
+            if (keeperY >= p.y && keeperY <= q.y) {
+              const f = q.y === p.y ? 0 : (keeperY - p.y) / (q.y - p.y);
+              sx = p.x + (q.x - p.x) * f;
+              break;
+            }
+            if (keeperY >= q.y && keeperY <= p.y) {
+              const f = p.y === q.y ? 0 : (keeperY - p.y) / (q.y - p.y);
+              sx = p.x + (q.x - p.x) * f;
+              break;
+            }
+            sx = q.x;
+          }
+        }
+        keeper.style.setProperty("--lanyard-clip-shift", `${(sx - a.hookX).toFixed(2)}px`);
+      }
     };
 
     // One fixed step. Returns the largest interior displacement in px.
