@@ -144,7 +144,7 @@ export function MotionRoot() {
       visibleIo = new IntersectionObserver((entries) => {
         for (const entry of entries) {
           const el = entry.target as HTMLElement;
-          if (el.hasAttribute("data-cover") || el.classList.contains("ticker") || el.id === "hero") {
+          if (el.id === "hero") {
             el.dataset.visible = entry.isIntersecting ? "true" : "false";
           }
           if (!entry.isIntersecting || el.dataset.motionWatch !== "true") continue;
@@ -157,9 +157,9 @@ export function MotionRoot() {
           armSection(el);
         }
       });
-      document.querySelectorAll<HTMLElement>("[data-cover], .ticker, #hero, section, footer").forEach((el) => {
+      document.querySelectorAll<HTMLElement>("#hero, section, footer").forEach((el) => {
         if (el.tagName === "SECTION" || el.tagName === "FOOTER") el.dataset.motionWatch = "true";
-        if (el.hasAttribute("data-cover") || el.classList.contains("ticker") || el.id === "hero") {
+        if (el.id === "hero") {
           el.dataset.visible = "false";
         }
         visibleIo?.observe(el);

@@ -5,8 +5,6 @@ import { SiteFrame } from "@/components/site/SiteFrame";
 import { profile } from "@/content/profile";
 import { siteDescription, siteTitle, structuredData } from "@/lib/seo";
 import "@/styles/globals.css";
-import "@/styles/motion-copilot.css";
-import "@/styles/motion-aegis.css";
 import "@/styles/motion-sections.css";
 import "@/styles/motion-ambient.css";
 import "@/styles/annotated-cursor.css";

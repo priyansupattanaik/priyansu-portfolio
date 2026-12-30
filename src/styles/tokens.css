@@ -165,7 +165,6 @@
   --text-mono: 0.75rem;
   --text-num: 1.75rem;
   --text-badge-role: 1.5rem;
-  --text-ticker: 2rem;
   --text-row: 1.25rem;
 
   --leading-hero: 0.92;
@@ -179,7 +178,6 @@
   --track-mono: 0.04em;
 
   --bar: 3rem;
-  --ticker-h: 4rem;
   --row-h: 5rem;
   --note-min: 5.5rem;
   --chip-h: 2.25rem;
@@ -222,8 +220,6 @@
   --frame-arm: 0.75rem;
   --prompt-bar: 0.75rem;
   --notch: 1rem;
-  --browser-bar: 1.75rem;
-  --browser-dot: 0.5rem;
   --ink-square: 0.5rem;
   --gap-badge: 3rem;
   --card-pop: 22.5rem;
@@ -258,7 +254,6 @@
   --dur-sway: 6s;
   --dur-loop: 4s;
   --head: 2.5rem;
-  --dur-ticker: 60s;
 
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-fluid: cubic-bezier(0.22, 1, 0.36, 1);
