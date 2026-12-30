@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { profile } from "@/content/profile";
 import { tokenMs } from "@/components/motion/config";
 import { Button } from "./Button";
@@ -47,9 +47,14 @@ export function ShareButton({ className = "" }: Props) {
     };
   }, []);
 
-  async function share() {
+  async function share(event: MouseEvent<HTMLButtonElement>) {
     if (typeof window !== "undefined") {
-      window.dispatchEvent(new Event("carddesk:contact-action"));
+      const rect = event.currentTarget.getBoundingClientRect();
+      const clientX = event.clientX || rect.left + rect.width / 2;
+      const clientY = event.clientY || rect.top + rect.height / 2;
+      window.dispatchEvent(
+        new CustomEvent("carddesk:contact-action", { detail: { clientX, clientY } }),
+      );
     }
     const id = ++attempt.current;
     const url = typeof window !== "undefined" ? window.location.href : `https://${profile.domain}`;

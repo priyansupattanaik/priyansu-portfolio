@@ -286,21 +286,21 @@
 }
 .work-spot-numeral {
   position: absolute;
-  right: 4px;
-  bottom: 0;
+  right: 0;
+  top: -6px;
   z-index: 0;
   pointer-events: none;
   user-select: none;
   font-family: var(--font-display), sans-serif;
   font-weight: 800;
-  font-size: clamp(3.5rem, 6vw, 5.25rem);
-  line-height: 0.9;
+  font-size: clamp(2.85rem, 4.8vw, 4.25rem);
+  line-height: 0.85;
   letter-spacing: -0.04em;
   font-variant-numeric: tabular-nums;
-  color: color-mix(in srgb, var(--ink) 5.5%, transparent);
+  color: color-mix(in srgb, var(--ink) 4.5%, transparent);
 }
 :root[data-theme="dark"] .work-spot-numeral {
-  color: color-mix(in srgb, var(--ink) 7%, transparent);
+  color: color-mix(in srgb, var(--ink) 4.8%, transparent);
 }
 .work-spot-frame {
   position: relative;

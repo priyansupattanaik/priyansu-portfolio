@@ -37,6 +37,7 @@ uniform vec2 uPointer;
 uniform float uPointerEnergy;
 uniform vec2 uBadge;
 uniform float uBadgeEnergy;
+uniform float uScrollVel;
 
 float hash21(vec2 p) {
   p = fract(p * vec2(123.34, 345.45));
@@ -89,6 +90,14 @@ void main() {
   coord += (pd / (pdist + 0.06)) *
     sin(pdist * 15.0 - uTime * 0.9) * exp(-pd2 * 6.0) * 0.035 * uPointerEnergy;
 
+  /* Calm left copy column; richness builds toward the hanging badge */
+  float horizontalCalm = mix(0.09, 1.0, smoothstep(0.12, 0.48, uv.x));
+  float portraitCalm = mix(0.10, 1.0, smoothstep(0.20, 0.60, uv.y));
+  float spatial = mix(portraitCalm, horizontalCalm, wide);
+
+  /* Subtle scroll-velocity shear gently bends folds when leaving #hero */
+  coord.y += uScrollVel * 0.08 * (0.4 + 0.6 * spatial);
+
   /* Two-pass broad domain warp, then fine topographic isolines */
   vec2 warpCoord = coord * 0.72;
   vec2 warp = vec2(
@@ -118,9 +127,6 @@ void main() {
   float majorLine = smoothstep(0.5 - majorAa * 1.6, 0.5 - majorAa * 0.3, majorContour) * clarity;
 
   /* Calm left copy column; richness builds toward the hanging badge */
-  float horizontalCalm = mix(0.09, 1.0, smoothstep(0.12, 0.48, uv.x));
-  float portraitCalm = mix(0.10, 1.0, smoothstep(0.20, 0.60, uv.y));
-  float spatial = mix(portraitCalm, horizontalCalm, wide);
   float focalGate = mix(smoothstep(0.16, 0.54, uv.y), smoothstep(0.34, 0.66, uv.x), wide);
 
   float badgeField = exp(-badgeDist2 * 5.6);
@@ -131,17 +137,17 @@ void main() {
   /* Lift daylight contours on the right focal zone; keep the left copy column calm */
   float lightFocus = 1.0 + 0.16 * smoothstep(0.38, 0.72, uv.x);
   float lightAlpha = line * richness * mix(0.096, 0.16, badgeField) * lightFocus;
-  float darkAlpha = line * richness * mix(0.115, 0.175, badgeField);
+  float darkAlpha = line * richness * mix(0.175, 0.275, badgeField);
   float isoAlpha = mix(lightAlpha, darkAlpha, uDark);
-  isoAlpha += majorLine * richness * mix(0.015, 0.022, uDark);
+  isoAlpha += majorLine * richness * mix(0.015, 0.055, uDark);
 
   /* Royal Cobalt sheen only on focal ridges near the badge and pointer */
   float ridgeEnergy = clamp(badgeField * (0.85 + 0.65 * uBadgeEnergy) + pointerField * 1.15, 0.0, 1.5) * focalGate;
   float cobaltLight = (line * 0.72 + majorLine * 0.28) * ridgeEnergy * 0.27;
-  float cobaltDark = (line * 0.72 + majorLine * 0.28) * ridgeEnergy * 0.36;
-  float cobaltAlpha = min(mix(cobaltLight, cobaltDark, uDark), mix(0.28, 0.42, uDark));
+  float cobaltDark = (line * 0.72 + majorLine * 0.28) * ridgeEnergy * 0.48;
+  float cobaltAlpha = min(mix(cobaltLight, cobaltDark, uDark), mix(0.28, 0.54, uDark));
 
-  vec3 slate = mix(vec3(0.059, 0.090, 0.165), vec3(0.839, 0.886, 0.980), uDark);
+  vec3 slate = mix(vec3(0.059, 0.090, 0.165), vec3(0.882, 0.922, 1.0), uDark);
   vec3 cobalt = vec3(0.184, 0.294, 1.0);
   float alpha = clamp(isoAlpha + cobaltAlpha * (1.0 - isoAlpha), 0.0, 1.0);
   vec3 premul = slate * isoAlpha * (1.0 - cobaltAlpha) + cobalt * cobaltAlpha;
@@ -165,6 +171,7 @@ interface GlState {
   pointerEnergy: WebGLUniformLocation | null;
   badge: WebGLUniformLocation | null;
   badgeEnergy: WebGLUniformLocation | null;
+  scrollVel: WebGLUniformLocation | null;
 }
 
 function compileShader(gl: GlContext, type: number, source: string): WebGLShader | null {
@@ -250,6 +257,7 @@ function createGlState(canvas: HTMLCanvasElement): GlState | null {
     pointerEnergy: gl.getUniformLocation(program, "uPointerEnergy"),
     badge: gl.getUniformLocation(program, "uBadge"),
     badgeEnergy: gl.getUniformLocation(program, "uBadgeEnergy"),
+    scrollVel: gl.getUniformLocation(program, "uScrollVel"),
   };
 }
 
@@ -298,6 +306,9 @@ export function HeroSilkCanvas() {
     let targetBadgeY = badgeY;
     let badgeEnergy = 0;
 
+    let scrollVel = 0;
+    let lastScrollY = window.scrollY;
+
     function measureBadgeUv() {
       const badgeEl = hero?.querySelector<HTMLElement>(".badge-drag");
       if (!badgeEl || !container) return;
@@ -338,6 +349,8 @@ export function HeroSilkCanvas() {
         badgeY += (targetBadgeY - badgeY) * badgeLerp;
         badgeEnergy *= Math.pow(0.94, clampedDt / 16.667);
         if (badgeEnergy < 0.001) badgeEnergy = 0;
+        scrollVel *= Math.exp(-clampedDt / 140);
+        if (Math.abs(scrollVel) < 0.001) scrollVel = 0;
         dark += (targetDark - dark) * (1 - Math.exp(-clampedDt / 260));
       } else {
         dark = targetDark;
@@ -345,6 +358,7 @@ export function HeroSilkCanvas() {
         badgeX = targetBadgeX;
         badgeY = targetBadgeY;
         badgeEnergy = 0;
+        scrollVel = 0;
       }
 
       gl.clear(gl.COLOR_BUFFER_BIT);
@@ -355,6 +369,7 @@ export function HeroSilkCanvas() {
       gl.uniform1f(state.pointerEnergy, pointerEnergy);
       gl.uniform2f(state.badge, badgeX, badgeY);
       gl.uniform1f(state.badgeEnergy, badgeEnergy);
+      gl.uniform1f(state.scrollVel, scrollVel);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
 
@@ -413,6 +428,17 @@ export function HeroSilkCanvas() {
       }
     }
 
+    function onScroll() {
+      const currentY = window.scrollY;
+      const dy = currentY - lastScrollY;
+      lastScrollY = currentY;
+      if (motion.matches) {
+        scrollVel = 0;
+        return;
+      }
+      scrollVel = Math.max(-1.0, Math.min(1.0, scrollVel + dy * 0.006));
+    }
+
     function onThemeChange() {
       targetDark = root.getAttribute("data-theme") === "dark" ? 1 : 0;
       if (motion.matches && state && !contextLost && intersecting && !document.hidden) {
@@ -454,6 +480,7 @@ export function HeroSilkCanvas() {
     (hero ?? window).addEventListener("pointermove", onPointerMove, { passive: true });
     (hero ?? window).addEventListener("pointerleave", onPointerLeave, { passive: true });
     window.addEventListener("carddesk:badge-move", onBadgeMove);
+    window.addEventListener("scroll", onScroll, { passive: true });
 
     measureBadgeUv();
     badgeX = targetBadgeX;
@@ -473,6 +500,7 @@ export function HeroSilkCanvas() {
       (hero ?? window).removeEventListener("pointermove", onPointerMove);
       (hero ?? window).removeEventListener("pointerleave", onPointerLeave);
       window.removeEventListener("carddesk:badge-move", onBadgeMove);
+      window.removeEventListener("scroll", onScroll);
       destroyGlState(state);
       state = null;
     };

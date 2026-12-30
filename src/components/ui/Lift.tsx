@@ -1,6 +1,6 @@
 "use client";
 
-import type { PointerEvent, ReactNode } from "react";
+import type { MouseEvent, PointerEvent, ReactNode } from "react";
 import { motion } from "motion/react";
 
 type Props = {
@@ -11,7 +11,7 @@ type Props = {
   href?: string;
   external?: boolean;
   type?: "button";
-  onClick?: () => void;
+  onClick?: (event: MouseEvent<HTMLButtonElement>) => void;
   ariaLabel?: string;
   id?: string;
   disabled?: boolean;

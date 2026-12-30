@@ -109,7 +109,7 @@ export function VisionGuardStage({ layout, reducedMotion }: Props) {
     if (!node) return undefined;
     const observer = new IntersectionObserver(
       ([entry]) => setNear(Boolean(entry?.isIntersecting)),
-      { rootMargin: "240px 0px" },
+      { rootMargin: "300px 0px" },
     );
     observer.observe(node);
     return () => observer.disconnect();

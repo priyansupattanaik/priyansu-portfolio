@@ -1,4 +1,4 @@
-import type { ReactNode } from "react";
+import type { MouseEvent, ReactNode } from "react";
 import { Lift } from "./Lift";
 
 type Props = {
@@ -6,7 +6,7 @@ type Props = {
   href?: string;
   external?: boolean;
   tone?: "cobalt" | "card";
-  onClick?: () => void;
+  onClick?: (event: MouseEvent<HTMLButtonElement>) => void;
   className?: string;
   ariaLabel?: string;
   icon?: boolean;

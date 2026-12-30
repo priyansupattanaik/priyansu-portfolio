@@ -1188,9 +1188,23 @@ export function createVisionGuardScene(canvas: HTMLCanvasElement, options: Visio
     stageFraming = false,
   } = options;
 
+  const primaryAttrs: WebGLContextAttributes = {
+    alpha: false,
+    antialias: true,
+    powerPreference: "default",
+    failIfMajorPerformanceCaveat: false,
+  };
+  const fallbackAttrs: WebGLContextAttributes = {
+    alpha: false,
+    antialias: false,
+    powerPreference: "low-power",
+    failIfMajorPerformanceCaveat: false,
+  };
   const rawGl = (
-    canvas.getContext("webgl2", { alpha: false, antialias: true, powerPreference: "high-performance" }) ||
-    canvas.getContext("webgl", { alpha: false, antialias: true, powerPreference: "high-performance" })
+    canvas.getContext("webgl2", primaryAttrs) ||
+    canvas.getContext("webgl", primaryAttrs) ||
+    canvas.getContext("webgl2", fallbackAttrs) ||
+    canvas.getContext("webgl", fallbackAttrs)
   ) as WebGLRenderingContext | null;
 
   if (!rawGl) {

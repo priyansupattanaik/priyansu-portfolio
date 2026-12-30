@@ -34,6 +34,8 @@ uniform float uTime;
 uniform vec2 uPointer;
 uniform float uHover;
 uniform float uPulse;
+uniform vec2 uRippleOrigin;
+uniform float uRippleAge;
 
 float hash21(vec2 p) {
   p = fract(p * vec2(123.34, 345.45));
@@ -72,6 +74,14 @@ void main() {
   float t = uTime * 0.04;
   vec2 p = (uv - 0.5) * vec2(aspect, 1.0) * 2.0;
 
+  /* Expanding coordinate-origin click ripple from Copy / Share buttons */
+  float rippleMask = step(0.0001, uRippleAge) * (1.0 - smoothstep(0.75, 1.0, uRippleAge));
+  vec2 rd = (uv - uRippleOrigin) * vec2(aspect, 1.0);
+  float rDist = length(rd);
+  float radius = uRippleAge * 1.35;
+  float ring = exp(-pow((rDist - radius) * 14.0, 2.0)) * rippleMask * (1.0 - uRippleAge * 0.65);
+  p += (rd / max(rDist, 1e-4)) * ring * 0.045;
+
   /* Slow domain-warped cobalt silk */
   vec2 warp = vec2(
     fbm(p * 0.75 + vec2(t * 0.6, -t * 0.35)),
@@ -99,6 +109,7 @@ void main() {
   vec3 col = mix(base, sapphire, clamp((1.0 - field) * 0.42 + (1.0 - crest) * 0.24, 0.0, 0.46));
   col = mix(col, sky, clamp(crest * (0.14 + 0.20 * studio) + pointerLight * 0.16 + pulseField * 0.14, 0.0, 0.42));
   col += white * (pow(crest, 3.0) * 0.045 * studio + pointerLight * 0.065 + pulseField * 0.05);
+  col += sky * ring * 0.28 + white * ring * 0.14;
 
   /* Ultra-fine anti-banding film grain */
   float grain = (hash21(gl_FragCoord.xy + fract(uTime * 0.13) * 53.0) - 0.5) * 0.03;
@@ -120,6 +131,8 @@ interface GlState {
   pointer: WebGLUniformLocation | null;
   hover: WebGLUniformLocation | null;
   pulse: WebGLUniformLocation | null;
+  rippleOrigin: WebGLUniformLocation | null;
+  rippleAge: WebGLUniformLocation | null;
 }
 
 function compileShader(gl: GlContext, type: number, source: string): WebGLShader | null {
@@ -196,6 +209,8 @@ function createGlState(canvas: HTMLCanvasElement): GlState | null {
     pointer: gl.getUniformLocation(program, "uPointer"),
     hover: gl.getUniformLocation(program, "uHover"),
     pulse: gl.getUniformLocation(program, "uPulse"),
+    rippleOrigin: gl.getUniformLocation(program, "uRippleOrigin"),
+    rippleAge: gl.getUniformLocation(program, "uRippleAge"),
   };
 }
 
@@ -229,6 +244,9 @@ export function ContactSheenCanvas() {
     let lastNow = 0;
     let elapsed = 0;
     let pulse = 0;
+    let rippleOriginX = 0.5;
+    let rippleOriginY = 0.5;
+    let rippleAge = 0;
 
     let pointerX = REST_POINTER_X;
     let pointerY = REST_POINTER_Y;
@@ -261,11 +279,16 @@ export function ContactSheenCanvas() {
         hover += (targetHover - hover) * factor;
         pulse *= Math.exp(-Math.min(dt, 50) / 180);
         if (pulse < 0.002) pulse = 0;
+        if (rippleAge > 0 && rippleAge < 1) {
+          rippleAge += Math.min(dt, 50) / 900;
+          if (rippleAge >= 1) rippleAge = 0;
+        }
       } else {
         pointerX = REST_POINTER_X;
         pointerY = REST_POINTER_Y;
         hover = 0;
         pulse = 0;
+        rippleAge = 0;
       }
 
       gl.uniform2f(state.resolution, canvas!.width, canvas!.height);
@@ -273,6 +296,8 @@ export function ContactSheenCanvas() {
       gl.uniform2f(state.pointer, pointerX, pointerY);
       gl.uniform1f(state.hover, hover);
       gl.uniform1f(state.pulse, pulse);
+      gl.uniform2f(state.rippleOrigin, rippleOriginX, rippleOriginY);
+      gl.uniform1f(state.rippleAge, rippleAge);
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, 4);
     }
 
@@ -329,9 +354,19 @@ export function ContactSheenCanvas() {
       targetPointerY = REST_POINTER_Y;
     }
 
-    function onContactAction() {
+    function onContactAction(event: Event) {
       if (motion.matches) return;
       pulse = 1;
+      const detail = (event as CustomEvent<{ clientX?: number; clientY?: number }>).detail;
+      const rect = face!.getBoundingClientRect();
+      if (detail?.clientX != null && detail?.clientY != null && rect.width > 0 && rect.height > 0) {
+        rippleOriginX = Math.max(0, Math.min(1, (detail.clientX - rect.left) / rect.width));
+        rippleOriginY = Math.max(0, Math.min(1, (detail.clientY - rect.top) / rect.height));
+      } else {
+        rippleOriginX = 0.5;
+        rippleOriginY = 0.5;
+      }
+      rippleAge = 0.001;
     }
 
     function onLost(event: Event) {
