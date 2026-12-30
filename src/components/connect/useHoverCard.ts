@@ -62,8 +62,10 @@ export function useHoverCard() {
     const vh = window.innerHeight;
     const width = Math.min(maxW, Math.max(0, vw - MARGIN * 2));
     const rect = row.getBoundingClientRect();
-    const title = row.querySelector(".connect-left")?.getBoundingClientRect();
-    const titleClear = title ? Math.ceil(title.right) + 24 : rect.left;
+    const leftLabel = row.querySelector(".connect-left")?.getBoundingClientRect();
+    const context = row.querySelector(".connect-context")?.getBoundingClientRect();
+    const labelRight = Math.max(leftLabel?.right ?? 0, context?.right ?? 0);
+    const titleClear = labelRight > 0 ? Math.ceil(labelRight) + 24 : rect.left;
     const preferredLeft = vw >= 768
       ? Math.max(rect.left + rect.width * 0.62, titleClear)
       : rect.left;

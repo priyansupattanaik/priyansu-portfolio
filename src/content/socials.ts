@@ -24,6 +24,7 @@ type SocialCard = {
 export type Social = {
   id: "linkedin" | "github" | "x" | "wellfound" | "medium" | "email";
   name: string;
+  context: string;
   href: string | null;
   mark: "linkedin" | "github" | "x" | "wellfound" | "medium" | "mail";
   card: SocialCard | null;
@@ -33,6 +34,7 @@ export const socials: Social[] = [
   {
     id: "linkedin",
     name: "LinkedIn",
+    context: "Career & updates",
     href: "https://linkedin.com/in/priyansupattanaik",
     mark: "linkedin",
     card: {
@@ -49,6 +51,7 @@ export const socials: Social[] = [
   {
     id: "github",
     name: "GitHub",
+    context: "Open source & repos",
     href: "https://github.com/priyansupattanaik",
     mark: "github",
     card: {
@@ -73,6 +76,7 @@ export const socials: Social[] = [
   {
     id: "x",
     name: "X (Twitter)",
+    context: "Builds in public",
     href: "https://x.com/priyansupattana",
     mark: "x",
     card: {
@@ -90,6 +94,7 @@ export const socials: Social[] = [
   {
     id: "wellfound",
     name: "Wellfound",
+    context: "Roles & opportunities",
     href: "https://wellfound.com/u/priyansupattanaik",
     mark: "wellfound",
     card: {
@@ -107,6 +112,7 @@ export const socials: Social[] = [
   {
     id: "medium",
     name: "Medium",
+    context: "Writing & essays",
     href: "https://medium.com/@priyansupattanaik",
     mark: "medium",
     card: {
@@ -123,6 +129,7 @@ export const socials: Social[] = [
   {
     id: "email",
     name: "Email",
+    context: "Direct inbox",
     href: "mailto:priyansupattanaikwork@gmail.com",
     mark: "mail",
     card: {

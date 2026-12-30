@@ -195,6 +195,7 @@ export function VisionGuardStage({ layout, reducedMotion }: Props) {
       ref={rootRef}
       className="vg-stage"
       data-layout={layout}
+      data-fallback={fallback ? "true" : undefined}
       data-vg-stage=""
       role="group"
       aria-label="Vision Guard AI interactive simulation"

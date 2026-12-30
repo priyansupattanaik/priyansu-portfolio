@@ -126,7 +126,7 @@
   --pad: clamp(1.25rem, 5vw, 3rem);
   --page-pad-left: max(var(--pad), var(--safe-left));
   --page-pad-right: max(var(--pad), var(--safe-right));
-  --section-y: clamp(3rem, 7vw, 5.5rem);
+  --section-y: clamp(2.5rem, 4.5vw, 3.75rem);
   --max: 80rem;
   --gutter: 1.25rem;
   --gutter-sm: 0.75rem;

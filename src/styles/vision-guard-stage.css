@@ -116,6 +116,34 @@
 .vg-stage-screen.is-fallback .vg-stage-fallback { display: flex; z-index: 4; }
 .vg-stage-fallback p { max-width: 46ch; margin: 0; color: #dce6f5; font-size: 0.9375rem; line-height: 1.5; }
 
+/* Fallback: keep the step control bar inside the same dark framed surface as
+   .vg-stage-screen instead of a detached light strip below the card. */
+.vg-stage[data-fallback="true"] { background: #060910; }
+.vg-stage[data-fallback="true"] .vg-stage-controls {
+  background: #060910;
+  border-top: 1px solid #1c2942;
+  color: #dce6f5;
+}
+.vg-stage[data-fallback="true"] .vg-stage-row {
+  padding: 4px 6px;
+  background: rgba(10, 16, 28, 0.92);
+  border: 1px solid #1c2942;
+  border-radius: 4px;
+}
+.vg-stage[data-fallback="true"] .vg-stage-track { background: #263754; }
+.vg-stage[data-fallback="true"] .vg-stage-range::-webkit-slider-thumb { border-color: #060910; }
+.vg-stage[data-fallback="true"] .vg-stage-range::-moz-range-thumb { border-color: #060910; }
+.vg-stage[data-fallback="true"] .vg-stage-clock,
+.vg-stage[data-fallback="true"] .vg-stage-step,
+.vg-stage[data-fallback="true"] .vg-stage-caption-text,
+.vg-stage[data-fallback="true"] .vg-stage-a.is-refused { color: #a8bdd8; }
+.vg-stage[data-fallback="true"] .vg-stage-step:hover,
+.vg-stage[data-fallback="true"] .vg-stage-step[aria-pressed="true"],
+.vg-stage[data-fallback="true"] .vg-stage-caption-title,
+.vg-stage[data-fallback="true"] .vg-stage-q { color: #eef5ff; }
+.vg-stage[data-fallback="true"] .vg-stage-caption-num { color: #8ea5c4; }
+.vg-stage[data-fallback="true"] .vg-stage-a { color: #8da8ff; }
+
 /* Fallback: keep the screen copy clear of frame strips, bounding boxes and pins. */
 .vg-stage-screen.is-fallback .vg-stage-frames,
 .vg-stage-screen.is-fallback .vg-stage-svg,

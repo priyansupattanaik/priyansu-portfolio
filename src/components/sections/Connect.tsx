@@ -90,6 +90,7 @@ export function Connect() {
                   </span>
                   <span className="connect-name">{item.name}</span>
                 </span>
+                <span className="connect-context">{item.context}</span>
                 <span className="connect-right">
                   {item.card?.handle ? <span className="connect-handle">{item.card.handle}</span> : null}
                   <Arrow />
@@ -97,7 +98,7 @@ export function Connect() {
               </>
             );
             return (
-              <Reveal key={item.id} className="connect-item" anim="slide" i={index}>
+              <Reveal key={item.id} className="connect-item" anim="rise" i={index}>
                 {item.href ? (
                   <a
                     ref={(node) => { hover.rows.current[item.id] = node; }}
