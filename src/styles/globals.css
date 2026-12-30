@@ -5138,6 +5138,20 @@ dialog.bottom-sheet {
   align-items: center;
   gap: var(--space-8) var(--space-16);
 }
+.glance-actions .btn {
+  min-height: 2.75rem;
+  height: 2.75rem;
+  font-weight: 600;
+}
+.glance-actions .btn .lift-f {
+  display: flex;
+  height: 100%;
+}
+.glance-actions .btn-label {
+  height: 100%;
+  min-height: 2.75rem;
+  font-weight: 600;
+}
 .glance-nav {
   display: flex;
   flex-wrap: wrap;

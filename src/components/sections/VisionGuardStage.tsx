@@ -129,7 +129,10 @@ export function VisionGuardStage({ layout, reducedMotion }: Props) {
       instance = createVisionGuardScene(canvas, {
         initialReducedMotion: reducedMotion,
         stageFraming: true,
-        onFallback: () => setFallback(true),
+        onFallback: () => {
+          sceneRef.current = null;
+          setFallback(true);
+        },
         onFrameUpdate: (u) => {
           setBeatIdx((prev) => (prev === u.beatIdx ? prev : u.beatIdx));
           if (!scrubbingRef.current) setSimTime(u.simTime);
@@ -158,15 +161,21 @@ export function VisionGuardStage({ layout, reducedMotion }: Props) {
     };
   }, [armed, reducedMotion]);
 
+  // Once WebGL falls back, drop the scene handle so step buttons drive local state.
+  useEffect(() => {
+    if (fallback) sceneRef.current = null;
+  }, [fallback]);
+
   const selectBeat = useCallback((idx: number) => {
     const target = BEATS[(idx + BEATS.length) % BEATS.length] ?? BEATS[0];
     // Jump to the step but keep the simulation running.
-    if (sceneRef.current) sceneRef.current.setBeat(target.index, false);
-    else {
+    if (sceneRef.current && !fallback) {
+      sceneRef.current.setBeat(target.index, false);
+    } else {
       setBeatIdx(target.index);
       setSimTime(target.time);
     }
-  }, []);
+  }, [fallback]);
 
   // Step keys live on the stage itself; project switching keeps the arrow keys.
   const onKeyDown = (event: ReactKeyboardEvent<HTMLDivElement>) => {

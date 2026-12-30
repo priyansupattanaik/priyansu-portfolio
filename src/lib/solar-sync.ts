@@ -23,7 +23,7 @@ export function subscribeSolar(listener: () => void): () => void {
 /** Publishes the active solar theme/tints to the DOM and caches it for same-session navigations. */
 export function applySolarToDom(sample: SolarSample): void {
   const docEl = document.documentElement;
-  const themeColor = sample.theme === "dark" ? "#06080d" : "#f7f9fc";
+  const themeColor = sample.theme === "dark" ? "#06080d" : "#e8eef6";
   if (docEl.dataset.theme !== sample.theme) {
     docEl.dataset.theme = sample.theme;
     docEl.style.colorScheme = sample.theme;
