@@ -4377,7 +4377,7 @@ html[data-low-end="true"] .mobile-top-bar,
 html[data-low-end="true"] .mobile-dock,
 html[data-low-end="true"] .mobile-dock-more,
 html[data-low-end="true"] .mobile-dock-tray {
-  background: color-mix(in srgb, var(--paper) 96%, var(--surface));
+  background: rgba(244, 247, 252, 0.96);
 }
 html[data-theme="dark"][data-low-end="true"] .mobile-top-bar,
 html[data-theme="dark"][data-low-end="true"] .mobile-dock,
