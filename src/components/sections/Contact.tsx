@@ -1,6 +1,7 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import dynamic from "next/dynamic";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { profile } from "@/content/profile";
 import { CopyButton } from "@/components/ui/CopyButton";
 import { ShareButton } from "@/components/ui/ShareButton";
@@ -8,9 +9,45 @@ import { ContactSheenCanvas } from "@/components/sections/ContactSheenCanvas";
 import { Reveal } from "@/components/motion/Reveal";
 import "@/styles/motion-sections.css";
 
+const ContactEnvelope3D = dynamic(
+  () => import("@/components/sections/ContactEnvelope3D").then((m) => m.ContactEnvelope3D),
+  { ssr: false },
+);
+
 export function Contact() {
   const [sent, setSent] = useState(false);
+  const [use3D, setUse3D] = useState(false);
+  const [webglFailed, setWebglFailed] = useState(false);
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const handleFallback = useCallback(() => {
+    setWebglFailed(true);
+  }, []);
+
+  useEffect(() => {
+    const desktopQuery = window.matchMedia("(min-width: 1024px)");
+    const motionQuery = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    function syncCapability() {
+      const lowEnd = document.documentElement.getAttribute("data-low-end") === "true";
+      setUse3D(desktopQuery.matches && !motionQuery.matches && !lowEnd && !webglFailed);
+    }
+
+    syncCapability();
+    desktopQuery.addEventListener("change", syncCapability);
+    motionQuery.addEventListener("change", syncCapability);
+    const attrObserver = new MutationObserver(syncCapability);
+    attrObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["data-low-end"],
+    });
+
+    return () => {
+      desktopQuery.removeEventListener("change", syncCapability);
+      motionQuery.removeEventListener("change", syncCapability);
+      attrObserver.disconnect();
+    };
+  }, [webglFailed]);
 
   useEffect(() => {
     function handleContactAction() {
@@ -56,16 +93,19 @@ export function Contact() {
                   <ShareButton />
                 </div>
               </div>
-              <svg
-                className="contact-envelope"
-                data-decor=""
-                data-envelope=""
-                aria-hidden="true"
-                focusable="false"
-                viewBox="0 0 160 160"
-                fill="none"
-                style={{ pointerEvents: "none", zIndex: "var(--z-content)" }}
-              >
+              {use3D ? (
+                <ContactEnvelope3D onFallback={handleFallback} />
+              ) : (
+                <svg
+                  className="contact-envelope"
+                  data-decor=""
+                  data-envelope=""
+                  aria-hidden="true"
+                  focusable="false"
+                  viewBox="0 0 160 160"
+                  fill="none"
+                  style={{ pointerEvents: "none", zIndex: "var(--z-content)" }}
+                >
                 <defs>
                   <linearGradient id="env-cavity-grad" x1="80" y1="36" x2="80" y2="128" gradientUnits="userSpaceOnUse">
                     <stop offset="0%" stopColor="var(--paper-2)" />
@@ -191,6 +231,7 @@ export function Contact() {
                   />
                 </g>
               </svg>
+              )}
             </div>
           </div>
         </Reveal>

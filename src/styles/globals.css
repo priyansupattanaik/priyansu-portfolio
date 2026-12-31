@@ -1796,9 +1796,21 @@ article.lift, div.lift { cursor: default; }
   }
   .contact-envelope {
     display: block;
-    width: 10rem;
-    height: 10rem;
+    width: 19rem;
+    height: 15.5rem;
     flex: none;
+  }
+  .contact-envelope-3d {
+    touch-action: pan-y;
+    cursor: grab;
+  }
+  .contact-envelope-3d:active {
+    cursor: grabbing;
+  }
+  .contact-envelope-canvas {
+    display: block;
+    width: 100%;
+    height: 100%;
   }
 }
 .contact-eyebrow {
