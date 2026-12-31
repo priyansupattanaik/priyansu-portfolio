@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { projects } from "@/content/projects";
 import { skillGroups } from "@/content/skills";
 import { scrollPageTo } from "@/lib/scrollPage";
@@ -28,8 +28,19 @@ function revealProof(slugs: readonly string[]) {
   scrollPageTo(first, "nav");
 }
 
+function clearProof() {
+  if (typeof window === "undefined") return;
+  window.dispatchEvent(new CustomEvent("portfolio:proofclear"));
+}
+
 export function SkillsBoard({ groups }: { groups: typeof skillGroups }) {
   const [selected, setSelected] = useState<string | null>(null);
+
+  useEffect(() => {
+    const onProofClear = () => setSelected(null);
+    window.addEventListener("portfolio:proofclear", onProofClear);
+    return () => window.removeEventListener("portfolio:proofclear", onProofClear);
+  }, []);
 
   return (
     <div
@@ -49,8 +60,13 @@ export function SkillsBoard({ groups }: { groups: typeof skillGroups }) {
             data-active={active ? "true" : "false"}
             data-skill-group={group.title}
             onClick={() => {
-              setSelected(active ? null : group.id);
-              if (!active) revealProof(group.proof ?? []);
+              if (active) {
+                setSelected(null);
+                clearProof();
+                return;
+              }
+              setSelected(group.id);
+              revealProof(group.proof ?? []);
             }}
           >
             {active ? <span className="skill-row-bar" aria-hidden="true" /> : null}

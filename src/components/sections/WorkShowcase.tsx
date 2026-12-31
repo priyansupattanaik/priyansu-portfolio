@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useSyncExternalStore } from "react";
 import type { Project } from "@/content/projects";
 import { projects } from "@/content/projects";
@@ -109,13 +109,22 @@ function ProjectCopy({ project }: { project: Project }) {
   );
 }
 
-function WorkMast() {
+function WorkMast({ proofNames, onClear }: { proofNames: string[] | null; onClear: () => void }) {
   return (
     <div className="work-mast">
       <div className="work-mast-copy">
         <SectionHeading>Work</SectionHeading>
       </div>
-      <span className="work-count">{String(projects.length).padStart(2, "0")} projects</span>
+      <div className="work-mast-tools">
+        {proofNames && proofNames.length > 0 ? (
+          <button type="button" className="work-proof-clear" onClick={onClear}>
+            <span className="work-proof-clear-dot" aria-hidden="true" />
+            <span className="work-proof-clear-text">{proofNames.join(" · ")}</span>
+            <span className="work-proof-clear-action">Clear</span>
+          </button>
+        ) : null}
+        <span className="work-count">{String(projects.length).padStart(2, "0")} projects</span>
+      </div>
     </div>
   );
 }
@@ -123,34 +132,63 @@ function WorkMast() {
 export function WorkShowcase() {
   const reduced = useMedia("(prefers-reduced-motion: reduce)", true);
   const desktop = useMedia("(min-width: 900px)", false);
+  const [proofNames, setProofNames] = useState<string[] | null>(null);
+  const timerRef = useRef(0);
+
+  const clearProof = useCallback((notifySkills = true) => {
+    document.querySelectorAll<HTMLElement>(".work-spot[data-proof]").forEach((node) => {
+      delete node.dataset.proof;
+    });
+    setProofNames(null);
+    window.clearTimeout(timerRef.current);
+    if (notifySkills) window.dispatchEvent(new CustomEvent("portfolio:proofclear"));
+  }, []);
 
   useEffect(() => {
-    let timer = 0;
-    const clearProof = () => {
-      document.querySelectorAll<HTMLElement>(".work-spot[data-proof]").forEach((node) => {
-        delete node.dataset.proof;
-      });
-    };
     const onProof = (event: Event) => {
       const slugs = (event as CustomEvent<{ slugs?: string[] }>).detail?.slugs ?? [];
+      if (slugs.length === 0) {
+        clearProof(false);
+        return;
+      }
       document.querySelectorAll<HTMLElement>(".work-spot").forEach((node) => {
-        if (slugs.includes(node.dataset.project ?? "")) node.dataset.proof = "true";
-        else delete node.dataset.proof;
+        node.dataset.proof = slugs.includes(node.dataset.project ?? "") ? "true" : "false";
       });
-      window.clearTimeout(timer);
-      timer = window.setTimeout(clearProof, 2400);
+      setProofNames(
+        slugs.flatMap((slug) => {
+          const project = projects.find((item) => item.slug === slug);
+          return project ? [project.name] : [];
+        }),
+      );
+      window.clearTimeout(timerRef.current);
+      timerRef.current = window.setTimeout(() => clearProof(true), 3500);
+    };
+    const onProofClear = () => clearProof(false);
+    const onDocumentClick = (event: MouseEvent) => {
+      const target = event.target instanceof Element ? event.target : null;
+      if (!target) return;
+      if (
+        target.closest('.work-spot[data-proof="true"]') ||
+        target.closest(".skill-spec-button") ||
+        target.closest(".work-proof-clear")
+      ) return;
+      if (document.querySelector('.work-spot[data-proof="true"]')) clearProof(true);
     };
     window.addEventListener("portfolio:proof", onProof);
+    window.addEventListener("portfolio:proofclear", onProofClear);
+    document.addEventListener("click", onDocumentClick);
     return () => {
       window.removeEventListener("portfolio:proof", onProof);
-      window.clearTimeout(timer);
+      window.removeEventListener("portfolio:proofclear", onProofClear);
+      document.removeEventListener("click", onDocumentClick);
+      window.clearTimeout(timerRef.current);
     };
-  }, []);
+  }, [clearProof]);
 
   return (
     <div className="work-showcase">
       <div className="wrap">
-        <WorkMast />
+        <WorkMast proofNames={proofNames} onClear={() => clearProof(true)} />
         <div className="work-spots">
           {projects.map((project) => (
             <article

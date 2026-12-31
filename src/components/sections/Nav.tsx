@@ -16,9 +16,9 @@ const READOUT: Record<ActiveId, { code: string; label: string }> = {
   hero: { code: "01", label: "HOME" },
   work: { code: "02", label: "WORK" },
   experience: { code: "03", label: "BACKGROUND" },
-  skills: { code: "05", label: "SKILLS" },
-  connect: { code: "06", label: "CONNECT" },
-  contact: { code: "07", label: "CONTACT" },
+  skills: { code: "04", label: "SKILLS" },
+  connect: { code: "05", label: "CONNECT" },
+  contact: { code: "06", label: "CONTACT" },
 };
 
 const COMPACT_LABELS: Partial<Record<SectionId, string>> = {};

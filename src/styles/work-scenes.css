@@ -16,6 +16,52 @@
 .work-showcase .work-mast {
   margin-bottom: var(--space-16);
 }
+.work-proof-clear {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 2.5rem;
+  max-width: 100%;
+  padding: 0 12px;
+  border: 1px solid color-mix(in srgb, var(--ink) 22%, transparent);
+  border-radius: 999px;
+  background: var(--card);
+  color: var(--ink);
+  font-family: var(--font-mono), monospace;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+.work-proof-clear-dot {
+  flex: none;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--ink);
+}
+.work-proof-clear-text {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.work-proof-clear-action {
+  flex: none;
+  color: var(--text-secondary);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  white-space: nowrap;
+}
+.work-proof-clear:focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+@media (hover: hover) and (pointer: fine) {
+  .work-proof-clear:hover {
+    background: color-mix(in srgb, var(--ink) 5%, var(--card));
+  }
+}
 .work-row-hint {
   display: none;
   margin: 0 0 10px;
@@ -283,6 +329,8 @@
   align-items: center;
   min-width: 0;
   position: relative;
+  border-radius: 18px;
+  transition: opacity 280ms var(--ease-out), background-color 280ms var(--ease-out), box-shadow 280ms var(--ease-out);
 }
 .work-spot-numeral {
   position: absolute;
@@ -340,6 +388,13 @@
   display: block;
   background: #10151e;
   transition: transform 420ms cubic-bezier(0.22, 0.8, 0.2, 1);
+}
+.work-spot[data-proof="true"] {
+  background: color-mix(in srgb, var(--ink) 4%, transparent);
+  box-shadow: 0 0 0 1px color-mix(in srgb, var(--ink) 16%, transparent);
+}
+.work-spot[data-proof="false"] {
+  opacity: 0.45;
 }
 .work-spot[data-proof="true"] .work-spot-frame {
   outline: 2px solid var(--ink);
@@ -429,7 +484,7 @@
   #main > :not(#work),
   .work-mast,
   .work-spot {
-    transition: filter 360ms ease, opacity 360ms ease;
+    transition: filter 360ms ease, opacity 280ms var(--ease-out), background-color 280ms var(--ease-out), box-shadow 280ms var(--ease-out);
   }
   body:has(.work-spot:hover) .nav-root,
   body:has(.work-spot:hover) .footer,
