@@ -2790,7 +2790,7 @@ code, pre, kbd, samp { font-variant-numeric: tabular-nums slashed-zero; }
     overflow-y: auto;
     overscroll-behavior: contain;
     padding: var(--space-8);
-    background: color-mix(in srgb, #f4f7fc 74%, transparent);
+    background: color-mix(in srgb, #f4f7fc 84%, transparent);
     -webkit-backdrop-filter: blur(28px) saturate(185%);
     backdrop-filter: blur(28px) saturate(185%);
     border: 1px solid rgba(255, 255, 255, 0.72);
@@ -2915,7 +2915,8 @@ code, pre, kbd, samp { font-variant-numeric: tabular-nums slashed-zero; }
   .mobile-dock {
     flex: 1 1 auto;
     min-width: 0;
-    padding: 4px;
+    min-height: 56px;
+    padding: 5px;
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
     align-items: center;
@@ -4372,6 +4373,18 @@ html[data-low-end="true"] .badge-face {
   -webkit-backdrop-filter: none;
   backdrop-filter: none;
 }
+html[data-low-end="true"] .mobile-top-bar,
+html[data-low-end="true"] .mobile-dock,
+html[data-low-end="true"] .mobile-dock-more,
+html[data-low-end="true"] .mobile-dock-tray {
+  background: color-mix(in srgb, var(--paper) 96%, var(--surface));
+}
+html[data-theme="dark"][data-low-end="true"] .mobile-top-bar,
+html[data-theme="dark"][data-low-end="true"] .mobile-dock,
+html[data-theme="dark"][data-low-end="true"] .mobile-dock-more,
+html[data-theme="dark"][data-low-end="true"] .mobile-dock-tray {
+  background: color-mix(in srgb, #141923 96%, transparent);
+}
 
 @media (min-width: 1024px) and (max-width: 1180px) {
   .nav-email-cta {
@@ -4830,6 +4843,11 @@ a.cred-cert-card:active {
 @keyframes pencil-text-in {
   from { opacity: 0; transform: rotate(-7deg) translateY(4px); }
   to { opacity: 1; transform: rotate(-7deg) translateY(0); }
+}
+@media (min-width: 768px) and (max-width: 1023px) {
+  .hero {
+    padding-bottom: calc(var(--space-64) + var(--space-32) + var(--parallax-max));
+  }
 }
 @media (max-width: 1023px) {
   .badge-flip-hint {
