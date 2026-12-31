@@ -165,8 +165,13 @@ function createLetterheadTexture(dark: boolean): THREE.CanvasTexture {
   canvas.height = h;
   const ctx = canvas.getContext("2d");
   if (ctx) {
-    ctx.fillStyle = dark ? "#141a26" : "#fbfcff";
+    ctx.fillStyle = dark ? "#192235" : "#fbfcff";
     ctx.fillRect(0, 0, w, h);
+
+    // Crisp outer rim stroke
+    ctx.strokeStyle = dark ? "rgba(226, 236, 255, 0.28)" : "rgba(15, 23, 42, 0.14)";
+    ctx.lineWidth = 4;
+    ctx.strokeRect(2, 2, w - 4, h - 4);
 
     // Subtle hairline border
     ctx.strokeStyle = dark ? "rgba(226, 236, 255, 0.14)" : "rgba(15, 23, 42, 0.1)";
@@ -733,10 +738,11 @@ export function ContactEnvelope3D({ onFallback }: Props) {
       seq += (targetSeq - seq) * Math.min(1, dtSec * seqSpeed * 2.2);
       if (Math.abs(targetSeq - seq) < 0.001) seq = targetSeq;
 
-      // Stage 1 (0.00 -> 0.58): flap peels forward along -X (0 -> -3.42 rad) & shifts z (+0.084 -> -0.052)
+      // Stage 1 (0.00 -> 0.58): flap peels forward along -X (0 -> -3.42 rad) & shifts z (+0.084 -> -0.052) past horizontal
       const t1 = easeInOutCubic(clamp(seq / 0.58, 0, 1));
       flapPivot.rotation.x = -3.42 * t1;
-      flapPivot.position.z = lerp(0.084, -0.052, t1);
+      const backShift = easeInOutCubic(clamp((t1 - 0.35) / 0.65, 0, 1));
+      flapPivot.position.z = lerp(0.084, -0.052, backShift);
 
       // Tuck top fold spine once past horizontal
       const pastHoriz = clamp((-flapPivot.rotation.x - Math.PI * 0.45) / (Math.PI * 0.4), 0, 1);
@@ -785,7 +791,7 @@ export function ContactEnvelope3D({ onFallback }: Props) {
 
       rootGroup.rotation.x = currentRotX;
       rootGroup.rotation.y = currentRotY;
-      rootGroup.position.y = Math.sin(floatPhase) * 0.045;
+      rootGroup.position.y = Math.sin(floatPhase) * 0.045 - t2 * 0.34;
       shadowMesh.scale.setScalar(1 - Math.sin(floatPhase) * 0.03);
 
       renderer.render(scene, camera);
