@@ -1,6 +1,5 @@
 import { Connect } from "@/components/sections/Connect";
 import { Contact } from "@/components/sections/Contact";
-import { Credentials } from "@/components/sections/Credentials";
 import { Experience } from "@/components/sections/Experience";
 import { Hero } from "@/components/sections/Hero";
 import { NowStrip } from "@/components/sections/NowStrip";
@@ -14,7 +13,6 @@ export default function HomePage() {
       <Work />
       <NowStrip />
       <Experience />
-      <Credentials />
       <Skills />
       <Connect />
       <Contact />

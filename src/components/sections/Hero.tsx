@@ -1,6 +1,5 @@
 import "@/styles/motion-atmosphere.css";
 import { profile } from "@/content/profile";
-import { projects } from "@/content/projects";
 import { StaticBadge } from "@/components/badge/StaticBadge";
 import { BadgeFlipHint } from "@/components/badge/BadgeFlipHint";
 import { BadgeEnhancer } from "@/components/badge/BadgeEnhancer";
@@ -12,7 +11,6 @@ import { Button } from "@/components/ui/Button";
 import { Pill } from "@/components/ui/Pill";
 
 export function Hero() {
-  const featured = projects[0];
   return (
     <section id="hero" className="hero band" data-hero="">
       <HeroAtmosphere />
@@ -37,7 +35,6 @@ export function Hero() {
             </span>
             <span className="sr-only">, {profile.title}</span>
           </h1>
-          <HeroTelemetry />
           {profile.specialty ? <p className="hero-specialty">{profile.specialty}</p> : null}
           <div className="hero-actions">
             <div className="hero-btn">
@@ -53,18 +50,6 @@ export function Hero() {
               </Button>
             </div>
           </div>
-          {featured ? (
-            <div className="hero-feature-row">
-              <div className="hero-feature-meta">
-                <span className="hero-feature-kicker">{featured.numeral} / Featured</span>
-                <span className="hero-feature-sep" aria-hidden="true">·</span>
-                <span className="hero-feature-title">{featured.name}</span>
-              </div>
-              <a className="hero-feature-cta" href="#work">
-                View work <span className="arrow-ne" aria-hidden="true">↗</span>
-              </a>
-            </div>
-          ) : null}
         </div>
         <div className="hero-badge-col">
           <svg
@@ -118,6 +103,7 @@ export function Hero() {
           </div>
         </div>
       </div>
+      <HeroTelemetry />
     </section>
   );
 }

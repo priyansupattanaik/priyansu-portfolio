@@ -1,134 +1,93 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
-import { motion } from "motion/react";
+import { useState } from "react";
+import { projects } from "@/content/projects";
 import { skillGroups } from "@/content/skills";
-import { getLenisInstance } from "@/lib/scrollPage";
+import { scrollPageTo } from "@/lib/scrollPage";
 
-const FILTER_SPRING = { type: "spring", stiffness: 460, damping: 42, mass: 0.9 } as const;
+type SkillGroup = (typeof skillGroups)[number];
+type Project = (typeof projects)[number];
+
+const projectBySlug = new Map(projects.map((project) => [project.slug, project]));
+
+function proofProjects(group: SkillGroup): Project[] {
+  const slugs = group.proof ?? [];
+  return slugs.flatMap((slug) => {
+    const project = projectBySlug.get(slug);
+    return project ? [project] : [];
+  });
+}
+
+function revealProof(slugs: readonly string[]) {
+  if (typeof window === "undefined" || slugs.length === 0) return;
+  window.dispatchEvent(new CustomEvent("portfolio:proof", { detail: { slugs } }));
+  const first =
+    document.querySelector<HTMLElement>(`#work [data-project="${slugs[0]}"]`) ??
+    document.getElementById("work");
+  if (!first) return;
+  scrollPageTo(first, "nav");
+}
 
 export function SkillsBoard({ groups }: { groups: typeof skillGroups }) {
   const [selected, setSelected] = useState<string | null>(null);
-  const rowRefs = useRef<Record<string, HTMLElement | null>>({});
-
-  useEffect(() => {
-    if (!selected) return;
-    const row = rowRefs.current[selected];
-    if (!row) return;
-
-    const nav = document.querySelector(".nav-bar");
-    const headerBottom = nav ? Math.ceil(nav.getBoundingClientRect().bottom) : 0;
-    const topMargin = headerBottom + 12;
-    const bottomMargin = window.innerHeight - 12;
-    const rect = row.getBoundingClientRect();
-
-    if (rect.top < topMargin || rect.bottom > bottomMargin) {
-      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-      row.style.scrollMarginTop = `${topMargin}px`;
-      const lenis = getLenisInstance();
-      if (lenis && !reduce) {
-        lenis.scrollTo(row, { offset: -topMargin, duration: 0.65 });
-      } else {
-        row.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "nearest" });
-      }
-    }
-  }, [selected]);
 
   return (
-    <>
-      <div className="skill-filter-bar" role="group" aria-label="Filter skill categories">
-        <motion.button
-          type="button"
-          className="skill-filter-pill"
-          aria-pressed={selected === null}
-          data-active={selected === null ? "true" : "false"}
-          whileTap={{ scale: 0.98 }}
-          transition={FILTER_SPRING}
-          onClick={() => {
-            setSelected(null);
-          }}
-        >
-          {selected === null ? (
-            <motion.span
-              layoutId="skill-filter-indicator"
-              className="skill-filter-indicator"
-              transition={FILTER_SPRING}
-              aria-hidden="true"
-            />
-          ) : null}
-          <span className="skill-filter-label">All</span>
-        </motion.button>
-        {groups.map((group) => {
-          const active = selected === group.title;
-          return (
-            <motion.button
-              key={group.id}
-              type="button"
-              className="skill-filter-pill"
-              aria-pressed={active}
-              data-active={active ? "true" : "false"}
-              whileTap={{ scale: 0.98 }}
-              transition={FILTER_SPRING}
-              onClick={() => {
-                setSelected((cur) => (cur === group.title ? null : group.title));
-              }}
-            >
-              {active ? (
-                <motion.span
-                  layoutId="skill-filter-indicator"
-                  className="skill-filter-indicator"
-                  transition={FILTER_SPRING}
-                  aria-hidden="true"
-                />
-              ) : null}
-              <span className="skill-filter-label">{group.title}</span>
-            </motion.button>
-          );
-        })}
-      </div>
-      <div className="skill-spec-table" data-focused={selected !== null ? "true" : "false"}>
-        {groups.map((group, index) => {
-          const rowState = selected === null ? undefined : selected === group.title ? "active" : "dimmed";
-          const rowIndex = String(index + 1).padStart(2, "0");
-          return (
-            <div
-              key={group.id}
-              ref={(node) => {
-                rowRefs.current[group.title] = node;
-              }}
-              className="skill-spec-row"
-              data-skill-group={group.title}
-              data-state={rowState}
-            >
-              {rowState === "active" ? (
-                <motion.span
-                  layoutId="skill-row-bar"
-                  className="skill-row-bar"
-                  transition={FILTER_SPRING}
-                  aria-hidden="true"
-                />
-              ) : null}
-              <div className="skill-spec-head">
-                <span className="skill-spec-index">{rowIndex}</span>
-                <h3 className="skill-spec-title">{group.title}</h3>
-                <span className="skill-spec-count">{String(group.items.length).padStart(2, "0")}</span>
-              </div>
-              <p className="skill-spec-items">
-                {group.items.map((name, itemIdx) => (
-                  <span key={name} className="skill-spec-item">
-                    {itemIdx > 0 ? (
-                      <span className="skill-spec-sep" aria-hidden="true">
-                        ·
-                      </span>
-                    ) : null}
-                    <span>{name}</span>
-                  </span>
-                ))}
-              </p>
-            </div>
-          );
-        })}
-      </div>
-    </>
+    <div
+      className="skill-spec-table"
+      role="group"
+      aria-label="Skill domains and the Work projects that prove them"
+    >
+      {groups.map((group) => {
+        const active = selected === group.id;
+        const proofs = proofProjects(group);
+        return (
+          <button
+            key={group.id}
+            type="button"
+            className="skill-spec-row skill-spec-button"
+            aria-pressed={active}
+            data-active={active ? "true" : "false"}
+            data-skill-group={group.title}
+            onClick={() => {
+              setSelected(active ? null : group.id);
+              if (!active) revealProof(group.proof ?? []);
+            }}
+          >
+            {active ? <span className="skill-row-bar" aria-hidden="true" /> : null}
+            <span className="skill-spec-head">
+              <span className="skill-spec-title">{group.title}</span>
+              <span className="skill-spec-count" aria-label={`${group.items.length} skills`}>
+                {String(group.items.length).padStart(2, "0")}
+              </span>
+            </span>
+            <span className="skill-spec-items">
+              {group.items.map((name, itemIdx) => (
+                <span key={name} className="skill-spec-item">
+                  {itemIdx > 0 ? (
+                    <span className="skill-spec-sep" aria-hidden="true">
+                      ·
+                    </span>
+                  ) : null}
+                  <span>{name}</span>
+                </span>
+              ))}
+            </span>
+            <span className="skill-spec-proof">
+              <span className="skill-spec-proof-label">Proven in</span>
+              {proofs.map((project, idx) => (
+                <span key={project.slug} className="skill-spec-proof-item">
+                  {idx > 0 ? (
+                    <span className="skill-spec-proof-sep" aria-hidden="true">
+                      ·
+                    </span>
+                  ) : null}
+                  <span className="skill-spec-proof-num">{project.numeral}</span> {project.name}
+                </span>
+              ))}
+            </span>
+          </button>
+        );
+      })}
+    </div>
   );
 }

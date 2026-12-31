@@ -15,8 +15,7 @@ type ActiveId = SectionId | "hero";
 const READOUT: Record<ActiveId, { code: string; label: string }> = {
   hero: { code: "01", label: "HOME" },
   work: { code: "02", label: "WORK" },
-  experience: { code: "03", label: "EXPERIENCE" },
-  credentials: { code: "04", label: "CREDENTIALS" },
+  experience: { code: "03", label: "BACKGROUND" },
   skills: { code: "05", label: "SKILLS" },
   connect: { code: "06", label: "CONNECT" },
   contact: { code: "07", label: "CONTACT" },
@@ -24,7 +23,7 @@ const READOUT: Record<ActiveId, { code: string; label: string }> = {
 
 const QUICK_ITEMS: ReadonlyArray<{ id: SectionId; label: string }> = [
   { id: "work", label: "Work" },
-  { id: "experience", label: "Experience" },
+  { id: "experience", label: "Background" },
   { id: "skills", label: "Skills" },
   { id: "connect", label: "Connect" },
 ];

@@ -180,7 +180,7 @@ export function MotionRoot() {
     const onEnd = (event: AnimationEvent) => {
       const target = event.target;
       if (!(target instanceof HTMLElement)) return;
-      if (target.classList.contains("hero-line") || target.classList.contains("hero-chip") || target.classList.contains("hero-pill") || target.classList.contains("hero-btn") || target.classList.contains("hero-feature-row") || target.classList.contains("badge-drop") || target.classList.contains("nav-pill") || target.tagName === "path") {
+      if (target.classList.contains("hero-line") || target.classList.contains("hero-chip") || target.classList.contains("hero-pill") || target.classList.contains("hero-btn") || target.classList.contains("badge-drop") || target.classList.contains("nav-pill") || target.tagName === "path") {
         target.dataset.rest = "true";
       }
       let host: HTMLElement | null = target.dataset.motion === "in" ? target : target.closest<HTMLElement>('[data-motion="in"]');

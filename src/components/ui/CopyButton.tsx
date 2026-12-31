@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { profile } from "@/content/profile";
 import { tokenMs } from "@/components/motion/config";
 import { Button } from "./Button";
+import { ButtonFace } from "./ButtonFace";
 
 type Props = {
   className?: string;
@@ -53,6 +54,7 @@ export function CopyButton({ className = "" }: Props) {
   }
 
   const mergedClassName = `copy-btn ${className}`.trim();
+  const label = status === "copied" ? "Copied" : status === "failed" ? "Try again" : "Copy";
 
   return (
     <Button
@@ -61,33 +63,34 @@ export function CopyButton({ className = "" }: Props) {
       onClick={copy}
       ariaLabel={status === "copied" ? "Email copied" : status === "failed" ? "Copy failed" : "Copy email"}
     >
-      <svg
-        className="copy-btn-ico"
-        viewBox="0 0 14 14"
-        width="14"
-        height="14"
-        fill="none"
-        aria-hidden="true"
-        focusable="false"
-      >
-        {status === "copied" ? (
-          <path
-            className="copy-check-path"
-            d="M2.5 7.2 5.6 10.3 11.5 3.8"
-            stroke="currentColor"
-            strokeWidth="1.75"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-          />
-        ) : (
-          <g stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round">
-            <rect x="4.5" y="4.5" width="7" height="7" rx="1.4" />
-            <path d="M9.5 4.5V3.4A1.4 1.4 0 0 0 8.1 2H3.4A1.4 1.4 0 0 0 2 3.4v4.7A1.4 1.4 0 0 0 3.4 9.5h1.1" />
-          </g>
-        )}
-      </svg>
-      <span>{status === "copied" ? "Copied" : status === "failed" ? "Try again" : "Copy"}</span>
+      <ButtonFace stateKey={`${status}-${label}`}>
+        <svg
+          className="copy-btn-ico"
+          viewBox="0 0 14 14"
+          width="14"
+          height="14"
+          fill="none"
+          aria-hidden="true"
+          focusable="false"
+        >
+          {status === "copied" ? (
+            <path
+              className="copy-check-path"
+              d="M2.5 7.2 5.6 10.3 11.5 3.8"
+              stroke="currentColor"
+              strokeWidth="1.75"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+            />
+          ) : (
+            <g stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round">
+              <rect x="4.5" y="4.5" width="7" height="7" rx="1.4" />
+              <path d="M9.5 4.5V3.4A1.4 1.4 0 0 0 8.1 2H3.4A1.4 1.4 0 0 0 2 3.4v4.7A1.4 1.4 0 0 0 3.4 9.5h1.1" />
+            </g>
+          )}
+        </svg>
+        <span>{label}</span>
+      </ButtonFace>
     </Button>
   );
 }
-

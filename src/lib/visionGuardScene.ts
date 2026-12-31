@@ -1180,6 +1180,20 @@ function getBeatForTime(t: number) {
 // ============================================================================
 // Main Showcase Scene Factory
 // ============================================================================
+function noopVisionGuardHandle(): VisionGuardSceneHandle {
+  return {
+    destroy() {},
+    setBeat() {},
+    setTime() {},
+    setPlaying() {},
+    setPointer() {},
+    triggerTap() {},
+    setReducedMotion() {},
+    setVisible() {},
+    getDebugState() { return { webgl: false, renderer: "none", simTime: 0, beatIdx: 0, playing: false, activeTrackId: 0, streetPoints: 0, figureSolidPoints: 0, projected: [] }; },
+  };
+}
+
 export function createVisionGuardScene(canvas: HTMLCanvasElement, options: VisionGuardSceneOptions = {}): VisionGuardSceneHandle {
   const {
     onFrameUpdate = null,
@@ -1209,17 +1223,7 @@ export function createVisionGuardScene(canvas: HTMLCanvasElement, options: Visio
 
   if (!rawGl) {
     if (onFallback) onFallback();
-    return {
-      destroy() {},
-      setBeat() {},
-      setTime() {},
-      setPlaying() {},
-      setPointer() {},
-      triggerTap() {},
-      setReducedMotion() {},
-      setVisible() {},
-      getDebugState() { return { webgl: false, renderer: "none", simTime: 0, beatIdx: 0, playing: false, activeTrackId: 0, streetPoints: 0, figureSolidPoints: 0, projected: [] }; },
-    };
+    return noopVisionGuardHandle();
   }
 
   const gl: WebGLRenderingContext = rawGl;
@@ -1228,9 +1232,17 @@ export function createVisionGuardScene(canvas: HTMLCanvasElement, options: Visio
   let isMobile = (canvas.clientWidth || window.innerWidth) < 768;
   let reducedMotion = !!initialReducedMotion;
 
-  const streetProg = createProgram(gl, STREET_VS, POINT_FS);
-  const figureProg = createProgram(gl, FIGURE_VS, FIGURE_FS);
-  const trailProg = createProgram(gl, TRAIL_VS, POINT_FS);
+  let streetProg: ReturnType<typeof createProgram>;
+  let figureProg: ReturnType<typeof createProgram>;
+  let trailProg: ReturnType<typeof createProgram>;
+  try {
+    streetProg = createProgram(gl, STREET_VS, POINT_FS);
+    figureProg = createProgram(gl, FIGURE_VS, FIGURE_FS);
+    trailProg = createProgram(gl, TRAIL_VS, POINT_FS);
+  } catch {
+    if (onFallback) onFallback();
+    return noopVisionGuardHandle();
+  }
 
   let streetGeo = buildStreetGeometry(isMobile);
   let figGeo = buildFiguresGeometry(isMobile);
@@ -1330,23 +1342,22 @@ export function createVisionGuardScene(canvas: HTMLCanvasElement, options: Visio
     size: gl.getAttribLocation(trailProg, "aSize"),
   };
 
+  function bindAttrib(location: number, size: number, stride: number, offset: number) {
+    if (location < 0) return;
+    gl.enableVertexAttribArray(location);
+    gl.vertexAttribPointer(location, size, gl.FLOAT, false, stride, offset);
+  }
+
   function bindFigAttribs(buf: WebGLBuffer | null) {
     gl.bindBuffer(gl.ARRAY_BUFFER, buf);
     const fStride = 11 * 4;
-    gl.enableVertexAttribArray(aFig.figId);
-    gl.vertexAttribPointer(aFig.figId, 1, gl.FLOAT, false, fStride, 0);
-    gl.enableVertexAttribArray(aFig.partId);
-    gl.vertexAttribPointer(aFig.partId, 1, gl.FLOAT, false, fStride, 4);
-    gl.enableVertexAttribArray(aFig.localPos);
-    gl.vertexAttribPointer(aFig.localPos, 3, gl.FLOAT, false, fStride, 8);
-    gl.enableVertexAttribArray(aFig.normal);
-    gl.vertexAttribPointer(aFig.normal, 3, gl.FLOAT, false, fStride, 20);
-    gl.enableVertexAttribArray(aFig.matId);
-    gl.vertexAttribPointer(aFig.matId, 1, gl.FLOAT, false, fStride, 32);
-    gl.enableVertexAttribArray(aFig.size);
-    gl.vertexAttribPointer(aFig.size, 1, gl.FLOAT, false, fStride, 36);
-    gl.enableVertexAttribArray(aFig.isRefl);
-    gl.vertexAttribPointer(aFig.isRefl, 1, gl.FLOAT, false, fStride, 40);
+    bindAttrib(aFig.figId, 1, fStride, 0);
+    bindAttrib(aFig.partId, 1, fStride, 4);
+    bindAttrib(aFig.localPos, 3, fStride, 8);
+    bindAttrib(aFig.normal, 3, fStride, 20);
+    bindAttrib(aFig.matId, 1, fStride, 32);
+    bindAttrib(aFig.size, 1, fStride, 36);
+    bindAttrib(aFig.isRefl, 1, fStride, 40);
   }
 
   function resize() {
@@ -1565,16 +1576,11 @@ export function createVisionGuardScene(canvas: HTMLCanvasElement, options: Visio
     gl.uniform1f(uStreet.height, height);
     gl.bindBuffer(gl.ARRAY_BUFFER, streetBuf);
     const sStride = 9 * 4;
-    gl.enableVertexAttribArray(aStreet.pos);
-    gl.vertexAttribPointer(aStreet.pos, 3, gl.FLOAT, false, sStride, 0);
-    gl.enableVertexAttribArray(aStreet.color);
-    gl.vertexAttribPointer(aStreet.color, 3, gl.FLOAT, false, sStride, 12);
-    gl.enableVertexAttribArray(aStreet.size);
-    gl.vertexAttribPointer(aStreet.size, 1, gl.FLOAT, false, sStride, 24);
-    gl.enableVertexAttribArray(aStreet.alpha);
-    gl.vertexAttribPointer(aStreet.alpha, 1, gl.FLOAT, false, sStride, 28);
-    gl.enableVertexAttribArray(aStreet.kind);
-    gl.vertexAttribPointer(aStreet.kind, 1, gl.FLOAT, false, sStride, 32);
+    bindAttrib(aStreet.pos, 3, sStride, 0);
+    bindAttrib(aStreet.color, 3, sStride, 12);
+    bindAttrib(aStreet.size, 1, sStride, 24);
+    bindAttrib(aStreet.alpha, 1, sStride, 28);
+    bindAttrib(aStreet.kind, 1, sStride, 32);
     gl.drawArrays(gl.POINTS, 0, streetGeo.count);
 
     // 1b. Crosswalk Zone Outline (Beat 3 Evidence & Beat 4 Ask only!)
@@ -1585,12 +1591,9 @@ export function createVisionGuardScene(canvas: HTMLCanvasElement, options: Visio
       gl.uniform1f(uTrail.height, height);
       gl.bindBuffer(gl.ARRAY_BUFFER, zoneBuf);
       const tStride = 5 * 4;
-      gl.enableVertexAttribArray(aTrail.pos);
-      gl.vertexAttribPointer(aTrail.pos, 3, gl.FLOAT, false, tStride, 0);
-      gl.enableVertexAttribArray(aTrail.alpha);
-      gl.vertexAttribPointer(aTrail.alpha, 1, gl.FLOAT, false, tStride, 12);
-      gl.enableVertexAttribArray(aTrail.size);
-      gl.vertexAttribPointer(aTrail.size, 1, gl.FLOAT, false, tStride, 16);
+      bindAttrib(aTrail.pos, 3, tStride, 0);
+      bindAttrib(aTrail.alpha, 1, tStride, 12);
+      bindAttrib(aTrail.size, 1, tStride, 16);
       gl.drawArrays(gl.POINTS, 0, zoneGeo.count);
     }
 
@@ -1622,12 +1625,9 @@ export function createVisionGuardScene(canvas: HTMLCanvasElement, options: Visio
       gl.bindBuffer(gl.ARRAY_BUFFER, trailBuf);
       gl.bufferSubData(gl.ARRAY_BUFFER, 0, trailData.subarray(0, trailCount * 5));
       const tStride = 5 * 4;
-      gl.enableVertexAttribArray(aTrail.pos);
-      gl.vertexAttribPointer(aTrail.pos, 3, gl.FLOAT, false, tStride, 0);
-      gl.enableVertexAttribArray(aTrail.alpha);
-      gl.vertexAttribPointer(aTrail.alpha, 1, gl.FLOAT, false, tStride, 12);
-      gl.enableVertexAttribArray(aTrail.size);
-      gl.vertexAttribPointer(aTrail.size, 1, gl.FLOAT, false, tStride, 16);
+      bindAttrib(aTrail.pos, 3, tStride, 0);
+      bindAttrib(aTrail.alpha, 1, tStride, 12);
+      bindAttrib(aTrail.size, 1, tStride, 16);
       gl.drawArrays(gl.POINTS, 0, trailCount);
     }
 

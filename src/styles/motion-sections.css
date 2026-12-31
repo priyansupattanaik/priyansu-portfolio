@@ -75,21 +75,6 @@
 
 /* ── 2. Living Milestone Bars ────────────────────────────────────────────── */
 
-/* Education card header strip: clip the colored bar to the exact top corner
-   radius of the card face so no square/notched edge leaks in Dark mode. */
-.exp-card,
-.edu-card,
-.edu-card > .card-face,
-.exp-card > .lift-f {
-  isolation: isolate;
-}
-
-.exp-card > .lift-f,
-.edu-card > .card-face {
-  border-radius: inherit;
-  overflow: hidden;
-}
-
 .milestone-bar {
   position: relative;
   --milestone-trace: var(--cobalt);
@@ -161,29 +146,13 @@
   }
 }
 
-#credentials[data-visible="false"] .milestone-live-dot,
+#experience[data-visible="false"] .milestone-live-dot,
 #education[data-visible="false"] .milestone-live-dot,
 html[data-tab-hidden="true"] .milestone-live-dot {
   animation-play-state: paused;
 }
 
-/* ── 3. Machined Depth on Experience & Education Cards ───────────────────── */
-
-.exp-card > .lift-f,
-.edu-card > .lift-f {
-  position: relative;
-  isolation: isolate;
-  border-radius: inherit;
-  transition: transform var(--d-fast) var(--ease-out);
-}
-
-.exp-card:active > .lift-f,
-.edu-card:active > .lift-f {
-  transform: scale(0.992);
-  transition-timing-function: var(--ease-standard);
-}
-
-/* ── 4. 06 / CONNECT Focus & Reduced Motion ──────────────────────────────── */
+/* ── 3. 06 / CONNECT Focus & Reduced Motion ─────────────────────────────── */
 
 /* ── Reduced Motion & No-JS Fallbacks ────────────────────────────────────── */
 
@@ -209,18 +178,11 @@ html[data-tab-hidden="true"] .milestone-live-dot {
     opacity: 1 !important;
   }
 
-  .exp-card > .lift-f,
-  .edu-card > .lift-f,
   .connect-face::before,
   .connect-name,
   .mark-tile,
   .connect-face .arrow {
     transition: none !important;
-  }
-
-  .exp-card > .lift-f,
-  .edu-card > .lift-f {
-    transform: none !important;
   }
 
   a.connect-row:hover .arrow,

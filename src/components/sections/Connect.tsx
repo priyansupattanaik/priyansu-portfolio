@@ -12,7 +12,6 @@ import { useHoverCard } from "@/components/connect/useHoverCard";
 import { Reveal } from "@/components/motion/Reveal";
 import { SectionHeading } from "@/components/motion/SectionHeading";
 import { BottomSheet } from "@/components/ui/BottomSheet";
-import { SectionTab } from "@/components/ui/SectionTab";
 
 type LiveSocials = {
   publicRepos: number | null;
@@ -77,7 +76,6 @@ export function Connect() {
   return (
     <section id="connect" className="section band-2">
       <div className="wrap">
-        <SectionTab tone="cobalt">06 / CONNECT</SectionTab>
         <SectionHeading>Connect</SectionHeading>
         <div className="connect-index" data-state={hover.state}>
           {socials.map((source, index) => {

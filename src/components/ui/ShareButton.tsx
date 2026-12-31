@@ -4,6 +4,7 @@ import { useEffect, useRef, useState, type MouseEvent } from "react";
 import { profile } from "@/content/profile";
 import { tokenMs } from "@/components/motion/config";
 import { Button } from "./Button";
+import { ButtonFace } from "./ButtonFace";
 
 type Props = {
   className?: string;
@@ -94,7 +95,7 @@ export function ShareButton({ className = "" }: Props) {
     status === "shared"
       ? "Shared"
       : status === "copied"
-        ? "Link copied"
+        ? "Copied"
         : status === "failed"
           ? "Try again"
           : "Share";
@@ -106,13 +107,15 @@ export function ShareButton({ className = "" }: Props) {
       onClick={share}
       ariaLabel={status === "idle" ? "Share portfolio link" : label}
     >
-      <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
-        <circle cx="18" cy="5" r="2.5" stroke="currentColor" strokeWidth="2" />
-        <circle cx="6" cy="12" r="2.5" stroke="currentColor" strokeWidth="2" />
-        <circle cx="18" cy="19" r="2.5" stroke="currentColor" strokeWidth="2" />
-        <path d="m8.2 10.9 7.6-4.8M8.2 13.1l7.6 4.8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-      </svg>
-      {label}
+      <ButtonFace stateKey={`${status}-${label}`}>
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
+          <circle cx="18" cy="5" r="2.5" stroke="currentColor" strokeWidth="2" />
+          <circle cx="6" cy="12" r="2.5" stroke="currentColor" strokeWidth="2" />
+          <circle cx="18" cy="19" r="2.5" stroke="currentColor" strokeWidth="2" />
+          <path d="m8.2 10.9 7.6-4.8M8.2 13.1l7.6 4.8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+        </svg>
+        <span>{label}</span>
+      </ButtonFace>
     </Button>
   );
 }

@@ -7,7 +7,6 @@ import { projects } from "@/content/projects";
 import { GitHubMark } from "@/components/connect/glyphs";
 import { SectionHeading } from "@/components/motion/SectionHeading";
 import { Button } from "@/components/ui/Button";
-import { SectionTab } from "@/components/ui/SectionTab";
 import { ProjectLogo } from "./ProjectLogo";
 import { VisionGuardStage } from "./VisionGuardStage";
 import "@/styles/work-scenes.css";
@@ -114,7 +113,6 @@ function WorkMast() {
   return (
     <div className="work-mast">
       <div className="work-mast-copy">
-        <SectionTab tone="ice">02 / WORK</SectionTab>
         <SectionHeading>Work</SectionHeading>
       </div>
       <span className="work-count">{String(projects.length).padStart(2, "0")} projects</span>
@@ -126,13 +124,41 @@ export function WorkShowcase() {
   const reduced = useMedia("(prefers-reduced-motion: reduce)", true);
   const desktop = useMedia("(min-width: 900px)", false);
 
+  useEffect(() => {
+    let timer = 0;
+    const clearProof = () => {
+      document.querySelectorAll<HTMLElement>(".work-spot[data-proof]").forEach((node) => {
+        delete node.dataset.proof;
+      });
+    };
+    const onProof = (event: Event) => {
+      const slugs = (event as CustomEvent<{ slugs?: string[] }>).detail?.slugs ?? [];
+      document.querySelectorAll<HTMLElement>(".work-spot").forEach((node) => {
+        if (slugs.includes(node.dataset.project ?? "")) node.dataset.proof = "true";
+        else delete node.dataset.proof;
+      });
+      window.clearTimeout(timer);
+      timer = window.setTimeout(clearProof, 2400);
+    };
+    window.addEventListener("portfolio:proof", onProof);
+    return () => {
+      window.removeEventListener("portfolio:proof", onProof);
+      window.clearTimeout(timer);
+    };
+  }, []);
+
   return (
     <div className="work-showcase">
       <div className="wrap">
         <WorkMast />
         <div className="work-spots">
           {projects.map((project) => (
-            <article className="work-spot" key={project.slug}>
+            <article
+              className="work-spot"
+              key={project.slug}
+              id={`work-${project.slug}`}
+              data-project={project.slug}
+            >
               <div className="work-spot-frame">
                 <span className="work-bracket work-bracket-tl" aria-hidden="true" />
                 <span className="work-bracket work-bracket-tr" aria-hidden="true" />

@@ -1,7 +1,7 @@
 "use client";
 
 import type { MouseEvent, PointerEvent, ReactNode } from "react";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 
 type Props = {
   children: ReactNode;
@@ -33,6 +33,8 @@ export function Lift({
   id,
   disabled,
 }: Props) {
+  const reduce = useReducedMotion();
+  const tap = reduce ? undefined : { scale: 0.98 };
   const classNames = `lift ${disabled ? "is-disabled" : ""} ${className}`.trim();
   const isMagnetic = Boolean((href || type || onClick) && !disabled && className.includes("tone-cobalt"));
 
@@ -78,7 +80,7 @@ export function Lift({
         aria-label={ariaLabel}
         target={external ? "_blank" : undefined}
         rel={external ? "noopener noreferrer" : undefined}
-        whileTap={{ scale: 0.98 }}
+        whileTap={tap}
         transition={TAP_SPRING}
         onPointerMove={isMagnetic ? handlePointerMove : undefined}
         onPointerLeave={isMagnetic ? handlePointerLeave : undefined}
@@ -98,7 +100,7 @@ export function Lift({
         onClick={onClick}
         aria-label={ariaLabel}
         disabled={disabled}
-        whileTap={{ scale: 0.98 }}
+        whileTap={tap}
         transition={TAP_SPRING}
         onPointerMove={isMagnetic ? handlePointerMove : undefined}
         onPointerLeave={isMagnetic ? handlePointerLeave : undefined}

@@ -3,7 +3,7 @@
 
 .vg-stage {
   --vg-line: color-mix(in srgb, var(--ink) 16%, transparent);
-  --vg-muted: var(--text-secondary);
+  --vg-muted: color-mix(in srgb, var(--ink) 84%, transparent);
   --vg-accent: #2f4bff;
   display: flex;
   flex-direction: column;

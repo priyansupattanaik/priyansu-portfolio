@@ -122,33 +122,45 @@ export function VisionGuardStage({ layout, reducedMotion }: Props) {
     const canvas = canvasRef.current;
     if (!canvas) return undefined;
     let cancelled = false;
+    let fellBack = false;
     let instance: VisionGuardSceneHandle | null = null;
 
-    void import("@/lib/visionGuardScene").then(({ createVisionGuardScene }) => {
+    const fail = () => {
       if (cancelled) return;
-      instance = createVisionGuardScene(canvas, {
-        initialReducedMotion: reducedMotion,
-        stageFraming: true,
-        onFallback: () => {
-          sceneRef.current = null;
-          setFallback(true);
-        },
-        onFrameUpdate: (u) => {
-          setBeatIdx((prev) => (prev === u.beatIdx ? prev : u.beatIdx));
-          if (!scrubbingRef.current) setSimTime(u.simTime);
-          setOverlay({
-            beatIdx: u.beatIdx,
-            boxes: u.boxes,
-            carBoxes: u.carBoxes,
-            zoneLabelPos: u.zoneLabelPos,
-            stageWidth: u.stageWidth,
-            stageHeight: u.stageHeight,
-          });
-        },
-      });
-      sceneRef.current = instance;
-      (window as unknown as { __vgScene?: VisionGuardSceneHandle }).__vgScene = instance;
-    });
+      fellBack = true;
+      sceneRef.current = null;
+      setFallback(true);
+    };
+
+    void import("@/lib/visionGuardScene")
+      .then(({ createVisionGuardScene }) => {
+        if (cancelled) return;
+        const handle = createVisionGuardScene(canvas, {
+          initialReducedMotion: reducedMotion,
+          stageFraming: true,
+          onFallback: fail,
+          onFrameUpdate: (u) => {
+            setBeatIdx((prev) => (prev === u.beatIdx ? prev : u.beatIdx));
+            if (!scrubbingRef.current) setSimTime(u.simTime);
+            setOverlay({
+              beatIdx: u.beatIdx,
+              boxes: u.boxes,
+              carBoxes: u.carBoxes,
+              zoneLabelPos: u.zoneLabelPos,
+              stageWidth: u.stageWidth,
+              stageHeight: u.stageHeight,
+            });
+          },
+        });
+        if (fellBack) {
+          handle.destroy();
+          return;
+        }
+        instance = handle;
+        sceneRef.current = instance;
+        (window as unknown as { __vgScene?: VisionGuardSceneHandle }).__vgScene = instance;
+      })
+      .catch(() => fail());
 
     return () => {
       cancelled = true;

@@ -13,7 +13,6 @@ export function HeroTelemetry() {
 
   return (
     <div className="hero-telemetry">
-      <div className="hero-telemetry-rule" aria-hidden="true" />
       <p className="hero-telemetry-readout">
         20.29° N · BHUBANESWAR · SOLAR SYNC · {formatPhase(phase)}
       </p>

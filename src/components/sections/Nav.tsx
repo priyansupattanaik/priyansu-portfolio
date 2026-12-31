@@ -3,7 +3,7 @@
 import dynamic from "next/dynamic";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { motion } from "motion/react";
+import { motion, useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { profile } from "@/content/profile";
 import { navItems, type SectionId } from "@/lib/sections";
@@ -15,8 +15,7 @@ type ActiveId = SectionId | "hero";
 const READOUT: Record<ActiveId, { code: string; label: string }> = {
   hero: { code: "01", label: "HOME" },
   work: { code: "02", label: "WORK" },
-  experience: { code: "03", label: "EXPERIENCE" },
-  credentials: { code: "04", label: "CREDENTIALS" },
+  experience: { code: "03", label: "BACKGROUND" },
   skills: { code: "05", label: "SKILLS" },
   connect: { code: "06", label: "CONNECT" },
   contact: { code: "07", label: "CONTACT" },
@@ -60,6 +59,8 @@ const MobileBottomDock = dynamic(
 
 export function Nav() {
   const pathname = usePathname();
+  const reduce = useReducedMotion();
+  const tap = reduce ? undefined : { scale: 0.98 };
   const [open, setOpen] = useState(false);
   const [mobileDock, setMobileDock] = useState(false);
   const [activeId, setActiveId] = useState<ActiveId>("hero");
@@ -384,7 +385,7 @@ export function Nav() {
                   href={sectionHref(item.id)}
                   prefetch={false}
                   data-nav={item.id}
-                  whileTap={{ scale: 0.98 }}
+                  whileTap={tap}
                   transition={TAP_SPRING}
                   onClick={(e) => handleNavClick(e, item.id)}
                 >
@@ -437,7 +438,7 @@ export function Nav() {
               href={sectionHref(item.id)}
               prefetch={false}
               data-nav={item.id}
-              whileTap={{ scale: 0.98 }}
+              whileTap={tap}
               transition={TAP_SPRING}
               onClick={(e) => handleNavClick(e, item.id)}
             >

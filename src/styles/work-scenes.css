@@ -341,6 +341,20 @@
   background: #10151e;
   transition: transform 420ms cubic-bezier(0.22, 0.8, 0.2, 1);
 }
+.work-spot[data-proof="true"] .work-spot-frame {
+  outline: 2px solid var(--ink);
+  outline-offset: 8px;
+  border-radius: 16px;
+}
+.work-spot[data-proof="true"] .work-spot-numeral,
+.work-spot[data-proof="true"] .card-name {
+  text-decoration: underline;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 5px;
+}
+.work-spot {
+  scroll-margin-top: calc(var(--nav-h, 54px) + 24px);
+}
 .work-spot-copy {
   position: relative;
   z-index: 1;
