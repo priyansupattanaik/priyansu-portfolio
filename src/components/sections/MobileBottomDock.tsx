@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type SVGProps } from "react";
+import { motion, useReducedMotion } from "motion/react";
 import { profile } from "@/content/profile";
 import { PixelLogo } from "@/components/ui/PixelLogo";
 import { navItems, sectionIdFromPath, type SectionId } from "@/lib/sections";
@@ -23,19 +24,19 @@ const READOUT: Record<ActiveId, { code: string; label: string }> = {
 
 const QUICK_ITEMS: ReadonlyArray<{ id: SectionId; label: string }> = [
   { id: "work", label: "Work" },
-  { id: "experience", label: "Background" },
+  { id: "experience", label: "History" },
   { id: "skills", label: "Skills" },
   { id: "connect", label: "Connect" },
 ];
 
-function DockIcon({ id }: { id: SectionId }) {
+function DockIcon({ id, active }: { id: SectionId; active: boolean }) {
   const props: SVGProps<SVGSVGElement> = {
     viewBox: "0 0 24 24",
     width: 20,
     height: 20,
     fill: "none",
     stroke: "currentColor",
-    strokeWidth: 1.65,
+    strokeWidth: active ? 2 : 1.75,
     strokeLinecap: "round",
     strokeLinejoin: "round",
     "aria-hidden": true,
@@ -92,17 +93,17 @@ function MailIcon() {
 
 function MoreIcon({ open }: { open: boolean }) {
   return (
-    <svg className="dock-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <svg className="dock-icon" viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       {open ? (
         <>
-          <path d="M6 6l12 12" />
-          <path d="M18 6 6 18" />
+          <path d="M6.5 6.5l11 11" />
+          <path d="M17.5 6.5l-11 11" />
         </>
       ) : (
         <>
-          <line x1="4" y1="7" x2="20" y2="7" />
-          <line x1="4" y1="12" x2="20" y2="12" />
-          <line x1="4" y1="17" x2="20" y2="17" />
+          <circle cx="6" cy="12" r="1.5" fill="currentColor" stroke="none" />
+          <circle cx="12" cy="12" r="1.5" fill="currentColor" stroke="none" />
+          <circle cx="18" cy="12" r="1.5" fill="currentColor" stroke="none" />
         </>
       )}
     </svg>
@@ -111,6 +112,7 @@ function MoreIcon({ open }: { open: boolean }) {
 
 export function MobileBottomDock() {
   const pathname = usePathname();
+  const reducedMotion = useReducedMotion();
   const [trayOpen, setTrayOpen] = useState(false);
   const [dialogOpen, setDialogOpen] = useState(false);
   const [scrolledId, setScrolledId] = useState<ActiveId>(() => sectionIdFromPath(pathname) ?? "hero");
@@ -320,29 +322,43 @@ export function MobileBottomDock() {
         </div>
       </div>
 
-      <nav ref={dockRef} className="mobile-dock" aria-label="Quick sections">
-        {QUICK_ITEMS.map((item) => {
-          const active = activeId === item.id;
-          return (
-            <Link
-              key={item.id}
-              href={sectionHref(item.id)}
-              prefetch={false}
-              className="mobile-dock-btn"
-              data-active={active ? "true" : "false"}
-              aria-label={item.label}
-              aria-current={active ? "true" : undefined}
-              onClick={(e) => handleNav(e, item.id)}
-            >
-              <DockIcon id={item.id} />
-              <span className="mobile-dock-label">{item.label}</span>
-            </Link>
-          );
-        })}
+      <div ref={dockRef} className="mobile-dock-bar">
+        <nav className="mobile-dock" aria-label="Quick sections">
+          {QUICK_ITEMS.map((item) => {
+            const active = activeId === item.id;
+            return (
+              <Link
+                key={item.id}
+                href={sectionHref(item.id)}
+                prefetch={false}
+                className="mobile-dock-btn"
+                data-active={active ? "true" : "false"}
+                aria-label={item.label}
+                aria-current={active ? "true" : undefined}
+                onClick={(e) => handleNav(e, item.id)}
+              >
+                {active && !trayOpen ? (
+                  <motion.span
+                    layoutId="apple-dock-pill"
+                    className="mobile-dock-active-pill"
+                    aria-hidden="true"
+                    transition={
+                      reducedMotion
+                        ? { duration: 0 }
+                        : { type: "spring", stiffness: 420, damping: 32, mass: 0.85 }
+                    }
+                  />
+                ) : null}
+                <DockIcon id={item.id} active={active} />
+                <span className="mobile-dock-label">{item.label}</span>
+              </Link>
+            );
+          })}
+        </nav>
         <button
           ref={moreBtnRef}
           type="button"
-          className="mobile-dock-btn mobile-dock-more"
+          className="mobile-dock-more"
           data-open={trayOpen ? "true" : "false"}
           aria-expanded={trayOpen}
           aria-controls="mobile-dock-tray"
@@ -352,9 +368,8 @@ export function MobileBottomDock() {
           }}
         >
           <MoreIcon open={trayOpen} />
-          <span className="mobile-dock-label">More</span>
         </button>
-      </nav>
+      </div>
     </div>
   );
 }

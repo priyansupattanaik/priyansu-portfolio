@@ -2783,32 +2783,49 @@ code, pre, kbd, samp { font-variant-numeric: tabular-nums slashed-zero; }
     position: fixed;
     left: max(0.75rem, var(--safe-left));
     right: max(0.75rem, var(--safe-right));
-    bottom: calc(max(14px, var(--safe-bottom)) + 4.35rem);
+    bottom: calc(max(14px, calc(var(--safe-bottom) + 6px)) + 68px);
     margin-inline: auto;
-    max-width: 24rem;
+    width: min(24rem, calc(100vw - 1.5rem - var(--safe-left) - var(--safe-right)));
+    max-height: calc(100dvh - 120px);
+    overflow-y: auto;
+    overscroll-behavior: contain;
     padding: var(--space-8);
-    background: var(--surface-lit-strong);
-    -webkit-backdrop-filter: var(--glass-blur-strong);
-    backdrop-filter: var(--glass-blur-strong);
-    border: var(--border-hair) solid var(--nav-border);
-    border-radius: 18px;
-    box-shadow: var(--bevel-top-strong), var(--nav-shadow);
+    background: color-mix(in srgb, #f4f7fc 74%, transparent);
+    -webkit-backdrop-filter: blur(28px) saturate(185%);
+    backdrop-filter: blur(28px) saturate(185%);
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    border-radius: 26px;
+    box-shadow:
+      inset 0 1px 0.5px rgba(255, 255, 255, 0.9),
+      inset 0 -1px 0.5px rgba(15, 23, 42, 0.06),
+      0 18px 40px -12px rgba(15, 23, 42, 0.22),
+      0 4px 12px rgba(15, 23, 42, 0.08);
     display: flex;
     flex-direction: column;
     gap: var(--space-8);
     pointer-events: none;
     visibility: hidden;
     opacity: 0;
-    transform: translate3d(0, 0.5rem, 0) scale(0.97);
-    transform-origin: bottom center;
-    transition: transform 240ms var(--ease-fluid), opacity 180ms var(--ease-out), visibility 0s linear 240ms;
+    transform: translate3d(0, 10px, 0) scale(0.92);
+    transform-origin: bottom right;
+    transition: transform 160ms ease-out, opacity 160ms ease-out, visibility 0s linear 160ms;
+  }
+  :root[data-theme="dark"] .mobile-dock-tray {
+    background: color-mix(in srgb, #141923 74%, transparent);
+    -webkit-backdrop-filter: blur(28px) saturate(180%);
+    backdrop-filter: blur(28px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow:
+      inset 0 1px 0.5px rgba(255, 255, 255, 0.22),
+      inset 0 -1px 0.5px rgba(4, 8, 18, 0.45),
+      0 20px 44px -12px rgba(4, 8, 18, 0.6);
   }
   .mobile-dock-tray[data-open="true"] {
     pointer-events: auto;
     visibility: visible;
     opacity: 1;
     transform: none;
-    transition: transform 320ms var(--ease-fluid), opacity 220ms var(--ease-out), visibility 0s;
+    transition: transform 240ms cubic-bezier(0.22, 1, 0.36, 1), opacity 200ms cubic-bezier(0.22, 1, 0.36, 1), visibility 0s;
   }
   .mobile-tray-list {
     display: flex;
@@ -2858,63 +2875,138 @@ code, pre, kbd, samp { font-variant-numeric: tabular-nums slashed-zero; }
     background: var(--nav-cta-bg);
     color: var(--nav-cta-ink);
   }
-  .mobile-dock {
+  .mobile-dock-bar {
     position: fixed;
-    bottom: max(14px, var(--safe-bottom));
+    bottom: max(14px, calc(var(--safe-bottom) + 6px));
     left: 50%;
     transform: translateX(-50%);
-    width: min(23.5rem, calc(100vw - 1.5rem - var(--safe-left) - var(--safe-right)));
-    padding: 6px;
-    display: grid;
-    grid-template-columns: repeat(5, 1fr);
-    gap: 4px;
-    background: var(--surface-lit-strong);
-    -webkit-backdrop-filter: var(--glass-blur-strong);
-    backdrop-filter: var(--glass-blur-strong);
-    border: var(--border-hair) solid var(--nav-border);
-    border-radius: 18px;
-    box-shadow: var(--bevel-top-strong), var(--nav-shadow);
+    width: min(24rem, calc(100vw - 1.5rem - var(--safe-left) - var(--safe-right)));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    pointer-events: none;
+  }
+  .mobile-dock,
+  .mobile-dock-more {
     pointer-events: auto;
+    background: color-mix(in srgb, #f4f7fc 66%, transparent);
+    -webkit-backdrop-filter: blur(28px) saturate(185%);
+    backdrop-filter: blur(28px) saturate(185%);
+    border: 1px solid rgba(255, 255, 255, 0.72);
+    border-radius: 9999px;
+    box-shadow:
+      inset 0 1px 0.5px rgba(255, 255, 255, 0.9),
+      inset 0 -1px 0.5px rgba(15, 23, 42, 0.06),
+      0 12px 32px -10px rgba(15, 23, 42, 0.18),
+      0 2px 6px rgba(15, 23, 42, 0.06);
+  }
+  :root[data-theme="dark"] .mobile-dock,
+  :root[data-theme="dark"] .mobile-dock-more {
+    background: color-mix(in srgb, #141923 64%, transparent);
+    -webkit-backdrop-filter: blur(28px) saturate(180%);
+    backdrop-filter: blur(28px) saturate(180%);
+    border: 1px solid rgba(255, 255, 255, 0.14);
+    box-shadow:
+      inset 0 1px 0.5px rgba(255, 255, 255, 0.22),
+      inset 0 -1px 0.5px rgba(4, 8, 18, 0.45),
+      0 16px 36px -10px rgba(4, 8, 18, 0.55);
+  }
+  .mobile-dock {
+    flex: 1 1 auto;
+    min-width: 0;
+    padding: 4px;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    align-items: center;
+    gap: 2px;
+  }
+  .mobile-dock-more {
+    flex: none;
+    width: 56px;
+    height: 56px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--ink);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    touch-action: manipulation;
+    transition: transform 120ms cubic-bezier(0.22, 1, 0.36, 1), color var(--d-fast) var(--ease-out);
+  }
+  .mobile-dock-more:active {
+    transform: scale(0.92);
+  }
+  .mobile-dock-more[data-open="true"] {
+    color: var(--ink);
   }
   .mobile-dock-btn {
+    position: relative;
+    z-index: 1;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     gap: 2px;
-    min-height: 3.125rem;
-    padding: 4px 0;
+    min-height: 48px;
+    padding: 4px 2px;
     border: 0;
-    border-radius: 12px;
+    border-radius: 9999px;
     background: transparent;
     color: var(--text-secondary);
     text-decoration: none;
     cursor: pointer;
-    transition: background-color var(--d-fast) var(--ease-out), color var(--d-fast) var(--ease-out), transform var(--d-fast) var(--ease-standard);
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+    touch-action: manipulation;
+    transition: color var(--d-fast) var(--ease-out), transform 120ms cubic-bezier(0.22, 1, 0.36, 1);
   }
   .mobile-dock-btn:active {
-    transform: scale(0.95);
+    transform: scale(0.93);
   }
-  .mobile-dock-btn[data-active="true"],
-  .mobile-dock-more[data-open="true"] {
-    background: var(--cobalt);
-    color: var(--on-cobalt);
-    box-shadow: 0 6px 14px -8px color-mix(in srgb, var(--cobalt) 65%, transparent);
+  .mobile-dock-btn[data-active="true"] {
+    color: var(--ink);
+  }
+  :root[data-theme="dark"] .mobile-dock-btn[data-active="true"] {
+    color: #f7f9fc;
+  }
+  .mobile-dock-active-pill {
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    z-index: -1;
+    pointer-events: none;
+    background: rgba(255, 255, 255, 0.84);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 1),
+      0 3px 10px -4px rgba(15, 23, 42, 0.14);
+  }
+  :root[data-theme="dark"] .mobile-dock-active-pill {
+    background: rgba(255, 255, 255, 0.14);
+    box-shadow:
+      inset 0 1px 0 rgba(255, 255, 255, 0.24),
+      0 4px 12px -4px rgba(4, 8, 18, 0.4);
   }
   .mobile-dock-label {
     display: block;
     max-width: 100%;
     overflow: hidden;
     text-overflow: ellipsis;
-    font-family: var(--font-mono), monospace;
+    font-family: var(--font-body), -apple-system, BlinkMacSystemFont, sans-serif;
     font-size: 0.6875rem;
-    font-weight: 600;
-    letter-spacing: 0;
-    line-height: 1;
-    text-transform: uppercase;
+    font-weight: 500;
+    letter-spacing: -0.01em;
+    line-height: 1.1;
+    text-transform: none;
     white-space: nowrap;
   }
+  .mobile-dock-btn[data-active="true"] .mobile-dock-label {
+    font-weight: 600;
+  }
   .mobile-dock-btn:focus-visible,
+  .mobile-dock-more:focus-visible,
   .mobile-top-email:focus-visible,
   .mobile-top-brand:focus-visible,
   .mobile-tray-row:focus-visible,
@@ -2927,8 +3019,13 @@ code, pre, kbd, samp { font-variant-numeric: tabular-nums slashed-zero; }
 @media (prefers-reduced-motion: reduce) {
   .mobile-shell,
   .mobile-dock-tray,
-  .mobile-dock-btn {
+  .mobile-dock-btn,
+  .mobile-dock-more {
     transition: none !important;
+  }
+  .mobile-dock-btn:active,
+  .mobile-dock-more:active {
+    transform: none !important;
   }
 }
 
@@ -4265,6 +4362,7 @@ html[data-low-end="true"] .nav-island,
 html[data-low-end="true"] .nav-sheet,
 html[data-low-end="true"] .mobile-top-bar,
 html[data-low-end="true"] .mobile-dock,
+html[data-low-end="true"] .mobile-dock-more,
 html[data-low-end="true"] .mobile-dock-tray,
 html[data-low-end="true"] dialog.bottom-sheet,
 html[data-low-end="true"] .connect-row > .connect-face,
