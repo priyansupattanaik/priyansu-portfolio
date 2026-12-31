@@ -2,8 +2,7 @@
 
 import { useEffect } from "react";
 
-const SHEEN_TARGETS =
-  ".work-film-card, .cert-card .ticket-face, .cred-cert-card";
+const SHEEN_TARGETS = ".work-spot-frame, a.cred-cert-card";
 
 /** Tracks pointer coordinates locally on the hovered card for a faint specular light catch. */
 export function PointerSheen() {

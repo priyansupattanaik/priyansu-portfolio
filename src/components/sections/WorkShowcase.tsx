@@ -145,6 +145,43 @@ export function WorkShowcase() {
   }, []);
 
   useEffect(() => {
+    if (reduced) return undefined;
+    const plates = [...document.querySelectorAll<HTMLElement>(".work-spot-media")];
+    if (plates.length === 0 || typeof IntersectionObserver !== "function") return undefined;
+    const io = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const plate = entry.target as HTMLElement;
+          plate.dataset.plate = "in";
+          io.unobserve(plate);
+        }
+      },
+      { threshold: 0.2, rootMargin: "0px 0px -8% 0px" },
+    );
+    let inFrame = 0;
+    const frame = requestAnimationFrame(() => {
+      plates.forEach((plate) => {
+        const box = plate.getBoundingClientRect();
+        const onScreen = box.top < window.innerHeight * 0.96 && box.bottom > 0;
+        plate.dataset.plate = "pending";
+        if (onScreen) {
+          inFrame = requestAnimationFrame(() => {
+            plate.dataset.plate = "in";
+          });
+        } else {
+          io.observe(plate);
+        }
+      });
+    });
+    return () => {
+      cancelAnimationFrame(frame);
+      if (inFrame) cancelAnimationFrame(inFrame);
+      io.disconnect();
+    };
+  }, [reduced]);
+
+  useEffect(() => {
     const onProof = (event: Event) => {
       const slugs = (event as CustomEvent<{ slugs?: string[] }>).detail?.slugs ?? [];
       if (slugs.length === 0) {

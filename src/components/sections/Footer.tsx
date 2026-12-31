@@ -5,6 +5,7 @@ import { profile } from "@/content/profile";
 import { socials } from "@/content/socials";
 import { Brand } from "@/components/connect/Brand";
 import { Reveal } from "@/components/motion/Reveal";
+import { LocalTime } from "@/components/ui/LocalTime";
 import { pushSectionUrl, scrollPageTo } from "@/lib/scrollPage";
 
 export function Footer() {
@@ -41,6 +42,7 @@ export function Footer() {
             />
           </svg>
           <span>© 2026 {profile.name}</span>
+          <LocalTime />
         </p>
         <div className="footer-actions">
           <nav aria-label="Footer">

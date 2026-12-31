@@ -157,13 +157,14 @@ button, a, input { font: inherit; }
   font-weight: 800;
   font-size: var(--text-section);
   line-height: var(--leading-section);
-  letter-spacing: -0.04em;
+  letter-spacing: -0.035em;
   margin: var(--space-12) 0 var(--space-24);
 }
 .display-sm, .card-name, .bar-dates, .issuer {
   font-family: var(--font-display), sans-serif;
   font-weight: 800;
   line-height: var(--leading-display);
+  letter-spacing: -0.02em;
 }
 .display-sm, .card-name { font-size: var(--text-display-sm); }
 .bar-dates { font-size: var(--text-display-sm); color: var(--ink); }
@@ -1808,7 +1809,7 @@ article.lift, div.lift { cursor: default; }
   letter-spacing: 0.12em;
   color: rgba(255, 255, 255, 0.72);
 }
-.hello { font-family: var(--font-display), sans-serif; font-weight: 800; font-size: var(--text-hello); line-height: var(--leading-section); letter-spacing: -0.04em; color: var(--white); }
+.hello { font-family: var(--font-display), sans-serif; font-weight: 800; font-size: var(--text-hello); line-height: var(--leading-section); letter-spacing: -0.035em; color: var(--white); }
 .mail-link { position: relative; font-family: var(--font-display), sans-serif; font-weight: 800; font-size: var(--text-mail); line-height: var(--leading-display); color: var(--white); text-decoration: none; overflow-wrap: anywhere; }
 
 .section {
@@ -1837,11 +1838,26 @@ article.lift, div.lift { cursor: default; }
 }
 .footer-copy {
   display: inline-flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 6px 10px;
   font-size: var(--text-small);
   color: var(--text-secondary);
 }
+.footer-clock {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.6875rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-variant-numeric: tabular-nums;
+  color: var(--text-tertiary);
+  white-space: nowrap;
+}
+.footer-clock-sep { opacity: 0.6; }
+.footer-clock-time { color: var(--text-secondary); min-width: 5ch; }
 .footer-monogram {
   opacity: 0.65;
   flex: none;
@@ -2374,9 +2390,9 @@ code, pre, kbd, samp { font-variant-numeric: tabular-nums slashed-zero; }
   gap: var(--space-8);
   min-height: var(--nav-h);
   padding: 6px 8px;
-  background: color-mix(in srgb, var(--paper) 90%, transparent);
-  -webkit-backdrop-filter: blur(18px) saturate(1.2);
-  backdrop-filter: blur(18px) saturate(1.2);
+  background: color-mix(in srgb, var(--paper) 82%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(1.5);
+  backdrop-filter: blur(24px) saturate(1.5);
   border: var(--border-hair) solid var(--nav-border);
   border-radius: 14px;
   box-shadow: var(--bevel-top-strong), var(--shadow-elev-md);
@@ -2384,12 +2400,12 @@ code, pre, kbd, samp { font-variant-numeric: tabular-nums slashed-zero; }
 }
 .nav-island-brand,
 .nav-island-dock {
-  background: color-mix(in srgb, var(--paper) 90%, transparent);
+  background: color-mix(in srgb, var(--paper) 82%, transparent);
 }
 :root[data-theme="dark"] .nav-island,
 :root[data-theme="dark"] .nav-island-brand,
 :root[data-theme="dark"] .nav-island-dock {
-  background: color-mix(in srgb, var(--paper) 86%, transparent);
+  background: color-mix(in srgb, var(--paper) 78%, transparent);
 }
 .nav-island-brand {
   padding-inline: 10px 14px;
@@ -4378,9 +4394,9 @@ a.cred-cert-card:active {
 }
 .nav-island {
   position: relative;
-  background: color-mix(in srgb, var(--paper) 90%, transparent);
-  -webkit-backdrop-filter: blur(18px) saturate(1.2);
-  backdrop-filter: blur(18px) saturate(1.2);
+  background: color-mix(in srgb, var(--paper) 82%, transparent);
+  -webkit-backdrop-filter: blur(24px) saturate(1.5);
+  backdrop-filter: blur(24px) saturate(1.5);
   border-width: 1px;
   border-style: solid;
   border-color: var(--glass-border-top) var(--glass-border-right) var(--glass-border-bottom) var(--glass-border-left);
@@ -4388,12 +4404,12 @@ a.cred-cert-card:active {
 }
 .nav-island-brand,
 .nav-island-dock {
-  background: color-mix(in srgb, var(--paper) 90%, transparent);
+  background: color-mix(in srgb, var(--paper) 82%, transparent);
 }
 :root[data-theme="dark"] .nav-island,
 :root[data-theme="dark"] .nav-island-brand,
 :root[data-theme="dark"] .nav-island-dock {
-  background: color-mix(in srgb, var(--paper) 86%, transparent);
+  background: color-mix(in srgb, var(--paper) 78%, transparent);
 }
 
 /* Fresnel grazing reflection + top-ridge caustic glint on frosted glass slabs */
@@ -4464,9 +4480,29 @@ a.cred-cert-card:active {
 }
 /* Editorial typographic rows — 03 / EXPERIENCE & 04 / EDUCATION */
 .editorial-list {
+  position: relative;
   display: flex;
   flex-direction: column;
   border-top: var(--border-hair) solid var(--seam-dark);
+}
+.exp-thread {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: -12px;
+  width: 1px;
+  z-index: 1;
+  pointer-events: none;
+}
+.exp-thread-line {
+  display: block;
+  width: 100%;
+  height: 100%;
+  background: color-mix(in srgb, var(--ink) 16%, transparent);
+  transform-origin: 50% 0;
+}
+@media (min-width: 768px) {
+  .exp-thread { left: calc(13rem + var(--space-16)); }
 }
 .editorial-row {
   display: grid;
@@ -4496,24 +4532,15 @@ a.cred-cert-card:active {
   position: relative;
   padding-left: 0;
 }
-.exp-rail-item .editorial-body::before {
-  content: "";
-  position: absolute;
-  left: -12px;
-  top: 0.45rem;
-  bottom: 0.25rem;
-  width: 1px;
-  background: color-mix(in srgb, var(--ink) 16%, transparent);
-  pointer-events: none;
-}
 .exp-rail-node {
   position: absolute;
   left: -16px;
   top: 0.45rem;
+  z-index: 2;
   width: 9px;
   height: 9px;
   border-radius: 50%;
-  background: var(--cobalt);
+  background: var(--ink);
   pointer-events: none;
 }
 .exp-rail-node::after {
@@ -4521,7 +4548,7 @@ a.cred-cert-card:active {
   position: absolute;
   inset: -4px;
   border-radius: 50%;
-  border: 1px solid color-mix(in srgb, var(--cobalt) 28%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ink) 25%, transparent);
   animation: exp-node-pulse 3.2s ease-in-out infinite;
 }
 :root[data-theme="dark"] .exp-rail-node::before {
@@ -4539,9 +4566,6 @@ a.cred-cert-card:active {
 @media (min-width: 768px) {
   .exp-rail-item .editorial-body {
     padding-left: 0;
-  }
-  .exp-rail-item .editorial-body::before {
-    left: -16px;
   }
   .exp-rail-node {
     left: -20px;
@@ -4860,6 +4884,24 @@ a.cred-cert-card::after {
   transform: translateX(-120%);
   transition: transform 620ms cubic-bezier(0.22, 0.8, 0.2, 1);
 }
+.cred-sheen-border {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  border-radius: inherit;
+  padding: 1px;
+  pointer-events: none;
+  opacity: 0;
+  background: radial-gradient(circle 150px at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--ink) 55%, transparent), transparent 72%);
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  transition: opacity 200ms var(--ease-out);
+}
+@media (hover: hover) and (pointer: fine) {
+  a.cred-cert-card:hover .cred-sheen-border { opacity: 1; }
+}
 :root[data-theme="dark"] a.cred-cert-card::after {
   background: linear-gradient(115deg, transparent 20%, rgba(255, 255, 255, 0.08) 50%, transparent 80%);
 }
@@ -5001,12 +5043,19 @@ a.cred-cert-card::after {
 
 /* ── Tabular numerals ─────────────────────────────────────────────────── */
 .section-tab,
+.numeral,
+.work-spot-numeral,
 .nav-live-text,
 .nav-row-index,
 .exp-dates,
 .edu-dates,
 .ticket-date,
 .work-count,
+.skill-spec-count,
+.skill-spec-proof-num,
+.cred-cert-date,
+.footer-clock,
+.hero-telemetry-readout,
 .profile-stats,
 .profile-stats strong {
   font-variant-numeric: tabular-nums;

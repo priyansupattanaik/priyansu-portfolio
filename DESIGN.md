@@ -16,9 +16,9 @@ typography:
     letterSpacing: "-0.03em"
   headline:
     fontFamily: "Bricolage Grotesque, system-ui, sans-serif"
-    fontSize: "clamp(2rem, 4.6vw, 3.625rem)"
-    lineHeight: 1
-    letterSpacing: "-0.03em"
+    fontSize: "clamp(2.25rem, 5.4vw, 4.25rem)"
+    lineHeight: 0.94
+    letterSpacing: "-0.035em"
   body:
     fontFamily: "Hanken Grotesk, system-ui, sans-serif"
     fontSize: "1rem"
@@ -87,7 +87,7 @@ Cool paper, deep ink, and a single cobalt accent used with extreme restraint.
 **Mono:** `JetBrains Mono` (`--font-mono`) — strictly for indices, timestamps, badges, and technical metadata.
 
 ### Hierarchy
-- **Display / Headline** (`--text-hero`, `--text-section`, weight 700–800, leading 0.92–1, tracking -0.03em): primary section statements.
+- **Display / Headline** (`--text-hero`, `--text-section`, weight 800, leading 0.92–0.94, tracking -0.02em to -0.035em): primary section statements.
 - **Title** (`--text-display-sm`, `--text-h3`): project names, card titles.
 - **Body** (`--text-body`, 1.6 leading): descriptions and highlights.
 - **Label** (`--text-mono`, 0.04em tracking): metadata, numerals, chips.
@@ -113,10 +113,11 @@ Floating chrome uses intentional frosted glass (`backdrop-filter: blur()` with g
 ## Components
 - **Buttons & Pills:** Crisp 120–160ms ease-out hover, `transform: scale(0.985)` on `:active`. `CopyButton` and `ShareButton` are locked at `120 × 40px` on desktop (`44px` touch height on coarse pointers) with zero layout shift across states.
 - **Floating Chrome:** Nav island, mobile bottom dock, and floating controls use frosted glass (`--glass-surface`, `--glass-blur`, `--glass-rim`).
-- **Cards & Rows:** Solid `--elev-raised` surfaces with hairline borders. Only genuinely clickable items show hover lift, sheen, or pointer feedback.
+- **Cards & Rows:** Solid `--elev-raised` surfaces with hairline borders. Only genuinely clickable items show hover lift, sheen, or pointer feedback. On fine pointers, Work preview frames and clickable certificate links carry a pointer-tracked 1px ink specular edge.
 - **Hero Lanyard & ID Badge:** Draggable physical manipulation with Verlet rope and 3D badge flip; cobalt focal moment.
-- **Work Showcase:** Five-project index with `01`–`05` numerals and `Live` cobalt CTA where a live URL exists. Section headers carry hierarchy through type scale alone; the `01`–`05` numerals stay on the Work project indices.
-- **Background Chapter:** Experience, Education, and verified Certifications share one chapter (`#experience`); Certifications sit in a compact three-column strip on desktop.
+- **Work Showcase:** Five-project index with `01`–`05` numerals and `Live` cobalt CTA where a live URL exists. Section headers carry hierarchy through type scale alone; the `01`–`05` numerals stay on the Work project indices. Each preview plate opens once with a damped clip-path and scale reveal (520ms ease-out, disabled under reduced motion).
+- **Background Chapter:** Experience, Education, and verified Certifications share one chapter (`#experience`); Certifications sit in a compact three-column strip on desktop. A hairline rail draws down the three entries with scroll-linked spring progress and monochrome ink nodes; all three logos stay on one vertical axis.
+- **Footer:** Shows a quiet client-hydrated live Bhubaneswar clock (`HH:MM IST`, updates once per minute, tabular numerals).
 - **WebGL Canvases:** Raw WebGL2/WebGL1 only (`HeroSilkCanvas`, `ContactSheenCanvas`, `VisionGuardStage`); no external 3D libraries; pause off-screen and honor reduced motion.
 
 ## Do's and Don'ts

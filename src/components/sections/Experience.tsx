@@ -3,6 +3,7 @@ import { certifications } from "@/content/certifications";
 import { education } from "@/content/education";
 import { experience } from "@/content/experience";
 import { SectionHeading } from "@/components/motion/SectionHeading";
+import { ThreadRail } from "@/components/motion/ThreadRail";
 import "@/styles/motion-sections.css";
 
 export function Experience() {
@@ -11,6 +12,7 @@ export function Experience() {
       <div className="wrap">
         <SectionHeading>Background</SectionHeading>
         <div className="editorial-list">
+          <ThreadRail />
           <article className="editorial-row exp-rail-item">
             <div className="editorial-date">
               <span className="exp-dates">{experience.dates}</span>
@@ -40,7 +42,7 @@ export function Experience() {
           </article>
 
           {education.map((item) => (
-            <article key={item.school} className="editorial-row cred-edu-row">
+            <article key={item.school} className="editorial-row cred-edu-row exp-rail-item">
               <div className="editorial-date">
                 <span className="cred-edu-plate">Education</span>
                 <p className="edu-dates">
@@ -48,6 +50,7 @@ export function Experience() {
                 </p>
               </div>
               <div className="editorial-body">
+                <span className="exp-rail-node" aria-hidden="true" />
                 <div className="editorial-head">
                   <Image
                     className={item.ink ? "edu-logo edu-logo-ink" : "edu-logo edu-logo-crest"}
@@ -97,6 +100,7 @@ export function Experience() {
                       aria-label={`${item.title}, ${item.issuer}, ${item.date}. Verify credential (opens in a new tab)`}
                     >
                       {content}
+                      <span className="cred-sheen-border" aria-hidden="true" />
                     </a>
                   ) : (
                     <article className="cred-cert-card">{content}</article>

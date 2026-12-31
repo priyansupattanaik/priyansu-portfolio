@@ -8,6 +8,7 @@ import { Footer } from "@/components/sections/Footer";
 import { Nav } from "@/components/sections/Nav";
 import { SolarSync } from "@/components/sections/SolarSync";
 import { AnnotatedCursor } from "@/components/ui/AnnotatedCursor";
+import { PointerSheen } from "@/components/ui/PointerSheen";
 import { ScrollProgress } from "@/components/ui/ScrollProgress";
 
 export function SiteFrame({ children }: { children: ReactNode }) {
@@ -20,6 +21,7 @@ export function SiteFrame({ children }: { children: ReactNode }) {
       <SolarSync />
       <MotionRoot />
       {glance ? null : <AnnotatedCursor />}
+      {glance ? null : <PointerSheen />}
       {glance ? null : <ScrollProgress />}
       {glance ? null : <RouteScroll />}
       {glance ? null : <Nav />}
