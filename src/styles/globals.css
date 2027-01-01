@@ -2524,6 +2524,11 @@ code, pre, kbd, samp { font-variant-numeric: tabular-nums slashed-zero; }
   opacity: 0;
   transform: translateX(calc(-50% + var(--lanyard-clip-shift, 0px))) translateY(-4px);
 }
+html[data-hw-badge="active"] .nav-lanyard-clip {
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+}
 .nav-lanyard-pin {
   width: 10px;
   height: 3.5px;

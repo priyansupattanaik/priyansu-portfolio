@@ -56,13 +56,17 @@ export function HeroBadgeStage() {
   useEffect(() => {
     const hero = document.getElementById("hero");
     if (!hero) return;
+    const root = document.documentElement;
     if (active3D && ready) {
       hero.setAttribute("data-hw-badge", "active");
+      root.setAttribute("data-hw-badge", "active");
     } else {
       hero.removeAttribute("data-hw-badge");
+      root.removeAttribute("data-hw-badge");
     }
     return () => {
       hero.removeAttribute("data-hw-badge");
+      root.removeAttribute("data-hw-badge");
     };
   }, [active3D, ready]);
 

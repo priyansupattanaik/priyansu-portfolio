@@ -10,6 +10,9 @@ import {
   type BadgeThemeMode,
 } from "./hardwareBadgeTextures";
 import {
+  ANCHOR_POS,
+  CARD_H,
+  CARD_W,
   createHardwareRig,
   createVerletRope,
   createVolumetricLanyardRibbon,
@@ -204,7 +207,12 @@ export function HardwareBadge3D({ onReady, onFallback }: HardwareBadge3DProps) {
       const rect = host.getBoundingClientRect();
       const w = Math.max(1, Math.round(rect.width));
       const h = Math.max(1, Math.round(rect.height));
-      camera.aspect = w / h;
+      const aspect = w / h;
+      camera.aspect = aspect;
+      camera.position.z =
+        aspect < 0.7
+          ? THREE.MathUtils.clamp(8.2 * Math.pow(0.7 / aspect, 1.55), 8.2, 13.0)
+          : 8.2;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h, false);
     };
@@ -254,6 +262,98 @@ export function HardwareBadge3D({ onReady, onFallback }: HardwareBadge3DProps) {
       pointerNDC.y = -((clientY - rect.top) / rect.height) * 2 + 1;
     };
 
+    // Card footprint relative to the lanyard tip (card hangs below the clasp)
+    const CARD_HALF_W = CARD_W / 2;
+    const CARD_TOP_OFFSET = 0.18;
+    const CARD_DROP = 0.42 + CARD_H - 0.24;
+    const VIEW_PAD = 0.28;
+    const probe = new THREE.Vector3();
+
+    const worldAtNDC = (nx: number, ny: number) => {
+      probe.set(nx, ny, 0.5).unproject(camera);
+      probe.sub(camera.position).normalize();
+      const t = -camera.position.z / probe.z;
+      return {
+        x: camera.position.x + probe.x * t,
+        y: camera.position.y + probe.y * t,
+      };
+    };
+
+    const getViewBounds = () => {
+      const rect = canvas.getBoundingClientRect();
+      const navEl = document.querySelector(".nav-root, .nav-bar, header, nav");
+      const navBottom = navEl ? navEl.getBoundingClientRect().bottom : rect.top;
+      const topCss = Math.min(rect.bottom, Math.max(rect.top, navBottom));
+      const bottomCss = rect.bottom;
+      const toNdcY = (cssY: number) => 1 - ((cssY - rect.top) / rect.height) * 2;
+      const top = worldAtNDC(0, toNdcY(topCss)).y;
+      const bottom = worldAtNDC(0, toNdcY(bottomCss)).y;
+      return {
+        left: worldAtNDC(-1, 0).x,
+        right: worldAtNDC(1, 0).x,
+        top: Math.max(top, bottom + 0.5),
+        bottom,
+      };
+    };
+
+    // Conservative card extents for a given tip position: the card hangs along
+    // the rope direction, so a tilted card reaches further sideways and upward.
+    const cardExtents = (x: number, y: number) => {
+      const vx = x - ANCHOR_POS.x;
+      const vy = y - ANCHOR_POS.y;
+      const len = Math.hypot(vx, vy) || 1;
+      const dx = Math.abs(vx / len);
+      const dy = Math.abs(vy / len);
+      return {
+        halfX: CARD_HALF_W * dy + CARD_DROP * dx,
+        up: CARD_HALF_W * dx + CARD_TOP_OFFSET * dy,
+        down: CARD_DROP * dy + CARD_HALF_W * dx,
+      };
+    };
+
+    const clampDragTarget = (target: THREE.Vector3) => {
+      const bounds = getViewBounds();
+      const feasible = (x: number, y: number) => {
+        const e = cardExtents(x, y);
+        return (
+          x - e.halfX >= bounds.left + VIEW_PAD &&
+          x + e.halfX <= bounds.right - VIEW_PAD
+        );
+      };
+      const bisectX = (x: number, y: number) => {
+        if (feasible(x, y) || x === 0) return x;
+        let lo = Math.min(0, x);
+        let hi = Math.max(0, x);
+        for (let i = 0; i < 14; i++) {
+          const mid = (lo + hi) / 2;
+          if (feasible(mid, y)) {
+            if (x > 0) lo = mid;
+            else hi = mid;
+          } else if (x > 0) {
+            hi = mid;
+          } else {
+            lo = mid;
+          }
+        }
+        return x > 0 ? lo : hi;
+      };
+
+      let x = target.x;
+      let y = target.y;
+      for (let i = 0; i < 3; i++) {
+        const e = cardExtents(x, y);
+        y = THREE.MathUtils.clamp(
+          y,
+          bounds.bottom + e.down + VIEW_PAD,
+          bounds.top - e.up - VIEW_PAD,
+        );
+        x = bisectX(x, y);
+      }
+      target.x = x;
+      target.y = y;
+      return target;
+    };
+
     const triggerFlip = (impulseDir = 1) => {
       targetFlip = Math.abs(Math.round(targetFlip / Math.PI) % 2) === 0 ? Math.PI : 0;
       yawVel += impulseDir * 6.5;
@@ -296,9 +396,8 @@ export function HardwareBadge3D({ onReady, onFallback }: HardwareBadge3DProps) {
       if (isDragging && e.pointerId === activePointerId) {
         if (raycaster.ray.intersectPlane(dragPlane, planeHit)) {
           const nextTarget = planeHit.clone().add(dragOffset);
-          // Clamp within comfortable view bounds
-          nextTarget.x = THREE.MathUtils.clamp(nextTarget.x, -3.4, 3.4);
-          nextTarget.y = THREE.MathUtils.clamp(nextTarget.y, -1.6, 3.0);
+          // Clamp so the full card stays inside the canvas and below the navbar
+          clampDragTarget(nextTarget);
           nextTarget.z = THREE.MathUtils.clamp(nextTarget.z, -0.6, 1.4);
           dragTarget = nextTarget;
         }
@@ -433,7 +532,7 @@ export function HardwareBadge3D({ onReady, onFallback }: HardwareBadge3DProps) {
       cardYaw += yawVel * dt;
 
       // Secondary pitch & roll from tip velocity
-      const targetRoll = THREE.MathUtils.clamp(-tipVel.x * 0.045, -0.35, 0.35);
+      const targetRoll = THREE.MathUtils.clamp(-tipVel.x * 0.045, -0.16, 0.16);
       const targetPitch = THREE.MathUtils.clamp(tipVel.y * 0.03, -0.25, 0.25);
       secRollVel += (targetRoll - secRoll) * 42 * dt;
       secRollVel *= 0.86;
