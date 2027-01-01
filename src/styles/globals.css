@@ -539,12 +539,18 @@ article.lift, div.lift { cursor: default; }
   position: absolute;
   top: -170px;
   bottom: -64px;
-  left: -88px;
-  right: -88px;
+  left: -40px;
+  right: -40px;
   z-index: var(--z-content);
   opacity: 0;
   pointer-events: none;
   transition: opacity 260ms ease-out;
+}
+@media (min-width: 1280px) {
+  .hw-badge-layer {
+    left: -88px;
+    right: -88px;
+  }
 }
 .hw-badge-layer[data-ready="true"] {
   opacity: 1;

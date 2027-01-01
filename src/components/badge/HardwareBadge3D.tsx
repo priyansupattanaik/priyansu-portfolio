@@ -70,7 +70,7 @@ export function HardwareBadge3D({ onReady, onFallback }: HardwareBadge3DProps) {
     renderer.toneMappingExposure = 1.05;
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.shadowMap.enabled = true;
-    renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+    renderer.shadowMap.type = THREE.PCFShadowMap;
 
     const canvas = renderer.domElement;
     canvas.style.width = "100%";
@@ -333,7 +333,13 @@ export function HardwareBadge3D({ onReady, onFallback }: HardwareBadge3DProps) {
       if (canvas.hasPointerCapture(e.pointerId)) {
         canvas.releasePointerCapture(e.pointerId);
       }
-      setCursorState("grab");
+      setNDC(e.clientX, e.clientY);
+      raycaster.setFromCamera(pointerNDC, camera);
+      setCursorState(
+        raycaster.intersectObjects(interactiveTargets, true).length > 0
+          ? "grab"
+          : "default",
+      );
 
       // Snap targetFlip to whichever face (0 or PI) is closer
       const normalized = ((cardYaw % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
@@ -377,7 +383,7 @@ export function HardwareBadge3D({ onReady, onFallback }: HardwareBadge3DProps) {
     let isHeroVisible = true;
     let isDocVisible = !document.hidden;
     let rafId = 0;
-    let lastTime = performance.now();
+    let lastTime = 0;
     let hasSignaledReady = false;
     let disposed = false;
 
@@ -407,8 +413,9 @@ export function HardwareBadge3D({ onReady, onFallback }: HardwareBadge3DProps) {
         return;
       }
 
-      const dt = Math.min((now - lastTime) / 1000, 1 / 24);
+      const rawDt = lastTime === 0 ? 1 / 60 : (now - lastTime) / 1000;
       lastTime = now;
+      const dt = THREE.MathUtils.clamp(rawDt, 0.001, 1 / 30);
 
       // 1. Step 14-node Verlet rope
       rope.step(dt, dragTarget);
@@ -444,6 +451,10 @@ export function HardwareBadge3D({ onReady, onFallback }: HardwareBadge3DProps) {
 
       // 4. Align hardwareRig tangentially to bottom lanyard segment + secondary inertia
       segDir.subVectors(tipPos, rope.pos[NODE_COUNT - 2]).normalize();
+      if (segDir.y > 0.85) {
+        segDir.y = 0.85;
+        segDir.normalize();
+      }
       rigBaseQuat.setFromUnitVectors(downVec, segDir);
       rig.hardwareRig.position.copy(tipPos);
       rig.hardwareRig.quaternion.copy(rigBaseQuat);
@@ -471,7 +482,7 @@ export function HardwareBadge3D({ onReady, onFallback }: HardwareBadge3DProps) {
     const syncLoop = () => {
       if (disposed) return;
       if (isHeroVisible && isDocVisible && rafId === 0) {
-        lastTime = performance.now();
+        lastTime = 0;
         rafId = requestAnimationFrame(tick);
       } else if ((!isHeroVisible || !isDocVisible) && rafId !== 0) {
         cancelAnimationFrame(rafId);

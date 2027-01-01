@@ -46,7 +46,7 @@ export function createVerletRope(): VerletRope {
   const BEND_REST = SEG_LEN * 2;
 
   const step = (dt: number, dragTarget: THREE.Vector3 | null) => {
-    const subDt = Math.min(dt, 1 / 30) / SUBSTEPS;
+    const subDt = THREE.MathUtils.clamp(dt, 0, 1 / 30) / SUBSTEPS;
     const gStep = GRAVITY * subDt * subDt;
 
     for (let s = 0; s < SUBSTEPS; s++) {
@@ -153,7 +153,7 @@ function createRibbonBoxGeometry(segments: number): THREE.BufferGeometry {
       const b = a + 1;
       const c = a + 2;
       const d = a + 3;
-      indices.push(a, b, c, b, d, c);
+      indices.push(a, c, b, b, c, d);
     }
   }
 
