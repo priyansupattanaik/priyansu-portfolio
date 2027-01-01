@@ -15,7 +15,7 @@ type ActiveId = SectionId | "hero";
 
 const QUICK_ITEMS: ReadonlyArray<{ id: SectionId; label: string }> = [
   { id: "work", label: "Work" },
-  { id: "experience", label: "History" },
+  { id: "experience", label: "Background" },
   { id: "skills", label: "Skills" },
   { id: "connect", label: "Connect" },
 ];
@@ -184,11 +184,24 @@ export function MobileBottomDock() {
 
   useEffect(() => {
     if (!trayOpen) return;
+    const first = trayRef.current?.querySelector<HTMLElement>("a[href], button:not([disabled])");
+    requestAnimationFrame(() => first?.focus());
     const onKey = (e: KeyboardEvent) => {
       if (e.key === "Escape") {
         e.preventDefault();
         closeTray(true);
+        return;
       }
+      if (e.key !== "Tab") return;
+      const items = [
+        ...(trayRef.current?.querySelectorAll<HTMLElement>("a[href], button:not([disabled])") ?? []),
+        moreBtnRef.current,
+      ].filter((el): el is HTMLElement => !!el);
+      if (!items.length) return;
+      const index = items.indexOf(document.activeElement as HTMLElement);
+      e.preventDefault();
+      const next = index === -1 ? 0 : (index + (e.shiftKey ? -1 : 1) + items.length) % items.length;
+      items[next].focus();
     };
     const onPointerDown = (e: PointerEvent) => {
       const target = e.target as Node | null;
@@ -224,7 +237,7 @@ export function MobileBottomDock() {
             href={sectionHref("hero")}
             prefetch={false}
             aria-label="Priyansu Pattanaik, home"
-            aria-current={activeId === "hero" ? "true" : undefined}
+            aria-current={activeId === "hero" ? "page" : undefined}
             onClick={(e) => handleNav(e, "hero")}
           >
             <PixelLogo className="nav-mark" />
@@ -255,7 +268,7 @@ export function MobileBottomDock() {
         className="mobile-dock-tray"
         data-open={trayOpen ? "true" : "false"}
         role="dialog"
-        aria-modal="false"
+        aria-modal="true"
         aria-label="All sections"
         inert={trayOpen ? undefined : true}
       >
@@ -269,7 +282,7 @@ export function MobileBottomDock() {
                 prefetch={false}
                 className="mobile-tray-row"
                 data-active={active ? "true" : "false"}
-                aria-current={active ? "true" : undefined}
+                aria-current={active ? "page" : undefined}
                 onClick={(e) => handleNav(e, item.id)}
               >
                 <span className="nav-row-index" aria-hidden="true">
@@ -316,7 +329,7 @@ export function MobileBottomDock() {
                 className="mobile-dock-btn"
                 data-active={active ? "true" : "false"}
                 aria-label={item.label}
-                aria-current={active ? "true" : undefined}
+                aria-current={active ? "page" : undefined}
                 onClick={(e) => handleNav(e, item.id)}
               >
                 {active && !trayOpen ? (

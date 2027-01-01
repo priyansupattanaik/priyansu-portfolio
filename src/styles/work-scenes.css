@@ -28,7 +28,7 @@
   background: var(--card);
   color: var(--ink);
   font-family: var(--font-mono), monospace;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 600;
   letter-spacing: 0.06em;
   text-transform: uppercase;
@@ -160,7 +160,7 @@
 .work-project-facts dt {
   color: var(--ink);
   font-family: var(--font-mono), monospace;
-  font-size: 0.6875rem;
+  font-size: 0.75rem;
   font-weight: 700;
   text-transform: uppercase;
 }
@@ -522,31 +522,14 @@
   }
 }
 @media (hover: hover) and (pointer: fine) {
-  .nav-root,
-  .footer,
-  .mobile-dock,
-  .mobile-top-bar,
-  #main > :not(#work),
-  .work-mast,
   .work-spot {
-    transition: filter 360ms ease, opacity 280ms var(--ease-out), background-color 280ms var(--ease-out), box-shadow 280ms var(--ease-out);
+    transition: opacity 220ms var(--ease-out);
   }
-  body:has(.work-spot:hover) .nav-root,
-  body:has(.work-spot:hover) .footer,
-  body:has(.work-spot:hover) .mobile-dock,
-  body:has(.work-spot:hover) .mobile-top-bar,
-  body:has(.work-spot:hover) #main > :not(#work),
-  #work:has(.work-spot:hover) .work-mast,
   #work:has(.work-spot:hover) .work-spot:not(:hover) {
-    filter: blur(8px);
-  }
-  #work:has(.work-spot:hover) .work-mast,
-  #work:has(.work-spot:hover) .work-spot:not(:hover) {
-    opacity: 0.5;
+    opacity: 0.55;
   }
   #work:has(.work-spot:hover) .work-spot:hover {
     z-index: 3;
-    filter: none;
     opacity: 1;
   }
   .work-spot:focus-within {
@@ -555,12 +538,6 @@
   }
 }
 @media (prefers-reduced-motion: reduce) {
-  .nav-root,
-  .footer,
-  .mobile-dock,
-  .mobile-top-bar,
-  #main > :not(#work),
-  .work-mast,
   .work-spot,
   .work-bracket,
   .work-spot-video,

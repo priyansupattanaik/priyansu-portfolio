@@ -13,9 +13,11 @@ let frame = 0;
 let stopListeners: (() => void) | null = null;
 let historyBound = false;
 let activeLenis: Lenis | null = null;
+let wakeLenisFn: (() => void) | null = null;
 
-export function setLenisInstance(instance: Lenis | null) {
+export function setLenisInstance(instance: Lenis | null, wake?: (() => void) | null) {
   activeLenis = instance;
+  wakeLenisFn = wake ?? null;
 }
 
 export function getLenisInstance(): Lenis | null {
@@ -78,6 +80,7 @@ export function scrollPageTo(target: HTMLElement, feel: ScrollFeel = "nav") {
         return;
       }
       if (activeLenis.isStopped) return;
+      wakeLenisFn?.();
       activeLenis.scrollTo(target, { offset: pad, duration });
     };
     go();
@@ -142,6 +145,7 @@ export function installSectionHistory() {
       const target = id ? document.getElementById(id) : null;
       if (!target) return;
       if (activeLenis) {
+        wakeLenisFn?.();
         activeLenis.scrollTo(target, { offset: scrollPaddingTop(), immediate: true, force: true });
       } else {
         window.scrollTo(0, sectionTop(target));

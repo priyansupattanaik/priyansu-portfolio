@@ -7,3 +7,9 @@ NODE_VERSION = "22"
 
 [[plugins]]
 package = "@netlify/plugin-nextjs"
+
+[[redirects]]
+from = "/*"
+to = "https://priyansupattanaik.vercel.app/:splat"
+status = 301
+force = true

@@ -166,7 +166,10 @@ export function Lanyard() {
     let canvasH = 0;
     let dpr = 1;
 
-    const active = () => !document.hidden && heroInView;
+    const active = () =>
+      !document.hidden &&
+      heroInView &&
+      document.documentElement.dataset.hwBadge !== "active";
 
     const syncCanvasSize = () => {
       dpr = Math.min(2, window.devicePixelRatio || 1);
@@ -659,12 +662,25 @@ export function Lanyard() {
         : null;
     heroIo?.observe(hero);
 
-    const themeWatcher = new MutationObserver(() => {
-      if (lastAnchors) paint(lastAnchors, points);
+    const themeWatcher = new MutationObserver((mutations) => {
+      for (const m of mutations) {
+        if (m.attributeName === "data-hw-badge") {
+          if (document.documentElement.dataset.hwBadge === "active") {
+            if (frame) cancelAnimationFrame(frame);
+            frame = 0;
+            asleep = true;
+            mark("inactive");
+          } else if (active()) {
+            wake();
+          }
+        } else if (lastAnchors) {
+          paint(lastAnchors, points);
+        }
+      }
     });
     themeWatcher.observe(document.documentElement, {
       attributes: true,
-      attributeFilter: ["data-theme"],
+      attributeFilter: ["data-theme", "data-hw-badge"],
     });
 
     layout();

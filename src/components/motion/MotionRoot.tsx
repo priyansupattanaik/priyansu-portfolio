@@ -211,7 +211,9 @@ export function MotionRoot() {
     let lenis: Lenis | null = null;
     let lenisRaf = 0;
     let lenisPaused = false;
+    let lenisWakeUntil = 0;
     let overlayObserver: MutationObserver | null = null;
+    let stopLenisListeners: (() => void) | null = null;
 
     const isOverlayOpen = () =>
       Boolean(
@@ -220,21 +222,49 @@ export function MotionRoot() {
         ),
       );
 
+    const tickLenis = (time: number) => {
+      lenisRaf = 0;
+      if (!lenis || lenisPaused || document.hidden) return;
+      lenis.raf(time);
+      const active =
+        lenis.isScrolling ||
+        Math.abs(lenis.velocity) > 0.01 ||
+        performance.now() < lenisWakeUntil;
+      if (active) {
+        lenisRaf = requestAnimationFrame(tickLenis);
+      }
+    };
+
+    const wakeLenis = () => {
+      if (!lenis || lenisPaused || document.hidden) return;
+      lenisWakeUntil = performance.now() + 260;
+      if (!lenisRaf) {
+        lenisRaf = requestAnimationFrame(tickLenis);
+      }
+    };
+
     const syncLenisPause = () => {
       if (!lenis) return;
       const shouldPause = isOverlayOpen();
       if (shouldPause && !lenisPaused) {
         lenisPaused = true;
+        if (lenisRaf) {
+          cancelAnimationFrame(lenisRaf);
+          lenisRaf = 0;
+        }
         lenis.stop();
       } else if (!shouldPause && lenisPaused) {
         lenisPaused = false;
         lenis.start();
+        wakeLenis();
       }
     };
 
     const stopLenis = () => {
       if (lenisRaf) cancelAnimationFrame(lenisRaf);
       lenisRaf = 0;
+      stopLenisListeners?.();
+      stopLenisListeners = null;
       overlayObserver?.disconnect();
       overlayObserver = null;
       if (lenis) {
@@ -242,18 +272,18 @@ export function MotionRoot() {
         lenis = null;
       }
       lenisPaused = false;
-      setLenisInstance(null);
+      setLenisInstance(null, null);
     };
 
     const startLenis = () => {
-      if (lenis || reduceQ.matches) return;
+      if (lenis || reduceQ.matches || window.location.pathname === "/widget") return;
       lenis = new Lenis({
         lerp: 0.1,
         wheelMultiplier: 0.9,
         smoothWheel: document.documentElement.dataset.lowEnd !== "true",
         syncTouch: false,
       });
-      setLenisInstance(lenis);
+      setLenisInstance(lenis, wakeLenis);
       syncLenisPause();
       overlayObserver = new MutationObserver(syncLenisPause);
       const overlayNodes = [
@@ -267,11 +297,16 @@ export function MotionRoot() {
           attributeFilter: node.tagName === "DIALOG" ? ["open"] : ["data-open"],
         });
       }
-      const tick = (time: number) => {
-        lenis?.raf(time);
-        lenisRaf = requestAnimationFrame(tick);
+      window.addEventListener("wheel", wakeLenis, { passive: true });
+      window.addEventListener("scroll", wakeLenis, { passive: true });
+      window.addEventListener("keydown", wakeLenis);
+      window.addEventListener("resize", wakeLenis);
+      stopLenisListeners = () => {
+        window.removeEventListener("wheel", wakeLenis);
+        window.removeEventListener("scroll", wakeLenis);
+        window.removeEventListener("keydown", wakeLenis);
+        window.removeEventListener("resize", wakeLenis);
       };
-      lenisRaf = requestAnimationFrame(tick);
     };
 
     startLenis();
@@ -297,9 +332,11 @@ export function MotionRoot() {
     };
     refreshParallax();
     let queued = false;
+    let scrollRaf = 0;
     let latest = window.scrollY;
     const applyScroll = () => {
       queued = false;
+      scrollRaf = 0;
       // Read layout once, then write once (no interleaved reads after writes).
       const innerW = window.innerWidth;
       const wide = innerW >= bpDesk;
@@ -315,7 +352,7 @@ export function MotionRoot() {
       latest = window.scrollY;
       if (queued) return;
       queued = true;
-      requestAnimationFrame(applyScroll);
+      scrollRaf = requestAnimationFrame(applyScroll);
     };
     window.addEventListener("scroll", onScroll, { passive: true });
     window.addEventListener("resize", refreshParallax);
@@ -335,6 +372,7 @@ export function MotionRoot() {
     return () => {
       stopLenis();
       if (armFrame) cancelAnimationFrame(armFrame);
+      if (scrollRaf) cancelAnimationFrame(scrollRaf);
       window.clearTimeout(loadTimer);
       revealIo?.disconnect();
       tallRevealIo?.disconnect();

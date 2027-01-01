@@ -10,7 +10,6 @@ export type Project = {
   repo: string | null;
   live: string | null;
   cover: "copilot" | "vision" | "prompt" | readonly [string, string, string];
-  preview?: string;
   logo?: string;
   logoLight?: boolean;
 };
@@ -60,7 +59,6 @@ export const projects: Project[] = [
     repo: "https://github.com/priyansupattanaik/aegis-node",
     live: "https://npm-aegisnode.vercel.app/",
     cover: ["Intercept npm install pre-fetch", "Check ~219,000 OSV blocklist", "Flag nonexistent or typo-squatted packages"],
-    preview: "/projects/previews/aegisnode.webp",
     logo: "/projects/projectLogos/aegisnode-logo.svg",
   },
   {

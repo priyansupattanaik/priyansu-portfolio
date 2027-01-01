@@ -10,6 +10,12 @@ export type Profile = {
   github: string;
   city: string;
   image: string;
+  now: {
+    date: string;
+    projectName: string;
+    projectUrl: string;
+    summary: string;
+  };
 };
 
 export const profile: Profile = {
@@ -24,4 +30,10 @@ export const profile: Profile = {
   github: "https://github.com/priyansupattanaik",
   city: "Bhubaneswar",
   image: "/priyansu.webp",
+  now: {
+    date: "DEC 2026",
+    projectName: "Career Copilot",
+    projectUrl: "https://careercopilotai.vercel.app/",
+    summary: "refining 4-pillar ATS scoring, live AI voice interviews, and skill-gap learning paths.",
+  },
 };

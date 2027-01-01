@@ -17,6 +17,19 @@ export const metadata: Metadata = {
     title: profile.given,
     statusBarStyle: "black-translucent",
   },
+  openGraph: {
+    title: profile.given,
+    description: profile.availability,
+    url: "/widget",
+    siteName: profile.name,
+    type: "website",
+    locale: "en_US",
+  },
+  twitter: {
+    card: "summary",
+    title: profile.given,
+    description: profile.availability,
+  },
 };
 
 export default function WidgetPage() {

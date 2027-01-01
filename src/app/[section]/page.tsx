@@ -3,7 +3,15 @@ import { notFound } from "next/navigation";
 import HomePage from "@/app/page";
 import { profile } from "@/content/profile";
 import { siteDescription } from "@/lib/seo";
-import { navItems, sectionIds } from "@/lib/sections";
+import { navItems, sectionIds, type SectionId } from "@/lib/sections";
+
+const SECTION_DESCRIPTIONS: Record<SectionId, string> = {
+  work: "Selected AI engineering projects by Priyansu Pattanaik — Career Copilot, Vision Guard AI, AegisNode, Prompt LAB, and Stockwise.",
+  experience: "Work experience, education, and verified certifications of Priyansu Pattanaik, AI Engineer.",
+  skills: "Technical skills of Priyansu Pattanaik across AI/ML, LLMs, RAG, Python, TypeScript, React, and Next.js.",
+  connect: "Connect with Priyansu Pattanaik on GitHub, LinkedIn, Medium, and email.",
+  contact: "Get in touch with Priyansu Pattanaik for AI/ML engineering roles and collaborations.",
+};
 
 type Props = { params: Promise<{ section: string }> };
 
@@ -18,15 +26,16 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const item = navItems.find((entry) => entry.id === section);
   if (!item) return {};
   const title = `${item.label} | ${profile.name}`;
+  const description = SECTION_DESCRIPTIONS[item.id] ?? siteDescription;
   const url = `/${section}`;
   const ogAlt = `${profile.name}, ${profile.title}`;
   return {
     title,
-    description: siteDescription,
-    alternates: { canonical: "/" },
+    description,
+    alternates: { canonical: url },
     openGraph: {
       title,
-      description: siteDescription,
+      description,
       url,
       siteName: profile.name,
       type: "website",
@@ -36,7 +45,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     twitter: {
       card: "summary_large_image",
       title,
-      description: siteDescription,
+      description,
       images: [{ url: "/opengraph-image", alt: ogAlt }],
     },
   };

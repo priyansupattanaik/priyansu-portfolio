@@ -41,7 +41,7 @@ export function Footer() {
               strokeLinejoin="round"
             />
           </svg>
-          <span>© 2026 {profile.name}</span>
+          <span>© {new Date().getFullYear()} {profile.name}</span>
           <LocalTime />
         </p>
         <div className="footer-actions">

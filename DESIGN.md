@@ -118,7 +118,7 @@ Floating chrome uses intentional frosted glass (`backdrop-filter: blur()` with g
 - **Work Showcase:** Five-project index with `01`–`05` numerals and `Live` cobalt CTA where a live URL exists. Section headers carry hierarchy through type scale alone; the `01`–`05` numerals stay on the Work project indices. Each preview plate opens once with a damped clip-path and scale reveal (520ms ease-out, disabled under reduced motion).
 - **Background Chapter:** Experience, Education, and verified Certifications share one chapter (`#experience`); Certifications sit in a compact three-column strip on desktop. A hairline rail draws down the three entries with scroll-linked spring progress and monochrome ink nodes; all three logos stay on one vertical axis.
 - **Footer:** Shows a quiet client-hydrated live Bhubaneswar clock (`HH:MM IST`, updates once per minute, tabular numerals).
-- **WebGL Canvases:** Raw WebGL2/WebGL1 only (`HeroSilkCanvas`, `ContactSheenCanvas`, `VisionGuardStage`); no external 3D libraries; pause off-screen and honor reduced motion.
+- **WebGL Canvases:** Raw WebGL2/WebGL1 (`HeroSilkCanvas`, `ContactSheenCanvas`, `VisionGuardStage`) plus the single desktop-only Three.js exception for `HardwareBadge3D`; no other external 3D libraries; pause off-screen and honor reduced motion.
 
 ## Do's and Don'ts
 
@@ -134,7 +134,7 @@ Floating chrome uses intentional frosted glass (`backdrop-filter: blur()` with g
 ### Don't:
 - **Don't** use `var(--bg)`, `--lilac`, purple accents, or pure-black `rgba(0, 0, 0, ...)` shadows.
 - **Don't** add a manual theme toggle; theme is Solar-only via `SolarSync`.
-- **Don't** add Three.js, React Three Fiber, or OGL to `package.json`.
+- **Don't** add React Three Fiber, OGL, or additional Three.js components beyond the single desktop-only `HardwareBadge3D` exception.
 - **Don't** recreate `/work/[slug]` routes or alter `/widget`.
 - **Don't** fabricate metrics, testimonials, clients, or awards; use only `src/content/`.
 - **Don't** give non-clickable cards, badges, or rows hover lift, sheen, or pointer-shift states.

@@ -60,6 +60,8 @@ function WorkFilm({ project, reduced }: { project: Project; reduced: boolean }) 
     };
   }, [reduced]);
 
+  const mp4First = project.slug !== "aegisnode";
+
   return (
     <video
       ref={ref}
@@ -68,12 +70,21 @@ function WorkFilm({ project, reduced }: { project: Project; reduced: boolean }) 
       loop
       muted
       playsInline
-      preload="auto"
+      preload="metadata"
       poster={posterUrl(project.slug)}
-      aria-label={`${project.name} product film`}
+      aria-hidden="true"
     >
-      <source src={`/projects/films/${project.slug}.webm${FILM_REV}`} type="video/webm" />
-      <source src={`/projects/films/${project.slug}.mp4${FILM_REV}`} type="video/mp4" />
+      {mp4First ? (
+        <>
+          <source src={`/projects/films/${project.slug}.mp4${FILM_REV}`} type="video/mp4" />
+          <source src={`/projects/films/${project.slug}.webm${FILM_REV}`} type="video/webm" />
+        </>
+      ) : (
+        <>
+          <source src={`/projects/films/${project.slug}.webm${FILM_REV}`} type="video/webm" />
+          <source src={`/projects/films/${project.slug}.mp4${FILM_REV}`} type="video/mp4" />
+        </>
+      )}
     </video>
   );
 }

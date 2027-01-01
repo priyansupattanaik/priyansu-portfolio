@@ -31,7 +31,7 @@ An editorial, tactile portfolio where the artifact leads and chrome recedes: fiv
 Non-Negotiable Guardrails (confirmed by the user, binding for all future work):
 - Preserve the editorial ink/paper aesthetic, intentional frosted glass (`backdrop-filter`) on floating chrome, and Solar-only Light/Dark theme (`SolarSync`, `data-theme="dark"` / Light). Do **not** add a manual theme toggle.
 - Royal Cobalt (`#2f4bff`) is reserved strictly for 3 focal moments — Hero lanyard / `Email Priyansu`, the Work `Live` CTA, and the Contact monolith. All other sections stay monochrome ink/paper/slate.
-- Zero external 3D libraries: no Three.js, React Three Fiber, or OGL in `package.json`. Raw WebGL2/WebGL1, CSS, and existing React / `motion/react` only.
+- Minimal external 3D usage: only the single desktop-only Three.js exception for `HardwareBadge3D`; no React Three Fiber, OGL, or additional Three.js components. Raw WebGL2/WebGL1, CSS, and existing React / `motion/react` everywhere else.
 - Never use `var(--bg)` (always `var(--paper)`); never introduce `--lilac` or purple accents; never use pure-black `rgba(0, 0, 0, ...)` shadows.
 - `CopyButton` and `ShareButton` locked at `120 × 40px` on desktop (`44px` height on coarse pointers) with zero layout shift on state change.
 - Keep `/widget` intact; do not recreate `/work/[slug]` case study routes.

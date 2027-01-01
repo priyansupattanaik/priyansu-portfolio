@@ -12,7 +12,7 @@ Code in this repo already serves the tags, JSON-LD, `robots.txt`, and `sitemap.x
 ## Do this once the next production deploy is live
 
 1. Open Google Search Console for `https://priyansupattanaik.vercel.app` and submit `https://priyansupattanaik.vercel.app/sitemap.xml`.
-2. Use the URL inspection tool on `/`, `/work/career-copilot`, and `/work/vision-guard-ai`.
+2. Use the URL inspection tool on `/`, `/work`, `/experience`, `/skills`, `/connect`, and `/contact`.
 3. Confirm the live HTML title is `Priyansu Pattanaik | AI Engineer` and the canonical is `https://priyansupattanaik.vercel.app/`.
 4. In Bing Webmaster Tools, submit the same sitemap.
 5. Re-check PageSpeed Insights on the deployed URL after the deploy. Local Lighthouse is not a substitute for field data.
@@ -22,4 +22,4 @@ Code in this repo already serves the tags, JSON-LD, `robots.txt`, and `sitemap.x
 
 - No custom domain is configured in this repo. Say if one should replace `priyansupattanaik.vercel.app`.
 - Say if the Netlify host should 301 to the Vercel host.
-- `sitemap.xml` `lastmod` is the git revision `2026-11-26T04:59:38+05:30`. Update that date in `src/app/sitemap.ts` when public content changes.
+- `sitemap.xml` lists `/`, `/work`, `/experience`, `/skills`, `/connect`, and `/contact` dynamically via `src/app/sitemap.ts`.

@@ -14,3 +14,7 @@ lh-*.json
 .impeccable/
 .audit/
 .claude/skills/
+
+# local media workspace and local tool settings
+/launch-film/
+.claude/settings.local.json

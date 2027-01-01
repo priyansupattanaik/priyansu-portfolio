@@ -203,7 +203,7 @@ export function Nav() {
     const clear = () => {
       nav.style.setProperty("--nav-opacity", "0");
       nav.style.setProperty("--nav-x", "0px");
-      nav.style.setProperty("--nav-w", "0px");
+      nav.style.setProperty("--nav-scale", "0");
       nav.removeAttribute("data-active");
       for (const el of host.querySelectorAll<HTMLElement>("[data-nav]")) {
         el.dataset.active = "false";
@@ -213,7 +213,7 @@ export function Nav() {
 
     const moveIndicator = (left: number, width: number) => {
       nav.style.setProperty("--nav-x", `${left}px`);
-      nav.style.setProperty("--nav-w", `${width}px`);
+      nav.style.setProperty("--nav-scale", String(width / 100));
       nav.style.setProperty("--nav-opacity", "1");
       nav.dataset.active = "true";
     };
@@ -250,7 +250,7 @@ export function Nav() {
     if (index < 0) {
       setActiveId("hero");
       clear();
-      brand?.setAttribute("aria-current", "true");
+      brand?.setAttribute("aria-current", "page");
       return;
     }
 
@@ -267,7 +267,7 @@ export function Nav() {
     for (const el of host.querySelectorAll<HTMLElement>("[data-nav]")) {
       const here = el.dataset.nav === current.id;
       el.dataset.active = here ? "true" : "false";
-      if (here) el.setAttribute("aria-current", "true");
+      if (here) el.setAttribute("aria-current", "page");
       else el.removeAttribute("aria-current");
     }
   }, []);
@@ -338,7 +338,7 @@ export function Nav() {
               href={sectionHref("hero")}
               prefetch={false}
               aria-label="Priyansu Pattanaik, home"
-              aria-current={pathname === "/" && activeId === "hero" ? "true" : undefined}
+              aria-current={pathname === "/" && activeId === "hero" ? "page" : undefined}
               onClick={(e) => handleNavClick(e, "hero")}
             >
               <PixelLogo className="nav-mark" />

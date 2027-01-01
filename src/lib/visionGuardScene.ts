@@ -1443,7 +1443,10 @@ export function createVisionGuardScene(canvas: HTMLCanvasElement, options: Visio
     reducedMotion = !!val;
     if (reducedMotion) {
       playing = false;
+      stopLoop();
       renderFrame(0, true);
+    } else {
+      startLoop();
     }
   }
 
@@ -1718,27 +1721,47 @@ export function createVisionGuardScene(canvas: HTMLCanvasElement, options: Visio
     }
   }
 
-  function loop(ts: number) {
-    if (!running) return;
+  function startLoop() {
+    if (!running || rafId || document.hidden || !isVisible || reducedMotion) return;
+    lastTs = performance.now();
     rafId = requestAnimationFrame(loop);
-    if (document.hidden || !isVisible) { lastTs = ts; return; }
+  }
+
+  function stopLoop() {
+    if (rafId) {
+      cancelAnimationFrame(rafId);
+      rafId = 0;
+    }
+  }
+
+  function loop(ts: number) {
+    rafId = 0;
+    if (!running || document.hidden || !isVisible || reducedMotion) return;
     const dt = lastTs ? Math.min(0.05, (ts - lastTs) / 1000) : 0.016;
     lastTs = ts;
-    if (!reducedMotion) renderFrame(dt, false);
+    renderFrame(dt, false);
+    if (running && !document.hidden && isVisible && !reducedMotion) {
+      rafId = requestAnimationFrame(loop);
+    }
   }
 
   const ro = new ResizeObserver(() => { resize(); if (reducedMotion || !playing) renderFrame(0, true); });
   ro.observe(canvas);
   const io = new IntersectionObserver((entries) => {
     isVisible = entries.some((e) => e.isIntersecting);
+    if (isVisible) startLoop();
+    else stopLoop();
   }, { threshold: 0.01 });
   io.observe(canvas);
-  const onVis = () => { if (!document.hidden) lastTs = performance.now(); };
+  const onVis = () => {
+    if (document.hidden) stopLoop();
+    else startLoop();
+  };
   document.addEventListener("visibilitychange", onVis);
 
   resize();
   renderFrame(0, true);
-  rafId = requestAnimationFrame(loop);
+  startLoop();
 
   return {
     destroy() {
@@ -1767,10 +1790,8 @@ export function createVisionGuardScene(canvas: HTMLCanvasElement, options: Visio
     setReducedMotion,
     setVisible(v: boolean) {
       isVisible = Boolean(v);
-      if (isVisible && running && !rafId) {
-        lastTs = performance.now();
-        rafId = requestAnimationFrame(loop);
-      }
+      if (isVisible) startLoop();
+      else stopLoop();
     },
     getDebugState() {
       return {

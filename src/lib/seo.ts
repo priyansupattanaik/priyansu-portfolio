@@ -36,7 +36,7 @@ export function structuredData() {
         "@id": `${origin}/#person`,
         name: profile.name,
         jobTitle: profile.title,
-        email: profile.email,
+        email: `mailto:${profile.email}`,
         url: `${origin}/`,
         image: `${origin}${profile.image}`,
         homeLocation: { "@type": "Place", name: profile.city },

@@ -10,7 +10,7 @@ export function plainPage() {
   const lines = [
     `# ${profile.name}`,
     "",
-    `> ${profile.title} in ${profile.city}. ${profile.availability}. Builds RAG pipelines, agent workflows, computer vision systems, and full-stack AI applications.`,
+    `> ${profile.title} in ${profile.city}. ${profile.availability}.${profile.specialty ? ` ${profile.specialty}` : ""}`,
     "",
     `Email: ${profile.email}`,
     "",
@@ -35,14 +35,20 @@ export function plainPage() {
     experience.org,
     experience.role,
     experience.dates,
-    "Completed",
+    ...(experience.highlights ?? []).map((item) => `- ${item}`),
     "",
     "## Education",
     "",
   );
   for (const item of education) lines.push(`- ${item.school}, ${item.program}, ${item.dates}`);
   lines.push("", "## Certifications", "");
-  for (const item of certifications) lines.push(`- ${item.issuer}, ${item.title}, ${item.date}`);
+  for (const item of certifications) {
+    lines.push(
+      item.verifyUrl
+        ? `- [${item.issuer} — ${item.title}](${item.verifyUrl}) (${item.date})`
+        : `- ${item.issuer}, ${item.title}, ${item.date}`,
+    );
+  }
   lines.push("", "## Skills", "");
   for (const group of skillGroups) lines.push(`- ${group.title}: ${group.items.join(", ")}`);
   lines.push("", "## Connect", "");
