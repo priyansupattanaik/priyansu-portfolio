@@ -12,15 +12,6 @@ import { PixelLogo } from "@/components/ui/PixelLogo";
 
 type ActiveId = SectionId | "hero";
 
-const READOUT: Record<ActiveId, { code: string; label: string }> = {
-  hero: { code: "01", label: "HOME" },
-  work: { code: "02", label: "WORK" },
-  experience: { code: "03", label: "BACKGROUND" },
-  skills: { code: "04", label: "SKILLS" },
-  connect: { code: "05", label: "CONNECT" },
-  contact: { code: "06", label: "CONTACT" },
-};
-
 const COMPACT_LABELS: Partial<Record<SectionId, string>> = {};
 
 function ArrowIcon() {
@@ -335,8 +326,6 @@ export function Nav() {
     placeIndicator();
   };
 
-  const readout = READOUT[activeId];
-
   return (
     <>
       {mobileDock ? <MobileBottomDock /> : null}
@@ -354,13 +343,6 @@ export function Nav() {
             >
               <PixelLogo className="nav-mark" />
             </Link>
-            <span className="nav-sep" aria-hidden="true" />
-            <div className="nav-live-index" aria-live="polite">
-              <span className="nav-live-dot" aria-hidden="true" />
-              <span key={activeId} className="nav-live-text">
-                {readout.code} / {readout.label}
-              </span>
-            </div>
           </div>
 
           {lanyardX !== null && activeId === "hero" ? (

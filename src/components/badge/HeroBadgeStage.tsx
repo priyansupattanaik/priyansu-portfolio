@@ -26,7 +26,6 @@ export function HeroBadgeStage() {
   const [eligible, setEligible] = useState(false);
   const [fallback, setFallback] = useState(false);
   const [ready, setReady] = useState(false);
-  const [cueDismissed, setCueDismissed] = useState(false);
 
   useEffect(() => {
     const mqDesktop = window.matchMedia("(min-width: 1024px)");
@@ -52,16 +51,6 @@ export function HeroBadgeStage() {
       mqDesktop.removeEventListener("change", sync);
       mqMotion.removeEventListener("change", sync);
       attrObserver.disconnect();
-    };
-  }, []);
-
-  useEffect(() => {
-    const dismiss = () => setCueDismissed(true);
-    window.addEventListener("carddesk:badge-flip", dismiss);
-    window.addEventListener("carddesk:badge-drag", dismiss);
-    return () => {
-      window.removeEventListener("carddesk:badge-flip", dismiss);
-      window.removeEventListener("carddesk:badge-drag", dismiss);
     };
   }, []);
 
@@ -113,16 +102,6 @@ export function HeroBadgeStage() {
       ) : null}
 
       <BadgeFlipHint />
-
-      {active3D && ready ? (
-        <p
-          className="hw-badge-cue"
-          data-dismissed={cueDismissed ? "true" : "false"}
-          aria-hidden="true"
-        >
-          Drag to swing · Double-click to flip
-        </p>
-      ) : null}
     </div>
   );
 }

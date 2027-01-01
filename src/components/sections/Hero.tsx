@@ -3,7 +3,6 @@ import { profile } from "@/content/profile";
 import { HeroBadgeStage } from "@/components/badge/HeroBadgeStage";
 import { LanyardStage } from "@/components/badge/LanyardStage";
 import { HeroAtmosphere } from "@/components/sections/HeroAtmosphere";
-import { HeroTelemetry } from "@/components/sections/HeroTelemetry";
 import { DocumentIcon } from "@/components/connect/glyphs";
 import { Button } from "@/components/ui/Button";
 import { Pill } from "@/components/ui/Pill";
@@ -97,7 +96,6 @@ export function Hero() {
           <HeroBadgeStage />
         </div>
       </div>
-      <HeroTelemetry />
     </section>
   );
 }

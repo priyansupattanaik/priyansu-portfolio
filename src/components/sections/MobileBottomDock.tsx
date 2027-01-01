@@ -13,15 +13,6 @@ const sectionHref = (id: string) => (id === "hero" ? "/" : `/${id}`);
 
 type ActiveId = SectionId | "hero";
 
-const READOUT: Record<ActiveId, { code: string; label: string }> = {
-  hero: { code: "01", label: "HOME" },
-  work: { code: "02", label: "WORK" },
-  experience: { code: "03", label: "BACKGROUND" },
-  skills: { code: "04", label: "SKILLS" },
-  connect: { code: "05", label: "CONNECT" },
-  contact: { code: "06", label: "CONTACT" },
-};
-
 const QUICK_ITEMS: ReadonlyArray<{ id: SectionId; label: string }> = [
   { id: "work", label: "Work" },
   { id: "experience", label: "History" },
@@ -122,8 +113,6 @@ export function MobileBottomDock() {
   const moreBtnRef = useRef<HTMLButtonElement>(null);
 
   const activeId = scrolledId;
-
-  const readout = READOUT[activeId];
 
   const closeTray = useCallback((restoreFocus = false) => {
     setTrayOpen(false);
@@ -240,13 +229,6 @@ export function MobileBottomDock() {
           >
             <PixelLogo className="nav-mark" />
           </Link>
-          <span className="nav-sep" aria-hidden="true" />
-          <div className="nav-live-index" aria-live="polite">
-            <span className="nav-live-dot" aria-hidden="true" />
-            <span key={activeId} className="nav-live-text">
-              {readout.code} / {readout.label}
-            </span>
-          </div>
         </div>
         <div className="mobile-top-right">
           <a
