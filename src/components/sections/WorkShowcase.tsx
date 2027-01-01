@@ -92,14 +92,15 @@ function WorkFilm({ project, reduced }: { project: Project; reduced: boolean }) 
 function WorkActions({ project }: { project: Project }) {
   return (
     <div className="work-film-actions">
-      {project.repo ? (
-        <Button href={project.repo} external tone="card" icon className="repo-btn" ariaLabel={`${project.name} on GitHub`}>
-          <GitHubMark />
+      {project.live ? (
+        <Button href={project.live} external tone="cobalt" ariaLabel={`${project.name} live demo (opens in a new tab)`}>
+          Live Demo
         </Button>
       ) : null}
-      {project.live ? (
-        <Button href={project.live} external tone="cobalt" ariaLabel={`${project.name} live site`}>
-          Live
+      {project.repo ? (
+        <Button href={project.repo} external tone="card" className="repo-btn" ariaLabel={`${project.name} on GitHub (opens in a new tab)`}>
+          <GitHubMark />
+          GitHub
         </Button>
       ) : null}
     </div>
@@ -115,6 +116,13 @@ function ProjectCopy({ project }: { project: Project }) {
         <h3 className="card-name">{project.name}</h3>
       </div>
       <p className="cinema-caption">{project.caption}</p>
+      <ul className="work-stack-pills" aria-label={`${project.name} tech stack`}>
+        {project.stack.map((tech) => (
+          <li key={tech} className="work-pill">
+            {tech}
+          </li>
+        ))}
+      </ul>
       <WorkActions project={project} />
     </>
   );

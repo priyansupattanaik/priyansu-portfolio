@@ -1,5 +1,11 @@
 export type SolarPhase = "night" | "twilight" | "dawn" | "golden" | "day" | "dusk";
 export type SolarOverride = Exclude<SolarPhase, never>;
+export type ThemePreference = "light" | "dark" | "solar";
+
+/** localStorage key for the manual theme choice. "solar" clears it. */
+export const THEME_PREF_KEY = "theme-override";
+/** Window event fired when the manual theme choice changes. */
+export const THEME_PREF_EVENT = "theme-preference-change";
 
 export type SolarSample = {
   phase: SolarPhase;
@@ -142,6 +148,48 @@ export function readSolarOverride(): SolarOverride | null {
   const value = new URLSearchParams(window.location.search).get("solar");
   if (value === null) return null;
   return value in OVERRIDES ? (value as SolarOverride) : null;
+}
+
+/** Accepts only the three supported theme choices; anything else falls back to solar. */
+export function normalizeThemePreference(value: unknown): ThemePreference {
+  return value === "light" || value === "dark" || value === "solar" ? value : "solar";
+}
+
+/** Reads the persisted manual theme choice. Returns "solar" when unset or unavailable. */
+export function readThemePreference(): ThemePreference {
+  if (typeof window === "undefined") return "solar";
+  try {
+    return normalizeThemePreference(window.localStorage.getItem(THEME_PREF_KEY));
+  } catch {
+    return "solar";
+  }
+}
+
+/** Persists the manual theme choice and notifies listeners so the theme reacts without a reload. */
+export function writeThemePreference(value: ThemePreference): ThemePreference {
+  const next = normalizeThemePreference(value);
+  if (typeof window === "undefined") return next;
+  try {
+    if (next === "solar") window.localStorage.removeItem(THEME_PREF_KEY);
+    else window.localStorage.setItem(THEME_PREF_KEY, next);
+  } catch {
+    // Storage may be unavailable in private browsing; the live event still applies the choice.
+  }
+  window.dispatchEvent(new CustomEvent<ThemePreference>(THEME_PREF_EVENT, { detail: next }));
+  return next;
+}
+
+/**
+ * Applies a manual Light or Dark choice on top of the solar sample.
+ * "solar" returns the sample unchanged so auto-sync keeps working.
+ */
+export function applyThemePreference(sample: SolarSample, preference: ThemePreference): SolarSample {
+  if (preference === "solar") return sample;
+  return {
+    ...sample,
+    theme: preference,
+    phase: preference === "light" ? "day" : "night",
+  };
 }
 
 /**

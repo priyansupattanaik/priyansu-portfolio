@@ -21,21 +21,21 @@
   --atmo-warmth: 0;
   --ambient-opacity: 0;
   /* ── Tier 1: Primitives ───────────────────────────────────────────────── */
-  --raw-paper-100: #e8eef6;
-  --raw-paper-200: #dde5f1;
-  --raw-paper-50: #f7f9fc;
+  --raw-paper-100: #f4f7fb;
+  --raw-paper-200: #e6edf6;
+  --raw-paper-50: #ffffff;
   --raw-night-950: #05070c;
-  --raw-night-900: #0a0f1a;
+  --raw-night-900: #0c111d;
   --raw-night-800: #131b2b;
   --raw-night-750: #1a2438;
-  --raw-ink-950: #06080d;
-  --raw-ink-700: #4a5262;
+  --raw-ink-950: #0b101b;
+  --raw-ink-700: #3c4454;
   --raw-ink-600: #505868;
   --raw-ink-50: #e7ebf2;
   --raw-ink-200: #aab2c0;
   --raw-ink-300: #98a0ae;
-  --raw-cobalt-500: #2f4bff;
-  --raw-cobalt-600: #233ee0;
+  --raw-cobalt-500: #2845d6;
+  --raw-cobalt-600: #1f38b8;
   --raw-ice-300: #a8dcff;
   --raw-mint-300: #9ff0d2;
   --raw-white: #ffffff;
@@ -43,18 +43,18 @@
   /* ── Tier 2: Semantic Tokens (Light / Solar Day) ─────────────────────── */
   --surface-canvas: var(--raw-paper-100);
   --surface-subtle: var(--raw-paper-200);
-  --surface-elevated: rgba(255, 255, 255, 0.88);
-  --surface-interactive: rgba(255, 255, 255, 0.78);
-  --surface-glass: rgba(255, 255, 255, 0.82);
+  --surface-elevated: #ffffff;
+  --surface-interactive: #ffffff;
+  --surface-glass: #ffffff;
 
   --text-primary: var(--raw-ink-950);
   --text-secondary: var(--raw-ink-700);
   --text-muted: var(--raw-ink-600);
   --text-on-accent: var(--raw-white);
 
-  --border-subtle: rgba(15, 23, 42, 0.075);
-  --border-default: rgba(15, 23, 42, 0.095);
-  --border-strong: rgba(15, 23, 42, 0.15);
+  --border-subtle: #edf2f9;
+  --border-default: #e6edf6;
+  --border-strong: #cfdbec;
 
   --accent-primary: var(--raw-cobalt-500);
   --accent-primary-hover: var(--raw-cobalt-600);
@@ -79,38 +79,18 @@
   --band-2: var(--paper-2);
   --grain-opacity: 0.9;
   --grid-dot: color-mix(in srgb, var(--ink) 7%, transparent);
-  --grid-line: rgba(15, 23, 42, 0.075);
+  --grid-line: #e6edf6;
   --skylight: rgba(47, 75, 255, 0.045);
   --rail-line: color-mix(in srgb, var(--ink) 8%, transparent);
   --seam-dark: rgba(15, 23, 42, 0.13);
   --seam-highlight: rgba(255, 255, 255, 0.88);
   --card: var(--surface-interactive);
   --glass-grain: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.045 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
-  --glass-surface:
-    var(--glass-grain),
-    linear-gradient(
-      135deg,
-      rgba(255, 255, 255, 0.82) 0%,
-      rgba(245, 249, 255, 0.68) 48%,
-      rgba(232, 241, 254, 0.74) 100%
-    );
-  --glass-surface-strong:
-    var(--glass-grain),
-    linear-gradient(
-      135deg,
-      rgba(255, 255, 255, 0.88) 0%,
-      rgba(244, 249, 255, 0.75) 50%,
-      rgba(233, 242, 255, 0.80) 100%
-    );
-  --glass-surface-recessed:
-    var(--glass-grain),
-    linear-gradient(
-      160deg,
-      rgba(236, 243, 252, 0.82) 0%,
-      rgba(224, 234, 248, 0.74) 100%
-    );
-  --glass-blur: blur(26px) saturate(195%) brightness(1.03) contrast(1.02);
-  --glass-blur-strong: blur(32px) saturate(210%) brightness(1.04) contrast(1.02);
+  --glass-surface: #ffffff;
+  --glass-surface-strong: #ffffff;
+  --glass-surface-recessed: #eef3fa;
+  --glass-blur: blur(10px) saturate(120%);
+  --glass-blur-strong: blur(12px) saturate(125%);
   --glass-border-top: rgba(255, 255, 255, 0.96);
   --glass-border-left: rgba(255, 255, 255, 0.80);
   --glass-border-right: rgba(176, 196, 224, 0.44);
@@ -158,7 +138,7 @@
   --profile-line: rgba(255, 255, 255, 0.11);
   --profile-badge: rgba(11, 14, 20, 0.68);
   --shadow-c: #122048;
-  --accent-text: #2f4bff;
+  --accent-text: #2845d6;
   --night: #06080d;
   --scrim: rgba(18, 32, 72, 0.32);
   --scrim-strong: rgba(18, 32, 72, 0.72);
@@ -445,20 +425,20 @@
   --surface-canvas: var(--raw-night-950);
   --surface-subtle: var(--raw-night-900);
   --surface-elevated: var(--raw-night-800);
-  --surface-interactive: var(--raw-night-800);
-  --surface-glass: rgba(19, 27, 43, 0.92);
+  --surface-interactive: #0c111d;
+  --surface-glass: #0c111d;
 
   --text-primary: var(--raw-ink-50);
   --text-secondary: var(--raw-ink-200);
   --text-muted: var(--raw-ink-300);
-  --text-on-accent: var(--raw-white);
+  --text-on-accent: #05070c;
 
-  --border-subtle: rgba(226, 236, 255, 0.08);
-  --border-default: rgba(226, 236, 255, 0.12);
-  --border-strong: rgba(4, 10, 26, 0.58);
+  --border-subtle: rgba(231, 235, 242, 0.08);
+  --border-default: rgba(231, 235, 242, 0.12);
+  --border-strong: rgba(231, 235, 242, 0.2);
 
-  --accent-primary: var(--raw-cobalt-500);
-  --accent-primary-hover: #425cff;
+  --accent-primary: #5b76ff;
+  --accent-primary-hover: #7089ff;
   --status-positive: #34d399;
   --focus-ring-color: var(--text-primary);
 
@@ -482,17 +462,17 @@
   --band-2: var(--paper-2);
   --grain-opacity: 0.9;
   --grid-dot: color-mix(in srgb, var(--ink) 5%, transparent);
-  --grid-line: rgba(226, 236, 255, 0.065);
+  --grid-line: rgba(231, 235, 242, 0.07);
   --skylight: rgba(47, 75, 255, 0.09);
   --rail-line: color-mix(in srgb, var(--ink) 7%, transparent);
   --seam-dark: rgba(4, 10, 26, 0.78);
   --seam-highlight: rgba(247, 249, 252, 0.065);
   --card: var(--surface-interactive);
-  --glass-surface: linear-gradient(180deg, rgba(28, 39, 60, 0.94) 0%, rgba(16, 23, 37, 0.92) 100%);
-  --glass-surface-strong: linear-gradient(180deg, rgba(33, 46, 71, 0.96) 0%, rgba(19, 28, 45, 0.94) 100%);
-  --glass-surface-recessed: #030508;
-  --glass-blur: blur(18px) saturate(140%);
-  --glass-blur-strong: blur(22px) saturate(150%);
+  --glass-surface: #0c111d;
+  --glass-surface-strong: #131b2b;
+  --glass-surface-recessed: #05070c;
+  --glass-blur: blur(10px) saturate(120%);
+  --glass-blur-strong: blur(12px) saturate(125%);
   --glass-border-top: rgba(226, 236, 255, 0.18);
   --glass-border-left: rgba(226, 236, 255, 0.12);
   --glass-border-right: rgba(4, 10, 26, 0.45);
@@ -529,7 +509,7 @@
   --night: #06080d;
   --shadow-c: #060c1c;
   --profile-line: rgba(255, 255, 255, 0.14);
-  --accent-text: #9fadff;
+  --accent-text: #8ea1ff;
   --scrim: rgba(6, 12, 28, 0.55);
   --scrim-strong: rgba(6, 12, 28, 0.72);
   --avatar-fallback: #232a3a;

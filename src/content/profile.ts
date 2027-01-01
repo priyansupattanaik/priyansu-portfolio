@@ -31,7 +31,7 @@ export const profile: Profile = {
   city: "Bhubaneswar",
   image: "/priyansu.webp",
   now: {
-    date: "DEC 2026",
+    date: "JAN 2027",
     projectName: "Career Copilot",
     projectUrl: "https://careercopilotai.vercel.app/",
     summary: "refining 4-pillar ATS scoring, live AI voice interviews, and skill-gap learning paths.",

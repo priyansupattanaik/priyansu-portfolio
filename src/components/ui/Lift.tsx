@@ -80,6 +80,7 @@ export function Lift({
         aria-label={ariaLabel}
         target={external ? "_blank" : undefined}
         rel={external ? "noopener noreferrer" : undefined}
+        onClick={onClick as unknown as ((event: MouseEvent<HTMLAnchorElement>) => void) | undefined}
         whileTap={tap}
         transition={TAP_SPRING}
         onPointerMove={isMagnetic ? handlePointerMove : undefined}

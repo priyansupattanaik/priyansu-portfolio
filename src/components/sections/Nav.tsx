@@ -9,6 +9,8 @@ import { profile } from "@/content/profile";
 import { navItems, type SectionId } from "@/lib/sections";
 import { cancelPageScroll, installSectionHistory, pushSectionUrl, scrollPageTo } from "@/lib/scrollPage";
 import { PixelLogo } from "@/components/ui/PixelLogo";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
+import { DocumentIcon } from "@/components/connect/glyphs";
 
 type ActiveId = SectionId | "hero";
 
@@ -393,13 +395,26 @@ export function Nav() {
             </button>
 
             <span className="nav-sep nav-sep-dock" aria-hidden="true" />
-            <a
-              className="nav-email-cta"
-              href={`mailto:${profile.email}`}
-            >
-              <MailIcon />
-              <span>Email me</span>
-            </a>
+            <div className="nav-controls">
+              <ThemeToggle className="nav-theme-toggle" labelled={false} />
+              <a
+                className="nav-resume"
+                href="/Priyansu_Pattanaik_CV.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label="Open Priyansu Pattanaik's resume PDF (opens in a new tab)"
+              >
+                <DocumentIcon />
+                <span className="nav-resume-label">Resume</span>
+              </a>
+              <a
+                className="nav-email-cta"
+                href={`mailto:${profile.email}`}
+              >
+                <MailIcon />
+                <span>Email me</span>
+              </a>
+            </div>
           </div>
         </div>
 

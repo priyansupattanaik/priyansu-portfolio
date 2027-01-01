@@ -6,6 +6,7 @@ import { useCallback, useEffect, useRef, useState, type SVGProps } from "react";
 import { motion, useReducedMotion } from "motion/react";
 import { profile } from "@/content/profile";
 import { PixelLogo } from "@/components/ui/PixelLogo";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 import { navItems, sectionIdFromPath, type SectionId } from "@/lib/sections";
 import { cancelPageScroll, pushSectionUrl, scrollPageTo } from "@/lib/scrollPage";
 
@@ -292,6 +293,10 @@ export function MobileBottomDock() {
               </Link>
             );
           })}
+        </div>
+        <div className="mobile-tray-theme">
+          <span className="mobile-tray-theme-label">Theme</span>
+          <ThemeToggle className="mobile-theme-toggle" />
         </div>
         <div className="mobile-tray-actions">
           <a

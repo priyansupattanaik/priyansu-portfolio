@@ -3,9 +3,8 @@ import { profile } from "@/content/profile";
 import { HeroBadgeStage } from "@/components/badge/HeroBadgeStage";
 import { LanyardStage } from "@/components/badge/LanyardStage";
 import { HeroAtmosphere } from "@/components/sections/HeroAtmosphere";
-import { DocumentIcon } from "@/components/connect/glyphs";
-import { Button } from "@/components/ui/Button";
 import { Pill } from "@/components/ui/Pill";
+import { HeroActions } from "./HeroActions";
 
 export function Hero() {
   return (
@@ -33,20 +32,7 @@ export function Hero() {
             <span className="sr-only">, {profile.title}</span>
           </h1>
           {profile.specialty ? <p className="hero-specialty">{profile.specialty}</p> : null}
-          <div className="hero-actions">
-            <div className="hero-btn">
-              <Button href={`mailto:${profile.email}`} tone="cobalt">Email Priyansu</Button>
-            </div>
-            <div className="hero-btn hero-btn-2">
-              <Button href={profile.github} external tone="card" ariaLabel="Open Priyansu's GitHub profile">GitHub</Button>
-            </div>
-            <div className="hero-btn hero-btn-3">
-              <Button href="/Priyansu_Pattanaik_CV.pdf" external tone="card" ariaLabel="Open Priyansu Pattanaik's resume PDF">
-                <DocumentIcon />
-                Resume
-              </Button>
-            </div>
-          </div>
+          <HeroActions />
         </div>
         <div className="hero-badge-col">
           <svg

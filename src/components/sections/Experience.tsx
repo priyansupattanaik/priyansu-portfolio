@@ -12,65 +12,66 @@ export function Experience() {
     <section id="experience" className="section band">
       <div className="wrap">
         <SectionHeading>Background</SectionHeading>
-        <div className="editorial-list">
-          <ThreadRail />
-          <article className="editorial-row exp-rail-item">
-            <div className="editorial-date">
-              <span className="exp-dates">{experience.dates}</span>
-            </div>
-            <div className="editorial-body">
-              <span className="exp-rail-node" aria-hidden="true" />
-              <div className="editorial-head">
-                <Image
-                  className="role-logo"
-                  src={experience.logo}
-                  alt=""
-                  width={experience.logoWidth}
-                  height={experience.logoHeight}
-                  sizes="48px"
-                  placeholder={getBlurDataURL(experience.logo) ? "blur" : undefined}
-                  blurDataURL={getBlurDataURL(experience.logo)}
-                />
-                <h3 className="display-sm">{experience.org}</h3>
-              </div>
-              <p className="exp-role">{experience.role}</p>
-              {experience.highlights && experience.highlights.length > 0 ? (
-                <ul className="role-highlights">
-                  {experience.highlights.map((item) => (
-                    <li key={item}>{item}</li>
-                  ))}
-                </ul>
-              ) : null}
-            </div>
-          </article>
 
-          {education.map((item) => (
-            <article key={item.school} className="editorial-row cred-edu-row exp-rail-item">
+        <div className="bg-block">
+          <h3 className="bg-label">Experience</h3>
+          <div className="editorial-list bg-timeline">
+            <ThreadRail />
+            <article className="editorial-row exp-rail-item">
               <div className="editorial-date">
-                <span className="cred-edu-plate">Education</span>
-                <p className="edu-dates">
-                  <span>{item.dates}</span>
-                </p>
+                <span className="exp-dates">{experience.dates}</span>
               </div>
               <div className="editorial-body">
                 <span className="exp-rail-node" aria-hidden="true" />
                 <div className="editorial-head">
                   <Image
-                    className={item.ink ? "edu-logo edu-logo-ink" : "edu-logo edu-logo-crest"}
-                    src={item.logo}
+                    className="role-logo"
+                    src={experience.logo}
                     alt=""
-                    width={item.logoWidth}
-                    height={item.logoHeight}
-                    sizes="64px"
-                    placeholder={getBlurDataURL(item.logo) ? "blur" : undefined}
-                    blurDataURL={getBlurDataURL(item.logo)}
+                    width={experience.logoWidth}
+                    height={experience.logoHeight}
+                    sizes="48px"
+                    placeholder={getBlurDataURL(experience.logo) ? "blur" : undefined}
+                    blurDataURL={getBlurDataURL(experience.logo)}
                   />
-                  <h3 className="display-sm">{item.school}</h3>
+                  <h4 className="display-sm">{experience.org}</h4>
                 </div>
-                <p className="edu-program">{item.program}</p>
+                <p className="exp-role">{experience.role}</p>
+                {experience.highlights && experience.highlights.length > 0 ? (
+                  <ul className="role-highlights">
+                    {experience.highlights.map((item) => (
+                      <li key={item}>{item}</li>
+                    ))}
+                  </ul>
+                ) : null}
               </div>
             </article>
-          ))}
+          </div>
+        </div>
+
+        <div className="bg-block">
+          <h3 className="bg-label">Education</h3>
+          <div className="bg-edu-grid">
+            {education.map((item) => (
+              <article key={item.school} className="bg-edu-card">
+                <Image
+                  className={item.ink ? "edu-logo edu-logo-ink" : "edu-logo edu-logo-crest"}
+                  src={item.logo}
+                  alt=""
+                  width={item.logoWidth}
+                  height={item.logoHeight}
+                  sizes="64px"
+                  placeholder={getBlurDataURL(item.logo) ? "blur" : undefined}
+                  blurDataURL={getBlurDataURL(item.logo)}
+                />
+                <div className="bg-edu-copy">
+                  <h4 className="display-sm">{item.school}</h4>
+                  <p className="edu-program">{item.program}</p>
+                  <p className="edu-dates">{item.dates}</p>
+                </div>
+              </article>
+            ))}
+          </div>
         </div>
 
         <div className="background-certs">
@@ -84,7 +85,7 @@ export function Experience() {
                     <span className="cred-cert-date">{item.date.toUpperCase()}</span>
                   </div>
                   <div className="cred-cert-foot">
-                    <h3 className="cred-cert-title">{item.title}</h3>
+                    <h4 className="cred-cert-title">{item.title}</h4>
                     {item.verifyUrl ? (
                       <span className="cred-cert-verify" aria-hidden="true">
                         VERIFY <span className="arrow-ne">↗</span>

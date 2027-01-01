@@ -28,7 +28,7 @@ export function Button({
     <Lift
       href={href}
       external={external}
-      onClick={href ? undefined : onClick}
+      onClick={onClick}
       type={href ? undefined : "button"}
       sh="4"
       radius="pill"
