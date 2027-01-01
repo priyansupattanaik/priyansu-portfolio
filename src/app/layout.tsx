@@ -39,6 +39,7 @@ const hand = Caveat({
   subsets: ["latin"],
   variable: "--font-hand-face",
   display: "swap",
+  adjustFontFallback: true,
   preload: false,
 });
 
@@ -60,8 +61,15 @@ const ogImage = {
   width: 1200,
   height: 630,
   alt: ogAlt,
+  type: "image/png",
 };
-const twitterImage = { url: "/opengraph-image", alt: ogAlt };
+const twitterImage = {
+  url: "/opengraph-image",
+  width: 1200,
+  height: 630,
+  alt: ogAlt,
+  type: "image/png",
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(`https://${profile.domain}`),

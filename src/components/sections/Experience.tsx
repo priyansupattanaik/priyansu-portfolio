@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { getBlurDataURL } from "@/content/blurhash";
 import { certifications } from "@/content/certifications";
 import { education } from "@/content/education";
 import { experience } from "@/content/experience";
@@ -26,7 +27,9 @@ export function Experience() {
                   alt=""
                   width={experience.logoWidth}
                   height={experience.logoHeight}
-                  unoptimized
+                  sizes="48px"
+                  placeholder={getBlurDataURL(experience.logo) ? "blur" : undefined}
+                  blurDataURL={getBlurDataURL(experience.logo)}
                 />
                 <h3 className="display-sm">{experience.org}</h3>
               </div>
@@ -58,7 +61,9 @@ export function Experience() {
                     alt=""
                     width={item.logoWidth}
                     height={item.logoHeight}
-                    unoptimized
+                    sizes="64px"
+                    placeholder={getBlurDataURL(item.logo) ? "blur" : undefined}
+                    blurDataURL={getBlurDataURL(item.logo)}
                   />
                   <h3 className="display-sm">{item.school}</h3>
                 </div>

@@ -19,7 +19,7 @@ export function Hero() {
             <Pill tone="card" shadow className="hero-eyebrow-pill">
               <span className="hero-status-dot" aria-hidden="true" />
               <span className="hero-eyebrow-text">
-                {profile.availability} <span aria-hidden="true">·</span> {profile.title}
+                {profile.title} <span aria-hidden="true">·</span> {profile.availability}
               </span>
             </Pill>
           </div>
@@ -39,10 +39,10 @@ export function Hero() {
               <Button href={`mailto:${profile.email}`} tone="cobalt">Email Priyansu</Button>
             </div>
             <div className="hero-btn hero-btn-2">
-              <Button href={profile.github} external tone="card">GitHub</Button>
+              <Button href={profile.github} external tone="card" ariaLabel="Open Priyansu's GitHub profile">GitHub</Button>
             </div>
             <div className="hero-btn hero-btn-3">
-              <Button href="/Priyansu_Pattanaik_CV.pdf" external tone="card">
+              <Button href="/Priyansu_Pattanaik_CV.pdf" external tone="card" ariaLabel="Open Priyansu Pattanaik's resume PDF">
                 <DocumentIcon />
                 Resume
               </Button>

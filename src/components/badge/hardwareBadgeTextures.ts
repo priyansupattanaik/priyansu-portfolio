@@ -3,6 +3,12 @@ import { profile } from "@/content/profile";
 
 export type BadgeThemeMode = "light" | "dark";
 
+function readCssToken(name: string, fallback: string): string {
+  if (typeof window === "undefined") return fallback;
+  const val = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  return val || fallback;
+}
+
 export interface LanyardTextureSet {
   map: THREE.CanvasTexture;
   bumpMap: THREE.CanvasTexture;
@@ -291,14 +297,21 @@ function drawFrontCardCanvas(
   const ctx = canvas.getContext("2d")!;
   const isDark = theme === "dark";
 
-  // Palette tokens matching Solar Day (Matte Archival White) & Solar Night (Brushed Obsidian)
-  const bgTop = isDark ? "#1c2230" : "#f7f8fb";
-  const bgBottom = isDark ? "#121722" : "#ebeff5";
-  const ink = isDark ? "#eef2fb" : "#111624";
-  const muted = isDark ? "#9aa6be" : "#515b70";
-  const hairline = isDark ? "rgba(220, 230, 250, 0.14)" : "rgba(17, 22, 36, 0.12)";
-  const cobalt = "#2944ec";
-  const cobaltBright = isDark ? "#6b84ff" : "#2944ec";
+  // Palette tokens synced from live semantic CSS tokens with safe fallbacks
+  const bgTop = isDark
+    ? readCssToken("--raw-night-750", "#1c2230")
+    : readCssToken("--raw-paper-50", "#f7f8fb");
+  const bgBottom = isDark
+    ? readCssToken("--surface-elevated", "#121722")
+    : readCssToken("--surface-subtle", "#ebeff5");
+  const ink = readCssToken("--text-primary", isDark ? "#eef2fb" : "#111624");
+  const muted = readCssToken("--text-muted", isDark ? "#9aa6be" : "#515b70");
+  const hairline = readCssToken(
+    "--border-default",
+    isDark ? "rgba(220, 230, 250, 0.14)" : "rgba(17, 22, 36, 0.12)",
+  );
+  const cobalt = readCssToken("--accent-primary", "#2f4bff");
+  const cobaltBright = isDark ? readCssToken("--accent-text", "#6b84ff") : cobalt;
 
   const bgGrad = ctx.createLinearGradient(0, 0, W, H);
   bgGrad.addColorStop(0, bgTop);
@@ -359,7 +372,8 @@ function drawFrontCardCanvas(
       dx = photoX - (dw - photoW) / 2;
     } else {
       dh = photoW / imgAspect;
-      dy = photoY - (dh - photoH) * 0.2;
+      // Optical upper-third eye-line framing without clipping the top of the head
+      dy = photoY - (dh - photoH) * 0.12;
     }
     ctx.filter = "grayscale(100%) contrast(1.14)";
     ctx.drawImage(portraitImg, dx, dy, dw, dh);
@@ -467,12 +481,21 @@ function drawBackCardCanvas(canvas: HTMLCanvasElement, theme: BadgeThemeMode) {
   const ctx = canvas.getContext("2d")!;
   const isDark = theme === "dark";
 
-  const bgTop = isDark ? "#1a202d" : "#f4f6fa";
-  const bgBottom = isDark ? "#111621" : "#e7ecf4";
-  const ink = isDark ? "#eef2fb" : "#111624";
-  const muted = isDark ? "#9aa6be" : "#515b70";
-  const hairline = isDark ? "rgba(220, 230, 250, 0.14)" : "rgba(17, 22, 36, 0.12)";
-  const cobaltBright = isDark ? "#6b84ff" : "#2944ec";
+  const bgTop = isDark
+    ? readCssToken("--raw-night-750", "#1a202d")
+    : readCssToken("--raw-paper-50", "#f4f6fa");
+  const bgBottom = isDark
+    ? readCssToken("--surface-elevated", "#111621")
+    : readCssToken("--surface-subtle", "#e7ecf4");
+  const ink = readCssToken("--text-primary", isDark ? "#eef2fb" : "#111624");
+  const muted = readCssToken("--text-muted", isDark ? "#9aa6be" : "#515b70");
+  const hairline = readCssToken(
+    "--border-default",
+    isDark ? "rgba(220, 230, 250, 0.14)" : "rgba(17, 22, 36, 0.12)",
+  );
+  const cobaltBright = isDark
+    ? readCssToken("--accent-text", "#6b84ff")
+    : readCssToken("--accent-primary", "#2f4bff");
 
   const bgGrad = ctx.createLinearGradient(0, 0, W, H);
   bgGrad.addColorStop(0, bgTop);

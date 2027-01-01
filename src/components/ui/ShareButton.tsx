@@ -95,7 +95,7 @@ export function ShareButton({ className = "" }: Props) {
     status === "shared"
       ? "Shared"
       : status === "copied"
-        ? "Copied"
+        ? "Link copied"
         : status === "failed"
           ? "Try again"
           : "Share";
@@ -115,6 +115,9 @@ export function ShareButton({ className = "" }: Props) {
           <path d="m8.2 10.9 7.6-4.8M8.2 13.1l7.6 4.8" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
         </svg>
         <span>{label}</span>
+        <span className="sr-only" aria-live="polite">
+          {status === "shared" ? "Portfolio shared" : status === "copied" ? "Portfolio link copied" : ""}
+        </span>
       </ButtonFace>
     </Button>
   );

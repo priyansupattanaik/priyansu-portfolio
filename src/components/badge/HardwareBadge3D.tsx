@@ -233,10 +233,11 @@ export function HardwareBadge3D({ onReady, onFallback }: HardwareBadge3DProps) {
     let lastPointerX = 0;
     let lastMoveTime = 0;
 
-    // Rotation & secondary inertia state
-    let cardYaw = 0;
+    // Rotation & secondary inertia state (subtle resting yaw bias toward hero H1 + CTA)
+    const REST_YAW = -0.09;
+    let cardYaw = REST_YAW;
     let yawVel = 0;
-    let targetFlip = 0; // 0 or Math.PI (multiples of PI)
+    let targetFlip = REST_YAW; // REST_YAW (front) or Math.PI + REST_YAW (back)
     let hoverTiltX = 0;
     let hoverTiltY = 0;
     let targetHoverX = 0;
@@ -355,11 +356,12 @@ export function HardwareBadge3D({ onReady, onFallback }: HardwareBadge3DProps) {
     };
 
     const triggerFlip = (impulseDir = 1) => {
-      targetFlip = Math.abs(Math.round(targetFlip / Math.PI) % 2) === 0 ? Math.PI : 0;
+      const isBack = Math.round((targetFlip - REST_YAW) / Math.PI) % 2 !== 0;
+      targetFlip = isBack ? REST_YAW : Math.PI + REST_YAW;
       yawVel += impulseDir * 6.5;
       // Subtle tactile swing impulse
       rope.pos[NODE_COUNT - 1].x += impulseDir * 0.08;
-      setFlipped(Math.round(targetFlip / Math.PI) % 2 !== 0);
+      setFlipped(!isBack);
       window.dispatchEvent(new Event("carddesk:badge-flip"));
     };
 
@@ -380,6 +382,7 @@ export function HardwareBadge3D({ onReady, onFallback }: HardwareBadge3DProps) {
       activePointerId = e.pointerId;
       canvas.setPointerCapture(e.pointerId);
       setCursorState("grabbing");
+      window.dispatchEvent(new Event("carddesk:badge-drag"));
 
       if (raycaster.ray.intersectPlane(dragPlane, planeHit)) {
         dragOffset.subVectors(rope.pos[NODE_COUNT - 1], planeHit);
@@ -440,12 +443,12 @@ export function HardwareBadge3D({ onReady, onFallback }: HardwareBadge3DProps) {
           : "default",
       );
 
-      // Snap targetFlip to whichever face (0 or PI) is closer
+      // Snap targetFlip to whichever face (REST_YAW or Math.PI + REST_YAW) is closer
       const normalized = ((cardYaw % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2);
       const isBackCloser = normalized > Math.PI * 0.5 && normalized < Math.PI * 1.5;
-      const nextTarget = isBackCloser ? Math.PI : 0;
-      const wasFlipped = Math.round(targetFlip / Math.PI) % 2 !== 0;
-      const nowFlipped = nextTarget === Math.PI;
+      const nextTarget = isBackCloser ? Math.PI + REST_YAW : REST_YAW;
+      const wasFlipped = Math.round((targetFlip - REST_YAW) / Math.PI) % 2 !== 0;
+      const nowFlipped = isBackCloser;
       targetFlip = nextTarget;
       // Normalize cardYaw near targetFlip so it takes shortest path
       cardYaw = normalized > Math.PI ? normalized - Math.PI * 2 : normalized;

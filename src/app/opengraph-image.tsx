@@ -1,4 +1,7 @@
+import fs from "node:fs/promises";
+import path from "node:path";
 import { ImageResponse } from "next/og";
+import sharp from "sharp";
 import { profile } from "@/content/profile";
 import { markPath } from "@/lib/mark";
 
@@ -6,7 +9,22 @@ export const alt = `${profile.name}, ${profile.title}`;
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
-export default function OpenGraphImage() {
+export default async function OpenGraphImage() {
+  const [bricolageBold, bricolageExtraBold, monoRegular, monoMedium, portraitPng] =
+    await Promise.all([
+      fs.readFile(new URL("./fonts/BricolageGrotesque-Bold.ttf", import.meta.url)),
+      fs.readFile(new URL("./fonts/BricolageGrotesque-ExtraBold.ttf", import.meta.url)),
+      fs.readFile(new URL("./fonts/JetBrainsMono-Regular.ttf", import.meta.url)),
+      fs.readFile(new URL("./fonts/JetBrainsMono-Medium.ttf", import.meta.url)),
+      sharp(path.resolve(process.cwd(), "public", "priyansu.webp"))
+        .resize(240, 298, { fit: "cover", position: "top" })
+        .grayscale()
+        .png({ compressionLevel: 9 })
+        .toBuffer(),
+    ]);
+
+  const portraitSrc = `data:image/png;base64,${portraitPng.toString("base64")}`;
+
   return new ImageResponse(
     (
       <div
@@ -17,10 +35,10 @@ export default function OpenGraphImage() {
           display: "flex",
           flexDirection: "column",
           justifyContent: "space-between",
-          padding: "56px 64px",
+          padding: "48px 56px",
           position: "relative",
           color: "#f7f9fc",
-          fontFamily: "sans-serif",
+          fontFamily: '"Bricolage Grotesque", sans-serif',
           overflow: "hidden",
         }}
       >
@@ -30,7 +48,7 @@ export default function OpenGraphImage() {
             position: "absolute",
             inset: 0,
             backgroundImage:
-              "radial-gradient(ellipse 60% 56% at 82% 14%, rgba(47, 75, 255, 0.34) 0%, rgba(168, 220, 255, 0.14) 40%, rgba(5, 7, 12, 0) 76%)",
+              "radial-gradient(ellipse 60% 56% at 82% 14%, rgba(47, 75, 255, 0.36) 0%, rgba(168, 220, 255, 0.14) 40%, rgba(5, 7, 12, 0) 76%)",
           }}
         />
 
@@ -80,8 +98,8 @@ export default function OpenGraphImage() {
           >
             <div
               style={{
-                width: 64,
-                height: 64,
+                width: 58,
+                height: 58,
                 background: "#2f4bff",
                 borderRadius: 14,
                 border: "1px solid rgba(255, 255, 255, 0.22)",
@@ -90,21 +108,21 @@ export default function OpenGraphImage() {
                 justifyContent: "center",
               }}
             >
-              <svg width="38" height="38" viewBox="0 0 64 64">
+              <svg width="34" height="34" viewBox="0 0 64 64">
                 <path fill="#f7f9fc" fillRule="evenodd" d={markPath} />
               </svg>
             </div>
             <div
               style={{
-                marginLeft: 18,
+                marginLeft: 16,
                 background: "#2f4bff",
                 border: "1px solid rgba(168, 220, 255, 0.32)",
                 color: "#ffffff",
-                fontSize: 22,
+                fontSize: 21,
                 fontWeight: 700,
                 letterSpacing: "-0.01em",
                 borderRadius: 9999,
-                padding: "10px 22px",
+                padding: "9px 22px",
                 display: "flex",
                 alignItems: "center",
               }}
@@ -121,7 +139,7 @@ export default function OpenGraphImage() {
               background: "rgba(159, 240, 210, 0.09)",
               border: "1px solid rgba(159, 240, 210, 0.28)",
               borderRadius: 9999,
-              padding: "9px 18px",
+              padding: "8px 18px",
             }}
           >
             <div
@@ -135,9 +153,9 @@ export default function OpenGraphImage() {
             <div
               style={{
                 marginLeft: 10,
-                fontSize: 14,
-                fontFamily: "monospace",
-                fontWeight: 600,
+                fontSize: 13,
+                fontFamily: '"JetBrains Mono", monospace',
+                fontWeight: 500,
                 letterSpacing: "0.08em",
                 color: "#9ff0d2",
               }}
@@ -147,38 +165,147 @@ export default function OpenGraphImage() {
           </div>
         </div>
 
-        {/* Center: bold display title + studio subtitle */}
+        {/* Center row: Left headline + Right ID Badge Card Preview */}
         <div
           style={{
             display: "flex",
-            flexDirection: "column",
-            alignItems: "flex-start",
+            flexDirection: "row",
+            alignItems: "center",
+            justifyContent: "space-between",
+            width: "100%",
             position: "relative",
-            maxWidth: 980,
           }}
         >
           <div
             style={{
-              fontSize: 78,
-              fontWeight: 800,
-              color: "#f7f9fc",
-              lineHeight: 1.02,
-              letterSpacing: "-0.035em",
+              display: "flex",
+              flexDirection: "column",
+              alignItems: "flex-start",
+              maxWidth: 740,
             }}
           >
-            {profile.name}
+            <div
+              style={{
+                fontSize: 74,
+                fontWeight: 800,
+                color: "#f7f9fc",
+                lineHeight: 1.0,
+                letterSpacing: "-0.035em",
+              }}
+            >
+              {profile.name}
+            </div>
+            <div
+              style={{
+                marginTop: 20,
+                fontSize: 25,
+                fontWeight: 700,
+                color: "rgba(226, 236, 255, 0.8)",
+                lineHeight: 1.38,
+                letterSpacing: "-0.015em",
+              }}
+            >
+              {profile.specialty}
+            </div>
           </div>
+
+          {/* Right-side ID badge card preview */}
           <div
             style={{
-              marginTop: 22,
-              fontSize: 28,
-              fontWeight: 400,
-              color: "rgba(226, 236, 255, 0.78)",
-              lineHeight: 1.38,
-              letterSpacing: "-0.01em",
+              display: "flex",
+              flexDirection: "column",
+              width: 268,
+              background: "#111726",
+              border: "1px solid rgba(226, 236, 255, 0.18)",
+              borderRadius: 20,
+              padding: 16,
             }}
           >
-            Multi-agent workspaces, evidence-grounded VideoRAG, and developer security tools.
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginBottom: 10,
+              }}
+            >
+              <div
+                style={{
+                  fontSize: 11,
+                  fontFamily: '"JetBrains Mono", monospace',
+                  fontWeight: 500,
+                  color: "rgba(226, 236, 255, 0.56)",
+                  letterSpacing: "0.08em",
+                }}
+              >
+                ID: PP-9402-ML
+              </div>
+              <div
+                style={{
+                  width: 8,
+                  height: 8,
+                  borderRadius: 9999,
+                  background: "#2f4bff",
+                }}
+              />
+            </div>
+
+            <div
+              style={{
+                display: "flex",
+                width: 234,
+                height: 244,
+                borderRadius: 12,
+                overflow: "hidden",
+                border: "1px solid rgba(226, 236, 255, 0.16)",
+                background: "#0a0e17",
+              }}
+            >
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={portraitSrc}
+                alt={profile.name}
+                width={234}
+                height={290}
+                style={{
+                  width: "100%",
+                  height: "100%",
+                  objectFit: "cover",
+                  objectPosition: "50% 20%",
+                }}
+              />
+            </div>
+
+            <div
+              style={{
+                display: "flex",
+                justifyContent: "space-between",
+                alignItems: "center",
+                marginTop: 12,
+              }}
+            >
+              <div
+                style={{
+                  fontSize: 12,
+                  fontFamily: '"JetBrains Mono", monospace',
+                  fontWeight: 500,
+                  color: "#eef2fb",
+                  letterSpacing: "0.04em",
+                }}
+              >
+                LEVEL 01 // R&D
+              </div>
+              <div
+                style={{
+                  fontSize: 11,
+                  fontFamily: '"JetBrains Mono", monospace',
+                  fontWeight: 400,
+                  color: "#a8dcff",
+                }}
+              >
+                CR80
+              </div>
+            </div>
           </div>
         </div>
 
@@ -191,14 +318,15 @@ export default function OpenGraphImage() {
             justifyContent: "space-between",
             width: "100%",
             borderTop: "1px solid rgba(226, 236, 255, 0.12)",
-            paddingTop: 22,
+            paddingTop: 18,
             position: "relative",
           }}
         >
           <div
             style={{
-              fontSize: 17,
-              fontFamily: "monospace",
+              fontSize: 16,
+              fontFamily: '"JetBrains Mono", monospace',
+              fontWeight: 400,
               letterSpacing: "0.06em",
               color: "rgba(226, 236, 255, 0.56)",
             }}
@@ -207,8 +335,9 @@ export default function OpenGraphImage() {
           </div>
           <div
             style={{
-              fontSize: 18,
-              fontFamily: "monospace",
+              fontSize: 17,
+              fontFamily: '"JetBrains Mono", monospace',
+              fontWeight: 500,
               letterSpacing: "0.02em",
               color: "#a8dcff",
             }}
@@ -218,6 +347,34 @@ export default function OpenGraphImage() {
         </div>
       </div>
     ),
-    { ...size },
+    {
+      ...size,
+      fonts: [
+        {
+          name: "Bricolage Grotesque",
+          data: bricolageBold,
+          weight: 700,
+          style: "normal",
+        },
+        {
+          name: "Bricolage Grotesque",
+          data: bricolageExtraBold,
+          weight: 800,
+          style: "normal",
+        },
+        {
+          name: "JetBrains Mono",
+          data: monoRegular,
+          weight: 400,
+          style: "normal",
+        },
+        {
+          name: "JetBrains Mono",
+          data: monoMedium,
+          weight: 500,
+          style: "normal",
+        },
+      ],
+    },
   );
 }

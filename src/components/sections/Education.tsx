@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { getBlurDataURL } from "@/content/blurhash";
 import { education } from "@/content/education";
 import { SectionHeading } from "@/components/motion/SectionHeading";
 import { SectionTab } from "@/components/ui/SectionTab";
@@ -27,7 +28,9 @@ export function Education() {
                     alt=""
                     width={item.logoWidth}
                     height={item.logoHeight}
-                    unoptimized
+                    sizes="64px"
+                    placeholder={getBlurDataURL(item.logo) ? "blur" : undefined}
+                    blurDataURL={getBlurDataURL(item.logo)}
                   />
                   <h3 className="display-sm">{item.school}</h3>
                 </div>

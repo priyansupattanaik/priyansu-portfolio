@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useEffect, useRef, useState } from "react";
+import { getBlurDataURL } from "@/content/blurhash";
 import "@/styles/work-scenes.css";
 
 const MOTION_STUDIES = new Set(["career-copilot", "prompt-lab", "stockwise"]);
@@ -88,6 +89,7 @@ export function ProjectShowcaseStage({ slug, name, active, armed = active }: Pro
   }, [playing, armed, format]);
 
   const posterSrc = `/projects/films/${slug}-poster.webp${revision}`;
+  const posterBlur = getBlurDataURL(posterSrc);
   const toggleMotion = () => {
     if (playing) {
       setUserPaused(true);
@@ -111,8 +113,8 @@ export function ProjectShowcaseStage({ slug, name, active, armed = active }: Pro
                   alt={`${name} product showcase`}
                   fill
                   sizes="(max-width: 899px) 90vw, 560px"
-                  priority={slug === "career-copilot"}
-                  unoptimized
+                  placeholder={posterBlur ? "blur" : undefined}
+                  blurDataURL={posterBlur}
                   draggable={false}
                 />
               ) : (
@@ -134,8 +136,16 @@ export function ProjectShowcaseStage({ slug, name, active, armed = active }: Pro
                 />
               )
             ) : (
-              <Image className="stage-film-poster" src={posterSrc} alt="" fill
-                sizes="100vw" unoptimized draggable={false} />
+              <Image
+                className="stage-film-poster"
+                src={posterSrc}
+                alt=""
+                fill
+                sizes="(max-width: 899px) 90vw, 560px"
+                placeholder={posterBlur ? "blur" : undefined}
+                blurDataURL={posterBlur}
+                draggable={false}
+              />
             )}
           </div>
         </div>

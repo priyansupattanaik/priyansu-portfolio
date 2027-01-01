@@ -1,3 +1,5 @@
+import Image from "next/image";
+import { getBlurDataURL } from "@/content/blurhash";
 import { profile } from "@/content/profile";
 import { Barcode } from "./Barcode";
 
@@ -22,17 +24,19 @@ export function StaticBadge() {
                   <div id="badge-slot" className="slot" data-slot="" />
                 </div>
                 <div className="badge-photo">
-                  {/* native img: already-compressed WebP, sync decode for LCP */}
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
+                  <Image
                     src={profile.image}
                     alt={profile.name}
-                    width={800}
-                    height={996}
-                    decoding="sync"
+                    width={600}
+                    height={747}
+                    sizes="(max-width: 1023px) 240px, 300px"
+                    priority
                     fetchPriority="high"
+                    placeholder="blur"
+                    blurDataURL={getBlurDataURL(profile.image)}
                     draggable={false}
                     className="badge-id-photo"
+                    style={{ objectPosition: "50% 24%" }}
                   />
                 </div>
                 <div className="badge-meta">

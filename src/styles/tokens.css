@@ -20,9 +20,62 @@
   --cloud-atten: 0;
   --atmo-warmth: 0;
   --ambient-opacity: 0;
+  /* ── Tier 1: Primitives ───────────────────────────────────────────────── */
+  --raw-paper-100: #e8eef6;
+  --raw-paper-200: #dde5f1;
+  --raw-paper-50: #f7f9fc;
+  --raw-night-950: #05070c;
+  --raw-night-900: #0a0f1a;
+  --raw-night-800: #131b2b;
+  --raw-night-750: #1a2438;
+  --raw-ink-950: #06080d;
+  --raw-ink-700: #4a5262;
+  --raw-ink-600: #5c6474;
+  --raw-ink-50: #e7ebf2;
+  --raw-ink-200: #aab2c0;
+  --raw-ink-300: #98a0ae;
+  --raw-cobalt-500: #2f4bff;
+  --raw-cobalt-600: #233ee0;
+  --raw-ice-300: #a8dcff;
+  --raw-mint-300: #9ff0d2;
+  --raw-white: #ffffff;
+
+  /* ── Tier 2: Semantic Tokens (Light / Solar Day) ─────────────────────── */
+  --surface-canvas: var(--raw-paper-100);
+  --surface-subtle: var(--raw-paper-200);
+  --surface-elevated: rgba(255, 255, 255, 0.88);
+  --surface-interactive: rgba(255, 255, 255, 0.78);
+  --surface-glass: rgba(255, 255, 255, 0.82);
+
+  --text-primary: var(--raw-ink-950);
+  --text-secondary: var(--raw-ink-700);
+  --text-muted: var(--raw-ink-600);
+  --text-on-accent: var(--raw-white);
+
+  --border-subtle: rgba(15, 23, 42, 0.075);
+  --border-default: rgba(15, 23, 42, 0.095);
+  --border-strong: rgba(15, 23, 42, 0.15);
+
+  --accent-primary: var(--raw-cobalt-500);
+  --accent-primary-hover: var(--raw-cobalt-600);
+  --status-positive: var(--raw-mint-300);
+  --focus-ring-color: var(--text-primary);
+
+  --shadow-ambient:
+    0 1px 2px rgba(15, 23, 42, 0.11),
+    0 6px 16px -4px rgba(15, 23, 42, 0.10);
+  --shadow-card:
+    0 1px 3px rgba(15, 23, 42, 0.14),
+    0 14px 32px -10px rgba(15, 23, 42, 0.18),
+    0 4px 10px -2px rgba(15, 23, 42, 0.09);
+  --shadow-float:
+    1px 2px 4px -1px rgba(18, 32, 72, 0.08),
+    4px 8px 18px -4px rgba(18, 32, 72, 0.1),
+    12px 24px 40px -10px rgba(18, 32, 72, 0.12);
+
   /* Solar horizon subtly tints the page canvas. Cards stay opaque so ink contrast holds. */
-  --paper: #e8eef6;
-  --paper-2: #dde5f1;
+  --paper: var(--surface-canvas);
+  --paper-2: var(--surface-subtle);
   --band-2: var(--paper-2);
   --grain-opacity: 0.9;
   --grid-dot: color-mix(in srgb, var(--ink) 7%, transparent);
@@ -31,7 +84,7 @@
   --rail-line: color-mix(in srgb, var(--ink) 8%, transparent);
   --seam-dark: rgba(15, 23, 42, 0.13);
   --seam-highlight: rgba(255, 255, 255, 0.88);
-  --card: rgba(255, 255, 255, 0.78);
+  --card: var(--surface-interactive);
   --glass-grain: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='matrix' values='1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 0.045 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
   --glass-surface:
     var(--glass-grain),
@@ -78,8 +131,8 @@
   --surface-lit: var(--glass-surface);
   --surface-lit-strong: var(--glass-surface-strong);
   --surface-recess: #d4deec;
-  --card-border: rgba(15, 23, 42, 0.095);
-  --card-border-bottom: rgba(15, 23, 42, 0.15);
+  --card-border: var(--border-default);
+  --card-border-bottom: var(--border-strong);
   --recess-shadow:
     inset 0 1px 2px rgba(15, 23, 42, 0.14),
     inset 0 -1px 0 rgba(255, 255, 255, 0.72);
@@ -90,14 +143,13 @@
   --skill-surface: #e9eef5;
   --skill-tile: #f7f9fc;
   --skill-chip: #ffffff;
-  --ink: #06080d;
-  --text-secondary: #4a5262;
-  --text-tertiary: #5c6474;
-  --cobalt: #2f4bff;
-  --on-cobalt: #ffffff;
-  --ice: #a8dcff;
-  --mint: #9ff0d2;
-  --white: #ffffff;
+  --ink: var(--text-primary);
+  --text-tertiary: var(--text-muted);
+  --cobalt: var(--accent-primary);
+  --on-cobalt: var(--text-on-accent);
+  --ice: var(--raw-ice-300);
+  --mint: var(--status-positive);
+  --white: var(--raw-white);
   --dot: rgba(18, 32, 72, 0.16);
   --profile: #0b0e14;
   --profile-surface: rgba(255, 255, 255, 0.035);
@@ -141,7 +193,7 @@
   --avatar-outline: 1.5px;
   --dash: 2px;
   --focus: 3px;
-  --focus-ring: var(--ink);
+  --focus-ring: var(--focus-ring-color);
   --dot-size: 1.5px;
   --dot-step: 24px;
   --doodle-opacity: 0.11;
@@ -346,21 +398,13 @@
 
   --elev-recessed: #e6ecf4;
   --elev-base: var(--paper);
-  --elev-raised: rgba(255, 255, 255, 0.88);
+  --elev-raised: var(--surface-elevated);
   --elev-float: rgba(255, 255, 255, 0.91);
   --bevel-top: var(--glass-rim);
   --bevel-top-strong: var(--glass-rim-strong);
-  --shadow-elev-sm:
-    0 1px 2px rgba(15, 23, 42, 0.11),
-    0 6px 16px -4px rgba(15, 23, 42, 0.10);
-  --shadow-elev-md:
-    0 1px 3px rgba(15, 23, 42, 0.14),
-    0 14px 32px -10px rgba(15, 23, 42, 0.18),
-    0 4px 10px -2px rgba(15, 23, 42, 0.09);
-  --shadow-elev-lg:
-    1px 2px 4px -1px rgba(18, 32, 72, 0.08),
-    4px 8px 18px -4px rgba(18, 32, 72, 0.1),
-    12px 24px 40px -10px rgba(18, 32, 72, 0.12);
+  --shadow-elev-sm: var(--shadow-ambient);
+  --shadow-elev-md: var(--shadow-card);
+  --shadow-elev-lg: var(--shadow-float);
 
   --z-shadow: -1;
   --z-base: 0;
@@ -397,13 +441,44 @@
    after the ink frames are gone. */
 :root[data-theme="dark"] {
   color-scheme: dark;
+  /* ── Tier 2: Semantic Tokens (Solar Night) ──────────────────────────── */
+  --surface-canvas: var(--raw-night-950);
+  --surface-subtle: var(--raw-night-900);
+  --surface-elevated: var(--raw-night-800);
+  --surface-interactive: var(--raw-night-800);
+  --surface-glass: rgba(19, 27, 43, 0.92);
+
+  --text-primary: var(--raw-ink-50);
+  --text-secondary: var(--raw-ink-200);
+  --text-muted: var(--raw-ink-300);
+  --text-on-accent: var(--raw-white);
+
+  --border-subtle: rgba(226, 236, 255, 0.08);
+  --border-default: rgba(226, 236, 255, 0.12);
+  --border-strong: rgba(4, 10, 26, 0.58);
+
+  --accent-primary: var(--raw-cobalt-500);
+  --accent-primary-hover: #425cff;
+  --status-positive: #12423a;
+  --focus-ring-color: var(--text-primary);
+
+  --shadow-ambient:
+    0 1px 2px rgba(4, 10, 26, 0.52),
+    0 6px 16px -4px rgba(4, 10, 26, 0.48);
+  --shadow-card:
+    0 2px 4px rgba(4, 10, 26, 0.58),
+    0 20px 44px -12px rgba(4, 10, 26, 0.78);
+  --shadow-float:
+    1px 2px 6px rgba(6, 12, 28, 0.58),
+    6px 14px 28px -6px rgba(6, 12, 28, 0.62);
+
   --sky-zenith: #05070c;
   --sky-mid: #090e18;
   --sky-horizon: #111a2b;
   --day-w: 0;
   --night-w: 1;
-  --paper: #05070c;
-  --paper-2: #0a0f1a;
+  --paper: var(--surface-canvas);
+  --paper-2: var(--surface-subtle);
   --band-2: var(--paper-2);
   --grain-opacity: 0.9;
   --grid-dot: color-mix(in srgb, var(--ink) 5%, transparent);
@@ -412,7 +487,7 @@
   --rail-line: color-mix(in srgb, var(--ink) 7%, transparent);
   --seam-dark: rgba(4, 10, 26, 0.78);
   --seam-highlight: rgba(247, 249, 252, 0.065);
-  --card: #131b2b;
+  --card: var(--surface-interactive);
   --glass-surface: linear-gradient(180deg, rgba(28, 39, 60, 0.94) 0%, rgba(16, 23, 37, 0.92) 100%);
   --glass-surface-strong: linear-gradient(180deg, rgba(33, 46, 71, 0.96) 0%, rgba(19, 28, 45, 0.94) 100%);
   --glass-surface-recessed: #030508;
@@ -430,8 +505,8 @@
   --surface-lit: var(--glass-surface);
   --surface-lit-strong: var(--glass-surface-strong);
   --surface-recess: #030508;
-  --card-border: rgba(226, 236, 255, 0.12);
-  --card-border-bottom: rgba(4, 10, 26, 0.58);
+  --card-border: var(--border-default);
+  --card-border-bottom: var(--border-strong);
   --recess-shadow:
     inset 0 1px 3px rgba(4, 10, 26, 0.88),
     inset 0 -1px 0 rgba(168, 220, 255, 0.07);
@@ -442,12 +517,11 @@
   --skill-surface: #1e283c;
   --skill-tile: #141d2d;
   --skill-chip: #182234;
-  --ink: #e7ebf2;
+  --ink: var(--text-primary);
   --pencil-ink: rgba(214, 224, 242, 0.72);
-  --text-secondary: #aab2c0;
-  --text-tertiary: #98a0ae;
+  --text-tertiary: var(--text-muted);
   --ice: #173a57;
-  --mint: #12423a;
+  --mint: var(--status-positive);
   --dot: rgba(231, 235, 242, 0.09);
   --doodle-opacity: 0.085;
   --profile: #131824;
@@ -478,19 +552,13 @@
 
   --elev-recessed: #030508;
   --elev-base: #05070c;
-  --elev-raised: #131b2b;
-  --elev-float: #1a2438;
+  --elev-raised: var(--surface-elevated);
+  --elev-float: var(--raw-night-750);
   --bevel-top: inset 0 1px 0 rgba(247, 249, 252, 0.16);
   --bevel-top-strong: inset 0 1px 0 rgba(247, 249, 252, 0.22);
-  --shadow-elev-sm:
-    0 1px 2px rgba(4, 10, 26, 0.52),
-    0 6px 16px -4px rgba(4, 10, 26, 0.48);
-  --shadow-elev-md:
-    0 2px 4px rgba(4, 10, 26, 0.58),
-    0 20px 44px -12px rgba(4, 10, 26, 0.78);
-  --shadow-elev-lg:
-    1px 2px 6px rgba(6, 12, 28, 0.58),
-    6px 14px 28px -6px rgba(6, 12, 28, 0.62);
+  --shadow-elev-sm: var(--shadow-ambient);
+  --shadow-elev-md: var(--shadow-card);
+  --shadow-elev-lg: var(--shadow-float);
 }
 
 @media (min-width: 1680px) {

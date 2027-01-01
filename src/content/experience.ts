@@ -16,6 +16,6 @@ export const experience: ExperienceItem = {
   logoWidth: 176,
   logoHeight: 175,
   highlights: [
-    "Built and maintained features across the interface, application logic, and data access.",
+    "Shipped full-stack product features across React UI, application logic, and database queries.",
   ],
 };

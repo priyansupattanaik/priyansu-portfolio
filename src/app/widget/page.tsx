@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
+import { getBlurDataURL } from "@/content/blurhash";
 import { GlanceHint } from "@/components/widget/GlanceHint";
 import { Button } from "@/components/ui/Button";
 import { profile } from "@/content/profile";
@@ -28,6 +29,9 @@ export default function WidgetPage() {
           alt=""
           width={88}
           height={110}
+          sizes="88px"
+          placeholder="blur"
+          blurDataURL={getBlurDataURL(profile.image)}
           priority
         />
         <div className="glance-copy">

@@ -157,6 +157,12 @@ function createSealBumpTexture(): THREE.CanvasTexture {
 }
 
 /** High-DPI letterhead card texture, adapting to Solar Light/Dark theme. */
+function readCssToken(name: string, fallback: string): string {
+  if (typeof window === "undefined") return fallback;
+  const val = getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  return val || fallback;
+}
+
 function createLetterheadTexture(dark: boolean): THREE.CanvasTexture {
   const w = 1024;
   const h = 680;
@@ -165,26 +171,45 @@ function createLetterheadTexture(dark: boolean): THREE.CanvasTexture {
   canvas.height = h;
   const ctx = canvas.getContext("2d");
   if (ctx) {
-    ctx.fillStyle = dark ? "#192235" : "#fbfcff";
+    const surface = dark
+      ? readCssToken("--raw-night-750", "#192235")
+      : readCssToken("--raw-paper-50", "#fbfcff");
+    const ink = readCssToken("--text-primary", dark ? "#f7f9fc" : "#0f172a");
+    const muted = readCssToken(
+      "--text-secondary",
+      dark ? "rgba(226, 236, 255, 0.72)" : "rgba(15, 23, 42, 0.62)",
+    );
+    const borderStrong = readCssToken(
+      "--border-strong",
+      dark ? "rgba(226, 236, 255, 0.28)" : "rgba(15, 23, 42, 0.14)",
+    );
+    const borderSubtle = readCssToken(
+      "--border-subtle",
+      dark ? "rgba(226, 236, 255, 0.14)" : "rgba(15, 23, 42, 0.1)",
+    );
+    const cobalt = readCssToken("--accent-primary", "#2f4bff");
+    const accentText = dark ? readCssToken("--accent-text", "#93b0ff") : cobalt;
+
+    ctx.fillStyle = surface;
     ctx.fillRect(0, 0, w, h);
 
     // Crisp outer rim stroke
-    ctx.strokeStyle = dark ? "rgba(226, 236, 255, 0.28)" : "rgba(15, 23, 42, 0.14)";
+    ctx.strokeStyle = borderStrong;
     ctx.lineWidth = 4;
     ctx.strokeRect(2, 2, w - 4, h - 4);
 
     // Subtle hairline border
-    ctx.strokeStyle = dark ? "rgba(226, 236, 255, 0.14)" : "rgba(15, 23, 42, 0.1)";
+    ctx.strokeStyle = borderSubtle;
     ctx.lineWidth = 3;
     ctx.strokeRect(26, 26, w - 52, h - 52);
 
     // Top-left PP monogram badge
-    ctx.fillStyle = "#2f4bff";
+    ctx.fillStyle = cobalt;
     ctx.beginPath();
     ctx.roundRect(68, 66, 84, 84, 18);
     ctx.fill();
 
-    ctx.fillStyle = "#ffffff";
+    ctx.fillStyle = readCssToken("--text-on-accent", "#ffffff");
     ctx.font = "800 36px system-ui, -apple-system, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
@@ -196,19 +221,19 @@ function createLetterheadTexture(dark: boolean): THREE.CanvasTexture {
     ctx.arc(188, 86, 8, 0, Math.PI * 2);
     ctx.fill();
 
-    ctx.fillStyle = dark ? "rgba(226, 236, 255, 0.72)" : "rgba(15, 23, 42, 0.62)";
+    ctx.fillStyle = muted;
     ctx.font = "600 22px ui-monospace, SFMono-Regular, monospace";
     ctx.textAlign = "left";
     ctx.textBaseline = "middle";
     ctx.fillText("AI ENGINEER \u00b7 DIRECT NOTE", 208, 87);
 
     // Name
-    ctx.fillStyle = dark ? "#f7f9fc" : "#0f172a";
+    ctx.fillStyle = ink;
     ctx.font = "800 44px system-ui, -apple-system, sans-serif";
     ctx.fillText("Priyansu Pattanaik", 180, 134);
 
     // Subtle note lines
-    ctx.strokeStyle = dark ? "rgba(226, 236, 255, 0.12)" : "rgba(15, 23, 42, 0.1)";
+    ctx.strokeStyle = borderSubtle;
     ctx.lineWidth = 2;
     for (let i = 0; i < 4; i += 1) {
       const y = 260 + i * 68;
@@ -219,7 +244,7 @@ function createLetterheadTexture(dark: boolean): THREE.CanvasTexture {
     }
 
     // Email footer
-    ctx.fillStyle = dark ? "#93b0ff" : "#2f4bff";
+    ctx.fillStyle = accentText;
     ctx.font = "600 27px ui-monospace, SFMono-Regular, monospace";
     ctx.fillText("priyansupattanaikwork@gmail.com", 68, 578);
   }

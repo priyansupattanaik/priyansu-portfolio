@@ -88,6 +88,9 @@ export function Contact() {
                 <a className="mail-link" href={`mailto:${profile.email}`}>
                   priyansupattanaikwork<wbr />@gmail.com
                 </a>
+                <p className="contact-reply-cue">
+                  Usually replies within 24 hours · Bhubaneswar (IST)
+                </p>
                 <div className="contact-action">
                   <CopyButton />
                   <ShareButton />

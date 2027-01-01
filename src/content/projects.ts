@@ -21,7 +21,7 @@ export const projects: Project[] = [
     numeral: "01",
     name: "Career Copilot",
     caption:
-      "Private career workspace for resume section checks, job-description scoring with exact keyword evidence, mock interviews, and skill-gap learning paths.",
+      "4-pillar ATS scoring, exact keyword evidence, live voice mock interviews, and skill-gap paths in a private career workspace.",
     role: "Creator & Full-Stack AI Engineer",
     outcome: "4-pillar ATS scoring, live voice mock interviews, and verified skill-gap paths",
     tone: "cobalt",
@@ -36,7 +36,7 @@ export const projects: Project[] = [
     numeral: "02",
     name: "Vision Guard AI",
     caption:
-      "Search CCTV footage in plain English with YOLO11 detection, BoT-SORT tracking, and an event graph that refuses unsupported claims.",
+      "Natural-language CCTV search using YOLO11 detection, BoT-SORT tracking, and an event graph that refuses unsupported claims.",
     role: "AI Systems Engineer",
     outcome: "Timestamped CCTV search via YOLO11 + BoT-SORT event graph with hallucination refusal",
     tone: "ice",
@@ -67,7 +67,7 @@ export const projects: Project[] = [
     numeral: "04",
     name: "Prompt LAB",
     caption:
-      "Prompt assistant for coding agents that reads the open project, flags vague prompts, estimates wasted tokens, and rewrites prompts against real files and symbols.",
+      "Symbol-aware prompt rewriter for coding agents that inspects open files, flags vague prompts, and estimates wasted tokens.",
     role: "Creator & Developer Tools Engineer",
     outcome: "Symbol-aware prompt rewriter & VS Code extension with multi-provider LLM fallback",
     tone: "mint",
@@ -83,7 +83,7 @@ export const projects: Project[] = [
     numeral: "05",
     name: "Stockwise",
     caption:
-      "Stock analysis platform with candlestick charts, SEC filings, screener CSV export, backtesting, and risk figures computed in a tested TypeScript package.",
+      "Tested TypeScript risk engine (beta, Sharpe, VaR, Monte Carlo) powering candlestick charts, SEC filings, and backtesting.",
     role: "Full-Stack & Quant Engineer",
     outcome: "Tested TypeScript risk engine (beta, Sharpe, VaR, Monte Carlo) grounding all AI answers",
     tone: "cobalt",

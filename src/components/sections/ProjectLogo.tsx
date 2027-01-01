@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import Image from "next/image";
+import { getBlurDataURL } from "@/content/blurhash";
 import type { Project } from "@/content/projects";
 
 const stroke = {
@@ -113,7 +114,20 @@ export function ProjectLogo({ project, large = false }: { project: Project; larg
     const size = large ? 40 : 36;
     const vision = project.slug === "vision-guard-ai" ? " project-logo-vision" : "";
     const className = `project-logo${large ? " project-logo-lg" : ""}${project.logoLight ? " project-logo-light" : ""}${vision}`;
-    return <Image className={className} src={project.logo} alt="" aria-hidden="true" width={size} height={size} unoptimized />;
+    const blur = getBlurDataURL(project.logo);
+    return (
+      <Image
+        className={className}
+        src={project.logo}
+        alt=""
+        aria-hidden="true"
+        width={size}
+        height={size}
+        sizes={`${size}px`}
+        placeholder={blur ? "blur" : undefined}
+        blurDataURL={blur}
+      />
+    );
   }
 
   const glyph = marks[project.slug];

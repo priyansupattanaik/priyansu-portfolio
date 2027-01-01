@@ -54,14 +54,14 @@ export function CopyButton({ className = "" }: Props) {
   }
 
   const mergedClassName = `copy-btn ${className}`.trim();
-  const label = status === "copied" ? "Copied" : status === "failed" ? "Try again" : "Copy";
+  const label = status === "copied" ? "Copied!" : status === "failed" ? "Try again" : "Copy email";
 
   return (
     <Button
       tone="card"
       className={mergedClassName}
       onClick={copy}
-      ariaLabel={status === "copied" ? "Email copied" : status === "failed" ? "Copy failed" : "Copy email"}
+      ariaLabel={status === "copied" ? "Email copied to clipboard" : status === "failed" ? "Copy failed" : "Copy email address"}
     >
       <ButtonFace stateKey={`${status}-${label}`}>
         <svg
@@ -90,6 +90,9 @@ export function CopyButton({ className = "" }: Props) {
           )}
         </svg>
         <span>{label}</span>
+        <span className="sr-only" aria-live="polite">
+          {status === "copied" ? "Email address copied" : status === "failed" ? "Copy failed" : ""}
+        </span>
       </ButtonFace>
     </Button>
   );

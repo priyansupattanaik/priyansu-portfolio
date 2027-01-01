@@ -1,10 +1,13 @@
 "use client";
 
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useState } from "react";
 import { BadgeEnhancer } from "./BadgeEnhancer";
 import { BadgeFlipHint } from "./BadgeFlipHint";
 import { StaticBadge } from "./StaticBadge";
+
+const useIsomorphicLayoutEffect =
+  typeof window !== "undefined" ? useLayoutEffect : useEffect;
 
 const HardwareBadge3D = dynamic(
   () => import("./HardwareBadge3D").then((m) => m.HardwareBadge3D),
@@ -23,6 +26,7 @@ export function HeroBadgeStage() {
   const [eligible, setEligible] = useState(false);
   const [fallback, setFallback] = useState(false);
   const [ready, setReady] = useState(false);
+  const [cueDismissed, setCueDismissed] = useState(false);
 
   useEffect(() => {
     const mqDesktop = window.matchMedia("(min-width: 1024px)");
@@ -51,21 +55,30 @@ export function HeroBadgeStage() {
     };
   }, []);
 
+  useEffect(() => {
+    const dismiss = () => setCueDismissed(true);
+    window.addEventListener("carddesk:badge-flip", dismiss);
+    window.addEventListener("carddesk:badge-drag", dismiss);
+    return () => {
+      window.removeEventListener("carddesk:badge-flip", dismiss);
+      window.removeEventListener("carddesk:badge-drag", dismiss);
+    };
+  }, []);
+
   const active3D = eligible && !fallback;
 
-  useEffect(() => {
+  useIsomorphicLayoutEffect(() => {
     const hero = document.getElementById("hero");
-    if (!hero) return;
     const root = document.documentElement;
     if (active3D && ready) {
-      hero.setAttribute("data-hw-badge", "active");
+      hero?.setAttribute("data-hw-badge", "active");
       root.setAttribute("data-hw-badge", "active");
     } else {
-      hero.removeAttribute("data-hw-badge");
+      hero?.removeAttribute("data-hw-badge");
       root.removeAttribute("data-hw-badge");
     }
     return () => {
-      hero.removeAttribute("data-hw-badge");
+      hero?.removeAttribute("data-hw-badge");
       root.removeAttribute("data-hw-badge");
     };
   }, [active3D, ready]);
@@ -100,6 +113,16 @@ export function HeroBadgeStage() {
       ) : null}
 
       <BadgeFlipHint />
+
+      {active3D && ready ? (
+        <p
+          className="hw-badge-cue"
+          data-dismissed={cueDismissed ? "true" : "false"}
+          aria-hidden="true"
+        >
+          Drag to swing · Double-click to flip
+        </p>
+      ) : null}
     </div>
   );
 }

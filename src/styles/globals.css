@@ -395,6 +395,11 @@ article.lift, div.lift { cursor: default; }
   height: var(--btn-icon);
   display: block;
   flex: none;
+  transform: translateY(-0.5px);
+}
+.btn:not(.btn-icon):not(.repo-btn):not(.copy-btn):not(.share-btn) .btn-label:has(> svg:first-child) {
+  padding-inline-start: calc(var(--btn-pad-x) - 2px);
+  padding-inline-end: calc(var(--btn-pad-x) + 2px);
 }
 .btn.pill { padding: 0; }
 .btn.btn-icon, .btn.repo-btn {
@@ -497,6 +502,7 @@ article.lift, div.lift { cursor: default; }
   background: var(--mint);
   border: 1px solid color-mix(in srgb, var(--ink) 45%, transparent);
   flex: none;
+  transform: translateY(-0.5px);
 }
 .hero-eyebrow-text {
   font-family: var(--font-mono), monospace;
@@ -565,6 +571,29 @@ article.lift, div.lift { cursor: default; }
   outline: 2px solid var(--cobalt);
   outline-offset: -4px;
   border-radius: var(--radius-24);
+}
+.hw-badge-cue {
+  position: absolute;
+  top: calc(100% + 14px);
+  left: 50%;
+  transform: translateX(-50%);
+  margin: 0;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.72rem;
+  letter-spacing: 0.04em;
+  color: var(--text-muted);
+  white-space: nowrap;
+  pointer-events: none;
+  z-index: var(--z-content);
+  transition: opacity 280ms ease-out;
+}
+.hw-badge-cue[data-dismissed="true"] {
+  opacity: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  .hw-badge-cue {
+    display: none;
+  }
 }
 .lanyard-canvas,
 .lanyard-hw { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
@@ -1761,7 +1790,8 @@ article.lift, div.lift { cursor: default; }
 .share-btn .btn-label {
   height: var(--btn-h);
   min-height: var(--btn-h);
-  padding-inline: 0.75rem;
+  padding-inline: 0.5rem;
+  gap: 6px;
 }
 .btn-face-stack {
   display: inline-grid;
@@ -1857,6 +1887,13 @@ article.lift, div.lift { cursor: default; }
 }
 .hello { font-family: var(--font-display), sans-serif; font-weight: 800; font-size: var(--text-hello); line-height: var(--leading-section); letter-spacing: -0.035em; color: var(--white); }
 .mail-link { position: relative; font-family: var(--font-display), sans-serif; font-weight: 800; font-size: var(--text-mail); line-height: var(--leading-display); color: var(--white); text-decoration: none; overflow-wrap: anywhere; }
+.contact-reply-cue {
+  margin: 2px 0 0;
+  font-family: var(--font-mono), monospace;
+  font-size: 0.75rem;
+  letter-spacing: 0.02em;
+  color: rgba(255, 255, 255, 0.76);
+}
 
 .section {
   position: relative;
@@ -4975,6 +5012,10 @@ a.cred-cert-card:active {
 .edu-logo {
   display: block;
   flex: none;
+  max-width: 80px;
+  max-height: 58px;
+  width: auto;
+  height: auto;
 }
 .cred-edu-row {
   padding-block: clamp(1.125rem, 2.2vw, 1.5rem);

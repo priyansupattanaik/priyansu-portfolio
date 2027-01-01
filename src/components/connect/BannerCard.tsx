@@ -1,4 +1,5 @@
 import Image from "next/image";
+import { getBlurDataURL } from "@/content/blurhash";
 import type { Social } from "@/content/socials";
 import { Avatar } from "./Avatar";
 import { Brand } from "./Brand";
@@ -19,7 +20,9 @@ export function BannerCard({ social }: { social: Social }) {
             src={card.cover}
             alt={card.bannerAlt || `${card.name}, ${social.name} profile banner`}
             fill
-            sizes="360px"
+            sizes="(max-width: 767px) 92vw, 360px"
+            placeholder={getBlurDataURL(card.cover) ? "blur" : undefined}
+            blurDataURL={getBlurDataURL(card.cover)}
           />
         ) : (
           <span className="banner-fallback" />
