@@ -27,8 +27,8 @@ export function StaticBadge() {
                   <Image
                     src={profile.image}
                     alt={profile.name}
-                    width={600}
-                    height={747}
+                    width={1200}
+                    height={1494}
                     sizes="(max-width: 1023px) 240px, 300px"
                     priority
                     fetchPriority="high"

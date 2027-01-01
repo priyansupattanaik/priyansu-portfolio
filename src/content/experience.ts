@@ -16,6 +16,8 @@ export const experience: ExperienceItem = {
   logoWidth: 176,
   logoHeight: 175,
   highlights: [
-    "Shipped full-stack product features across React UI, application logic, and database queries.",
+    "Built an internal HRMS in React, Node.js, and SQL for attendance, payroll allocation, dashboards, and role-based access.",
+    "Shipped MyJob, a React Native recruitment app with a React/Node.js web dashboard and SQL backend for recruiters and job seekers.",
+    "Added OpenAI chat and job-description parsing to recruitment workflows and deployed production services on AWS.",
   ],
 };

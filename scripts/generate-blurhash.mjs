@@ -6,6 +6,7 @@ import { encode, decode } from "blurhash";
 const PUBLIC_DIR = path.resolve(process.cwd(), "public");
 const OUT_FILE = path.resolve(process.cwd(), "src", "content", "blurhash.ts");
 const RASTER_EXT = /\.(webp|png|jpe?g)$/i;
+const EXCLUDE = new Set(["/grain.png", "/priyansu-cutout.png"]);
 
 async function walk(dir) {
   const entries = await fs.readdir(dir, { withFileTypes: true });
@@ -27,6 +28,7 @@ async function main() {
 
   for (const file of files) {
     const rel = "/" + path.relative(PUBLIC_DIR, file).replaceAll("\\", "/");
+    if (EXCLUDE.has(rel)) continue;
     const img = sharp(file);
     const meta = await img.metadata();
     const width = meta.width ?? 32;

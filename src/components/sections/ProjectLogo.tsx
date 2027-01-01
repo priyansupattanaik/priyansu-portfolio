@@ -38,25 +38,6 @@ const marks: Record<string, ReactNode> = {
       </g>
     </>
   ),
-  "resuscanner-ai": (
-    <>
-      <rect x="14" y="10" width="36" height="44" rx="6" {...stroke} />
-      <path d="M22 22h20M22 32h14M22 42h18" {...stroke} />
-      <g className="project-mark-detail">
-        <path d="M10 28h44" {...stroke} stroke="var(--cobalt)" />
-      </g>
-    </>
-  ),
-  "pdf-qa": (
-    <>
-      <path d="M14 10h20l10 10v34H14V10Z" {...stroke} />
-      <path d="M34 10v10h10M21 30h16M21 40h10" {...stroke} />
-      <g className="project-mark-detail">
-        <rect x="30" y="34" width="22" height="16" rx="5" fill="var(--card)" stroke="var(--cobalt)" strokeWidth="4" />
-        <path d="M37 42h8" {...stroke} stroke="var(--cobalt)" />
-      </g>
-    </>
-  ),
   "prompt-lab": (
     <>
       <rect x="10" y="12" width="44" height="40" rx="8" {...stroke} />
@@ -76,34 +57,6 @@ const marks: Record<string, ReactNode> = {
       <g className="project-mark-detail">
         <path d="M32 14v32" {...stroke} stroke="var(--cobalt)" />
         <rect x="28" y="20" width="8" height="18" rx="2" fill="var(--cobalt)" />
-      </g>
-    </>
-  ),
-  "job-mapper": (
-    <>
-      <path d="M10 46l14-6 16 6 14-6V18l-14 6-16-6-14 6v22Z" {...stroke} />
-      <g className="project-mark-detail">
-        <path d="M32 10c-5.5 0-10 4.5-10 10 0 7.5 10 17 10 17s10-9.5 10-17c0-5.5-4.5-10-10-10Z" fill="var(--card)" stroke="var(--cobalt)" strokeWidth="4" />
-        <circle cx="32" cy="20" r="3" fill="var(--cobalt)" />
-      </g>
-    </>
-  ),
-  "ai-toolbox": (
-    <>
-      <rect x="12" y="12" width="16" height="16" rx="4" {...stroke} />
-      <rect x="12" y="36" width="16" height="16" rx="4" {...stroke} />
-      <rect x="36" y="36" width="16" height="16" rx="4" {...stroke} />
-      <g className="project-mark-detail">
-        <rect x="36" y="12" width="16" height="16" rx="4" fill="var(--cobalt)" stroke="var(--cobalt)" strokeWidth="4" />
-      </g>
-    </>
-  ),
-  "composio-research-agent": (
-    <>
-      <circle cx="27" cy="27" r="15" {...stroke} />
-      <path d="M38 38l14 14" {...stroke} />
-      <g className="project-mark-detail">
-        <path d="M21 27l4 4 9-9" {...stroke} stroke="var(--cobalt)" />
       </g>
     </>
   ),

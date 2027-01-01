@@ -21,7 +21,7 @@ export const projects: Project[] = [
     numeral: "01",
     name: "Career Copilot",
     caption:
-      "4-pillar ATS scoring, exact keyword evidence, live voice mock interviews, and skill-gap paths in a private career workspace.",
+      "Private career workspace for 4-pillar ATS scoring, exact keyword evidence, live voice mock interviews, and skill-gap study paths.",
     role: "Creator & Full-Stack AI Engineer",
     outcome: "4-pillar ATS scoring, live voice mock interviews, and verified skill-gap paths",
     tone: "cobalt",
@@ -36,7 +36,7 @@ export const projects: Project[] = [
     numeral: "02",
     name: "Vision Guard AI",
     caption:
-      "Natural-language CCTV search using YOLO11 detection, BoT-SORT tracking, and an event graph that refuses unsupported claims.",
+      "Plain-English CCTV search using YOLO11 detection, BoT-SORT tracking, and an event graph that refuses unsupported claims.",
     role: "AI Systems Engineer",
     outcome: "Timestamped CCTV search via YOLO11 + BoT-SORT event graph with hallucination refusal",
     tone: "ice",
@@ -52,7 +52,7 @@ export const projects: Project[] = [
     numeral: "03",
     name: "AegisNode",
     caption:
-      "Windows CLI checking npm install pre-fetch against ~219,000 OSV malicious packages, paired with a Next.js typosquatting detector.",
+      "Windows CLI that checks npm install pre-fetch against ~219,000 OSV malicious packages, paired with a Next.js typosquatting detector.",
     role: "Creator & Security Tooling Engineer",
     outcome: "Pre-fetch npm guard checking ~219K OSV malicious packages + typosquatting detector",
     tone: "mint",
@@ -61,13 +61,14 @@ export const projects: Project[] = [
     live: "https://npm-aegisnode.vercel.app/",
     cover: ["Intercept npm install pre-fetch", "Check ~219,000 OSV blocklist", "Flag nonexistent or typo-squatted packages"],
     preview: "/projects/previews/aegisnode.webp",
+    logo: "/projects/projectLogos/aegisnode-logo.svg",
   },
   {
     slug: "prompt-lab",
     numeral: "04",
     name: "Prompt LAB",
     caption:
-      "Symbol-aware prompt rewriter for coding agents that inspects open files, flags vague prompts, and estimates wasted tokens.",
+      "IDE companion that reads open files and symbols to flag vague coding-agent prompts, estimate wasted tokens, and rewrite them.",
     role: "Creator & Developer Tools Engineer",
     outcome: "Symbol-aware prompt rewriter & VS Code extension with multi-provider LLM fallback",
     tone: "mint",
@@ -83,7 +84,7 @@ export const projects: Project[] = [
     numeral: "05",
     name: "Stockwise",
     caption:
-      "Tested TypeScript risk engine (beta, Sharpe, VaR, Monte Carlo) powering candlestick charts, SEC filings, and backtesting.",
+      "Tested TypeScript risk engine (beta, Sharpe, VaR, Monte Carlo) behind candlestick charts, SEC filings, and backtesting.",
     role: "Full-Stack & Quant Engineer",
     outcome: "Tested TypeScript risk engine (beta, Sharpe, VaR, Monte Carlo) grounding all AI answers",
     tone: "cobalt",
@@ -91,5 +92,6 @@ export const projects: Project[] = [
     repo: "https://github.com/priyansupattanaik/stockwise",
     live: null,
     cover: ["Compute beta, Sharpe, VaR, Monte Carlo", "Screen stocks and inspect SEC filings", "Answer AI queries from computed figures"],
+    logo: "/projects/projectLogos/stockwise-logo.svg",
   },
 ];

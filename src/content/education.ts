@@ -4,8 +4,8 @@ export const education = [
     program: "PGCP-AI",
     dates: "Feb 2026 to Aug 2026",
     logo: "/education/cdac-mark.png",
-    logoWidth: 66,
-    logoHeight: 48,
+    logoWidth: 264,
+    logoHeight: 192,
     ink: true,
   },
   {
