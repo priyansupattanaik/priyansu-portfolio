@@ -102,6 +102,9 @@
   background: var(--ink);
   color: var(--paper);
 }
+:root[data-theme="dark"] .theme-toggle-btn[data-active="false"] {
+  color: var(--text-secondary);
+}
 .theme-toggle-btn:focus-visible {
   outline: 2px solid transparent;
   box-shadow: 0 0 0 2px var(--paper), 0 0 0 4px var(--focus-ring);
@@ -116,13 +119,41 @@
   white-space: nowrap;
 }
 @media (hover: hover) and (pointer: fine) {
-  .theme-toggle-btn[data-active="false"]:hover {
+  .theme-toggle-btn[data-active="false"]:hover,
+  :root[data-theme="dark"] .theme-toggle-btn[data-active="false"]:hover {
     color: var(--ink);
     background: var(--nav-hover);
   }
 }
 @media (max-width: 1023px) {
   .theme-toggle-btn { min-width: 28px; min-height: 30px; padding: 0 6px; }
+}
+
+/* ── Pill buttons: one clean surface and 1px border, no nested inner pill ── */
+.btn.tone-card .lift-f {
+  border-radius: inherit;
+}
+.btn.tone-card .btn-label {
+  background: transparent;
+  border: 0;
+  border-radius: inherit;
+  box-shadow: none;
+}
+
+/* ── Hero 3D lanyard: fade the strap out below the fixed navbar ──────────── */
+.hw-badge-3d {
+  -webkit-mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent var(--hw-strap-cut, 128px),
+    #000 160px
+  );
+  mask-image: linear-gradient(
+    to bottom,
+    transparent 0,
+    transparent var(--hw-strap-cut, 128px),
+    #000 160px
+  );
 }
 
 /* ── Hero actions ────────────────────────────────────────────────────────── */
@@ -179,12 +210,18 @@
 .work-film-actions .btn.repo-btn {
   width: auto;
   min-width: 0;
-  padding-inline: 14px;
+  padding: 0;
+}
+.work-film-actions .btn.repo-btn .lift-f {
+  display: flex;
+  height: 100%;
 }
 .work-film-actions .btn.repo-btn .btn-label {
   width: auto;
   min-width: 0;
-  padding-inline: 0;
+  height: 100%;
+  min-height: 0;
+  padding-inline: 14px;
   gap: 8px;
 }
 

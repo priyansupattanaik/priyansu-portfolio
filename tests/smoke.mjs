@@ -83,6 +83,42 @@ check("manual Dark override returns a dark sample", () => {
   assert.equal(result.phase, "night");
 });
 
+const NIGHT_SKY = { zenithColor: "#05070c", midColor: "#090e18", horizonColor: "#111a2b" };
+const DAY_SKY = { zenithColor: "#dfe9fb", midColor: "#eef4fd", horizonColor: "#f7f9fc" };
+
+check("manual Dark override replaces a day sky with the night palette", () => {
+  const base = solar.computeSolarSample({ override: "day" });
+  const result = solar.applyThemePreference(base, "dark");
+  assert.equal(result.theme, "dark");
+  assert.equal(result.phase, "night");
+  assert.equal(result.zenithColor, NIGHT_SKY.zenithColor);
+  assert.equal(result.midColor, NIGHT_SKY.midColor);
+  assert.equal(result.horizonColor, NIGHT_SKY.horizonColor);
+  assert.equal(result.nightWeight, 1);
+  assert.equal(result.dayWeight, 0);
+  assert.equal(result.twilightWeight, 0);
+  assert.equal(result.goldenWeight, 0);
+  assert.equal(result.warmth, 0);
+  assert.notEqual(result.zenithColor, base.zenithColor);
+  assert.notEqual(result.midColor, base.midColor);
+  assert.notEqual(result.horizonColor, base.horizonColor);
+});
+
+check("manual Light override replaces a night sky with the day palette", () => {
+  const base = solar.computeSolarSample({ override: "night" });
+  const result = solar.applyThemePreference(base, "light");
+  assert.equal(result.theme, "light");
+  assert.equal(result.phase, "day");
+  assert.equal(result.zenithColor, DAY_SKY.zenithColor);
+  assert.equal(result.midColor, DAY_SKY.midColor);
+  assert.equal(result.horizonColor, DAY_SKY.horizonColor);
+  assert.equal(result.dayWeight, 1);
+  assert.equal(result.nightWeight, 0);
+  assert.notEqual(result.zenithColor, base.zenithColor);
+  assert.notEqual(result.midColor, base.midColor);
+  assert.notEqual(result.horizonColor, base.horizonColor);
+});
+
 check("solar preference keeps the automatic sample", () => {
   const base = solar.computeSolarSample({ now: new Date("2027-01-01T12:00:00") });
   assert.equal(solar.applyThemePreference(base, "solar"), base);

@@ -185,11 +185,7 @@ export function writeThemePreference(value: ThemePreference): ThemePreference {
  */
 export function applyThemePreference(sample: SolarSample, preference: ThemePreference): SolarSample {
   if (preference === "solar") return sample;
-  return {
-    ...sample,
-    theme: preference,
-    phase: preference === "light" ? "day" : "night",
-  };
+  return computeSolarSample({ override: preference === "light" ? "day" : "night" });
 }
 
 /**

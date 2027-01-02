@@ -202,6 +202,19 @@ export function HardwareBadge3D({ onReady, onFallback }: HardwareBadge3DProps) {
       attributeFilter: ["data-theme"],
     });
 
+    // Top-edge mask: the strap fades out below the fixed navbar instead of
+    // crossing behind it. The cut follows the navbar bottom and the card top.
+    let lastStrapCut = -1;
+    const updateStrapMask = () => {
+      const rect = host.getBoundingClientRect();
+      const navEl = document.querySelector(".nav-root");
+      const navBottom = navEl ? navEl.getBoundingClientRect().bottom : 0;
+      const cut = Math.max(0, Math.round(navBottom - rect.top + 6));
+      if (cut === lastStrapCut) return;
+      lastStrapCut = cut;
+      host.style.setProperty("--hw-strap-cut", `${cut}px`);
+    };
+
     // Resize handling
     const updateSize = () => {
       const rect = host.getBoundingClientRect();
@@ -215,6 +228,7 @@ export function HardwareBadge3D({ onReady, onFallback }: HardwareBadge3DProps) {
           : 8.2;
       camera.updateProjectionMatrix();
       renderer.setSize(w, h, false);
+      updateStrapMask();
     };
     updateSize();
     const resizeObserver = new ResizeObserver(updateSize);
@@ -518,6 +532,8 @@ export function HardwareBadge3D({ onReady, onFallback }: HardwareBadge3DProps) {
       const rawDt = lastTime === 0 ? 1 / 60 : (now - lastTime) / 1000;
       lastTime = now;
       const dt = THREE.MathUtils.clamp(rawDt, 0.001, 1 / 30);
+
+      updateStrapMask();
 
       // 1. Step 14-node Verlet rope
       rope.step(dt, dragTarget);
