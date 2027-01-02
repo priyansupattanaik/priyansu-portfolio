@@ -55,6 +55,7 @@ export function Footer() {
             )}
           </nav>
           <Link href="/widget" className="footer-top">Widget</Link>
+          <Link href="/llms.txt" className="footer-top">llms.txt</Link>
           <button type="button" className="footer-top" aria-label="Back to top" onClick={backToTop}>
             <span className="footer-top-arrow" aria-hidden="true">↑</span> TOP
           </button>

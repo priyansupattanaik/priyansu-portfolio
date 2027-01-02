@@ -1,85 +1,145 @@
 import "@/styles/motion-atmosphere.css";
+import Image from "next/image";
 import { profile } from "@/content/profile";
+import { education } from "@/content/education";
+import { socials } from "@/content/socials";
 import { HeroBadgeStage } from "@/components/badge/HeroBadgeStage";
 import { LanyardStage } from "@/components/badge/LanyardStage";
 import { HeroAtmosphere } from "@/components/sections/HeroAtmosphere";
-import { Pill } from "@/components/ui/Pill";
+import { CopyButton } from "@/components/ui/CopyButton";
+import { LocalTime } from "@/components/ui/LocalTime";
 import { HeroActions } from "./HeroActions";
+
+const github = socials.find((item) => item.id === "github");
+const repoCount = github?.card?.stats?.find((stat) => stat.label === "repositories")?.value ?? "";
+const githubHandle = profile.github.replace(/^https:\/\/github\.com\//, "");
+const primaryEdu = education[0];
+const eduYear = primaryEdu?.dates.slice(-4) ?? "";
+
+function VerifiedMark() {
+  return (
+    <svg className="hero-verified" viewBox="0 0 20 20" aria-hidden="true" focusable="false">
+      <path
+        d="M10 1.4l2.3 1.7 2.8-.1.9 2.6 2.4 1.4-.7 2.7 1 2.7-2.1 1.9-.3 2.8-2.8.4-1.9 2.1-2.7-.9-2.7.9-1.9-2.1-2.8-.4-.3-2.8-2.1-1.9 1-2.7-.7-2.7 2.4-1.4.9-2.6 2.8.1L10 1.4z"
+        fill="currentColor"
+      />
+      <path
+        d="M6.1 10.3l2.6 2.6 5.3-5.5"
+        fill="none"
+        stroke="var(--paper)"
+        strokeWidth="1.8"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+    </svg>
+  );
+}
 
 export function Hero() {
   return (
     <section id="hero" className="hero band" data-hero="">
       <HeroAtmosphere />
       <LanyardStage />
-      <div className="wrap hero-grid">
-        <div className="hero-copy">
-          <div className="hero-chip">
-            <Pill tone="card" shadow className="hero-eyebrow-pill">
-              <span className="hero-status-dot" aria-hidden="true" />
-              <span className="hero-eyebrow-text">
-                {profile.title} <span aria-hidden="true">·</span> {profile.availability}
-              </span>
-            </Pill>
+      <div className="wrap hero-wrap">
+        <div className="bp-cover">
+          <div className="hero-badge-col">
+            <HeroBadgeStage />
           </div>
-          <h1 className="hero-name" data-hero-name="">
-            <span className="line-mask">
-              <span className="hero-line hero-given">{profile.given}</span>
-            </span>
-            <span className="sr-only"> </span>
-            <span className="line-mask">
-              <span className="hero-line hero-family">{profile.family}</span>
-            </span>
-            <span className="sr-only">, {profile.title}</span>
-          </h1>
-          {profile.specialty ? <p className="hero-specialty">{profile.specialty}</p> : null}
-          <HeroActions />
         </div>
-        <div className="hero-badge-col">
-          <svg
-            className="hero-cluster"
-            viewBox="0 0 560 560"
-            data-decor=""
-            aria-hidden="true"
-            focusable="false"
-            style={{ pointerEvents: "none", zIndex: "var(--z-base)" }}
-          >
-            <defs>
-              <radialGradient id="hero-reticle-glow" cx="50%" cy="50%" r="44%">
-                <stop offset="0%" stopColor="var(--cobalt)" stopOpacity="0.14" />
-                <stop offset="55%" stopColor="var(--ice)" stopOpacity="0.08" />
-                <stop offset="100%" stopColor="var(--cobalt)" stopOpacity="0" />
-              </radialGradient>
-            </defs>
-            <circle cx="280" cy="280" r="240" fill="url(#hero-reticle-glow)" data-cluster-layer="1" />
-            <g className="hero-reticle-arcs" data-cluster-layer="2" fill="none" stroke="var(--ink)">
-              <circle
-                cx="280"
-                cy="280"
-                r="222"
-                strokeWidth="1"
-                strokeDasharray="3 8"
-                opacity="0.2"
-              />
-              <path
-                d="M 116 116 A 232 232 0 0 1 444 116"
-                strokeWidth="1"
-                opacity="0.16"
-              />
-              <path
-                d="M 116 444 A 232 232 0 0 0 444 444"
-                strokeWidth="1"
-                opacity="0.16"
-              />
-            </g>
-            <g className="hero-reticle-cross" data-cluster-layer="3" stroke="var(--ink)" strokeWidth="1" opacity="0.26">
-              <path d="M 80 72 v 16 M 72 80 h 16" />
-              <path d="M 480 72 v 16 M 472 80 h 16" />
-              <path d="M 480 472 v 16 M 472 480 h 16" />
-              <path d="M 274 36 h 12 M 280 30 v 12" opacity="0.7" />
-              <path d="M 274 524 h 12 M 280 518 v 12" opacity="0.7" />
-            </g>
-          </svg>
-          <HeroBadgeStage />
+
+        <div className="hero-body">
+          <div className="hero-identity">
+            <Image
+              className="hero-avatar"
+              src={profile.image}
+              alt=""
+              width={72}
+              height={72}
+              sizes="72px"
+            />
+            <div className="hero-identity-copy">
+              <p className="hero-eyebrow">
+                <span className="hero-status-dot" aria-hidden="true" />
+                <span className="hero-eyebrow-text">
+                  {profile.availability}
+                </span>
+              </p>
+              <h1 className="hero-name" data-hero-name="">
+                <span className="line-mask">
+                  <span className="hero-line hero-given">{profile.given}</span>
+                </span>
+                <span className="sr-only"> </span>
+                <span className="line-mask">
+                  <span className="hero-line hero-family">{profile.family}</span>
+                </span>
+                <VerifiedMark />
+                <span className="sr-only">, {profile.title}</span>
+              </h1>
+              {profile.specialty ? <p className="hero-specialty">{profile.specialty}</p> : null}
+            </div>
+            <HeroActions />
+          </div>
+
+          <dl className="hero-specs">
+            <div className="hero-spec">
+              <dt>Status</dt>
+              <dd>
+                <span className="hero-spec-dot" aria-hidden="true" />
+                {profile.availability}
+              </dd>
+            </div>
+            <div className="hero-spec">
+              <dt>Based in</dt>
+              <dd>
+                <span>{profile.city}, Odisha</span>
+                <LocalTime />
+              </dd>
+            </div>
+            <div className="hero-spec">
+              <dt>Education</dt>
+              <dd>
+                {primaryEdu ? `${primaryEdu.program} · ${primaryEdu.school} (${eduYear})` : "—"}
+              </dd>
+            </div>
+            <div className="hero-spec">
+              <dt>Email</dt>
+              <dd>
+                <a className="hero-spec-link" href={`mailto:${profile.email}`}>
+                  {profile.email}
+                </a>
+                <CopyButton className="hero-copy-btn" />
+              </dd>
+            </div>
+            <div className="hero-spec">
+              <dt>GitHub</dt>
+              <dd>
+                <a
+                  className="hero-spec-link"
+                  href={profile.github}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {repoCount ? `${repoCount} public repositories · ` : ""}
+                  github.com/{githubHandle}
+                </a>
+              </dd>
+            </div>
+            <div className="hero-spec">
+              <dt>Now</dt>
+              <dd>
+                <span className="hero-spec-now">NOW · {profile.now.date}</span>
+                <span aria-hidden="true">—</span>
+                <a
+                  className="hero-spec-link"
+                  href={profile.now.projectUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                >
+                  {profile.now.projectName}
+                </a>
+              </dd>
+            </div>
+          </dl>
         </div>
       </div>
     </section>

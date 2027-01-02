@@ -10,6 +10,7 @@ import "@/styles/motion-sections.css";
 import "@/styles/motion-ambient.css";
 import "@/styles/annotated-cursor.css";
 import "@/styles/instrument.css";
+import "@/styles/blueprint.css";
 
 const display = Bricolage_Grotesque({
   weight: "800",

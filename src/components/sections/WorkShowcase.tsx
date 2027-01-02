@@ -9,6 +9,7 @@ import { SectionHeading } from "@/components/motion/SectionHeading";
 import { Button } from "@/components/ui/Button";
 import { ProjectLogo } from "./ProjectLogo";
 import { VisionGuardStage } from "./VisionGuardStage";
+import { scrollPageTo } from "@/lib/scrollPage";
 import "@/styles/work-scenes.css";
 
 const FILM_REV = "?v=8";
@@ -128,7 +129,17 @@ function ProjectCopy({ project }: { project: Project }) {
   );
 }
 
-function WorkMast({ proofNames, onClear }: { proofNames: string[] | null; onClear: () => void }) {
+function WorkMast({
+  proofNames,
+  onClear,
+  active,
+  onJump,
+}: {
+  proofNames: string[] | null;
+  onClear: () => void;
+  active: number;
+  onJump: (index: number) => void;
+}) {
   return (
     <div className="work-mast">
       <div className="work-mast-copy">
@@ -143,6 +154,40 @@ function WorkMast({ proofNames, onClear }: { proofNames: string[] | null; onClea
           </button>
         ) : null}
         <span className="work-count">{String(projects.length).padStart(2, "0")} projects</span>
+        <nav className="work-selector" aria-label="Choose a project">
+          {projects.map((project, index) => (
+            <button
+              key={project.slug}
+              type="button"
+              className="work-selector-num"
+              data-active={index === active ? "true" : "false"}
+              aria-current={index === active ? "true" : undefined}
+              aria-label={`Show ${project.name}`}
+              onClick={() => onJump(index)}
+            >
+              {String(index + 1).padStart(2, "0")}
+            </button>
+          ))}
+          <span className="work-selector-rule" aria-hidden="true" />
+          <button
+            type="button"
+            className="work-selector-step"
+            onClick={() => onJump(active - 1)}
+            disabled={active <= 0}
+            aria-label="Previous project"
+          >
+            Prev
+          </button>
+          <button
+            type="button"
+            className="work-selector-step"
+            onClick={() => onJump(active + 1)}
+            disabled={active >= projects.length - 1}
+            aria-label="Next project"
+          >
+            Next
+          </button>
+        </nav>
       </div>
     </div>
   );
@@ -152,7 +197,16 @@ export function WorkShowcase() {
   const reduced = useMedia("(prefers-reduced-motion: reduce)", true);
   const desktop = useMedia("(min-width: 900px)", false);
   const [proofNames, setProofNames] = useState<string[] | null>(null);
+  const [activeProject, setActiveProject] = useState(0);
   const timerRef = useRef(0);
+
+  const jumpToProject = useCallback((index: number) => {
+    const clamped = Math.max(0, Math.min(projects.length - 1, index));
+    const spot = document.getElementById(`work-${projects[clamped].slug}`);
+    if (!spot) return;
+    setActiveProject(clamped);
+    scrollPageTo(spot, "nav");
+  }, []);
 
   const clearProof = useCallback((notifySkills = true) => {
     document.querySelectorAll<HTMLElement>(".work-spot[data-proof]").forEach((node) => {
@@ -244,7 +298,12 @@ export function WorkShowcase() {
   return (
     <div className="work-showcase">
       <div className="wrap">
-        <WorkMast proofNames={proofNames} onClear={() => clearProof(true)} />
+        <WorkMast
+          proofNames={proofNames}
+          onClear={() => clearProof(true)}
+          active={activeProject}
+          onJump={jumpToProject}
+        />
         <div className="work-spots">
           {projects.map((project) => (
             <article

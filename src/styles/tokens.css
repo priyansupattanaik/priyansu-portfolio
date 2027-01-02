@@ -40,21 +40,21 @@
   --raw-mint-300: #9ff0d2;
   --raw-white: #ffffff;
 
-  /* ── Tier 2: Semantic Tokens (Light / Solar Day) ─────────────────────── */
-  --surface-canvas: var(--raw-paper-100);
-  --surface-subtle: var(--raw-paper-200);
+  /* ── Tier 2: Semantic Tokens (Blueprint Light) ───────────────────────── */
+  --surface-canvas: #ffffff;
+  --surface-subtle: #f7f8fa;
   --surface-elevated: #ffffff;
   --surface-interactive: #ffffff;
   --surface-glass: #ffffff;
 
-  --text-primary: var(--raw-ink-950);
-  --text-secondary: var(--raw-ink-700);
-  --text-muted: var(--raw-ink-600);
+  --text-primary: #09090b;
+  --text-secondary: #3f3f46;
+  --text-muted: #52525b;
   --text-on-accent: var(--raw-white);
 
-  --border-subtle: #edf2f9;
-  --border-default: #e6edf6;
-  --border-strong: #cfdbec;
+  --border-subtle: rgba(9, 9, 11, 0.06);
+  --border-default: rgba(9, 9, 11, 0.10);
+  --border-strong: rgba(9, 9, 11, 0.20);
 
   --accent-primary: var(--raw-cobalt-500);
   --accent-primary-hover: var(--raw-cobalt-600);
@@ -421,21 +421,21 @@
    after the ink frames are gone. */
 :root[data-theme="dark"] {
   color-scheme: dark;
-  /* ── Tier 2: Semantic Tokens (Solar Night) ──────────────────────────── */
-  --surface-canvas: var(--raw-night-950);
-  --surface-subtle: var(--raw-night-900);
-  --surface-elevated: var(--raw-night-800);
-  --surface-interactive: #0c111d;
-  --surface-glass: #0c111d;
+  /* ── Tier 2: Semantic Tokens (Blueprint Dark) ───────────────────────── */
+  --surface-canvas: #09090b;
+  --surface-subtle: #111114;
+  --surface-elevated: #141418;
+  --surface-interactive: #111114;
+  --surface-glass: #141418;
 
-  --text-primary: var(--raw-ink-50);
-  --text-secondary: var(--raw-ink-200);
-  --text-muted: var(--raw-ink-300);
-  --text-on-accent: #05070c;
+  --text-primary: #fafafa;
+  --text-secondary: #a1a1aa;
+  --text-muted: #8b8b96;
+  --text-on-accent: #09090b;
 
-  --border-subtle: rgba(231, 235, 242, 0.08);
-  --border-default: rgba(231, 235, 242, 0.12);
-  --border-strong: rgba(231, 235, 242, 0.2);
+  --border-subtle: rgba(255, 255, 255, 0.06);
+  --border-default: rgba(255, 255, 255, 0.10);
+  --border-strong: rgba(255, 255, 255, 0.20);
 
   --accent-primary: #5b76ff;
   --accent-primary-hover: #7089ff;

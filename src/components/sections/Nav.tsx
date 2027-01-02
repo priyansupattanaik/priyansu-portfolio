@@ -5,7 +5,6 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { motion, useReducedMotion } from "motion/react";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { profile } from "@/content/profile";
 import { navItems, type SectionId } from "@/lib/sections";
 import { cancelPageScroll, installSectionHistory, pushSectionUrl, scrollPageTo } from "@/lib/scrollPage";
 import { PixelLogo } from "@/components/ui/PixelLogo";
@@ -28,15 +27,6 @@ function ChevronIcon() {
   return (
     <svg className="nav-sections-chevron" viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="1.75" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
       <path d="M4 6l4 4 4-4" />
-    </svg>
-  );
-}
-
-function MailIcon() {
-  return (
-    <svg className="nav-email-ico" viewBox="0 0 24 24" fill="none" aria-hidden="true" focusable="false">
-      <rect x="3" y="5" width="18" height="14" rx="2" />
-      <path d="m4 7 8 6 8-6" />
     </svg>
   );
 }
@@ -334,6 +324,7 @@ export function Nav() {
       <header ref={root} className="nav-root" data-menu={open ? "open" : "closed"}>
         <div className="nav-scrim" data-open={open ? "true" : "false"} aria-hidden="true" onClick={() => close(true)} />
         <div ref={barRef} className="nav-bar">
+          <div className="nav-spine">
           <div className="nav-island nav-island-brand">
             <Link
               className="nav-brand"
@@ -396,7 +387,6 @@ export function Nav() {
 
             <span className="nav-sep nav-sep-dock" aria-hidden="true" />
             <div className="nav-controls">
-              <ThemeToggle className="nav-theme-toggle" labelled={false} />
               <a
                 className="nav-resume"
                 href="/Priyansu_Pattanaik_CV.pdf"
@@ -407,14 +397,9 @@ export function Nav() {
                 <DocumentIcon />
                 <span className="nav-resume-label">Resume</span>
               </a>
-              <a
-                className="nav-email-cta"
-                href={`mailto:${profile.email}`}
-              >
-                <MailIcon />
-                <span>Email me</span>
-              </a>
+              <ThemeToggle className="nav-theme-toggle" labelled={false} />
             </div>
+          </div>
           </div>
         </div>
 
@@ -444,9 +429,6 @@ export function Nav() {
               <ArrowIcon />
             </MotionLink>
           ))}
-          <a className="nav-row nav-row-cta" href={`mailto:${profile.email}`} onClick={() => close(false)}>
-            Email me
-          </a>
         </div>
       </header>
     </>
